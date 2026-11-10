@@ -20,7 +20,7 @@ owners:
 scheduling:
   dag_name: bqetl_data_governance_metadata
   arguments: [
-    "--date", "{{ ds }}",
+    "--date", "{{ data_interval_end | ds }}",
   ]
 bigquery:
   time_partitioning:

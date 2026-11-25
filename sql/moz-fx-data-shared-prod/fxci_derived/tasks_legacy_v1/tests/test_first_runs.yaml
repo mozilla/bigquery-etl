@@ -1,0 +1,197 @@
+sources:
+  moz-fx-data-shared-prod.fxci_derived.tasks_v2:
+  # Native rows only exist from the cutover. This stub row gives the table its
+  # schema and is outside the date range checked by the query.
+  - scheduler_id: s
+    submission_date: "2025-03-10"
+    task_group_id: g
+    task_id: stub
+    task_queue_id: p/w
+    tags:
+      kind: build
+  moz-fx-data-shared-prod.taskclusteretl.pulse_task:
+  # taskT1 run 0: completed, delivered twice -> one row.
+  - runId: 0
+    status:
+      taskId: taskT1
+      state: completed
+      runs:
+      - reasonCreated: scheduled
+        reasonResolved: completed
+        resolved: "2021-03-02 08:30:00 UTC"
+        runId: 0
+        scheduled: "2021-03-02 08:00:00 UTC"
+        started: "2021-03-02 08:05:00 UTC"
+        state: completed
+        workerGroup: gw
+        workerId: worker-1
+    time: "2021-03-02 08:05:00 UTC"
+  - runId: 0
+    status:
+      taskId: taskT1
+      state: completed
+      runs:
+      - reasonCreated: scheduled
+        reasonResolved: completed
+        resolved: "2021-03-02 08:30:00 UTC"
+        runId: 0
+        scheduled: "2021-03-02 08:00:00 UTC"
+        started: "2021-03-02 08:05:00 UTC"
+        state: completed
+        workerGroup: gw
+        workerId: worker-1
+    time: "2021-03-02 08:05:00 UTC"
+  # taskT2 run 1: the first run is not this message's run -> dropped.
+  - runId: 1
+    status:
+      taskId: taskT2
+      state: completed
+      runs:
+      - reasonCreated: scheduled
+        reasonResolved: worker-shutdown
+        resolved: "2021-03-02 09:30:00 UTC"
+        runId: 0
+        scheduled: "2021-03-02 09:00:00 UTC"
+        started: "2021-03-02 09:10:00 UTC"
+        state: exception
+      - reasonCreated: retry
+        reasonResolved: completed
+        resolved: "2021-03-02 10:00:00 UTC"
+        runId: 1
+        scheduled: "2021-03-02 09:30:00 UTC"
+        started: "2021-03-02 09:35:00 UTC"
+        state: completed
+    time: "2021-03-02 09:35:00 UTC"
+  # taskT3 run 0: still pending -> dropped.
+  - runId: 0
+    status:
+      taskId: taskT3
+      state: pending
+      runs:
+      - reasonCreated: scheduled
+        runId: 0
+        scheduled: "2021-03-02 11:00:00 UTC"
+        state: pending
+    time: "2021-03-02 11:00:00 UTC"
+  # taskT4 run 0: completed but no definition in the week before -> dropped.
+  - runId: 0
+    status:
+      taskId: taskT4
+      state: completed
+      runs:
+      - reasonCreated: scheduled
+        reasonResolved: completed
+        resolved: "2021-03-02 12:30:00 UTC"
+        runId: 0
+        scheduled: "2021-03-02 12:00:00 UTC"
+        started: "2021-03-02 12:05:00 UTC"
+        state: completed
+    time: "2021-03-02 12:05:00 UTC"
+  # taskT5 run 0: exception of a retried task (the task is pending again) -> kept.
+  # The definition has no tags, so every tag is null.
+  - runId: 0
+    status:
+      taskId: taskT5
+      state: pending
+      runs:
+      - reasonCreated: scheduled
+        reasonResolved: worker-shutdown
+        resolved: "2021-03-02 13:30:00 UTC"
+        runId: 0
+        scheduled: "2021-03-02 13:00:00 UTC"
+        started: "2021-03-02 13:10:00 UTC"
+        state: exception
+      - reasonCreated: retry
+        runId: 1
+        scheduled: "2021-03-02 13:30:00 UTC"
+        state: pending
+    time: "2021-03-02 13:00:00 UTC"
+  # taskT6 run 0: completed on the next day -> belongs to another partition.
+  - runId: 0
+    status:
+      taskId: taskT6
+      state: completed
+      runs:
+      - reasonCreated: scheduled
+        reasonResolved: completed
+        resolved: "2021-03-03 08:30:00 UTC"
+        runId: 0
+        scheduled: "2021-03-03 08:00:00 UTC"
+        started: "2021-03-03 08:05:00 UTC"
+        state: completed
+    time: "2021-03-03 08:05:00 UTC"
+  moz-fx-data-shared-prod.taskclusteretl.task_definition:
+  # taskT1: tag keys in the forms seen in the legacy data: camel case, dashes, an
+  # unknown key, and OS, which normalizes to o_s (like the fxci export) and is
+  # therefore not the os tag.
+  - taskId: taskT1
+    created: "2021-03-01 10:00:00 UTC"
+    schedulerId: gecko-level-3
+    taskGroupId: group1
+    provisionerId: gecko-t
+    workerType: t-linux
+    tags:
+    - key: createdForUser
+      value: user@example.com
+    - key: kind
+      value: build
+    - key: test-suite
+      value: xpcshell
+    - key: ownedBy
+      value: someone
+    - key: worker-implementation
+      value: docker-worker
+    - key: foo
+      value: bar
+    - key: OS
+      value: linux
+  # taskT1 again: the definition is written once per finished run -> still one row.
+  - taskId: taskT1
+    created: "2021-03-01 10:00:00 UTC"
+    schedulerId: gecko-level-3
+    taskGroupId: group1
+    provisionerId: gecko-t
+    workerType: t-linux
+    tags:
+    - key: kind
+      value: build
+  # taskT4: the definition is more than 7 days older than the run -> not found.
+  - taskId: taskT4
+    created: "2021-02-20 10:00:00 UTC"
+    schedulerId: gecko-level-3
+    taskGroupId: group4
+    provisionerId: gecko-t
+    workerType: t-linux
+    tags:
+    - key: kind
+      value: test
+  # taskT5: no tags at all.
+  - taskId: taskT5
+    created: "2021-03-02 12:00:00 UTC"
+    schedulerId: gecko-level-1
+    taskGroupId: group5
+    provisionerId: gecko-1
+    workerType: b-linux
+    tags: []
+parameters:
+- name: submission_date
+  type: DATE
+  value: "2021-03-02"
+expect:
+- scheduler_id: gecko-level-3
+  submission_date: "2021-03-02"
+  task_group_id: group1
+  task_id: taskT1
+  task_queue_id: gecko-t/t-linux
+  tags:
+    created_for_user: user@example.com
+    kind: build
+    owned_by: someone
+    test_suite: xpcshell
+    worker_implementation: docker-worker
+- scheduler_id: gecko-level-1
+  submission_date: "2021-03-02"
+  task_group_id: group5
+  task_id: taskT5
+  task_queue_id: gecko-1/b-linux
+  tags: {}

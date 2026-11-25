@@ -1,0 +1,62 @@
+sources:
+  moz-fx-data-shared-prod.fxci_derived.task_runs_v1:
+  - task_id: taskN
+    run_id: 0
+    resolved: "2024-07-24 00:10:00 UTC"
+    scheduled: "2024-07-23 23:50:00 UTC"
+    state: completed
+    submission_date: "2024-07-24"
+  moz-fx-data-shared-prod.taskclusteretl.pulse_task:
+  # taskM: resolved on the last legacy day, not ingested natively -> kept.
+  - runId: 0
+    status:
+      taskId: taskM
+      state: completed
+      runs:
+      - reasonCreated: scheduled
+        reasonResolved: completed
+        resolved: "2024-07-23 12:30:00 UTC"
+        runId: 0
+        scheduled: "2024-07-23 12:00:00 UTC"
+        started: "2024-07-23 12:05:00 UTC"
+        state: completed
+        workerGroup: gw
+        workerId: worker-1
+    time: "2024-07-23 12:05:00 UTC"
+    workerGroup: gw
+    workerId: worker-1
+  # taskN: started on the last legacy day but also ingested natively on the first
+  # native day -> dropped, so the union of both tables has it once.
+  - runId: 0
+    status:
+      taskId: taskN
+      state: completed
+      runs:
+      - reasonCreated: scheduled
+        reasonResolved: completed
+        resolved: "2024-07-24 00:10:00 UTC"
+        runId: 0
+        scheduled: "2024-07-23 23:50:00 UTC"
+        started: "2024-07-23 23:55:00 UTC"
+        state: completed
+        workerGroup: gw
+        workerId: worker-2
+    time: "2024-07-23 23:55:00 UTC"
+    workerGroup: gw
+    workerId: worker-2
+parameters:
+- name: submission_date
+  type: DATE
+  value: "2024-07-23"
+expect:
+- task_id: taskM
+  run_id: 0
+  reason_created: scheduled
+  reason_resolved: completed
+  resolved: "2024-07-23T12:30:00+00:00"
+  scheduled: "2024-07-23T12:00:00+00:00"
+  started: "2024-07-23T12:05:00+00:00"
+  state: completed
+  submission_date: "2024-07-23"
+  worker_group: gw
+  worker_id: worker-1

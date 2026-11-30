@@ -787,6 +787,20 @@ DELETE_TARGETS: DeleteIndex = {
 NOT_SHREDDED: dict[str, str] = {
     f"{SHARED_PROD}.{table}": reason
     for table, reason in {
+        "default_browser_agent_stable.default_browser_v1": "Client ids are null.",
+        "firefox_accounts_derived.docker_fxa_customs_sanitized_v2": (
+            "uid and user_id are null in every row since 2025."
+        ),
+        "firefox_accounts_derived.fxa_log_auth_events_v1": (
+            "Only has device_id and flow_id, nothing to join deletion requests on."
+        ),
+        "firefoxdotcom_derived.site_engagement_events_v1": "Only has GA client id.",
+        "messaging_system_stable.whats_new_panel_v1": "No client ids, empty table.",
+        "pine_stable.messaging_system_v1": "Test channel with no data.",
+        "telemetry_derived.firefox_desktop_unified_attribution_ga4_sessions_v1": (
+            "Only has GA client id."
+        ),
+        "telemetry_stable.bhr_v4": "Client ids are null.",
         "firefox_desktop_derived.migration_esr_incorrect_deletion_request_v1": (
             "Deletion request table."
         ),
@@ -808,6 +822,48 @@ NOT_SHREDDED: dict[str, str] = {
                 "org_mozilla_fennec_aurora",
                 "org_mozilla_firefox_beta",
                 "org_mozilla_firefox",
+            )
+        },
+        **{
+            f"{channel}_stable.sync_v1": (
+                "syncs_hashed_* fields are never populated on Android."
+            )
+            for channel in (
+                "org_mozilla_fenix_nightly",
+                "org_mozilla_fenix",
+                "org_mozilla_fennec_aurora",
+                "org_mozilla_firefox_beta",
+                "org_mozilla_firefox",
+            )
+        },
+        **{
+            f"{channel}_stable.sync_v1": "Only has a per-sync random uuid."
+            for channel in (
+                "org_mozilla_ios_fennec",
+                "org_mozilla_ios_firefox",
+                "org_mozilla_ios_firefoxbeta",
+            )
+        },
+        **{
+            f"{channel}_stable.activation_v1": (
+                "Legacy Fennec activation ping with no deletion requests."
+            )
+            for channel in (
+                "mobile",
+                "org_mozilla_focus",
+                "org_mozilla_focus_beta",
+                "org_mozilla_focus_nightly",
+                "org_mozilla_klar",
+            )
+        },
+        **{
+            f"{product}_derived.additional_deletion_requests_v1": (
+                "Deletion request table."
+            )
+            for product in (
+                "org_mozilla_focus",
+                "org_mozilla_focus_beta",
+                "org_mozilla_focus_nightly",
             )
         },
     }.items()

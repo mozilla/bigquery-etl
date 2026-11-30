@@ -44,6 +44,85 @@ mau_with_worldwide_intermediate AS (
   FROM
     mau_by_code_staging
 ),
+-- each of the seven apps' DAU per country code and day, in the 28 days ending @submission_date, the week's Monday
+dau_window_staging AS (
+  SELECT
+    submission_date,
+    IFNULL(NULLIF(country, ''), '??') AS country_code,
+    app_name,
+    dau
+  FROM
+    `moz-fx-data-shared-prod.glean_telemetry.active_users_aggregates`
+  WHERE
+    submission_date
+    BETWEEN DATE_SUB(@submission_date, INTERVAL 27 DAY)
+    AND @submission_date
+    AND app_name IN (
+      'Firefox Desktop',
+      'Firefox Desktop MozillaOnline',
+      'Fenix',
+      'Fenix MozillaOnline',
+      'Firefox iOS',
+      'Focus Android',
+      'Focus iOS'
+    )
+    AND dau IS NOT NULL
+),
+-- days in the window with DAU for each app in any country; a day missing upstream is left out
+dau_app_days_intermediate AS (
+  SELECT
+    app_name,
+    COUNT(DISTINCT submission_date) AS app_days
+  FROM
+    dau_window_staging
+  GROUP BY
+    app_name
+),
+-- each app's 28-day DAU sum per country code
+dau_by_code_app_intermediate AS (
+  SELECT
+    country_code,
+    app_name,
+    SUM(dau) AS dau_sum
+  FROM
+    dau_window_staging
+  GROUP BY
+    country_code,
+    app_name
+),
+-- adds Worldwide per app, summed over codes before codes with several names are repeated
+dau_with_worldwide_intermediate AS (
+  SELECT
+    country_code AS country_group,
+    app_name,
+    dau_sum
+  FROM
+    dau_by_code_app_intermediate
+  UNION ALL
+  SELECT
+    'Worldwide' AS country_group,
+    app_name,
+    SUM(dau_sum) AS dau_sum
+  FROM
+    dau_by_code_app_intermediate
+  GROUP BY
+    app_name
+),
+-- average DAU per country group: each app's sum divided by that app's days, then the apps added,
+-- in NUMERIC so the total is exact and rounds the same on every run;
+-- a day without clients in one country counts as 0 there
+dau_average_intermediate AS (
+  SELECT
+    country_group,
+    SUM(CAST(dau_sum AS NUMERIC) / app_days) AS dau
+  FROM
+    dau_with_worldwide_intermediate
+  INNER JOIN
+    dau_app_days_intermediate
+    USING (app_name)
+  GROUP BY
+    country_group
+),
 -- each Desktop client's full locale and country on the week's Sunday, in the 1% sample
 sunday_clients_staging AS (
   SELECT
@@ -135,7 +214,7 @@ countries_staging AS (
     `moz-fx-data-shared-prod.static.country_names_v1`
 )
 -- one row per country name, plus Worldwide; a country with no locale clients gets an empty list;
--- a submission_date other than a Monday fails the run, since MAU and top languages assume one
+-- a submission_date other than a Monday fails the run, since MAU, DAU and top languages assume one
 SELECT
   IF(
     EXTRACT(DAYOFWEEK FROM @submission_date) != 2,
@@ -149,11 +228,15 @@ SELECT
     ARRAY<STRUCT<locale STRING, ratio FLOAT64>>[]
   ) AS top_locales,
   mau_with_worldwide_intermediate.mau_desktop,
-  mau_with_worldwide_intermediate.mau_mobile
+  mau_with_worldwide_intermediate.mau_mobile,
+  CAST(ROUND(dau_average_intermediate.dau) AS INT64) AS dau
 FROM
   mau_with_worldwide_intermediate
 LEFT JOIN
   top_locales_intermediate
+  USING (country_group)
+LEFT JOIN
+  dau_average_intermediate
   USING (country_group)
 LEFT JOIN
   countries_staging

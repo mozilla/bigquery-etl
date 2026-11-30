@@ -2,8 +2,8 @@ fields:
 - name: submission_date
   type: DATE
   mode: NULLABLE
-  description: The week's Monday, the partition column. MAU is read on this day, and top languages on the Sunday
-    six days later.
+  description: The week's Monday, the partition column. MAU is read on this day, DAU averages the 28 days ending
+    it, and top languages are read on the Sunday six days later.
 - name: country_name
   type: STRING
   mode: NULLABLE
@@ -51,3 +51,14 @@ fields:
   mode: NULLABLE
   description: Mobile MAU for the week, counting Fenix, Fenix MozillaOnline, Firefox iOS, Focus Android and Focus
     iOS clients active in the 28 days ending the week's Monday. 0 if a country has no mobile clients.
+- name: dau
+  type: INT64
+  mode: NULLABLE
+  description: !include-field-description
+    file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
+    field: dau
+    append: Here, the average daily active users over the 28 days ending the week's Monday, the same days as mau,
+      for Firefox Desktop, Firefox Desktop MozillaOnline, Fenix, Fenix MozillaOnline, Firefox iOS, Focus Android
+      and Focus iOS. Each app is averaged over its days with data in any country, so a day without clients in one
+      country counts as 0 there, and a day with no data for an app is left out. The apps' averages are added and
+      rounded to a whole number.

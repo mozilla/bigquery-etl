@@ -5,8 +5,10 @@ description: |-
 
   MAU is read on the week's Monday from glean_telemetry.active_users_aggregates: Desktop is
   Firefox Desktop and Firefox Desktop MozillaOnline, mobile is Fenix, Fenix MozillaOnline,
-  Firefox iOS, Focus Android and Focus iOS. Top languages are Desktop's top five full locales
-  among weekly active clients with a locale, in the 1% sample, read on the week's Sunday.
+  Firefox iOS, Focus Android and Focus iOS. DAU is those seven apps' average daily active users
+  over the 28 days ending the Monday, each app averaged over its days with data. Top languages
+  are Desktop's top five full locales among weekly active clients with a locale, in the 1%
+  sample, read on the week's Sunday.
 
   Figures are exact; the user activity export in firefox-public-data-report-etl may apply
   small-count suppression.

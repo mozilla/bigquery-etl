@@ -3324,7 +3324,11 @@ fields:
     - name: total
       type: INTEGER
       mode: NULLABLE
-      description: Number of history entries displayed
+      description: 'Depending on the type of event:
+
+        * Number of history entries displayed
+
+        * Logins in the store, local and synced. Only with result "ok".'
     - name: total_cards
       type: INTEGER
       mode: NULLABLE
@@ -3450,6 +3454,11 @@ fields:
       type: INTEGER
       mode: NULLABLE
       description: Current chat turn number
+    - name: undecryptable
+      type: INTEGER
+      mode: NULLABLE
+      description: Logins that did not decrypt with the available key. Only with result
+        "ok".
     - name: uniform_sampling_probability
       type: INTEGER
       mode: NULLABLE
@@ -3613,14 +3622,15 @@ fields:
 
         * User''s action on the dialogue - "view" (impression), "try_it_now", "close"
 
-        * Whether the toggle was used to enable or disable auto-open. Possible values
-        are `enabled` and `disabled`.
-
         * How this click happened
 
         * Whether the panel was hidden or shown.
 
-        * Which action was clicked, e.g., ai, search...'
+        * Which action was clicked, e.g., ai, search, copy.
+
+        * Which action was toggled, e.g., ai, search, copy, master.
+
+        * Whether the toggle was used to enable ...'
     - name: action_id
       type: STRING
       mode: NULLABLE
@@ -3921,9 +3931,6 @@ fields:
 
         * The add-on blocklistState (0 not-blocked, 1 soft-blocked, 2 hard-blocked)
         at the time the manage event was being collected.
-
-        * The blocklistState of the add-on. 0 is unblocked, 2 is blocked. 1 is soft
-        blocked (this state does not exist in blocklist v3).
 
         * The blocklistState of the add-on. 0 is unblocked, 1 is soft blocked and
         2 is hard blocked.'
@@ -4922,7 +4929,10 @@ fields:
         a new one is created, and the logins of the old one then show up as "undecryptable");
         "invalid_key" when the key is not a usable key; "undecryptable" when the key
         was available but a login did not decrypt with it; "encryption_failed" when
-        the key was available but a login did not encrypt with it.'
+        the key was available but a login did not encrypt with it.
+
+        * With result "error": "nss_auth", "missing_key" or "invalid_key", with the
+        meanings of pwmgr.rust_storage_crypto_error.'
     - name: error_message
       type: STRING
       mode: NULLABLE

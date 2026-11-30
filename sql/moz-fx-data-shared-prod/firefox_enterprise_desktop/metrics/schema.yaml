@@ -3540,6 +3540,18 @@ fields:
         to disk if their resumption secret had been exported in plaintext.
 
         '
+    - name: fog_unknown_backup_key
+      type: INTEGER
+      mode: NULLABLE
+      description: 'How often we''re asked to store, load, or clear a key from FOG''s
+        `ExternalBackup`
+
+        implementation that FOG doesn''t support.
+
+
+        We expect this to be zero at all times.
+
+        '
   - name: custom_distribution
     type: RECORD
     mode: NULLABLE
@@ -22594,6 +22606,52 @@ fields:
         are still recorded.
 
         '
+    - name: networking_doh_ddr_discovery
+      type: RECORD
+      mode: REPEATED
+      fields:
+      - name: key
+        type: STRING
+        mode: NULLABLE
+      - name: value
+        type: INTEGER
+        mode: NULLABLE
+      description: "RFC 9462 DDR (Discovery of Designated Resolvers) funnel. Each\
+        \ label counts how many DDR discovery attempts reached that stage:\n  total\
+        \ - a DDR discovery attempt was started\n  svcb_result - a native SVCB record\
+        \ for _dns.resolver.arpa was returned\n  dohpath - the record advertised a\
+        \ usable DoH designated resolver\n            (an HTTP ALPN, a valid RFC 9461\
+        \ dohpath and a usable\n            TargetName)\n  connection - the test query\
+        \ connected to the designated resolver,\n               including connections\
+        \ whose TLS handshake then failed\n  cert_match - the resolver's TLS certificate\
+        \ covered one of the\n               configured unencrypted resolver IPs\n\
+        The stages are nested (total >= svcb_result >= dohpath >= connection >= cert_match),\
+        \ so ratios between labels give the per-stage success rate.\n"
+    - name: networking_doh_ddr_result
+      type: RECORD
+      mode: REPEATED
+      fields:
+      - name: key
+        type: STRING
+        mode: NULLABLE
+      - name: value
+        type: INTEGER
+        mode: NULLABLE
+      description: "RFC 9462 DDR (Discovery of Designated Resolvers) outcome. Unlike\
+        \ doh_ddr_discovery (a cumulative funnel), each DDR attempt increments exactly\
+        \ one label here - the last stage it reached:\n  no_native_support - SVCB\
+        \ records can't be resolved with the native\n                      resolver\
+        \ on this platform or configuration\n  no_svcb - no native SVCB record for\
+        \ _dns.resolver.arpa was returned\n  no_dohpath - got an SVCB record but no\
+        \ usable DoH designated resolver\n  no_resolver_addrs - found a designated\
+        \ resolver but the addresses of\n                      the unencrypted resolvers\
+        \ could not be determined,\n                      so it could not be verified\n\
+        \  no_connection - found a designated resolver but the test query failed\n\
+        \                  to connect\n  tls_failed - connected but the TLS handshake\
+        \ failed, e.g. because the\n               certificate is untrusted, expired\
+        \ or doesn't cover the\n               resolver's name\n  no_cert_match -\
+        \ connected but the resolver's certificate did not cover\n               \
+        \   any"
   - name: labeled_custom_distribution
     type: RECORD
     mode: NULLABLE

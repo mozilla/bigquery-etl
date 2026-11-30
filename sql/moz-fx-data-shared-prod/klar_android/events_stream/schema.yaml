@@ -1458,6 +1458,10 @@ fields:
       type: INTEGER
       mode: NULLABLE
       description: Inference throughput in tokens per second (rounded integer)
+    - name: total
+      type: INTEGER
+      mode: NULLABLE
+      description: Logins in the store, local and synced. Only with result "ok".
     - name: total_completed_requests
       type: INTEGER
       mode: NULLABLE
@@ -1524,6 +1528,11 @@ fields:
       type: INTEGER
       mode: NULLABLE
       description: total number of words in the generated text.
+    - name: undecryptable
+      type: INTEGER
+      mode: NULLABLE
+      description: Logins that did not decrypt with the available key. Only with result
+        "ok".
     - name: value
       type: INTEGER
       mode: NULLABLE
@@ -2359,7 +2368,10 @@ fields:
         a new one is created, and the logins of the old one then show up as "undecryptable");
         "invalid_key" when the key is not a usable key; "undecryptable" when the key
         was available but a login did not decrypt with it; "encryption_failed" when
-        the key was available but a login did not encrypt with it.'
+        the key was available but a login did not encrypt with it.
+
+        * With result "error": "nss_auth", "missing_key" or "invalid_key", with the
+        meanings of pwmgr.rust_storage_crypto_error.'
     - name: error_message
       type: STRING
       mode: NULLABLE
@@ -3560,7 +3572,10 @@ fields:
 
         * The outcome of the prompt.
 
-        * "ok", or "error" when initialization aborted with a fatal error.'
+        * "ok", or "error" when initialization aborted with a fatal error.
+
+        * "ok", or "error" when the key itself could not be used and nothing was counted.
+        A check that fails for another reason, such as a store closed at ...'
     - name: results
       type: STRING
       mode: NULLABLE

@@ -1335,6 +1335,10 @@ fields:
       type: INTEGER
       mode: NULLABLE
       description: Inference throughput in tokens per second (rounded integer)
+    - name: total
+      type: INTEGER
+      mode: NULLABLE
+      description: Logins in the store, local and synced. Only with result "ok".
     - name: total_completed_requests
       type: INTEGER
       mode: NULLABLE
@@ -1401,6 +1405,11 @@ fields:
       type: INTEGER
       mode: NULLABLE
       description: total number of words in the generated text.
+    - name: undecryptable
+      type: INTEGER
+      mode: NULLABLE
+      description: Logins that did not decrypt with the available key. Only with result
+        "ok".
     - name: value
       type: INTEGER
       mode: NULLABLE
@@ -2202,7 +2211,10 @@ fields:
         a new one is created, and the logins of the old one then show up as "undecryptable");
         "invalid_key" when the key is not a usable key; "undecryptable" when the key
         was available but a login did not decrypt with it; "encryption_failed" when
-        the key was available but a login did not encrypt with it.'
+        the key was available but a login did not encrypt with it.
+
+        * With result "error": "nss_auth", "missing_key" or "invalid_key", with the
+        meanings of pwmgr.rust_storage_crypto_error.'
     - name: error_message
       type: STRING
       mode: NULLABLE
@@ -3311,7 +3323,9 @@ fields:
 
         * "ok", or "error" when initialization aborted with a fatal error.
 
-        * Success or failure.'
+        * Success or failure.
+
+        * "ok", or "error" when the key itself could not be used and nothing was ...'
     - name: results
       type: STRING
       mode: NULLABLE
@@ -3726,12 +3740,12 @@ fields:
         * The reason why this confirmation was triggered. Values: [cp-connectivity,
         pref-change, context-init, retry, failed-lookups]
 
-        * A label to distinguish what triggered the polling/fetching of remote content
-        (eg. "broadcast", "timer", "forced", "manual")
-
         * The cause of the filter change: error, warn, log, info, debug, css, netxhr,
         net, chrome, content, text or reset and all, html, css, js, xhr, fonts, images,
         media, ws or other for netmonitor
+
+        * A label to distinguish what triggered the polling/fetching of remote content
+        (eg. "broadcast", "timer", "forced", "manual")
 
         * What triggered the OS Keystore Popup. "edit" - when editing credit cards
         "autofill" - when autofilling credit cards

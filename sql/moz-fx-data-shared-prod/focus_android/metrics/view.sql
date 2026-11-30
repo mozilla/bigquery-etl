@@ -333,7 +333,8 @@ SELECT
       metrics.counter.background_notification_helper_wake,
       metrics.counter.ipprotection_exclusions_rule_applied,
       metrics.counter.ipprotection_inclusions_rule_applied,
-      metrics.counter.network_ssl_token_cache_wrapped_not_persisted
+      metrics.counter.network_ssl_token_cache_wrapped_not_persisted,
+      metrics.counter.fog_unknown_backup_key
     ) AS `counter`,
     STRUCT(
       metrics.datetime.blocklist_last_modified_rs_addons_mblf,
@@ -785,7 +786,9 @@ SELECT
       metrics.labeled_counter.geolocation_persisted_cache,
       metrics.labeled_counter.geckoview_scroll_capture_outcome,
       metrics.labeled_counter.geckoview_scroll_capture_tile_result,
-      metrics.labeled_counter.javascript_gc_gray_bits_valid
+      metrics.labeled_counter.javascript_gc_gray_bits_valid,
+      metrics.labeled_counter.networking_doh_ddr_discovery,
+      metrics.labeled_counter.networking_doh_ddr_result
     ) AS `labeled_counter`,
     STRUCT(
       metrics.memory_distribution.glean_database_size,
@@ -2407,7 +2410,8 @@ SELECT
       metrics.counter.background_notification_helper_wake,
       metrics.counter.ipprotection_exclusions_rule_applied,
       metrics.counter.ipprotection_inclusions_rule_applied,
-      metrics.counter.network_ssl_token_cache_wrapped_not_persisted
+      metrics.counter.network_ssl_token_cache_wrapped_not_persisted,
+      metrics.counter.fog_unknown_backup_key
     ) AS `counter`,
     STRUCT(
       metrics.datetime.blocklist_last_modified_rs_addons_mblf,
@@ -2859,7 +2863,9 @@ SELECT
       metrics.labeled_counter.geolocation_persisted_cache,
       metrics.labeled_counter.geckoview_scroll_capture_outcome,
       metrics.labeled_counter.geckoview_scroll_capture_tile_result,
-      metrics.labeled_counter.javascript_gc_gray_bits_valid
+      metrics.labeled_counter.javascript_gc_gray_bits_valid,
+      metrics.labeled_counter.networking_doh_ddr_discovery,
+      metrics.labeled_counter.networking_doh_ddr_result
     ) AS `labeled_counter`,
     STRUCT(
       metrics.memory_distribution.glean_database_size,
@@ -4481,7 +4487,8 @@ SELECT
       metrics.counter.background_notification_helper_wake,
       metrics.counter.ipprotection_exclusions_rule_applied,
       metrics.counter.ipprotection_inclusions_rule_applied,
-      metrics.counter.network_ssl_token_cache_wrapped_not_persisted
+      metrics.counter.network_ssl_token_cache_wrapped_not_persisted,
+      metrics.counter.fog_unknown_backup_key
     ) AS `counter`,
     STRUCT(
       metrics.datetime.blocklist_last_modified_rs_addons_mblf,
@@ -4933,7 +4940,9 @@ SELECT
       metrics.labeled_counter.geolocation_persisted_cache,
       metrics.labeled_counter.geckoview_scroll_capture_outcome,
       metrics.labeled_counter.geckoview_scroll_capture_tile_result,
-      metrics.labeled_counter.javascript_gc_gray_bits_valid
+      metrics.labeled_counter.javascript_gc_gray_bits_valid,
+      metrics.labeled_counter.networking_doh_ddr_discovery,
+      metrics.labeled_counter.networking_doh_ddr_result
     ) AS `labeled_counter`,
     STRUCT(
       metrics.memory_distribution.glean_database_size,

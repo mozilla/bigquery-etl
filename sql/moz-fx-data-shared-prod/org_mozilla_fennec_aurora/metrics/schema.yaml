@@ -3652,6 +3652,29 @@ fields:
         to disk if their resumption secret had been exported in plaintext.
 
         '
+    - name: fog_unknown_backup_key
+      type: INTEGER
+      mode: NULLABLE
+      description: 'How often we''re asked to store, load, or clear a key from FOG''s
+        `ExternalBackup`
+
+        implementation that FOG doesn''t support.
+
+
+        We expect this to be zero at all times.
+
+        '
+    - name: listen_to_page_chunk_audio_reclaimed
+      type: INTEGER
+      mode: NULLABLE
+      description: 'The number of times the system removed a chunk''s audio from the
+        cache
+
+        directory before the feature was done with it, so that it had to be
+
+        made again if it was needed.
+
+        '
   - name: custom_distribution
     type: RECORD
     mode: NULLABLE
@@ -11745,6 +11768,66 @@ fields:
         on a timer that does not wait for it, so anything shown after that point is
         missed. Private browsing notifications are never counted, and neither are
         non-web-content ones.
+
+        '
+    - name: session_storage_engine_state_length
+      type: RECORD
+      mode: NULLABLE
+      fields:
+      - name: sum
+        type: INTEGER
+        mode: NULLABLE
+      - name: values
+        type: RECORD
+        mode: REPEATED
+        fields:
+        - name: key
+          type: STRING
+          mode: NULLABLE
+        - name: value
+          type: INTEGER
+          mode: NULLABLE
+      description: 'Number of characters in one tab''s saved engine state, a relative
+        measure
+
+        of how big it is. One sample per valid engine state read from the session
+
+        file, including tabs then discarded at restore. Also recorded when a tab
+
+        of a collection is read, including all collection tabs during the
+
+        one-time migration of collections to tab groups.
+
+        '
+    - name: session_storage_history_entries
+      type: RECORD
+      mode: NULLABLE
+      fields:
+      - name: sum
+        type: INTEGER
+        mode: NULLABLE
+      - name: values
+        type: RECORD
+        mode: REPEATED
+        fields:
+        - name: key
+          type: STRING
+          mode: NULLABLE
+        - name: value
+          type: INTEGER
+          mode: NULLABLE
+      description: 'Number of history entries in one tab''s saved engine state. One
+        sample
+
+        per valid engine state read from the session file, including tabs then
+
+        discarded at restore. Also recorded when a tab of a collection is read,
+
+        including all collection tabs during the one-time migration of
+
+        collections to tab groups. Gecko caps this at 50
+
+        (browser.sessionhistory.max_entries).
 
         '
   - name: datetime
@@ -19911,6 +19994,52 @@ fields:
         GC
 
         '
+    - name: networking_doh_ddr_discovery
+      type: RECORD
+      mode: REPEATED
+      fields:
+      - name: key
+        type: STRING
+        mode: NULLABLE
+      - name: value
+        type: INTEGER
+        mode: NULLABLE
+      description: "RFC 9462 DDR (Discovery of Designated Resolvers) funnel. Each\
+        \ label counts how many DDR discovery attempts reached that stage:\n  total\
+        \ - a DDR discovery attempt was started\n  svcb_result - a native SVCB record\
+        \ for _dns.resolver.arpa was returned\n  dohpath - the record advertised a\
+        \ usable DoH designated resolver\n            (an HTTP ALPN, a valid RFC 9461\
+        \ dohpath and a usable\n            TargetName)\n  connection - the test query\
+        \ connected to the designated resolver,\n               including connections\
+        \ whose TLS handshake then failed\n  cert_match - the resolver's TLS certificate\
+        \ covered one of the\n               configured unencrypted resolver IPs\n\
+        The stages are nested (total >= svcb_result >= dohpath >= connection >= cert_match),\
+        \ so ratios between labels give the per-stage success rate.\n"
+    - name: networking_doh_ddr_result
+      type: RECORD
+      mode: REPEATED
+      fields:
+      - name: key
+        type: STRING
+        mode: NULLABLE
+      - name: value
+        type: INTEGER
+        mode: NULLABLE
+      description: "RFC 9462 DDR (Discovery of Designated Resolvers) outcome. Unlike\
+        \ doh_ddr_discovery (a cumulative funnel), each DDR attempt increments exactly\
+        \ one label here - the last stage it reached:\n  no_native_support - SVCB\
+        \ records can't be resolved with the native\n                      resolver\
+        \ on this platform or configuration\n  no_svcb - no native SVCB record for\
+        \ _dns.resolver.arpa was returned\n  no_dohpath - got an SVCB record but no\
+        \ usable DoH designated resolver\n  no_resolver_addrs - found a designated\
+        \ resolver but the addresses of\n                      the unencrypted resolvers\
+        \ could not be determined,\n                      so it could not be verified\n\
+        \  no_connection - found a designated resolver but the test query failed\n\
+        \                  to connect\n  tls_failed - connected but the TLS handshake\
+        \ failed, e.g. because the\n               certificate is untrusted, expired\
+        \ or doesn't cover the\n               resolver's name\n  no_cert_match -\
+        \ connected but the resolver's certificate did not cover\n               \
+        \   any"
   - name: labeled_custom_distribution
     type: RECORD
     mode: NULLABLE
@@ -26290,6 +26419,173 @@ fields:
         the opening is made, which includes after a voice change or a seek back
 
         to the start of the article.
+
+        '
+    - name: listen_to_page_app_cache_size
+      type: RECORD
+      mode: NULLABLE
+      fields:
+      - name: sum
+        type: INTEGER
+        mode: NULLABLE
+      - name: values
+        type: RECORD
+        mode: REPEATED
+        fields:
+        - name: key
+          type: STRING
+          mode: NULLABLE
+        - name: value
+          type: INTEGER
+          mode: NULLABLE
+      description: 'How much the app''s whole cache took up when a listening session
+        started,
+
+        in MB rounded to two significant figures.
+
+        '
+    - name: listen_to_page_audio_cache_size
+      type: RECORD
+      mode: NULLABLE
+      fields:
+      - name: sum
+        type: INTEGER
+        mode: NULLABLE
+      - name: values
+        type: RECORD
+        mode: REPEATED
+        fields:
+        - name: key
+          type: STRING
+          mode: NULLABLE
+        - name: value
+          type: INTEGER
+          mode: NULLABLE
+      description: 'How much disk a listening session''s audio took up when the session
+
+        ended, just before it was cleared.
+
+        '
+    - name: listen_to_page_cache_allocatable_space
+      type: RECORD
+      mode: NULLABLE
+      fields:
+      - name: sum
+        type: INTEGER
+        mode: NULLABLE
+      - name: values
+        type: RECORD
+        mode: REPEATED
+        fields:
+        - name: key
+          type: STRING
+          mode: NULLABLE
+        - name: value
+          type: INTEGER
+          mode: NULLABLE
+      description: 'The space the system could make available on the storage that
+        holds the
+
+        app''s cache directory when a listening session started, in MB rounded to
+
+        two significant figures Unlike cache_free_space, it counts cached data
+
+        the system could clear, the app''s own included.
+
+        '
+    - name: listen_to_page_cache_free_space
+      type: RECORD
+      mode: NULLABLE
+      fields:
+      - name: sum
+        type: INTEGER
+        mode: NULLABLE
+      - name: values
+        type: RECORD
+        mode: REPEATED
+        fields:
+        - name: key
+          type: STRING
+          mode: NULLABLE
+        - name: value
+          type: INTEGER
+          mode: NULLABLE
+      description: 'The free space on the storage that holds the app''s cache directory
+        when
+
+        a listening session started, in MB rounded to two significant figures.
+
+        '
+    - name: listen_to_page_cache_quota
+      type: RECORD
+      mode: NULLABLE
+      fields:
+      - name: sum
+        type: INTEGER
+        mode: NULLABLE
+      - name: values
+        type: RECORD
+        mode: REPEATED
+        fields:
+        - name: key
+          type: STRING
+          mode: NULLABLE
+        - name: value
+          type: INTEGER
+          mode: NULLABLE
+      description: 'The cache quota the system gave the app when a listening session
+
+        started, in MB rounded to two significant figures.
+
+        '
+    - name: session_storage_save_bytes_per_tab
+      type: RECORD
+      mode: NULLABLE
+      fields:
+      - name: sum
+        type: INTEGER
+        mode: NULLABLE
+      - name: values
+        type: RECORD
+        mode: REPEATED
+        fields:
+        - name: key
+          type: STRING
+          mode: NULLABLE
+        - name: value
+          type: INTEGER
+          mode: NULLABLE
+      description: 'Size of the saved browsing session file after a write, divided
+        by the
+
+        number of tabs written to it. Private tabs are not written. One sample per
+
+        successful save.
+
+        '
+    - name: session_storage_save_file_size
+      type: RECORD
+      mode: NULLABLE
+      fields:
+      - name: sum
+        type: INTEGER
+        mode: NULLABLE
+      - name: values
+        type: RECORD
+        mode: REPEATED
+        fields:
+        - name: key
+          type: STRING
+          mode: NULLABLE
+        - name: value
+          type: INTEGER
+          mode: NULLABLE
+      description: 'Size of the saved browsing session file after a write. One sample
+        per
+
+        successful save, so sessions that stay open for a long time give more
+
+        samples.
 
         '
   - name: object
@@ -39338,6 +39634,29 @@ fields:
         starting to read it out. Sessions that are stopped or fail before any
 
         audio plays are not recorded.
+
+        '
+    - name: session_storage_save_duration
+      type: RECORD
+      mode: NULLABLE
+      fields:
+      - name: sum
+        type: INTEGER
+        mode: NULLABLE
+      - name: values
+        type: RECORD
+        mode: REPEATED
+        fields:
+        - name: key
+          type: STRING
+          mode: NULLABLE
+        - name: value
+          type: INTEGER
+          mode: NULLABLE
+      description: 'Time to write the browsing session to disk. Recorded for each
+        successful
+
+        save, so the sample count is the number of saves.
 
         '
   - name: url2

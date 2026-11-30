@@ -439,7 +439,9 @@ SELECT
       metrics.counter.ipprotection_inclusions_rule_applied,
       metrics.counter.listen_to_page_audio_ran_out,
       metrics.counter.listen_to_page_thermal_throttling_entered,
-      metrics.counter.network_ssl_token_cache_wrapped_not_persisted
+      metrics.counter.network_ssl_token_cache_wrapped_not_persisted,
+      metrics.counter.fog_unknown_backup_key,
+      metrics.counter.listen_to_page_chunk_audio_reclaimed
     ) AS `counter`,
     STRUCT(
       metrics.custom_distribution.geckoview_document_site_origins,
@@ -802,7 +804,9 @@ SELECT
       metrics.custom_distribution.networking_http_3_max_consecutive_ptos,
       metrics.custom_distribution.media_speech_recognition_inference_realtime_factor,
       metrics.custom_distribution.background_notification_helper_wake_messages,
-      metrics.custom_distribution.background_notification_helper_wake_notifications
+      metrics.custom_distribution.background_notification_helper_wake_notifications,
+      metrics.custom_distribution.session_storage_engine_state_length,
+      metrics.custom_distribution.session_storage_history_entries
     ) AS `custom_distribution`,
     STRUCT(
       metrics.labeled_counter.crash_metrics_crash_count,
@@ -1262,7 +1266,9 @@ SELECT
       metrics.labeled_counter.geolocation_persisted_cache,
       metrics.labeled_counter.geckoview_scroll_capture_outcome,
       metrics.labeled_counter.geckoview_scroll_capture_tile_result,
-      metrics.labeled_counter.javascript_gc_gray_bits_valid
+      metrics.labeled_counter.javascript_gc_gray_bits_valid,
+      metrics.labeled_counter.networking_doh_ddr_discovery,
+      metrics.labeled_counter.networking_doh_ddr_result
     ) AS `labeled_counter`,
     STRUCT(
       metrics.quantity.gfx_adapter_primary_ram,
@@ -1929,7 +1935,8 @@ SELECT
       metrics.timing_distribution.listen_to_page_preparation_duration,
       metrics.timing_distribution.listen_to_page_seek_latency,
       metrics.timing_distribution.listen_to_page_seek_latency_queued,
-      metrics.timing_distribution.listen_to_page_time_to_first_audio
+      metrics.timing_distribution.listen_to_page_time_to_first_audio,
+      metrics.timing_distribution.session_storage_save_duration
     ) AS `timing_distribution`,
     STRUCT(
       metrics.memory_distribution.glean_upload_discarded_exceeding_pings_size,
@@ -1991,7 +1998,14 @@ SELECT
       metrics.memory_distribution.networking_http_3_search_full_buffer_bdp_estimate,
       metrics.memory_distribution.image_decode_speed_jxl,
       metrics.memory_distribution.listen_to_page_chunk_audio_size,
-      metrics.memory_distribution.listen_to_page_opening_chunk_audio_size
+      metrics.memory_distribution.listen_to_page_opening_chunk_audio_size,
+      metrics.memory_distribution.listen_to_page_app_cache_size,
+      metrics.memory_distribution.listen_to_page_audio_cache_size,
+      metrics.memory_distribution.listen_to_page_cache_allocatable_space,
+      metrics.memory_distribution.listen_to_page_cache_free_space,
+      metrics.memory_distribution.listen_to_page_cache_quota,
+      metrics.memory_distribution.session_storage_save_bytes_per_tab,
+      metrics.memory_distribution.session_storage_save_file_size
     ) AS `memory_distribution`,
     STRUCT(
       metrics.datetime.blocklist_last_modified_rs_addons_mblf,
@@ -2815,7 +2829,9 @@ SELECT
       metrics.counter.ipprotection_inclusions_rule_applied,
       metrics.counter.listen_to_page_audio_ran_out,
       metrics.counter.listen_to_page_thermal_throttling_entered,
-      metrics.counter.network_ssl_token_cache_wrapped_not_persisted
+      metrics.counter.network_ssl_token_cache_wrapped_not_persisted,
+      metrics.counter.fog_unknown_backup_key,
+      metrics.counter.listen_to_page_chunk_audio_reclaimed
     ) AS `counter`,
     STRUCT(
       metrics.custom_distribution.geckoview_document_site_origins,
@@ -3178,7 +3194,9 @@ SELECT
       metrics.custom_distribution.networking_http_3_max_consecutive_ptos,
       metrics.custom_distribution.media_speech_recognition_inference_realtime_factor,
       metrics.custom_distribution.background_notification_helper_wake_messages,
-      metrics.custom_distribution.background_notification_helper_wake_notifications
+      metrics.custom_distribution.background_notification_helper_wake_notifications,
+      metrics.custom_distribution.session_storage_engine_state_length,
+      metrics.custom_distribution.session_storage_history_entries
     ) AS `custom_distribution`,
     STRUCT(
       metrics.labeled_counter.crash_metrics_crash_count,
@@ -3638,7 +3656,9 @@ SELECT
       metrics.labeled_counter.geolocation_persisted_cache,
       metrics.labeled_counter.geckoview_scroll_capture_outcome,
       metrics.labeled_counter.geckoview_scroll_capture_tile_result,
-      metrics.labeled_counter.javascript_gc_gray_bits_valid
+      metrics.labeled_counter.javascript_gc_gray_bits_valid,
+      metrics.labeled_counter.networking_doh_ddr_discovery,
+      metrics.labeled_counter.networking_doh_ddr_result
     ) AS `labeled_counter`,
     STRUCT(
       metrics.quantity.gfx_adapter_primary_ram,
@@ -4305,7 +4325,8 @@ SELECT
       metrics.timing_distribution.listen_to_page_preparation_duration,
       metrics.timing_distribution.listen_to_page_seek_latency,
       metrics.timing_distribution.listen_to_page_seek_latency_queued,
-      metrics.timing_distribution.listen_to_page_time_to_first_audio
+      metrics.timing_distribution.listen_to_page_time_to_first_audio,
+      metrics.timing_distribution.session_storage_save_duration
     ) AS `timing_distribution`,
     STRUCT(
       metrics.memory_distribution.glean_upload_discarded_exceeding_pings_size,
@@ -4367,7 +4388,14 @@ SELECT
       metrics.memory_distribution.networking_http_3_search_full_buffer_bdp_estimate,
       metrics.memory_distribution.image_decode_speed_jxl,
       metrics.memory_distribution.listen_to_page_chunk_audio_size,
-      metrics.memory_distribution.listen_to_page_opening_chunk_audio_size
+      metrics.memory_distribution.listen_to_page_opening_chunk_audio_size,
+      metrics.memory_distribution.listen_to_page_app_cache_size,
+      metrics.memory_distribution.listen_to_page_audio_cache_size,
+      metrics.memory_distribution.listen_to_page_cache_allocatable_space,
+      metrics.memory_distribution.listen_to_page_cache_free_space,
+      metrics.memory_distribution.listen_to_page_cache_quota,
+      metrics.memory_distribution.session_storage_save_bytes_per_tab,
+      metrics.memory_distribution.session_storage_save_file_size
     ) AS `memory_distribution`,
     STRUCT(
       metrics.datetime.blocklist_last_modified_rs_addons_mblf,
@@ -5211,7 +5239,9 @@ SELECT
       metrics.counter.ipprotection_inclusions_rule_applied,
       metrics.counter.listen_to_page_audio_ran_out,
       metrics.counter.listen_to_page_thermal_throttling_entered,
-      metrics.counter.network_ssl_token_cache_wrapped_not_persisted
+      metrics.counter.network_ssl_token_cache_wrapped_not_persisted,
+      metrics.counter.fog_unknown_backup_key,
+      metrics.counter.listen_to_page_chunk_audio_reclaimed
     ) AS `counter`,
     STRUCT(
       metrics.custom_distribution.geckoview_document_site_origins,
@@ -5574,7 +5604,9 @@ SELECT
       metrics.custom_distribution.networking_http_3_max_consecutive_ptos,
       metrics.custom_distribution.media_speech_recognition_inference_realtime_factor,
       metrics.custom_distribution.background_notification_helper_wake_messages,
-      metrics.custom_distribution.background_notification_helper_wake_notifications
+      metrics.custom_distribution.background_notification_helper_wake_notifications,
+      metrics.custom_distribution.session_storage_engine_state_length,
+      metrics.custom_distribution.session_storage_history_entries
     ) AS `custom_distribution`,
     STRUCT(
       metrics.labeled_counter.crash_metrics_crash_count,
@@ -6034,7 +6066,9 @@ SELECT
       metrics.labeled_counter.geolocation_persisted_cache,
       metrics.labeled_counter.geckoview_scroll_capture_outcome,
       metrics.labeled_counter.geckoview_scroll_capture_tile_result,
-      metrics.labeled_counter.javascript_gc_gray_bits_valid
+      metrics.labeled_counter.javascript_gc_gray_bits_valid,
+      metrics.labeled_counter.networking_doh_ddr_discovery,
+      metrics.labeled_counter.networking_doh_ddr_result
     ) AS `labeled_counter`,
     STRUCT(
       metrics.quantity.gfx_adapter_primary_ram,
@@ -6701,7 +6735,8 @@ SELECT
       metrics.timing_distribution.listen_to_page_preparation_duration,
       metrics.timing_distribution.listen_to_page_seek_latency,
       metrics.timing_distribution.listen_to_page_seek_latency_queued,
-      metrics.timing_distribution.listen_to_page_time_to_first_audio
+      metrics.timing_distribution.listen_to_page_time_to_first_audio,
+      metrics.timing_distribution.session_storage_save_duration
     ) AS `timing_distribution`,
     STRUCT(
       metrics.memory_distribution.glean_upload_discarded_exceeding_pings_size,
@@ -6763,7 +6798,14 @@ SELECT
       metrics.memory_distribution.networking_http_3_search_full_buffer_bdp_estimate,
       metrics.memory_distribution.image_decode_speed_jxl,
       metrics.memory_distribution.listen_to_page_chunk_audio_size,
-      metrics.memory_distribution.listen_to_page_opening_chunk_audio_size
+      metrics.memory_distribution.listen_to_page_opening_chunk_audio_size,
+      metrics.memory_distribution.listen_to_page_app_cache_size,
+      metrics.memory_distribution.listen_to_page_audio_cache_size,
+      metrics.memory_distribution.listen_to_page_cache_allocatable_space,
+      metrics.memory_distribution.listen_to_page_cache_free_space,
+      metrics.memory_distribution.listen_to_page_cache_quota,
+      metrics.memory_distribution.session_storage_save_bytes_per_tab,
+      metrics.memory_distribution.session_storage_save_file_size
     ) AS `memory_distribution`,
     STRUCT(
       metrics.datetime.blocklist_last_modified_rs_addons_mblf,

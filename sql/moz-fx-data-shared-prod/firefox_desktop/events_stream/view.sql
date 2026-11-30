@@ -540,6 +540,7 @@ SELECT
       LAX_INT64(event_extra.trigger_sampling_probability) AS `trigger_sampling_probability`,
       LAX_INT64(event_extra.turn_index) AS `turn_index`,
       LAX_INT64(event_extra.turn_number) AS `turn_number`,
+      LAX_INT64(event_extra.undecryptable) AS `undecryptable`,
       LAX_INT64(event_extra.uniform_sampling_probability) AS `uniform_sampling_probability`,
       LAX_INT64(event_extra.urls) AS `urls`,
       LAX_INT64(event_extra.user_label_length) AS `user_label_length`,

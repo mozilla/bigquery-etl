@@ -408,8 +408,6 @@ schema:
   - rally
   deploy:
     skip:
-    # see comment in query file
-    - sql/moz-fx-data-shared-prod/search_terms_derived/suggest_impression_sanitized_v2_external/query.sql
     - sql/moz-fx-data-shared-prod/*_stable/**
 
 docs:
@@ -849,11 +847,6 @@ sensitivity:
 
       contextual_services_live: &contextual_services
         default: [workgroup:contextual-services/data-viewers]
-        tables:
-          quicksuggest_impression:
-          - workgroup:contextual-services/data-viewers
-          - workgroup:search-terms/sanitized-writer
-          - workgroup:search-terms/unsanitized
       contextual_services_stable: *contextual_services
 
       firefox_enterprise_desktop_live: &firefox_enterprise_desktop

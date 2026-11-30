@@ -15,7 +15,6 @@ from bigquery_etl.deprecation import (
     DeprecatedArtifact,
     DisabledReason,
     IncludeDownstream,
-    artifact_paths,
     candidate_label,
     downstream_candidates,
     find_references,
@@ -503,18 +502,6 @@ class TestDeprecatedTablesJob:
         }
 
 
-class TestArtifactPaths:
-    def test_artifact_paths_include_tests_mirror_only_if_present(self, repo):
-        with_tests = artifact(repo, "past_v1")
-        mirror = repo / "tests" / "sql" / PROJECT / "d" / "past_v1"
-        mirror.mkdir(parents=True)
-
-        assert artifact_paths(with_tests) == [with_tests.path, mirror]
-        assert artifact_paths(artifact(repo, "live_v1")) == [
-            repo / "sql" / PROJECT / "d" / "live_v1"
-        ]
-
-
 class TestFindReferences:
     def test_finds_tracked_references_outside_deleted_paths(self, repo):
         sql = repo / "sql" / PROJECT / "d"
@@ -522,9 +509,8 @@ class TestFindReferences:
         (sql / "past_v1" / "query.sql").write_text("SELECT * FROM d.past_v1")
         # a longer name sharing the prefix isn't a reference
         (sql / "no_date_v1" / "query.sql").write_text("SELECT * FROM d.past_v10")
-        mirror = repo / "tests" / "sql" / PROJECT / "d" / "past_v1"
-        mirror.mkdir(parents=True)
-        (mirror / "expect.yaml").write_text("d.past_v1")
+        (sql / "past_v1" / "tests").mkdir()
+        (sql / "past_v1" / "tests" / "test_x.yaml").write_text("d.past_v1")
         # paths count too, e.g. in bqetl_project.yaml skip lists
         (repo / "bqetl_project.yaml").write_text(f"- sql/{PROJECT}/d/past_v1/query.sql")
         commit(repo, when=None)

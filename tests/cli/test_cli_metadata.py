@@ -2582,9 +2582,9 @@ class TestMetadataDelete:
         (tmp_path / "sql" / self.PROJECT / "d" / "live_v1" / "query.sql").write_text(
             "SELECT * FROM d.past_v1"
         )
-        mirror = tmp_path / "tests" / "sql" / self.PROJECT / "d" / "past_v1"
-        mirror.mkdir(parents=True)
-        (mirror / "expect.yaml").write_text("[]")
+        tests_dir = tmp_path / "sql" / self.PROJECT / "d" / "past_v1" / "tests"
+        tests_dir.mkdir()
+        (tests_dir / "test_x.yaml").write_text("expect: []")
         subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
         subprocess.run(["git", "add", "."], cwd=tmp_path, check=True)
         return tmp_path
@@ -2598,12 +2598,11 @@ class TestMetadataDelete:
     def table(self, repo, name):
         return repo / "sql" / self.PROJECT / "d" / name
 
-    def test_deletes_past_due_artifact_and_tests_mirror(self, repo):
+    def test_deletes_past_due_artifact(self, repo):
         result = self.invoke(repo, "d.past_v1")
 
         assert result.exit_code == 0, result.output
         assert not self.table(repo, "past_v1").exists()
-        assert not (repo / "tests" / "sql" / self.PROJECT / "d" / "past_v1").exists()
         assert "files still reference" in result.stderr
         assert f"sql/{self.PROJECT}/d/live_v1/query.sql" in result.stderr
 
@@ -2691,7 +2690,6 @@ class TestMetadataDelete:
 
         assert result.exit_code == 0, result.output
         assert not self.table(repo, "past_v1").exists()
-        assert not (repo / "tests" / "sql" / self.PROJECT / "d" / "past_v1").exists()
 
     @pytest.mark.parametrize("name", ["d.past_v1", "past_v1"])
     def test_name_must_match_whole_dataset_and_table(self, repo, name):

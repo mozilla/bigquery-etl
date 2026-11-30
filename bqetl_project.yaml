@@ -204,6 +204,7 @@ dry_run:
   - sql/moz-fx-data-shared-prod/subscription_platform_derived/stripe_subscriptions_history_v1/query.sql
   - sql/moz-fx-data-shared-prod/mozilla_vpn_derived/add_device_events_v1/query.sql
   - sql/moz-fx-data-shared-prod/mozilla_vpn_derived/devices_v1/query.sql
+  - sql/moz-fx-data-shared-prod/mozilla_vpn_derived/fpn_users_daily_v1/query.sql
   - sql/moz-fx-data-shared-prod/mozilla_vpn_derived/fxa_attribution_v1/query.sql
   - sql/moz-fx-data-shared-prod/mozilla_vpn_derived/funnel_product_page_to_subscribed_v1/query.sql
   - sql/moz-fx-data-shared-prod/mozilla_vpn_derived/guardian_apple_events_v1/query.sql
@@ -215,6 +216,7 @@ dry_run:
   - sql/moz-fx-data-shared-prod/mozilla_vpn_derived/users_attribution_v1/query.sql
   - sql/moz-fx-data-shared-prod/mozilla_vpn_derived/users_v1/query.sql
   - sql/moz-fx-data-shared-prod/mozilla_vpn_external/devices_v1/query.sql
+  - sql/moz-fx-data-shared-prod/mozilla_vpn_external/proxy_entitlements_v1/query.sql
   - sql/moz-fx-data-shared-prod/mozilla_vpn_external/subscriptions_v1/query.sql
   - sql/moz-fx-data-shared-prod/mozilla_vpn_external/users_v1/query.sql
   - sql/moz-fx-data-shared-prod/monitoring_derived/telemetry_missing_columns_v3/query.sql
@@ -320,6 +322,8 @@ dry_run:
   - sql/moz-fx-data-shared-prod/monitoring_derived/rayserve_cost_fakespot_tenant_prod_v1/view.sql
   # Source tables are in fxa projects
   - sql/moz-fx-data-shared-prod/fxa_fastly_logs/*/view.sql
+  # Source tables are in llm-proxy projects
+  - sql/moz-fx-data-shared-prod/llm_proxy_fastly_logs/*/view.sql
   # Query templates
   - sql/moz-fx-data-shared-prod/search_derived/mobile_search_clients_daily_v1/fenix_metrics.template.sql
   - sql/moz-fx-data-shared-prod/search_derived/mobile_search_clients_daily_v1/mobile_search_clients_daily.template.sql

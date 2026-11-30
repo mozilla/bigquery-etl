@@ -109,7 +109,7 @@ dau_with_worldwide_intermediate AS (
     app_name
 ),
 -- average DAU per country group: each app's sum divided by that app's days, then the apps added,
--- in NUMERIC so the total is exact and rounds the same on every run;
+-- in NUMERIC so the total rounds the same on every run;
 -- a day without clients in one country counts as 0 there
 dau_average_intermediate AS (
   SELECT

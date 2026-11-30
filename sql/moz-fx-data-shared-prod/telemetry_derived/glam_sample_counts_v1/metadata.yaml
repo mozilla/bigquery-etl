@@ -1,6 +1,9 @@
 friendly_name: Telemetry Derived - Glam Sample Counts
 description: |-
-  Holds sample counts for all Legacy Telemetry probes supported by Glam
+  Holds sample counts for all Legacy Telemetry probes supported by Glam.
+  No longer updated. The legacy telemetry GLAM pipeline was turned off on
+  2026-01-26, so this table holds data up to Firefox 147 (release), 148 (beta)
+  and 149 (nightly). The query was removed when its upstream tables were deleted.
 owners:
 - efilho@mozilla.com
 labels:
@@ -9,7 +12,3 @@ workgroup_access:
 - role: roles/bigquery.dataViewer
   members:
   - workgroup:mozilla-confidential/data-viewers
-references:
-  query.sql:
-  - moz-fx-data-shared-prod.telemetry_derived.clients_histogram_aggregates_v2
-  - moz-fx-data-shared-prod.telemetry_derived.clients_scalar_aggregates_v1

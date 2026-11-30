@@ -25,6 +25,12 @@
   country: BB
   app_name: Fenix
   dau: 12
+# A row with mau but no dau, as a partial load could leave it: left out, so Fenix keeps its 3 days.
+# Counting it would give Fenix 4 days and change Country A and Worldwide.
+- submission_date: 2026-10-25
+  country: AA
+  app_name: Fenix
+  mau: 9
 # Off the app list, so left out.
 - submission_date: 2026-10-10
   country: AA

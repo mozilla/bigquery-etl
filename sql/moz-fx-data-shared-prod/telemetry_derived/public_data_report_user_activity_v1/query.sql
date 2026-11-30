@@ -146,7 +146,7 @@ aggregate_mau AS (
     week_start,
     country_name
 ),
--- the five apps' rows in the 28 days ending @submission_date, which is the week's Monday on scheduled runs, the same days as MAU
+-- the five apps' rows with DAU in the 28 days ending @submission_date, which is the week's Monday on scheduled runs, the same days as MAU
 dau_window AS (
   SELECT
     submission_date,
@@ -160,8 +160,9 @@ dau_window AS (
     BETWEEN DATE_SUB(@submission_date, INTERVAL 27 DAY)
     AND @submission_date
     AND app_name IN ('Firefox Desktop', 'Fenix', 'Firefox iOS', 'Focus Android', 'Focus iOS')
+    AND dau IS NOT NULL
 ),
--- days in the window with rows for each app in any country; a day missing upstream is left out
+-- days in the window with DAU for each app in any country; a day missing upstream is left out
 dau_app_days AS (
   SELECT
     app_name,
@@ -188,13 +189,13 @@ dau_by_app AS (
     country_name,
     app_name
 ),
--- each app's sum divided by that app's days, then the apps added and rounded;
--- a day without clients in a country counts as 0
+-- each app's sum divided by that app's days, then the apps added, in NUMERIC so the total
+-- rounds the same on every run, then rounded; a day without clients in a country counts as 0
 aggregate_dau AS (
   SELECT
     DATE_TRUNC(@submission_date, WEEK(MONDAY)) AS week_start,
     country_name,
-    CAST(ROUND(SUM(dau_sum / app_days)) AS INT64) AS dau
+    CAST(ROUND(SUM(CAST(dau_sum AS NUMERIC) / app_days)) AS INT64) AS dau
   FROM
     dau_by_app
   INNER JOIN

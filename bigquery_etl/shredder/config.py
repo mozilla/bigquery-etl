@@ -181,6 +181,14 @@ LEGACY_MOBILE_SOURCES = tuple(
         "mozilla_lockbox",
     )
 )
+# Focus Android channels that send legacy_ids.client_id in their deletion
+# requests and some Glean pings, e.g. activation
+FOCUS_LEGACY_CHANNELS = (
+    "org_mozilla_focus",
+    "org_mozilla_focus_beta",
+    "org_mozilla_focus_nightly",
+    "org_mozilla_klar",
+)
 FOCUS_ADDITIONAL_DELETIONS = tuple(
     DeleteSource(
         table=f"{product}_derived.additional_deletion_requests_v1",
@@ -742,6 +750,18 @@ DELETE_TARGETS: DeleteIndex = {
         table="telemetry_stable.mobile_event_v1",
         field=LEGACY_MOBILE_IDS,
     ): LEGACY_MOBILE_SOURCES,
+    # Focus activation pings don't include client_info.client_id, but older app
+    # versions send legacy_ids.client_id, which deletion requests also include
+    **{
+        DeleteTarget(
+            table=f"{channel}_stable.activation_v1",
+            field="metrics.uuid.legacy_ids_client_id",
+        ): DeleteSource(
+            table=f"{channel}_stable.deletion_request_v1",
+            field="metrics.uuid.legacy_ids_client_id",
+        )
+        for channel in FOCUS_LEGACY_CHANNELS
+    },
     DeleteTarget(
         table="firefox_desktop_stable.user_characteristics_v1",
         field=USER_CHARACTERISTICS_ID,
@@ -844,18 +864,9 @@ NOT_SHREDDED: dict[str, str] = {
                 "org_mozilla_ios_firefoxbeta",
             )
         },
-        **{
-            f"{channel}_stable.activation_v1": (
-                "Legacy Fennec activation ping with no deletion requests."
-            )
-            for channel in (
-                "mobile",
-                "org_mozilla_focus",
-                "org_mozilla_focus_beta",
-                "org_mozilla_focus_nightly",
-                "org_mozilla_klar",
-            )
-        },
+        "mobile_stable.activation_v1": (
+            "Legacy Fennec activation ping with no deletion requests."
+        ),
         **{
             f"{product}_derived.additional_deletion_requests_v1": (
                 "Deletion request table."
@@ -890,7 +901,6 @@ SEARCH_IGNORE_TABLES |= {
         # pocket
         DeleteTarget(table="pocket_stable.fire_tv_events_v1", field=POCKET_ID),
         # mobile
-        client_id_target(table="mobile_stable.activation_v1"),
         client_id_target(table="telemetry_stable.core_v1"),
         client_id_target(table="telemetry_stable.core_v2"),
         client_id_target(table="telemetry_stable.core_v3"),

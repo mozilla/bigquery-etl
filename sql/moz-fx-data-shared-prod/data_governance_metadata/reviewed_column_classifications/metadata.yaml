@@ -1,0 +1,21 @@
+friendly_name: Reviewed Column Classifications
+description: |-
+  An authorized view combining the latest classification of each column from
+  `data_governance_metadata_derived.column_classifications_v1` with the most
+  recent human review of that column from
+  `data_governance_metadata_derived.column_classification_reviews_v1`, if any.
+  Leaves out the sample values.
+
+  One row per classified column. primary_label is the reviewer's corrected
+  label when the latest review corrected the classification, and the model's
+  label otherwise (including when the classification was rejected without a
+  correction); the model's label is always available as model_primary_label.
+
+  The latest review is matched on the column alone, so it may have been made
+  against an earlier classification run than the one shown; review_is_current
+  is true only when the review's run_id matches the classification's run_id.
+owners:
+- akomarzewski@mozilla.com
+- cmorales@mozilla.com
+labels:
+  authorized: true

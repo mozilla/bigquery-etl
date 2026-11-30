@@ -1,0 +1,18 @@
+---
+# The three apps test_dau doesn't use, one row each on the Monday, so each app has 1 day and its
+# dau is its row's value; a misspelt app in the DAU list drops its row and changes the expected dau.
+- submission_date: 2026-11-02
+  country: AA
+  app_name: Firefox iOS
+  mau: 2
+  dau: 2
+- submission_date: 2026-11-02
+  country: AA
+  app_name: Focus Android
+  mau: 3
+  dau: 3
+- submission_date: 2026-11-02
+  country: AA
+  app_name: Focus iOS
+  mau: 4
+  dau: 4

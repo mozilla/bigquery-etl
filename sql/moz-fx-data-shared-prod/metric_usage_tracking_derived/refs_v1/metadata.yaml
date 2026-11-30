@@ -1,0 +1,20 @@
+friendly_name: Metric Usage Refs
+description: |-
+  Every source's refs_<source>_v1 table: a metric used by an artifact (a
+  table, query, dashboard, experiment or account), with how and how often.
+owners:
+- bewu@mozilla.com
+labels:
+  owner1: bewu
+workgroup_access:
+- role: roles/bigquery.dataViewer
+  members:
+  - workgroup:mozilla-confidential/data-viewers
+references:
+  view.sql:
+  - moz-fx-data-shared-prod.metric_usage_tracking_derived.refs_adhoc_v1
+  - moz-fx-data-shared-prod.metric_usage_tracking_derived.refs_bqetl_v1
+  - moz-fx-data-shared-prod.metric_usage_tracking_derived.refs_glam_v1
+  - moz-fx-data-shared-prod.metric_usage_tracking_derived.refs_looker_v1
+  - moz-fx-data-shared-prod.metric_usage_tracking_derived.refs_metrichub_v1
+  - moz-fx-data-shared-prod.metric_usage_tracking_derived.refs_redash_v1

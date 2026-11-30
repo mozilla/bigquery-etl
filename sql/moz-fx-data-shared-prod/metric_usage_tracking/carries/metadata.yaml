@@ -1,0 +1,16 @@
+friendly_name: Metric Carries
+description: |-
+  Which columns of which warehouse tables carry each metric, with hops from
+  the stable table. Data from the metric usage page, https://benwu-metric-
+  usage.quick.mozilla.cloud/.
+owners:
+- bewu@mozilla.com
+labels:
+  owner1: bewu
+workgroup_access:
+- role: roles/bigquery.dataViewer
+  members:
+  - workgroup:mozilla-confidential/data-viewers
+references:
+  view.sql:
+  - moz-fx-data-shared-prod.metric_usage_tracking_derived.carries_v1

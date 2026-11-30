@@ -1,0 +1,18 @@
+friendly_name: Metric Usage Artifacts metric-hub
+description: |-
+  metric-hub metric definitions and active OpMon projects. Replaced on each
+  run by the docker-etl metric-usage job, metric_usage/metric_hub.py. The job
+  creates the table, and this schema has to match the one the job writes.
+owners:
+- bewu@mozilla.com
+labels:
+  owner1: bewu
+bigquery:
+  clustering:
+    fields:
+    - artifact_id
+workgroup_access:
+- role: roles/bigquery.dataViewer
+  members:
+  - workgroup:mozilla-confidential/data-viewers
+require_column_descriptions: true

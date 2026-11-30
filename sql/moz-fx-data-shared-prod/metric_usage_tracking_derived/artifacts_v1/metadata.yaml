@@ -1,0 +1,20 @@
+friendly_name: Metric Usage Artifacts
+description: |-
+  Every source's artifacts_<source>_v1 table: an artifact that uses metrics,
+  with its owners and use per window.
+owners:
+- bewu@mozilla.com
+labels:
+  owner1: bewu
+workgroup_access:
+- role: roles/bigquery.dataViewer
+  members:
+  - workgroup:mozilla-confidential/data-viewers
+references:
+  view.sql:
+  - moz-fx-data-shared-prod.metric_usage_tracking_derived.artifacts_adhoc_v1
+  - moz-fx-data-shared-prod.metric_usage_tracking_derived.artifacts_bqetl_v1
+  - moz-fx-data-shared-prod.metric_usage_tracking_derived.artifacts_glam_v1
+  - moz-fx-data-shared-prod.metric_usage_tracking_derived.artifacts_looker_v1
+  - moz-fx-data-shared-prod.metric_usage_tracking_derived.artifacts_metrichub_v1
+  - moz-fx-data-shared-prod.metric_usage_tracking_derived.artifacts_redash_v1

@@ -830,12 +830,9 @@ NOT_SHREDDED: dict[str, str] = {
         "firefox_desktop_derived.pageload_nightly_v1": (
             "Subset of firefox_desktop_stable.pageload_v1, which doesn't have client ids."
         ),
-        "ltv_derived.fenix_client_ltv_v1": (
-            "Does not need to be shredded, see "
-            "https://mozilla-hub.atlassian.net/browse/DENG-6169"
-        ),
+        "ltv_derived.fenix_client_ltv_v1": "Recreated daily from a shredded source.",
         **{
-            f"{channel}_stable.migration_v1": "Glean migration ping, not yet supported."
+            f"{channel}_stable.migration_v1": "Glean migration ping, potential deletion source for legacy telemetry."
             for channel in (
                 "org_mozilla_fenix_nightly",
                 "org_mozilla_fenix",

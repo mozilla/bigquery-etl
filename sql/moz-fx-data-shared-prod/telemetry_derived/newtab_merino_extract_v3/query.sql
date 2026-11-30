@@ -90,18 +90,8 @@ flattened_newtab_events AS (
     document_id,
     submission_timestamp,
     {% if hour_propensity_regions %}
-      -- Only the in-scope experiment branches need an hour grain. Every other row gets a
-      -- single NULL hour so raw_grouped_totals keeps its current cardinality, instead of
-      -- fanning out by up to 24x through the four position-weight joins below -- a cost
-      -- this query would pay on every run, several times an hour, for rows that never
-      -- read hour_adjusted_impression_count.
-      IF(
-        CONCAT(normalized_country_code, '-', experiment_slug, '-', experiment_branch) IN UNNEST(
-          {{ hour_propensity_regions }}
-        ),
-        EXTRACT(HOUR FROM submission_timestamp),
-        NULL
-      ) AS event_hour,
+      -- Time-of-day adjustment is rolled out to every row, so every row needs an hour grain.
+      EXTRACT(HOUR FROM submission_timestamp) AS event_hour,
     {% endif %}
     normalized_country_code,
     experiment_slug,
@@ -297,7 +287,11 @@ aggregated_events AS (
     fe.normalized_country_code,
     fe.experiment_slug,
     fe.experiment_branch,
-    SAFE_CAST(SUM(adjusted_impression_count) AS INT64) AS impression_count,
+    {% if hour_propensity_regions %}
+      SAFE_CAST(SUM(hour_adjusted_impression_count) AS INT64) AS impression_count,
+    {% else %}
+      SAFE_CAST(SUM(adjusted_impression_count) AS INT64) AS impression_count,
+    {% endif %}
     {% if hour_propensity_regions %}
       SAFE_CAST(SUM(hour_adjusted_impression_count) AS INT64) AS hour_adjusted_impression_count,
     {% endif %}

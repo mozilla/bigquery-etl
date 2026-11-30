@@ -1,0 +1,23 @@
+friendly_name: DataHub Lineage
+description: |-
+  Direct upstreams that DataHub shows for a set of tables, compared with the
+  upstreams listed in expected.yaml. checks.sql fails when an expected
+  upstream is missing, which usually means a DataHub ingestion change broke
+  lineage.
+owners:
+- efilho@mozilla.com
+labels:
+  incremental: true
+  schedule: daily
+bigquery:
+  time_partitioning:
+    type: day
+    field: submission_date
+    require_partition_filter: false
+scheduling:
+  dag_name: bqetl_datahub_lineage_correctness_test
+  arguments:
+  - --date={{ ds }}
+  secrets:
+  - deploy_target: DATAHUB_GMS_TOKEN
+    key: bqetl_data_governance_metadata__datahub_gms_token

@@ -2946,3 +2946,21 @@ bqetl_deepnote:
     retry_delay: 30m
   tags:
     - impact/tier_3
+
+bqetl_datahub_lineage_correctness_test:
+  schedule_interval: 0 6 * * *
+  description: |
+    Checks that DataHub still shows the expected upstreams for a set of
+    tables. DataHub ingestion changes have broken lineage before.
+  default_args:
+    depends_on_past: false
+    email_on_failure: true
+    email_on_retry: false
+    owner: efilho@mozilla.com
+    email:
+      - efilho@mozilla.com
+    start_date: '2026-12-01'
+    retries: 2
+    retry_delay: 30m
+  tags:
+    - impact/tier_3

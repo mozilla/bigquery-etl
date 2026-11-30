@@ -1,27 +1,14 @@
--- Latest classification of each column joined to the latest review of that
--- column. Columns are listed rather than wildcarded so that a new column in
--- the restricted tables is not exposed to mozilla-confidential until someone
--- adds it here on purpose; evidence.sanitized_samples is left out.
+-- One row per classified column, pairing the latest review of the column (if
+-- any) with the classification that review was made against.
+--
+-- For a reviewed column, the classification row is the one from the reviewed
+-- run_id. For an unreviewed column, or if the reviewed run's row no longer
+-- exists, it is the most recent classification (review_is_current tells the
+-- two apart for reviewed columns).
 CREATE OR REPLACE VIEW
   `moz-fx-data-shared-prod.data_governance_metadata.reviewed_column_classifications`
 AS
-WITH latest_classifications AS (
-  SELECT
-    *
-  FROM
-    `moz-fx-data-shared-prod.data_governance_metadata_derived.column_classifications_v1`
-  QUALIFY
-    ROW_NUMBER() OVER (
-      PARTITION BY
-        source_project,
-        source_dataset,
-        source_table,
-        column_name
-      ORDER BY
-        classified_at DESC
-    ) = 1
-),
-latest_reviews AS (
+WITH latest_reviews AS (
   SELECT
     *
   FROM
@@ -36,46 +23,70 @@ latest_reviews AS (
       ORDER BY
         reviewed_at DESC
     ) = 1
+),
+classifications AS (
+  SELECT
+    c.*,
+    r.run_id AS reviewed_run_id,
+    r.reviewer,
+    r.reviewed_at,
+    r.review_status,
+    r.corrected_primary_label,
+    r.comment AS review_comment,
+  FROM
+    `moz-fx-data-shared-prod.data_governance_metadata_derived.column_classifications_v1` AS c
+  LEFT JOIN
+    latest_reviews AS r
+    USING (source_project, source_dataset, source_table, column_name)
+  -- Prefer the row from the reviewed run, then the most recent row.
+  QUALIFY
+    ROW_NUMBER() OVER (
+      PARTITION BY
+        source_project,
+        source_dataset,
+        source_table,
+        column_name
+      ORDER BY
+        IFNULL(c.run_id = r.run_id, FALSE) DESC,
+        c.classified_at DESC
+    ) = 1
 )
 SELECT
-  c.classified_at,
-  c.run_id,
-  c.source_project,
-  c.source_dataset,
-  c.source_table,
-  c.column_name,
-  c.data_type,
-  IF(r.review_status = 'corrected', r.corrected_primary_label, c.primary_label) AS primary_label,
-  c.primary_label AS model_primary_label,
-  c.secondary_labels,
-  c.confidence,
-  c.reasoning,
-  c.needs_review,
-  c.matched_probe,
-  c.data_sensitivity,
-  c.model,
-  c.taxonomy_version,
-  c.input_hash,
+  classified_at,
+  run_id,
+  source_project,
+  source_dataset,
+  source_table,
+  column_name,
+  data_type,
+  IF(review_status = 'corrected', corrected_primary_label, primary_label) AS primary_label,
+  primary_label AS model_primary_label,
+  secondary_labels,
+  confidence,
+  reasoning,
+  needs_review,
+  matched_probe,
+  data_sensitivity,
+  model,
+  taxonomy_version,
+  input_hash,
   IF(
-    c.evidence IS NULL,
+    evidence IS NULL,
     NULL,
     STRUCT(
-      c.evidence.null_rate,
-      c.evidence.distinct_count,
-      c.evidence.is_high_cardinality,
-      c.evidence.column_tier,
-      c.evidence.existing_description
+      evidence.null_rate,
+      evidence.distinct_count,
+      evidence.is_high_cardinality,
+      evidence.column_tier,
+      evidence.existing_description
     )
   ) AS evidence,
-  r.run_id AS reviewed_run_id,
-  r.reviewer,
-  r.reviewed_at,
-  r.review_status,
-  r.corrected_primary_label,
-  r.comment AS review_comment,
-  r.run_id = c.run_id AS review_is_current,
+  reviewed_run_id,
+  reviewer,
+  reviewed_at,
+  review_status,
+  corrected_primary_label,
+  review_comment,
+  reviewed_run_id = run_id AS review_is_current,
 FROM
-  latest_classifications AS c
-LEFT JOIN
-  latest_reviews AS r
-  USING (source_project, source_dataset, source_table, column_name)
+  classifications

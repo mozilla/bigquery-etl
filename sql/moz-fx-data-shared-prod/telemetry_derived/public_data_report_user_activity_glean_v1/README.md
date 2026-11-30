@@ -11,18 +11,19 @@ One row per week and country name, plus a `Worldwide` row per week. `submission_
 - `mau`: monthly active users (`mau_desktop` plus `mau_mobile`)
 - `mau_desktop`: Firefox Desktop and Firefox Desktop MozillaOnline clients active in the 28 days ending the week's Monday
 - `mau_mobile`: Fenix, Fenix MozillaOnline, Firefox iOS, Focus Android and Focus iOS clients active in the 28 days ending the week's Monday
+- `dau`: daily active users, averaged over the 28 days ending the week's Monday, the same days as `mau`, for the same seven apps. Each app is averaged over its days with data in any country, so a day without clients in one country counts as 0 there, and a day with no data for an app is left out. The apps' averages are added and rounded to a whole number.
 - `top_locales`: Firefox Desktop's top five full locales, such as `en-US`, among weekly active clients with a locale in the 1% sample, counted on the week's Sunday
 
 ## How to read the values
 
 - Figures are exact. The user activity export in `firefox-public-data-report-etl` may apply small-count suppression.
-- MAU is read on the week's Monday and top languages on its Sunday, as in `public_data_report_user_activity_v1`.
+- MAU is read on the week's Monday, DAU averages the 28 days ending it, and top languages are read on its Sunday, as in `public_data_report_user_activity_v1`.
 - The query fails for a `submission_date` that isn't a Monday.
 - A country with no locale clients that week has an empty `top_locales`.
 - A client with no country counts under `'??'`, which counts in `Worldwide` and isn't on the site's country list.
 - The six other legacy figures, such as `avg_hours_usage_daily` and `top_addons`, have no column here; `telemetry.public_data_report_user_activity` adds them as `NULL`, or empty for `top_addons`, on Glean weeks.
 - Compared with `public_data_report_user_activity_v1`:
-  - Desktop MAU comes from Glean and includes MozillaOnline, as does Fenix
+  - Desktop MAU and DAU come from Glean and include MozillaOnline, as do Fenix's
   - a missing locale is dropped rather than ranked
   - locale shares are out of clients with a locale
   - top languages count weekly active clients, the same rule as MAU; the legacy table counted every client seen in the week
@@ -30,7 +31,7 @@ One row per week and country name, plus a `Worldwide` row per week. `submission_
 
 ## Sources
 
-- `glean_telemetry.active_users_aggregates`, for `mau`, `mau_desktop` and `mau_mobile`
+- `glean_telemetry.active_users_aggregates`, for `mau`, `mau_desktop`, `mau_mobile` and `dau`
 - `firefox_desktop.baseline_clients_last_seen`, 1% sample, for each client's full locale and country
 - `firefox_desktop.baseline_active_users`, 1% sample, for which Desktop clients are weekly active
 - `static.country_names_v1`, for country names

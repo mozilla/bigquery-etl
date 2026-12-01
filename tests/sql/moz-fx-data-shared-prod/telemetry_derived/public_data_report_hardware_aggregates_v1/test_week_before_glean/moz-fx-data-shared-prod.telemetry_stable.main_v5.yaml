@@ -1,0 +1,102 @@
+---
+# client-a's earlier ping in the week; the query keeps only its latest ping, so this
+# 8 GB, no-Flash ping doesn't count.
+- submission_timestamp: "2027-01-26 09:00:00"
+  client_id: client-a
+  environment:
+    build:
+      architecture: x86-64
+    system:
+      os:
+        name: Windows_NT
+        version: '10.0'
+        windows_build_number: 22631
+      memory_mb: 8192
+      gfx:
+        adapters: []
+        monitors: []
+      cpu:
+        cores: 8
+        vendor: GenuineIntel
+        name: Intel(R) Core(TM) i7-12700
+        speed_m_hz: 3600
+    addons:
+      active_plugins: []
+# client-a's latest ping: Windows 11, with Flash. Its speed, 3600, is kept over its
+# Glean ping's 4000.
+- submission_timestamp: "2027-01-30 09:00:00"
+  client_id: client-a
+  environment:
+    build:
+      architecture: x86-64
+    system:
+      os:
+        name: Windows_NT
+        version: '10.0'
+        windows_build_number: 22631
+      memory_mb: 16384
+      is_wow64: false
+      gfx:
+        adapters:
+          - vendor_id: '0x10de'
+            device_id: '0x2484'
+        monitors:
+          - screen_width: 1920
+            screen_height: 1080
+      cpu:
+        cores: 8
+        vendor: GenuineIntel
+        name: Intel(R) Core(TM) i7-12700
+        speed_m_hz: 3600
+    addons:
+      active_plugins:
+        - name: Shockwave Flash
+# client-b, an Apple Silicon Mac with no legacy CPU speed: the vendor comes from the
+# CPU name, and the speed from its Glean metrics ping.
+- submission_timestamp: "2027-01-27 09:00:00"
+  client_id: client-b
+  environment:
+    build:
+      architecture: aarch64
+    system:
+      os:
+        name: Darwin
+        version: 23.4.0
+      memory_mb: 8192
+      gfx:
+        adapters:
+          - vendor_id: '0x106b'
+            device_id: '0x0001'
+        monitors:
+          - screen_width: 2560
+            screen_height: 1600
+      cpu:
+        cores: 8
+        name: Apple M2
+    addons:
+      active_plugins: []
+# client-c, with every hardware field missing, on the week's last day.
+- submission_timestamp: "2027-01-31 23:00:00"
+  client_id: client-c
+  environment:
+    system:
+      gfx:
+        adapters: []
+        monitors: []
+    addons:
+      active_plugins: []
+# client-d, on 2027-02-01, the day after the week; the query leaves it out.
+- submission_timestamp: "2027-02-01 00:00:00"
+  client_id: client-d
+  environment:
+    build:
+      architecture: x86-64
+    system:
+      os:
+        name: Linux
+        version: 6.5.0
+      gfx:
+        adapters: []
+        monitors: []
+    addons:
+      active_plugins: []

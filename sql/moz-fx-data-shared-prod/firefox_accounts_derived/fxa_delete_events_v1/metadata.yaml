@@ -10,7 +10,7 @@ labels:
   dag: bqetl_fxa_events
   owner1: kik
   table_type: client_level
-# descheduled: the source has had no new data since 2023-09-11.
+# Descheduled because the source has had no new data since 2023-09-11.
 # scheduling:
 #   dag_name: bqetl_fxa_events
 bigquery:

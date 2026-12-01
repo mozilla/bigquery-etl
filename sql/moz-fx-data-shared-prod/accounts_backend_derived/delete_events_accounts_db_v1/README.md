@@ -7,7 +7,7 @@ One row per account deleted on the submission date, read from the FxA accounts d
 * **Grain:** `user_id_unhashed`, the account uid. One row per account.
 * **Source:** `accounts_db_external.fxa_deleted_accounts_v1`, the daily mirror of the FxA `deletedAccounts` table.
 * **Columns:** the same four columns as `firefox_accounts_derived.fxa_delete_events_v2`: `submission_timestamp`, `user_id` (SHA-256 of the uid), `hmac_user_id` (HMAC-SHA-256 of the uid, using the same key as `fxa_delete_events_v2`) and `user_id_unhashed`.
-* **Downstream:** the `firefox_accounts.fxa_delete_events` view reads this table for deletions from 2026-11-17 on, and `fxa_delete_events_v1` and `fxa_delete_events_v2` for earlier dates. Those two tables are no longer scheduled.
+* **Downstream:** the `firefox_accounts.fxa_delete_events` view reads this table for deletions from 2026-12-01 on, and `fxa_delete_events_v1` and `fxa_delete_events_v2` for earlier dates. Those two tables are no longer scheduled.
 
 ## Dates
 

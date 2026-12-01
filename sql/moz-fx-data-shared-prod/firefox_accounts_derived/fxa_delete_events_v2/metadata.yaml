@@ -8,10 +8,7 @@ labels:
   incremental: true
   schedule: daily
   table_type: client_level
-  dag: bqetl_fxa_events
   owner1: kik
-scheduling:
-  dag_name: bqetl_fxa_events
 bigquery:
   time_partitioning:
     type: day

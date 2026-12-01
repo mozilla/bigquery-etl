@@ -1,0 +1,29 @@
+friendly_name: FxA Delete Events from Accounts DB
+description: |-
+  One row per account deleted on the submission date, read from the FxA accounts database mirror. Used as a signal to delete data linked to the user.
+owners:
+- akomarzewski@mozilla.com
+labels:
+  application: fxa
+  incremental: true
+  schedule: daily
+  table_type: client_level
+  dag: bqetl_accounts_derived
+  owner1: akomarzewski
+scheduling:
+  dag_name: bqetl_accounts_derived
+bigquery:
+  time_partitioning:
+    type: day
+    field: submission_timestamp
+    require_partition_filter: false
+    expiration_days: null
+workgroup_access:
+- role: roles/bigquery.dataViewer
+  members:
+  - workgroup:mozilla-confidential/data-viewers
+references:
+  query.sql:
+  - moz-fx-data-shared-prod.accounts_db_external.fxa_deleted_accounts_v1
+  - moz-fx-data-shared-prod.firefox_accounts_derived.encrypted_keys_v1
+  - moz-fx-dataops-secrets.airflow_query_keys.fxa_prod

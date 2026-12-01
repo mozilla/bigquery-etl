@@ -10,8 +10,6 @@ labels:
   dag: bqetl_fxa_events
   owner1: kik
   table_type: client_level
-scheduling:
-  dag_name: bqetl_fxa_events
 bigquery:
   time_partitioning:
     type: day

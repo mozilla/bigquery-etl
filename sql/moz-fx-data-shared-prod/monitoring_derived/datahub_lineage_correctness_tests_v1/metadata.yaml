@@ -1,4 +1,4 @@
-friendly_name: DataHub Lineage
+friendly_name: DataHub Lineage Correctness Tests
 description: |-
   Direct upstreams that DataHub shows for a set of tables, compared with the
   upstreams listed in expected.yaml. checks.sql fails when an expected
@@ -15,7 +15,7 @@ bigquery:
     field: submission_date
     require_partition_filter: false
 scheduling:
-  dag_name: bqetl_datahub_lineage_correctness_test
+  dag_name: bqetl_monitoring
   arguments:
   - --date={{ ds }}
   secrets:

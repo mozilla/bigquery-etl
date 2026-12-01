@@ -9,11 +9,11 @@ fields:
 - name: upstream_count
   type: INTEGER
   mode: NULLABLE
-  description: Number of direct upstreams DataHub shows, on any platform.
+  description: Number of direct upstream datasets DataHub shows.
 - name: upstreams
   type: STRING
   mode: REPEATED
-  description: Direct upstreams, as project.dataset.table for BigQuery and as URNs otherwise. Empty when only min_upstreams is checked.
+  description: Qualified names of the direct upstreams, project.dataset.table for BigQuery.
 - name: missing_upstreams
   type: STRING
   mode: REPEATED

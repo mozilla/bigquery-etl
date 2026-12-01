@@ -1,8 +1,9 @@
 import json
 import os
 import shutil
+import subprocess
 import tempfile
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from unittest.mock import patch
 
@@ -12,11 +13,18 @@ import yaml
 from click.testing import CliRunner
 from dateutil.relativedelta import relativedelta
 
-from bigquery_etl.cli.metadata import deprecate, get_downstream_lineage, publish, update
+from bigquery_etl.cli.metadata import (
+    delete,
+    deprecate,
+    get_downstream_lineage,
+    publish,
+    update,
+)
 from bigquery_etl.cli.metadata import validate as validate_command
 from bigquery_etl.config import ConfigLoader
 from bigquery_etl.datahub.auth import LoginError
 from bigquery_etl.datahub.lineage import AuthError, LineageTooLargeError
+from bigquery_etl.deprecation import delete_artifact
 from bigquery_etl.metadata.parse_metadata import Metadata
 from bigquery_etl.metadata.validate_metadata import (
     BIGEYE_PREDEFINED_FILE,
@@ -1312,6 +1320,7 @@ class TestMetadata:
             / "test_derived"
             / "test_v1"
             / "metadata.yaml",
+            add_managed_label=False,
         )
         mock_publish.assert_any_call(
             "glam-fenix-dev",
@@ -1321,6 +1330,7 @@ class TestMetadata:
             / "test_stable"
             / "test_v1"
             / "metadata.yaml",
+            add_managed_label=False,
         )
 
     @patch("bigquery_etl.cli.metadata._publish_metadata")
@@ -1354,6 +1364,44 @@ class TestMetadata:
             / "test_stable"
             / "test_v1"
             / "metadata.yaml",
+            add_managed_label=False,
+        )
+
+    @patch("bigquery_etl.cli.metadata.get_credentials", return_value="creds")
+    @patch("bigquery_etl.cli.metadata.Pool")
+    @patch("bigquery_etl.cli.metadata._publish_metadata")
+    def test_metadata_publish_add_managed_label_parallel(
+        self, mock_publish, mock_pool, _creds, runner
+    ):
+        # Run the pool's work in-process so the mocked _publish_metadata records calls.
+        mock_pool.return_value.__enter__.return_value.map.side_effect = (
+            lambda func, items: [func(item) for item in items]
+        )
+
+        with tempfile.TemporaryDirectory() as tmpdirname:
+            shutil.copytree(str(TEST_DIR / "sql"), tmpdirname, dirs_exist_ok=True)
+            runner.invoke(
+                publish,
+                [
+                    "test_derived.test_v1",
+                    f"--sql-dir={tmpdirname}",
+                    "--project-id=moz-fx-data-shared-prod",
+                    "--parallelism=2",
+                    "--add-managed-label",
+                ],
+                catch_exceptions=False,
+            )
+
+        mock_pool.assert_called_once_with(2)
+        mock_publish.assert_called_once_with(
+            "moz-fx-data-shared-prod",
+            "creds",
+            Path(tmpdirname)
+            / "moz-fx-data-shared-prod"
+            / "test_derived"
+            / "test_v1"
+            / "metadata.yaml",
+            add_managed_label=True,
         )
 
     def test_metadata_deprecate_default_deletion_date(self, runner):
@@ -1449,8 +1497,8 @@ class TestMetadata:
 
             assert result.exit_code == 1
             assert (
-                str(result.exception)
-                == f"No metadata file(s) were found for: {qualified_table_name}"
+                f"No metadata file(s) were found for: {qualified_table_name}"
+                in result.output
             )
 
     @patch("google.cloud.bigquery.Client")
@@ -2098,14 +2146,14 @@ class TestGetDownstreamLineage:
     def test_dataset_table_gets_the_default_project(self, runner, lineage):
         result = runner.invoke(get_downstream_lineage, ["d.a"])
         assert result.exit_code == 0
-        assert lineage.call_args[0][1] == "moz-fx-data-shared-prod.d.a"
+        assert lineage.call_args[0][1] == ["moz-fx-data-shared-prod.d.a"]
         assert "BIGQUERY (1)" in result.output
         assert "moz-fx-data-shared-prod.d.b" in result.output
 
     def test_fully_qualified_table_is_used_as_is(self, runner, lineage):
         result = runner.invoke(get_downstream_lineage, ["other-project.d.a"])
         assert result.exit_code == 0
-        assert lineage.call_args[0][1] == "other-project.d.a"
+        assert lineage.call_args[0][1] == ["other-project.d.a"]
 
     def test_rejects_a_bare_table_name(self, runner, lineage):
         result = runner.invoke(get_downstream_lineage, ["a"])
@@ -2238,3 +2286,408 @@ class TestGetDownstreamLineage:
         lines = result.output.splitlines()
         assert lines[0].endswith(",urn,queries_30d,users_30d,last_query")
         assert lines[1].endswith(",0,,")
+
+
+class TestDeprecateDownstream:
+    project = "moz-fx-data-shared-prod"
+
+    def asset(self, table, queries):
+        qualified = f"{self.project}.d.{table}"
+        return {
+            "degree": 1,
+            "type": "DATASET",
+            "subtype": "Table",
+            "platform": "bigquery",
+            "name": table,
+            "qualified_name": qualified,
+            "urn": f"urn:li:dataset:(urn:li:dataPlatform:bigquery,{qualified},PROD)",
+            "deleted": False,
+            "queries_30d": queries,
+            "users_30d": None,
+            "last_query": None,
+        }
+
+    @pytest.fixture
+    def runner(self):
+        return CliRunner()
+
+    @pytest.fixture
+    def sql_dir(self, tmp_path):
+        for table in ("target_v1", "target_v2", "unused_v1", "used_v1"):
+            path = tmp_path / self.project / "d" / table
+            path.mkdir(parents=True)
+            (path / "metadata.yaml").write_text(
+                yaml.dump({"friendly_name": table, "owners": ["test@example.com"]})
+            )
+        # Committed long ago, so the tables aren't treated as recently added.
+        old = "2020-01-01T00:00:00"
+        for command in (
+            ["init", "-q"],
+            ["add", "."],
+            ["-c", "user.name=test", "-c", "user.email=test@example.com"]
+            + ["-c", "commit.gpgsign=false", "commit", "-q", "-m", "x"],
+        ):
+            subprocess.run(
+                ["git", *command],
+                cwd=tmp_path,
+                check=True,
+                env={**os.environ, "GIT_AUTHOR_DATE": old, "GIT_COMMITTER_DATE": old},
+            )
+        return tmp_path
+
+    @pytest.fixture
+    def lineage(self):
+        with (
+            patch("bigquery_etl.cli.metadata.DataHubClient"),
+            patch(
+                "bigquery_etl.cli.metadata.get_downstream_lineage_from_datahub"
+            ) as lineage,
+        ):
+            lineage.return_value = [
+                self.asset("target_v1", 1),
+                self.asset("unused_v1", 0),
+                self.asset("used_v1", 5),
+            ]
+            yield lineage
+
+    @pytest.fixture
+    def pick(self):
+        with patch("bigquery_etl.cli.metadata.pick") as pick:
+            yield pick
+
+    def interactive(self, value):
+        return patch("bigquery_etl.cli.metadata._is_interactive", return_value=value)
+
+    def deprecated(self, sql_dir):
+        return {
+            p.parent.name
+            for p in sql_dir.glob("*/*/*/metadata.yaml")
+            if yaml.safe_load(p.read_text()).get("deprecated")
+        }
+
+    def invoke(self, runner, sql_dir, *args, input=None, name="d.target_v1"):
+        return runner.invoke(
+            deprecate,
+            [name, "--deletion-date=2026-12-01", f"--sql-dir={sql_dir}"] + list(args),
+            input=input,
+        )
+
+    def test_declining_the_prompt_skips_lineage(self, runner, sql_dir, lineage):
+        with self.interactive(True):
+            result = self.invoke(runner, sql_dir, input="n\n")
+        assert result.exit_code == 0, result.output
+        assert "Show downstream lineage?" in result.output
+        lineage.assert_not_called()
+        assert self.deprecated(sql_dir) == {"target_v1"}
+
+    def test_name_must_match_whole_dataset_and_table(self, runner, sql_dir):
+        # a suffix match on d.target_v1 would also deprecate xd.target_v1
+        other = sql_dir / self.project / "xd" / "target_v1"
+        shutil.copytree(sql_dir / self.project / "d" / "target_v1", other)
+
+        with self.interactive(False):
+            result = self.invoke(runner, sql_dir)
+
+        assert result.exit_code == 0, result.output
+        assert self.deprecated(sql_dir) == {"target_v1"}
+        assert not yaml.safe_load((other / "metadata.yaml").read_text()).get(
+            "deprecated"
+        )
+
+    def test_prompt_defaults_to_yes(self, runner, sql_dir, lineage, pick):
+        pick.return_value = [sql_dir / self.project / "d" / "used_v1"]
+        with self.interactive(True):
+            result = self.invoke(runner, sql_dir, input="\n")
+        assert result.exit_code == 0, result.output
+        lineage.assert_called_once()
+        assert lineage.call_args[1]["include_usage"] is True
+        targets, candidates, external, preselected, note = pick.call_args.args
+        assert note == ""
+        assert targets == f"{self.project}.d.target_v1"
+        assert [c.path.name for c in candidates] == ["unused_v1", "used_v1"]
+        assert preselected == set()
+        assert self.deprecated(sql_dir) == {"target_v1", "used_v1"}
+
+    def test_flag_skips_the_prompt_and_preselects(self, runner, sql_dir, lineage, pick):
+        pick.return_value = []
+        with self.interactive(True):
+            result = self.invoke(
+                runner, sql_dir, "--include-downstream=unused", "--since-days=90"
+            )
+        assert result.exit_code == 0, result.output
+        assert "Show downstream lineage?" not in result.output
+        assert pick.call_args.args[4] == (
+            " (lineage seen in the last 90 days; pre-selected: unused)"
+        )
+        assert pick.call_args.args[3] == {sql_dir / self.project / "d" / "unused_v1"}
+        assert self.deprecated(sql_dir) == {"target_v1"}
+
+    def test_cancel_writes_nothing(self, runner, sql_dir, lineage, pick):
+        pick.return_value = None
+        with self.interactive(True):
+            result = self.invoke(runner, sql_dir, "--include-downstream=all")
+        assert result.exit_code == 0, result.output
+        assert "nothing was changed" in result.output
+        assert self.deprecated(sql_dir) == set()
+
+    def test_non_interactive_without_flag_skips_lineage(self, runner, sql_dir, lineage):
+        with self.interactive(False):
+            result = self.invoke(runner, sql_dir)
+        assert result.exit_code == 0, result.output
+        lineage.assert_not_called()
+        assert self.deprecated(sql_dir) == {"target_v1"}
+
+    def test_non_interactive_applies_preselection(self, runner, sql_dir, lineage, pick):
+        with self.interactive(False):
+            result = self.invoke(runner, sql_dir, "--include-downstream=unused")
+        assert result.exit_code == 0, result.output
+        pick.assert_not_called()
+        assert (
+            f"Downstream lineage of {self.project}.d.target_v1 (pre-selected: unused)"
+            in result.output
+        )
+        assert f"Deprecating 1 downstream:\n  {self.project}.d.unused_v1" in (
+            result.output
+        )
+        assert f"{self.project}.d.used_v1 (5 queries in 30 days)" in result.output
+        assert self.deprecated(sql_dir) == {"target_v1", "unused_v1"}
+        metadata = yaml.safe_load(
+            (sql_dir / self.project / "d" / "unused_v1" / "metadata.yaml").read_text()
+        )
+        assert str(metadata["deletion_date"]) == "2026-12-01"
+
+    def test_datahub_errors_write_nothing(self, runner, sql_dir, lineage):
+        lineage.side_effect = AuthError("HTTP 401")
+        with self.interactive(False):
+            result = self.invoke(runner, sql_dir, "--include-downstream=all")
+        assert result.exit_code == 1
+        assert "DataHub rejected the token" in result.output
+        assert self.deprecated(sql_dir) == set()
+
+    @pytest.mark.parametrize(
+        "answer,deprecated", [("y", {"target_v1"}), ("n", set()), ("", set())]
+    )
+    def test_datahub_error_after_prompt_offers_tables_only(
+        self, runner, sql_dir, lineage, pick, answer, deprecated
+    ):
+        lineage.side_effect = AuthError("HTTP 401")
+        with self.interactive(True):
+            result = self.invoke(runner, sql_dir, input=f"\n{answer}\n")
+        assert result.exit_code == 0, result.output
+        assert "DataHub rejected the token" in result.stderr
+        pick.assert_not_called()
+        assert self.deprecated(sql_dir) == deprecated
+
+    @pytest.mark.parametrize("answer", ["", "2027-06-01"])
+    def test_deletion_date_is_asked_last_with_the_default(
+        self, runner, sql_dir, lineage, pick, answer
+    ):
+        used = sql_dir / self.project / "d" / "used_v1"
+        pick.return_value = [used]
+        default = (datetime.today() + relativedelta(months=+3)).date()
+        with self.interactive(True):
+            result = runner.invoke(
+                deprecate,
+                ["d.target_v1", f"--sql-dir={sql_dir}"],
+                input=f"\n{answer}\n",
+            )
+        assert result.exit_code == 0, result.output
+        assert (
+            f"Deletion date (default is 3 months from today) [{default}]"
+            in result.output
+        )
+        expected = answer or str(default)
+        for table in ("target_v1", "used_v1"):
+            metadata = yaml.safe_load(
+                (sql_dir / self.project / "d" / table / "metadata.yaml").read_text()
+            )
+            assert str(metadata["deletion_date"]) == expected
+
+    def test_deletion_date_is_not_asked_without_a_terminal(self, runner, sql_dir):
+        with self.interactive(False):
+            result = runner.invoke(deprecate, ["d.target_v1", f"--sql-dir={sql_dir}"])
+        assert result.exit_code == 0, result.output
+        assert "Deletion date" not in result.output
+        assert self.deprecated(sql_dir) == {"target_v1"}
+
+    def test_several_tables_are_fetched_together(self, runner, sql_dir, lineage):
+        with self.interactive(False):
+            result = self.invoke(
+                runner, sql_dir, "--include-downstream=none", name="d.target_v*"
+            )
+        assert result.exit_code == 0, result.output
+        lineage.assert_called_once()
+        assert lineage.call_args[0][1] == [
+            f"{self.project}.d.target_v1",
+            f"{self.project}.d.target_v2",
+        ]
+        assert self.deprecated(sql_dir) == {"target_v1", "target_v2"}
+
+    def test_since_days_without_lineage_warns(self, runner, sql_dir, lineage):
+        with self.interactive(True):
+            result = self.invoke(runner, sql_dir, "--since-days=30", input="n\n")
+        assert result.exit_code == 0, result.output
+        assert "--since-days is ignored" in result.stderr
+        assert self.deprecated(sql_dir) == {"target_v1"}
+
+
+class TestMetadataDelete:
+    PROJECT = "moz-fx-data-shared-prod"
+
+    @pytest.fixture
+    def repo(self, tmp_path):
+        """A git repo with one past-due, one future and one live table in sql/d."""
+        today = datetime.today().date()
+        for name, extra in {
+            # date objects, so yaml.dump writes them unquoted like real metadata
+            "past_v1": {"deprecated": True, "deletion_date": date(2020, 1, 1)},
+            "future_v1": {
+                "deprecated": True,
+                "deletion_date": today + relativedelta(years=1),
+            },
+            "live_v1": {},
+        }.items():
+            path = tmp_path / "sql" / self.PROJECT / "d" / name
+            path.mkdir(parents=True)
+            (path / "metadata.yaml").write_text(
+                yaml.dump(
+                    {
+                        "friendly_name": "x",
+                        "description": "x",
+                        "owners": ["a@example.com"],
+                        **extra,
+                    }
+                )
+            )
+            (path / "query.sql").write_text("SELECT 1")
+        (tmp_path / "sql" / self.PROJECT / "d" / "live_v1" / "query.sql").write_text(
+            "SELECT * FROM d.past_v1"
+        )
+        mirror = tmp_path / "tests" / "sql" / self.PROJECT / "d" / "past_v1"
+        mirror.mkdir(parents=True)
+        (mirror / "expect.yaml").write_text("[]")
+        subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+        subprocess.run(["git", "add", "."], cwd=tmp_path, check=True)
+        return tmp_path
+
+    def invoke(self, repo, name, *args):
+        return CliRunner().invoke(
+            delete,
+            [name, f"--sql-dir={repo / 'sql'}", f"--project-id={self.PROJECT}", *args],
+        )
+
+    def table(self, repo, name):
+        return repo / "sql" / self.PROJECT / "d" / name
+
+    def test_deletes_past_due_artifact_and_tests_mirror(self, repo):
+        result = self.invoke(repo, "d.past_v1")
+
+        assert result.exit_code == 0, result.output
+        assert not self.table(repo, "past_v1").exists()
+        assert not (repo / "tests" / "sql" / self.PROJECT / "d" / "past_v1").exists()
+        assert "files still reference" in result.stderr
+        assert f"sql/{self.PROJECT}/d/live_v1/query.sql" in result.stderr
+
+    def test_future_deletion_date_needs_force(self, repo):
+        result = self.invoke(repo, "d.future_v1")
+        assert result.exit_code != 0
+        assert "use --force" in result.output
+        assert self.table(repo, "future_v1").exists()
+
+        result = self.invoke(repo, "d.future_v1", "-f")
+        assert result.exit_code == 0, result.output
+        assert not self.table(repo, "future_v1").exists()
+
+    def test_missing_deletion_date_needs_force(self, repo):
+        metadata = self.table(repo, "past_v1") / "metadata.yaml"
+        content = yaml.safe_load(metadata.read_text())
+        del content["deletion_date"]
+        metadata.write_text(yaml.dump(content))
+
+        result = self.invoke(repo, "d.past_v1")
+
+        assert result.exit_code != 0
+        assert "has no deletion_date, use --force" in result.output
+
+    def test_deletes_nothing_if_any_match_is_not_deprecated(self, repo):
+        result = self.invoke(repo, "d.*", "--force")
+
+        assert result.exit_code != 0
+        # blocking matches are listed first, then the ones that could be deleted
+        output = result.output
+        cant, can = output.index("Can't delete:"), output.index("Can delete:")
+        assert cant < output.index("live_v1 is not deprecated") < can
+        assert can < output.index("d.future_v1") and can < output.index("d.past_v1")
+        for name in ("past_v1", "future_v1", "live_v1"):
+            assert self.table(repo, name).exists()
+
+    def test_deletes_nothing_if_any_match_has_invalid_metadata(self, repo):
+        (self.table(repo, "live_v1") / "metadata.yaml").write_text("owners: oops")
+
+        result = self.invoke(repo, "d.*", "--force")
+
+        assert result.exit_code != 0
+        assert "live_v1/metadata.yaml is invalid" in result.output
+        assert self.table(repo, "past_v1").exists()
+
+    def add_copy_of_past(self, repo, name, track=True):
+        """Add a past-due table named name, tracked by git unless track is False."""
+        shutil.copytree(self.table(repo, "past_v1"), self.table(repo, name))
+        if track:
+            subprocess.run(["git", "add", "."], cwd=repo, check=True)
+
+    def test_untracked_artifacts_are_not_deleted(self, repo):
+        self.add_copy_of_past(repo, "untracked_v1", track=False)
+
+        result = self.invoke(repo, "d.*_v1", "-f")
+
+        assert result.exit_code != 0
+        assert "untracked_v1 isn't tracked by git" in result.output
+        assert self.table(repo, "untracked_v1").exists()
+        assert self.table(repo, "past_v1").exists()
+
+    def test_failed_deletion_reports_what_was_not_deleted(self, repo):
+        self.add_copy_of_past(repo, "third_v1")
+        real_delete = delete_artifact
+
+        def fail_on_past(artifact):
+            if artifact.name == "past_v1":
+                raise PermissionError("Permission denied")
+            return real_delete(artifact)
+
+        # sorted, so future_v1 is deleted, then past_v1 fails before third_v1
+        with patch("bigquery_etl.cli.metadata.delete_artifact", fail_on_past):
+            result = self.invoke(repo, "d.[fpt]*", "-f")
+
+        assert result.exit_code != 0
+        assert "Failed while deleting" in result.output and "past_v1" in result.output
+        assert "Not attempted:" in result.output and "third_v1" in result.output
+        assert "git restore" in result.output
+        assert not self.table(repo, "future_v1").exists()
+        assert self.table(repo, "third_v1").exists()
+
+    @pytest.mark.parametrize("file_name", ["query.sql", "metadata.yaml"])
+    def test_file_path_deletes_its_table(self, repo, file_name):
+        result = self.invoke(repo, str(self.table(repo, "past_v1") / file_name))
+
+        assert result.exit_code == 0, result.output
+        assert not self.table(repo, "past_v1").exists()
+        assert not (repo / "tests" / "sql" / self.PROJECT / "d" / "past_v1").exists()
+
+    @pytest.mark.parametrize("name", ["d.past_v1", "past_v1"])
+    def test_name_must_match_whole_dataset_and_table(self, repo, name):
+        # a suffix match on d.past_v1 would also delete xd.past_v1
+        other = repo / "sql" / self.PROJECT / "xd" / "past_v1"
+        shutil.copytree(self.table(repo, "past_v1"), other)
+
+        result = self.invoke(repo, name)
+
+        if name == "past_v1":  # a bare table name matches nothing
+            assert result.exit_code != 0
+            assert "No metadata file(s) were found" in result.output
+            assert "Try including the dataset, e.g. <dataset>.past_v1" in result.output
+            assert self.table(repo, "past_v1").exists()
+        else:
+            assert result.exit_code == 0, result.output
+            assert not self.table(repo, "past_v1").exists()
+        assert other.exists()

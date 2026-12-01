@@ -423,10 +423,6 @@ DELETE_TARGETS: DeleteIndex = {
         DeleteSource(table="firefox_ios.deletion_request", field=GLEAN_CLIENT_ID),
     ),
     DeleteTarget(
-        table="ltv_derived.fenix_client_ltv_v1",
-        field=(),
-    ): (),  # Does not need to be shredded https://mozilla-hub.atlassian.net/browse/DENG-6169
-    DeleteTarget(
         table="ltv_derived.fenix_new_profile_ltv_v1",
         field=(CLIENT_ID),
     ): (DeleteSource(table="fenix.deletion_request", field=GLEAN_CLIENT_ID)),
@@ -785,19 +781,56 @@ DELETE_TARGETS: DeleteIndex = {
     ): FXA_UNHASHED_SRC,
 }
 
+# Tables with a client id that are intentionally not shredded, keyed by
+# project.dataset.table with the reason as the value. find_glean_targets and the
+# shredder_targets_v1 monitoring job skip these.
+NOT_SHREDDED: dict[str, str] = {
+    f"{SHARED_PROD}.{table}": reason
+    for table, reason in {
+        "firefox_desktop_derived.migration_esr_incorrect_deletion_request_v1": (
+            "Deletion request table."
+        ),
+        "firefox_desktop_derived.pageload_1pct_v1": (
+            "Subset of firefox_desktop_stable.pageload_v1, which doesn't have client ids."
+        ),
+        "firefox_desktop_derived.pageload_nightly_v1": (
+            "Subset of firefox_desktop_stable.pageload_v1, which doesn't have client ids."
+        ),
+        "ltv_derived.fenix_client_ltv_v1": (
+            "Does not need to be shredded, see "
+            "https://mozilla-hub.atlassian.net/browse/DENG-6169"
+        ),
+        **{
+            f"{channel}_stable.migration_v1": "Glean migration ping, not yet supported."
+            for channel in (
+                "org_mozilla_fenix_nightly",
+                "org_mozilla_fenix",
+                "org_mozilla_fennec_aurora",
+                "org_mozilla_firefox_beta",
+                "org_mozilla_firefox",
+            )
+        },
+    }.items()
+}
+
+
+def not_shredded_tables(project: str) -> set[str]:
+    """Return NOT_SHREDDED tables in the given project in dataset.table form."""
+    return {
+        table.removeprefix(f"{project}.")
+        for table in NOT_SHREDDED
+        if table.startswith(f"{project}.")
+    }
+
+
 SEARCH_IGNORE_TABLES = {source.table for source in SOURCES}
 SEARCH_IGNORE_TABLES |= {target.table for target in DELETE_TARGETS}
+SEARCH_IGNORE_TABLES |= not_shredded_tables(SHARED_PROD)
 # these tables have a known user identifier, but do not yet have associated
 # deletion requests, or do not keep data for older than 30 days
 SEARCH_IGNORE_TABLES |= {
     target.table
     for target in [
-        # glean migration
-        glean_target(table="org_mozilla_fenix_nightly_stable.migration_v1"),
-        glean_target(table="org_mozilla_fenix_stable.migration_v1"),
-        glean_target(table="org_mozilla_fennec_aurora_stable.migration_v1"),
-        glean_target(table="org_mozilla_firefox_beta_stable.migration_v1"),
-        glean_target(table="org_mozilla_firefox_stable.migration_v1"),
         # pocket
         DeleteTarget(table="pocket_stable.fire_tv_events_v1", field=POCKET_ID),
         # mobile
@@ -831,14 +864,48 @@ SEARCH_IGNORE_FIELDS = {
     ("telemetry_stable.prio_v4", ID),
 }
 
-# list of dataset_id.table_id to ignore in find_glean_targets function
-GLEAN_IGNORE_LIST = {
-    # deletion request table
-    "firefox_desktop_derived.migration_esr_incorrect_deletion_request_v1",
-    # subset of firefox_desktop_stable.pageload_v1 which doesn't have client ids
-    "firefox_desktop_derived.pageload_1pct_v1",
-    "firefox_desktop_derived.pageload_nightly_v1",
-}
+
+def _add_channel_source(
+    sources: dict[str, tuple[DeleteSource, ...]],
+    source: DeleteSource,
+    channel_name: str,
+    app_name: Optional[str],
+) -> Optional[str]:
+    """Add a deletion source to a Glean channel's stable and derived datasets.
+
+    Apps with multiple channels have a derived dataset that combines every channel,
+    so the source is also added there. Return the app name in that case.
+    """
+    # append to tuples so every source for a dataset is used
+    sources[channel_name + "_stable"] += (source,)
+    sources[channel_name + "_derived"] += (source,)
+    if app_name is not None and app_name != channel_name:
+        sources[app_name + "_derived"] += (source,)
+        return app_name
+    return None
+
+
+def _use_app_source_views(
+    client: bigquery.Client,
+    project: str,
+    sources: dict[str, tuple[DeleteSource, ...]],
+    app_names: set[str],
+    view_id: str,
+    field: str,
+):
+    """Replace the per-channel sources of app derived datasets with the app's view.
+
+    The view combines every channel of the app. Apps without the view keep the
+    per-channel sources.
+    """
+    for app_name in app_names:
+        try:
+            source_view = client.get_table(f"{project}.{app_name}.{view_id}")
+        except NotFound:
+            continue
+        sources[app_name + "_derived"] = (
+            DeleteSource(qualified_table_id(source_view), field, project),
+        )
 
 
 def find_glean_targets(
@@ -892,33 +959,17 @@ def find_glean_targets(
     for table in glean_stable_tables:
         if table.table_id.startswith(source_doctype):
             source = DeleteSource(qualified_table_id(table), GLEAN_CLIENT_ID, project)
-
             channel_name = re.sub("_stable$", "", table.dataset_id)
-            derived_dataset = channel_name + "_derived"
-            app_name = channel_to_app_name.get(channel_name)
-
-            # append to tuple to use every version of deletion request tables
-            sources[table.dataset_id] += (source,)
-            sources[derived_dataset] += (source,)
-
-            # find the name of all apps that have a dataset of combined channels
-            if app_name is not None and app_name != channel_name:
-                app_names.add(app_name)
-                sources[app_name + "_derived"] += (source,)
-
-    # Use deletion request view containing all channels if found, otherwise use per-channel
-    # tables as delete sources.  Some apps don't have views generated by glean_usage
-    # because they are skipped in bqetl_project.yaml
-    for app_name in app_names:
-        try:
-            source_view = client.get_table(f"{project}.{app_name}.{source_doctype}")
-        except NotFound:
-            pass
-        else:
-            source = DeleteSource(
-                qualified_table_id(source_view), GLEAN_CLIENT_ID, project
+            # every version of deletion request tables is used
+            app_name = _add_channel_source(
+                sources, source, channel_name, channel_to_app_name.get(channel_name)
             )
-            sources[app_name + "_derived"] = (source,)
+            if app_name is not None:
+                app_names.add(app_name)
+
+    _use_app_source_views(
+        client, project, sources, app_names, source_doctype, GLEAN_CLIENT_ID
+    )
 
     glean_derived_tables = [
         table
@@ -949,23 +1000,21 @@ def find_glean_targets(
         if table.table_id.startswith(derived_source_prefix):
             source = DeleteSource(qualified_table_id(table), CLIENT_ID, project)
             channel_name = re.sub("_derived$", "", table.dataset_id)
-            app_name = channel_to_app_name.get(channel_name)
+            _add_channel_source(
+                sources, source, channel_name, channel_to_app_name.get(channel_name)
+            )
 
-            sources[channel_name + "_stable"] += (source,)
-            sources[table.dataset_id] += (source,)
-
-            if app_name is not None and app_name != channel_name:
-                sources[app_name + "_derived"] += (source,)
-
-    # skip tables already added to DELETE_TARGETS
+    # skip tables already added to DELETE_TARGETS or intentionally not shredded
     manually_added_tables = {target.table for target in DELETE_TARGETS.keys()}
-    skipped_tables = manually_added_tables | GLEAN_IGNORE_LIST
+    skipped_tables = manually_added_tables | not_shredded_tables(project)
 
     # Handle custom deletion requests for usage_reporting pings
     glean_min_stable_tables = stable_tables_by_schema(GLEAN_MIN_SCHEMA_ID_PREFIX)
     usage_reporting_sources: dict[str, tuple[DeleteSource, ...]] = defaultdict(tuple)
+    usage_app_names = set()
+    usage_source_doctype = "usage_deletion_request"
     for table in glean_min_stable_tables:
-        if table.table_id == "usage_deletion_request_v1":
+        if table.table_id == f"{usage_source_doctype}_v1":
             # usage_deletion_request ping is defined in application code,
             # so we need to confirm that it has `usage_profile_id` metric
             table = client.get_table(table)
@@ -986,13 +1035,26 @@ def find_glean_targets(
                 source = DeleteSource(
                     qualified_table_id(table), GLEAN_USAGE_PROFILE_ID, project
                 )
-                usage_reporting_sources[table.dataset_id] += (source,)
-                usage_reporting_sources[
-                    table.dataset_id.replace("stable", "derived")
-                ] += (source,)
-                usage_reporting_sources[
-                    channel_to_app_name[table.dataset_id.replace("_stable", "")]
-                ] += (source,)
+                channel_name = re.sub("_stable$", "", table.dataset_id)
+                app_name = _add_channel_source(
+                    usage_reporting_sources,
+                    source,
+                    channel_name,
+                    channel_to_app_name.get(channel_name),
+                )
+                if app_name is not None:
+                    usage_app_names.add(app_name)
+
+    # Use the usage deletion request view containing all channels, if found,
+    # instead of each app_channel table
+    _use_app_source_views(
+        client,
+        project,
+        usage_reporting_sources,
+        usage_app_names,
+        usage_source_doctype,
+        GLEAN_USAGE_PROFILE_ID,
+    )
 
     delete_targets = {
         **{
@@ -1005,8 +1067,6 @@ def find_glean_targets(
             for table in glean_stable_tables
             if table.dataset_id in sources
             and not table.table_id.startswith(source_doctype)
-            # migration tables not yet supported
-            and not table.table_id.startswith("migration")
             # skip tables with explicitly excluded client ids
             and table.labels.get("include_client_id", "true").lower() != "false"
             and qualified_table_id(table) not in skipped_tables
@@ -1053,6 +1113,7 @@ def find_glean_targets(
             for table in glean_min_stable_tables
             if table.table_id == "usage_reporting_v1"
             and table.dataset_id in usage_reporting_sources
+            and qualified_table_id(table) not in skipped_tables
         },
         **{
             # usage_reporting derived tables that contain usage_profile_id
@@ -1063,7 +1124,8 @@ def find_glean_targets(
                 * len(usage_reporting_sources[table.dataset_id]),
             ): usage_reporting_sources[table.dataset_id]
             for table in glean_derived_tables
-            if any(field.name == USAGE_PROFILE_ID for field in table.schema)
+            if table.dataset_id in usage_reporting_sources
+            and any(field.name == USAGE_PROFILE_ID for field in table.schema)
             and all(field.name != CLIENT_ID for field in table.schema)
             and not table.table_id.startswith(derived_source_prefix)
             and qualified_table_id(table) not in skipped_tables

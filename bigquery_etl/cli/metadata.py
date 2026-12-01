@@ -5,11 +5,13 @@ import io
 import json
 import os
 import re
-from datetime import datetime
+import sys
+from datetime import date, datetime
+from fnmatch import fnmatchcase
 from functools import partial
 from multiprocessing.pool import Pool
 from pathlib import Path
-from typing import Optional
+from typing import cast
 
 import click
 import requests
@@ -28,6 +30,17 @@ from bigquery_etl.datahub.lineage import (
 )
 from bigquery_etl.datahub.lineage import (
     get_downstream_lineage as get_downstream_lineage_from_datahub,
+)
+from bigquery_etl.deprecation import (
+    DeprecatedArtifact,
+    IncludeDownstream,
+    delete_artifact,
+    downstream_candidates,
+    find_references,
+    pick,
+    preselect,
+    selection_summary,
+    tracked_files,
 )
 from bigquery_etl.metadata.parse_metadata import (
     DATASET_METADATA_FILE,
@@ -49,6 +62,7 @@ from bigquery_etl.metadata.validate_metadata import (
 )
 
 from ..cli.utils import (
+    flush_stdin,
     parallelism_option,
     paths_matching_name_pattern,
     project_id_option,
@@ -66,7 +80,6 @@ from ..util.common import block_coding_agents
 @click.pass_context
 def metadata(ctx):
     """Create the CLI group for the metadata command."""
-    pass
 
 
 @metadata.command(
@@ -78,17 +91,17 @@ def metadata(ctx):
     Example:
      ./bqetl metadata update ga_derived.downloads_with_attribution_v2
     """,
-    context_settings=dict(
-        ignore_unknown_options=True,
-        allow_extra_args=True,
-    ),
+    context_settings={
+        "ignore_unknown_options": True,
+        "allow_extra_args": True,
+    },
 )
 @click.argument("name")
 @project_id_option()
 @sql_dir_option
 @parallelism_option()
 def update(
-    name: str, sql_dir: Optional[str], project_id: Optional[str], parallelism: int
+    name: str, sql_dir: str | None, project_id: str | None, parallelism: int
 ) -> None:
     """Update metadata yaml file."""
     table_metadata_files = paths_matching_name_pattern(
@@ -119,8 +132,6 @@ def update(
             _update_dataset_metadata(
                 retained_dataset_roles, (dataset_path, dataset_table_files)
             )
-
-    return None
 
 
 def _update_dataset_metadata(retained_dataset_roles, dataset_info):
@@ -243,10 +254,10 @@ def _update_dataset_metadata(retained_dataset_roles, dataset_info):
     Example:
      ./bqetl metadata publish ga_derived.downloads_with_attribution_v2
     """,
-    context_settings=dict(
-        ignore_unknown_options=True,
-        allow_extra_args=True,
-    ),
+    context_settings={
+        "ignore_unknown_options": True,
+        "allow_extra_args": True,
+    },
 )
 @block_coding_agents
 @click.argument("name")
@@ -261,12 +272,20 @@ def _update_dataset_metadata(retained_dataset_roles, dataset_info):
     type=bool,
     help="Skip metadata publishing for tables in *_stable datasets which are managed by infra deploys.",
 )
+@click.option(
+    "--add-managed-label",
+    "--add_managed_label",
+    is_flag=True,
+    default=False,
+    help='Add a label "managed" to published tables for lifecycle management',
+)
 def publish(
     name: str,
-    sql_dir: Optional[str],
-    project_id: Optional[str],
+    sql_dir: str | None,
+    project_id: str | None,
     parallelism: int,
     skip_stable_datasets: bool,
+    add_managed_label: bool,
 ) -> None:
     """Publish Bigquery metadata."""
     table_metadata_files = paths_matching_name_pattern(
@@ -291,15 +310,25 @@ def publish(
 
         with Pool(parallelism) as pool:
             pool.map(
-                partial(_publish_metadata, project_id, credentials),
+                partial(
+                    _publish_metadata,
+                    project_id,
+                    credentials,
+                    add_managed_label=add_managed_label,
+                ),
                 table_metadata_files,
             )
     else:
         for metadata_file in table_metadata_files:
-            _publish_metadata(project_id, credentials=None, metadata_file=metadata_file)
+            _publish_metadata(
+                project_id,
+                credentials=None,
+                metadata_file=metadata_file,
+                add_managed_label=add_managed_label,
+            )
 
 
-def _publish_metadata(project_id, credentials, metadata_file):
+def _publish_metadata(project_id, credentials, metadata_file, add_managed_label=False):
     project, dataset, table = extract_from_query_path(metadata_file)
     try:
         metadata = Metadata.from_file(metadata_file)
@@ -309,17 +338,25 @@ def _publish_metadata(project_id, credentials, metadata_file):
             dataset,
             table,
             metadata,
+            add_managed_label=add_managed_label,
         )
     except FileNotFoundError:
-        print("No metadata file for: {}.{}.{}".format(project, dataset, table))
+        print(f"No metadata file for: {project}.{dataset}.{table}")
 
 
 @metadata.command(help="""
     Deprecate BigQuery table by updating metadata.yaml file.
-    Deletion date is by default 3 months from current date if not provided.
+    Deletion date defaults to 3 months from today; TUI asks to confirm.
 
-    Example:
-     ./bqetl metadata deprecate ga_derived.downloads_with_attribution_v2 --deletion_date=2024-03-02
+    TUI offers to show downstream lineage from DataHub and pick
+    downstream tables and views to deprecate. --include-downstream fetches
+    the lineage without asking and pre-selects all/unused/none downstream assets.
+
+    Examples:
+
+    \b
+     ./bqetl metadata deprecate firefox_desktop_derived.desktop_retention_aggregates_v1 --deletion_date=2027-03-02
+     ./bqetl metadata deprecate firefox_desktop_derived.desktop_retention_aggregates_v1 --include-downstream=unused
     """)
 @click.argument("name")
 @project_id_option(
@@ -331,24 +368,106 @@ def _publish_metadata(project_id, credentials, metadata_file):
     "--deletion-date",
     help="Date when table is scheduled for deletion. Date format: yyyy-mm-dd",
     type=click.DateTime(formats=["%Y-%m-%d"]),
-    default=datetime.today() + relativedelta(months=+3),
+)
+@click.option(
+    "--include_downstream",
+    "--include-downstream",
+    type=click.Choice([mode.value for mode in IncludeDownstream]),
+    help="Fetch downstream lineage from DataHub without asking and pre-select "
+    "downstream assets to deprecate: all, unused (older than 30 days, no queries "
+    "in the last 30) or none.",
+)
+@click.option(
+    "--since_days",
+    "--since-days",
+    type=click.IntRange(min=1),
+    help="Only follow lineage DataHub has seen in the last N days. Default: all time.",
 )
 def deprecate(
     name: str,
     sql_dir: str,
     project_id: str,
-    deletion_date: datetime,
+    deletion_date: datetime | None,
+    include_downstream: str | None,
+    since_days: int | None,
 ) -> None:
     """Deprecate Bigquery table by updating metadata yaml file(s)."""
-    table_metadata_files = list(
-        set(
-            paths_matching_name_pattern(
-                name, sql_dir, project_id=project_id, files=["metadata.yaml"]
-            )
-        )
-    )
+    table_metadata_files = _matching_metadata_files(name, sql_dir, project_id)
+    if not table_metadata_files:
+        raise click.ClickException(_no_match_message(name))
 
-    for metadata_file in table_metadata_files:
+    interactive = _is_interactive()
+    prompted = False
+    if (
+        include_downstream is None
+        and interactive
+        and click.confirm("Show downstream lineage?", default=True)
+    ):
+        include_downstream = IncludeDownstream.NONE
+        prompted = True
+    if since_days and not include_downstream:
+        click.echo(
+            "Warning: --since-days is ignored without downstream lineage.", err=True
+        )
+
+    downstream: list[Path] = []
+    assets = None
+    if include_downstream:
+        tables = [".".join(extract_from_query_path(f)) for f in table_metadata_files]
+        targets = tables[0] if len(tables) == 1 else f"{len(tables)} tables"
+        try:
+            assets = _fetch_downstream(
+                tables, max_degree_hint=False, since_days=since_days, include_usage=True
+            )
+        except click.ClickException as e:
+            # Lineage wasn't requested by flag, so offer to continue without it.
+            if not prompted:
+                raise
+            click.echo(f"Warning: {e.message}", err=True)
+            # Drop keys pressed while waiting so they don't answer the prompt.
+            flush_stdin()
+            if not click.confirm(f"Deprecate {targets} without downstream?"):
+                click.echo("Cancelled, nothing was changed.")
+                return
+        if assets is not None:
+            candidates, external = downstream_candidates(
+                assets, sql_dir, exclude={Path(f).parent for f in table_metadata_files}
+            )
+            mode = IncludeDownstream(include_downstream)
+            preselected = preselect(candidates, mode)
+            options = []
+            if since_days:
+                options.append(f"lineage seen in the last {since_days} days")
+            if not prompted:
+                options.append(f"pre-selected: {mode}")
+            note = f" ({'; '.join(options)})" if options else ""
+            if interactive:
+                flush_stdin()
+                picked = pick(targets, candidates, external, preselected, note)
+                if picked is None:
+                    click.echo("Cancelled, nothing was changed.")
+                    return
+                downstream = picked
+            else:
+                click.echo(format_text(targets + note, assets, show_usage=True))
+                click.echo(selection_summary(candidates, preselected, mode))
+                downstream = sorted(preselected)
+
+    if deletion_date is None:
+        deletion_date = datetime.today() + relativedelta(months=+3)
+        if interactive:
+            deletion_date = cast(
+                datetime,
+                click.prompt(
+                    "Deletion date (default is 3 months from today)",
+                    default=f"{deletion_date:%Y-%m-%d}",
+                    type=click.DateTime(formats=["%Y-%m-%d"]),
+                ),
+            )
+
+    for metadata_file in table_metadata_files + [
+        p / "metadata.yaml" for p in downstream
+    ]:
         metadata = Metadata.from_file(metadata_file)
 
         metadata.deprecated = True
@@ -357,8 +476,171 @@ def deprecate(
         metadata.write(metadata_file)
         click.echo(f"Updated {metadata_file} with deprecation.")
 
-    if not table_metadata_files:
-        raise FileNotFoundError(f"No metadata file(s) were found for: {name}")
+
+@metadata.command(help="""
+    Delete the directories of deprecated tables or views, and their tests/sql
+    directories. BigQuery objects are not deleted.
+
+    NAME must match the whole dataset.table, and may use wildcards. Tables whose
+    deletion_date hasn't passed need --force. If any match isn't deprecated, isn't
+    tracked by git, or has invalid metadata, nothing is deleted, even with --force.
+
+    Examples:
+
+    \b
+     ./bqetl metadata delete firefox_desktop_derived.desktop_retention_aggregates_v1
+     ./bqetl metadata delete firefox_desktop_derived.desktop_retention_aggregates_v1 --force
+    """)
+@click.argument("name")
+@project_id_option(
+    ConfigLoader.get("default", "project", fallback="moz-fx-data-shared-prod")
+)
+@sql_dir_option
+@click.option(
+    "--force",
+    "-f",
+    is_flag=True,
+    help="Also delete deprecated tables whose deletion_date hasn't passed.",
+)
+def delete(name: str, sql_dir: str, project_id: str, force: bool) -> None:
+    """Delete the files of deprecated tables or views."""
+    metadata_files = _matching_metadata_files(name, sql_dir, project_id)
+    if not metadata_files:
+        raise click.ClickException(_no_match_message(name))
+
+    today = date.today()
+    artifacts, problems = [], []
+    tracked: dict[Path, set[Path] | None] = {}  # tracked metadata files by sql dir
+    for metadata_file in metadata_files:
+        try:
+            metadata = Metadata.from_file(metadata_file)
+            artifact = DeprecatedArtifact.from_metadata(metadata_file, metadata)
+        except Exception as e:
+            problems.append(f"{metadata_file} is invalid: {e}")
+            continue
+        sql_root = artifact.path.parents[2]
+        if sql_root not in tracked:
+            tracked[sql_root] = tracked_files(str(sql_root))
+        tracked_in_root = tracked[sql_root]
+        if not metadata.deprecated:
+            problems.append(f"{artifact.id} is not deprecated")
+        elif tracked_in_root is None:
+            problems.append(f"{artifact.id} could not be checked with git")
+        elif Path(metadata_file).resolve() not in tracked_in_root:
+            # git can't restore it, and generated SQL comes back on the next generate
+            problems.append(f"{artifact.id} isn't tracked by git (generated SQL?)")
+        elif not force and not artifact.is_past_due(today):
+            when = (
+                f"has deletion_date {artifact.deletion_date}"
+                if artifact.deletion_date
+                else "has no deletion_date"
+            )
+            problems.append(f"{artifact.id} {when}, use --force to delete it anyway")
+        else:
+            artifacts.append(artifact)
+    if problems:
+        message = ["Nothing was deleted.", "Can't delete:"]
+        message += [f"  {problem}" for problem in problems]
+        if artifacts:
+            message += ["Can delete:"] + [f"  {a.id}" for a in artifacts]
+        raise click.ClickException("\n".join(message))
+
+    for i, artifact in enumerate(artifacts):
+        try:
+            deleted = delete_artifact(artifact)
+        except OSError as e:
+            message = [
+                f"Failed while deleting {artifact.id}, so some of its files may be "
+                f"gone: {e}"
+            ]
+            if remaining := artifacts[i + 1 :]:
+                message += ["Not attempted:"] + [f"  {a.id}" for a in remaining]
+            message.append(
+                "Run `git status` to see what was deleted, "
+                "and `git restore <path>` to bring files back."
+            )
+            raise click.ClickException("\n".join(message))
+        for path in deleted:
+            click.echo(f"Deleted {path}")
+
+    references = find_references(artifacts)
+    if references is None:
+        click.secho(
+            "Warning: could not search git for references.", fg="yellow", err=True
+        )
+        return
+    for artifact_id, files in references.items():
+        if files:
+            click.secho(
+                f"Warning: files still reference {artifact_id}:",
+                fg="yellow",
+                bold=True,
+                err=True,
+            )
+            for f in files:
+                click.echo(f"  {f}", err=True)
+
+
+def _matching_metadata_files(name: str, sql_dir: str, project_id: str) -> list[Path]:
+    """Return the metadata.yaml files of tables whose whole name matches name.
+
+    name can also be a table directory, or a file in one such as query.sql.
+    """
+    if os.path.isfile(name):
+        name = str(Path(name).parent)
+    files = paths_matching_name_pattern(
+        name, sql_dir, project_id=project_id, files=["metadata.yaml"]
+    )
+    if not os.path.exists(name):
+        # paths_matching_name_pattern matches suffixes, so d.t_v1 would match xd.t_v1
+        files = [
+            f
+            for f in files
+            if fnmatchcase(".".join(extract_from_query_path(f)), name)
+            or fnmatchcase(".".join(extract_from_query_path(f)), f"{project_id}.{name}")
+        ]
+    return sorted(set(files))
+
+
+def _no_match_message(name: str) -> str:
+    """Return the error for a name that matched no tables."""
+    message = f"No metadata file(s) were found for: {name}"
+    if "." not in name and not os.path.exists(name):
+        message += f". Try including the dataset, e.g. <dataset>.{name}"
+    return message
+
+
+def _is_interactive() -> bool:
+    """Return True when prompts can be shown."""
+    return sys.stdin.isatty() and sys.stdout.isatty()
+
+
+def _fetch_downstream(
+    tables: list[str], max_degree_hint: bool = True, **kwargs
+) -> list[dict]:
+    """Return the downstream lineage of tables; failures become click errors."""
+    try:
+        return get_downstream_lineage_from_datahub(DataHubClient(), tables, **kwargs)
+    except LoginError as e:
+        raise click.ClickException(str(e))
+    except AuthError as e:
+        raise click.ClickException(
+            f"DataHub rejected the token ({e}). If DATAHUB_GMS_TOKEN is set, check "
+            "it is valid and not expired."
+        )
+    except LineageTooLargeError:
+        raise click.ClickException(
+            "Lineage is too large for one DataHub query (maxRelations limit). "
+            "Re-run with --since-days (e.g. --since-days=90) to only follow recent "
+            "lineage"
+            + (
+                ", or --max-degree=1 or 2 to only list the nearest assets."
+                if max_degree_hint
+                else "."
+            )
+        )
+    except (requests.RequestException, RuntimeError) as e:
+        raise click.ClickException(f"Could not get lineage from DataHub: {e}")
 
 
 @metadata.command(help="""
@@ -380,7 +662,7 @@ def deprecate(
 @click.argument("name", required=False)
 @project_id_option()
 @sql_dir_option
-def validate(name: Optional[str], sql_dir: str, project_id: Optional[str]):
+def validate(name: str | None, sql_dir: str, project_id: str | None):
     """Validate table and dataset metadata files."""
     # relative paths are needed to match `metadata.validation.skip` entries
     sql_dir = os.path.relpath(sql_dir)
@@ -568,7 +850,7 @@ def validate_workgroups(
 def get_downstream_lineage(
     name: str,
     project_id: str,
-    since_days: Optional[int],
+    since_days: int | None,
     max_degree: str,
     types: tuple[str, ...],
     include_deleted: bool,
@@ -587,33 +869,15 @@ def get_downstream_lineage(
             "Expected dataset.table or project.dataset.table", param_hint="NAME"
         )
 
-    try:
-        client = DataHubClient()
-        assets = get_downstream_lineage_from_datahub(
-            client,
-            table,
-            since_days=since_days,
-            include_deleted=include_deleted,
-            include_usage=include_usage,
-            types=set(types),
-            looker_tmp_days=looker_tmp_days,
-            max_degree=DATAHUB_LINEAGE_DEGREES.index(max_degree) + 1,
-        )
-    except LoginError as e:
-        raise click.ClickException(str(e))
-    except AuthError as e:
-        raise click.ClickException(
-            f"DataHub rejected the token ({e}). If DATAHUB_GMS_TOKEN is set, check "
-            "it is valid and not expired."
-        )
-    except LineageTooLargeError:
-        raise click.ClickException(
-            "Lineage is too large for one DataHub query (maxRelations limit). "
-            "Re-run with --since-days (e.g. --since-days=90) to only follow recent "
-            "lineage, or --max-degree=1 or 2 to only list the nearest assets."
-        )
-    except (requests.RequestException, RuntimeError) as e:
-        raise click.ClickException(f"Could not get lineage from DataHub: {e}")
+    assets = _fetch_downstream(
+        [table],
+        since_days=since_days,
+        include_deleted=include_deleted,
+        include_usage=include_usage,
+        types=set(types),
+        looker_tmp_days=looker_tmp_days,
+        max_degree=DATAHUB_LINEAGE_DEGREES.index(max_degree) + 1,
+    )
 
     fields = [
         "degree",

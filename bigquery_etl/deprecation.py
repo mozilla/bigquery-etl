@@ -21,7 +21,6 @@ from bigquery_etl.datahub.lineage import (
 )
 from bigquery_etl.dependency import extract_table_references
 from bigquery_etl.metadata.parse_metadata import METADATA_FILE, Metadata
-from bigquery_etl.util.common import get_unittests_dir
 
 logger = logging.getLogger(__name__)
 
@@ -282,19 +281,9 @@ def get_deprecated_artifacts(sql_dir: str) -> list[DeprecatedArtifact]:
     return artifacts
 
 
-def artifact_paths(artifact: DeprecatedArtifact) -> list[Path]:
-    """Return the artifact's directory, and its tests/sql directory if there is one."""
-    tests = get_unittests_dir(artifact.path.parents[2])
-    mirror = tests / artifact.project / artifact.dataset / artifact.name
-    return [artifact.path] + ([mirror] if mirror.is_dir() else [])
-
-
-def delete_artifact(artifact: DeprecatedArtifact) -> list[Path]:
-    """Delete the files of an artifact and return the removed directories."""
-    paths = artifact_paths(artifact)
-    for path in paths:
-        shutil.rmtree(path)
-    return paths
+def delete_artifact(artifact: DeprecatedArtifact) -> None:
+    """Delete the directory of an artifact, including its tests."""
+    shutil.rmtree(artifact.path)
 
 
 def _git_root(path: Path) -> Path | None:
@@ -320,7 +309,7 @@ def find_references(
     Matches dataset.name and dataset/name, leaving out the artifacts' own files.
     Paths are relative to the root of the repo the artifact is in.
     """
-    deleted = [p.resolve() for a in artifacts for p in artifact_paths(a)]
+    deleted = [a.path.resolve() for a in artifacts]
     references = {}
     for artifact in artifacts:
         # the sql dir still exists after the artifact itself is deleted

@@ -1,0 +1,8 @@
+---
+# BB has two names, so it gives two output rows with the same dau.
+- code: AA
+  name: Country A
+- code: BB
+  name: Country B
+- code: BB
+  name: Country Bee

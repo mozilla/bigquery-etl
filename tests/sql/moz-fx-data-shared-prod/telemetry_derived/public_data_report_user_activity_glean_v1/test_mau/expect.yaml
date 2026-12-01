@@ -1,5 +1,6 @@
 ---
 # mau is mau_desktop plus mau_mobile; MozillaOnline counts, BrowserStack and Klar don't.
+# dau is left out: this fixture has no dau values, so it's NULL; test_dau covers it.
 - submission_date: 2026-11-02
   country_name: Country A
   mau: 90

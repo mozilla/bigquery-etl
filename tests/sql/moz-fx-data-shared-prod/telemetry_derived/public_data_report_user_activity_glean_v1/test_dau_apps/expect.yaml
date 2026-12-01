@@ -1,0 +1,26 @@
+---
+# Each app has 1 day, so dau is the sum of its rows: AA's Fenix MozillaOnline, Firefox iOS and Focus
+# Android give 1 + 2 + 3 = 6, all mobile.
+- submission_date: 2026-11-02
+  country_name: Country A
+  mau: 6
+  top_locales: []
+  mau_desktop: 0
+  mau_mobile: 6
+  dau: 6
+# Focus iOS with an empty country counts under '??', in DAU as in MAU.
+- submission_date: 2026-11-02
+  country_name: '??'
+  mau: 4
+  top_locales: []
+  mau_desktop: 0
+  mau_mobile: 4
+  dau: 4
+# Worldwide adds both: 6 + 4.
+- submission_date: 2026-11-02
+  country_name: Worldwide
+  mau: 10
+  top_locales: []
+  mau_desktop: 0
+  mau_mobile: 10
+  dau: 10

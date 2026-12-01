@@ -1,4 +1,4 @@
-# accounts_backend_derived.delete_events_accounts_db_v1
+# accounts_backend_derived.deleted_accounts_v1
 
 ## Description
 

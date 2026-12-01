@@ -29,6 +29,6 @@ SELECT
   hmac_user_id,
   user_id_unhashed
 FROM
-  `moz-fx-data-shared-prod.accounts_backend_derived.delete_events_accounts_db_v1`
+  `moz-fx-data-shared-prod.accounts_backend_derived.deleted_accounts_v1`
 WHERE
   submission_timestamp >= TIMESTAMP '2026-12-01'

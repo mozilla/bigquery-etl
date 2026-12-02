@@ -48,7 +48,11 @@ glean_pings_staging AS (
       SPLIT(client_info.app_display_version, '.')[SAFE_OFFSET(0)] AS INT64
     ) AS major_version,
     NULLIF(metrics.string.system_os_name, '') AS system_os_name,
-    IF(client_info.architecture = 'x86_64', 'x86-64', client_info.architecture) AS browser_arch,
+    IF(
+      client_info.architecture = 'x86_64',
+      'x86-64',
+      NULLIF(client_info.architecture, '')
+    ) AS browser_arch,
     COALESCE(
       IF(
         COALESCE(NULLIF(metrics.string.system_os_name, ''), NULLIF(client_info.os, '')) = 'Windows',

@@ -288,6 +288,28 @@
       gfx_monitors:
         - screenWidth: 1366
           screenHeight: 768
+# g-empty-arch: an empty architecture counts as missing, so browser_arch is NULL; it would be ''
+# if the empty string were kept.
+- submission_timestamp: "2027-02-05 15:00:00"
+  client_info:
+    client_id: glean-g-empty-arch
+    app_display_version: '140.0'
+    architecture: ''
+    os: Linux
+  metrics:
+    quantity:
+      system_memory: 1024
+      system_cpu_physical_cores: 1
+      system_cpu_speed: 1500
+    string:
+      system_os_name: Linux
+      system_os_version: 6.1.0
+      system_cpu_vendor: GenuineIntel
+    object:
+      gfx_adapters: []
+      gfx_monitors:
+        - screenWidth: 800
+          screenHeight: 600
 # g-empty-version: an empty OS version on Windows counts as missing, so os is
 # Windows_NT-Other; it would be "Windows_NT-" if the empty string were kept.
 - submission_timestamp: "2027-02-05 09:00:00"

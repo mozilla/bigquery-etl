@@ -151,6 +151,19 @@
   cpu_speed: '2.5'
   has_flash: false
   client_count: 1
+# g-empty-arch, from its Glean ping: its empty architecture counts as missing, so browser_arch
+# is NULL and left out.
+- date_from: 2027-02-01
+  date_to: 2027-02-08
+  os: Linux-6.x
+  memory_gb: 1
+  is_wow64: false
+  resolution: 800x600
+  cpu_cores: 1
+  cpu_vendor: GenuineIntel
+  cpu_speed: '1.5'
+  has_flash: false
+  client_count: 1
 # g-empty-version, from its Glean ping: its empty OS version counts as missing, so the
 # version is Other.
 - date_from: 2027-02-01

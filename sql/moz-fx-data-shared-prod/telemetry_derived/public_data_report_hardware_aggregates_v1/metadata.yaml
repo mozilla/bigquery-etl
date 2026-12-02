@@ -19,10 +19,11 @@ description: |-
   The code that uses this table is in
   [firefox-public-data-report-etl repository](https://github.com/mozilla/firefox-public-data-report-etl).
 owners:
-- bewu@mozilla.com
+- kbammarito@mozilla.com
+- akommasani@mozilla.com
 labels:
   incremental: true
-  owner1: bewu
+  owner1: kbammarito
   legacy: true
 bigquery:
   time_partitioning:

@@ -6,10 +6,11 @@ description: |-
   The code that loads data into this table and exports it as a json is in
   [firefox-public-data-report-etl repository](https://github.com/mozilla/firefox-public-data-report-etl).
 owners:
-- bewu@mozilla.com
+- kbammarito@mozilla.com
+- akommasani@mozilla.com
 labels:
   incremental: true
-  owner1: bewu
+  owner1: kbammarito
 bigquery:
   time_partitioning:
     type: day

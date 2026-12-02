@@ -228,6 +228,66 @@
       gfx_monitors:
         - screenWidth: 3840
           screenHeight: 2160
+# g-no-os: no OS name in either source and no OS version, so os is Other-Other.
+- submission_timestamp: "2027-02-04 12:00:00"
+  client_info:
+    client_id: glean-g-no-os
+    app_display_version: '140.0'
+    architecture: x86_64
+  metrics:
+    quantity:
+      system_memory: 6144
+      system_cpu_physical_cores: 2
+      system_cpu_speed: 2000
+    string:
+      system_cpu_vendor: GenuineIntel
+    object:
+      gfx_adapters: []
+      gfx_monitors:
+        - screenWidth: 1280
+          screenHeight: 720
+# g-no-os-name's earlier ping: neither of its pings has a system_os_name, so the latest is
+# chosen, and this 2 GB doesn't count.
+- submission_timestamp: "2027-02-02 15:00:00"
+  client_info:
+    client_id: glean-g-no-os-name
+    app_display_version: '140.0'
+    architecture: x86_64
+    os: Linux
+  metrics:
+    quantity:
+      system_memory: 2048
+      system_cpu_physical_cores: 4
+      system_cpu_speed: 2500
+    string:
+      system_os_version: 6.8.0
+      system_cpu_vendor: AuthenticAMD
+    object:
+      gfx_adapters: []
+      gfx_monitors:
+        - screenWidth: 1366
+          screenHeight: 768
+# g-no-os-name's later ping, chosen as its latest; its OS name, Linux, comes from
+# client_info.os.
+- submission_timestamp: "2027-02-06 15:00:00"
+  client_info:
+    client_id: glean-g-no-os-name
+    app_display_version: '140.0'
+    architecture: x86_64
+    os: Linux
+  metrics:
+    quantity:
+      system_memory: 4096
+      system_cpu_physical_cores: 4
+      system_cpu_speed: 2500
+    string:
+      system_os_version: 6.8.0
+      system_cpu_vendor: AuthenticAMD
+    object:
+      gfx_adapters: []
+      gfx_monitors:
+        - screenWidth: 1366
+          screenHeight: 768
 # g-empty-version: an empty OS version on Windows counts as missing, so os is
 # Windows_NT-Other; it would be "Windows_NT-" if the empty string were kept.
 - submission_timestamp: "2027-02-05 09:00:00"

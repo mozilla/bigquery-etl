@@ -601,6 +601,44 @@ class TestQuerySchema:
             ),
         )
 
+    def test_to_yaml_omits_nullable_mode(self):
+        schema = Schema.from_json(
+            {
+                "fields": [
+                    {"name": "a", "type": "STRING", "mode": "NULLABLE"},
+                    {"name": "b", "type": "STRING", "mode": "REQUIRED"},
+                    {"name": "c", "type": "STRING"},
+                    {
+                        "name": "d",
+                        "type": "RECORD",
+                        "mode": "REPEATED",
+                        "fields": [
+                            {"name": "e", "type": "INTEGER", "mode": "NULLABLE"}
+                        ],
+                    },
+                ]
+            }
+        )
+        expected = dedent("""\
+            fields:
+            - name: a
+              type: STRING
+            - name: b
+              type: STRING
+              mode: REQUIRED
+            - name: c
+              type: STRING
+            - name: d
+              type: RECORD
+              mode: REPEATED
+              fields:
+              - name: e
+                type: INTEGER
+            """)
+        assert schema.to_yaml() == expected
+        # The in-memory schema is left unchanged.
+        assert schema.schema["fields"][0]["mode"] == "NULLABLE"
+
 
 def test_generate_compatible_select_expression():
     source_schema = {

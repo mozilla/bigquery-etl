@@ -14,7 +14,6 @@ import click
 from bigquery_etl.deprecation import (
     KEPT_REFERENCES_NOTE,
     DeprecatedArtifact,
-    artifact_paths,
     batch_by_owner,
     delete_artifact,
     find_references,
@@ -31,6 +30,8 @@ BRANCH_PREFIX = "bqetl-auto/delete-deprecated/"
 FALLBACK_TEAM = "mozilla/dataplatform-wg"
 MARKER = re.compile(r"<!-- bqetl-deletion: (\w+) -->")
 COMMIT_PREFIX = "chore: delete deprecated artifacts owned by "
+# https://github.com/org/repo.git or git@github.com:org/repo.git
+GITHUB_REMOTE = re.compile(r"github\.com[:/](?P<repo>[^/]+/[^/]+?)(?:\.git)?/?$")
 STALE_COMMENT = (
     "Closing: none of these artifacts are managed, deprecated and past their "
     "`deletion_date` any more, or they now belong to another owner's PR."
@@ -132,15 +133,12 @@ def pr_body(
         "this PR deletes their files. It was opened by "
         "`./bqetl metadata open-deletion-prs`.",
         "",
-        "| ID | deletion_date | Paths |",
+        "| ID | deletion_date | Path |",
         "|---|---|---|",
     ]
     for artifact in sorted(batch.artifacts, key=lambda a: a.id):
-        paths = "<br>".join(
-            f"`{p.resolve().relative_to(repo_root.resolve()).as_posix()}`"
-            for p in artifact_paths(artifact)
-        )
-        lines.append(f"| `{artifact.id}` | {artifact.deletion_date} | {paths} |")
+        path = artifact.path.resolve().relative_to(repo_root.resolve()).as_posix()
+        lines.append(f"| `{artifact.id}` | {artifact.deletion_date} | `{path}` |")
 
     owners = dict.fromkeys(o for a in batch.artifacts for o in a.owners)
     if owners:
@@ -220,7 +218,6 @@ class DeletionPrs:
     def __init__(
         self,
         sql_dir: str,
-        repo: str = "mozilla/bigquery-etl",
         owners: Sequence[str] = (),
         echo: Callable[[str], None] = click.echo,
         gh: GitHubCli | None = None,
@@ -231,7 +228,7 @@ class DeletionPrs:
             raise click.ClickException(f"{sql_dir} isn't in a git repo")
         self.sql_dir = sql_dir
         self.root = root
-        self.repo = repo
+        self.repo = ""  # set by run(), from the origin remote
         self.owners = [normalize_owner(owner) for owner in owners]
         self.echo = echo
         self.gh: GitHubCli = gh or (
@@ -255,6 +252,11 @@ class DeletionPrs:
         try:
             if self._git(["status", "--porcelain"]).strip():
                 raise click.ClickException("The git working tree must be clean")
+            # pushes go to origin, so PRs must be opened, and stale ones closed, there
+            url = self._git(["config", "--get", "remote.origin.url"]).strip()
+            if not (match := GITHUB_REMOTE.search(url)):
+                raise click.ClickException(f"origin isn't a GitHub repo: {url}")
+            self.repo = match["repo"]
             original = self._git(["rev-parse", "--abbrev-ref", "HEAD"]).strip()
             if original == "HEAD":
                 original = self._git(["rev-parse", "HEAD"]).strip()
@@ -307,8 +309,7 @@ class DeletionPrs:
         self.echo(f"  Branch: {batch.branch}")
         for artifact in batch.artifacts:
             self.echo(f"  {artifact.id} (deletion_date {artifact.deletion_date})")
-            for path in artifact_paths(artifact):
-                self.echo(f"    {path}")
+            self.echo(f"    {artifact.path}")
         self.echo(
             f"  Reviewers: {', '.join(teams)}, plus CODEOWNERS (requested by GitHub)"
         )
@@ -329,7 +330,8 @@ class DeletionPrs:
         for batch in self._select(batches):
             self.echo(f"{batch.owner or 'No owner'}: {', '.join(sorted(batch.ids))}")
             try:
-                self._process(batch)
+                # a skipped PR may still delete artifacts that are no longer due
+                ok &= self._process(batch) != "skipped"
             except subprocess.CalledProcessError as e:
                 ok = False
                 self.echo(f"  Failed: {' '.join(e.cmd)}: {_stderr(e)}")
@@ -367,10 +369,11 @@ class DeletionPrs:
         teams = get_review_teams(batch.artifacts)
 
         self._git(["checkout", "-q", "-f", "-B", batch.branch, f"origin/{BASE_BRANCH}"])
-        deleted = [
-            str(p.absolute()) for a in batch.artifacts for p in delete_artifact(a)
-        ]
-        self._git(["add", "-A", "--", *deleted])
+        for artifact in batch.artifacts:
+            delete_artifact(artifact)
+        self._git(
+            ["add", "-A", "--", *(str(a.path.absolute()) for a in batch.artifacts)]
+        )
         self._git(["commit", "-q", "-m", batch.commit_message])
         self._git(["push", "-q", "--force", "origin", batch.branch])
 
@@ -435,9 +438,13 @@ class DeletionPrs:
         )
 
     def _branch_commits(self, branch: str) -> list[str]:
-        """Return the subjects of the commits on origin/branch that main lacks."""
+        """Return the subjects of the commits on origin/branch that main lacks.
+
+        Merges, e.g. from GitHub's Update branch button, are left out.
+        """
         log = self._git(
-            ["log", "--format=%s", f"origin/{BASE_BRANCH}..origin/{branch}"]
+            ["log", "--no-merges", "--format=%s"]
+            + [f"origin/{BASE_BRANCH}..origin/{branch}"]
         )
         return log.splitlines()
 

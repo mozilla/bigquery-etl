@@ -474,8 +474,8 @@ def deprecate(
 
 
 @metadata.command(help="""
-    Delete the directories of deprecated tables or views, and their tests/sql
-    directories. BigQuery objects are not deleted.
+    Delete the directories of deprecated tables or views, including their tests.
+    BigQuery objects are not deleted.
 
     NAME must match the whole dataset.table, and may use wildcards. Tables whose
     deletion_date hasn't passed need --force. If any match isn't deprecated, isn't
@@ -543,7 +543,7 @@ def delete(name: str, sql_dir: str, project_id: str, force: bool) -> None:
 
     for i, artifact in enumerate(artifacts):
         try:
-            deleted = delete_artifact(artifact)
+            delete_artifact(artifact)
         except OSError as e:
             message = [
                 f"Failed while deleting {artifact.id}, so some of its files may be "
@@ -556,8 +556,7 @@ def delete(name: str, sql_dir: str, project_id: str, force: bool) -> None:
                 "and `git restore <path>` to bring files back."
             )
             raise click.ClickException("\n".join(message))
-        for path in deleted:
-            click.echo(f"Deleted {path}")
+        click.echo(f"Deleted {artifact.path}")
 
     references = find_references(artifacts)
     if references is None:
@@ -596,7 +595,9 @@ def delete(name: str, sql_dir: str, project_id: str, force: bool) -> None:
     merging is opened again on the next run, unless the artifacts' metadata moves
     their deletion_date or removes deprecated.
 
-    With --dry-run (the default), only prints the batches.
+    PRs are opened in the GitHub repo of the `origin` remote, from its main
+    branch. With --dry-run (the default), only prints the batches, as found in
+    the current checkout rather than on origin/main.
 
     Examples:
 
@@ -619,20 +620,13 @@ def delete(name: str, sql_dir: str, project_id: str, force: bool) -> None:
     help="Only handle the batch of PRs for this owner (first listed owner). "
     "Can be repeated. Doesn't touch other owners' PRs.",
 )
-@click.option(
-    "--repo",
-    default="mozilla/bigquery-etl",
-    show_default=True,
-    help="GitHub repo to open PRs in. Its remote must be `origin`.",
-)
 def open_deletion_prs(
     sql_dir: str,
     dry_run: bool,
     owners: tuple[str, ...],
-    repo: str,
 ) -> None:
     """Open PRs that delete managed, past-due deprecated artifacts."""
-    prs = DeletionPrs(sql_dir, repo, owners)
+    prs = DeletionPrs(sql_dir, owners)
     if dry_run:
         prs.dry_run(date.today())
     elif not prs.run(date.today()):

@@ -1,4 +1,5 @@
 import json
+import shutil
 import subprocess
 from datetime import date
 from pathlib import Path
@@ -21,7 +22,8 @@ from bigquery_etl.deprecation.deletion_prs import (
 
 PROJECT = "moz-fx-data-shared-prod"
 TODAY = date(2026, 6, 1)
-REPO = "mozilla/bigquery-etl"
+# not the default repo, so tests catch it not being read from origin
+REPO = "mozilla/test-repo"
 
 
 def git(cwd, *args):
@@ -145,6 +147,8 @@ class FakeGitHub:
 
     def __call__(self, args, input=None):
         self.calls.append(args)
+        # PRs are only opened and closed in origin's repo
+        assert "--repo" not in args or args[args.index("--repo") + 1] == REPO
         if input is not None:
             self.bodies.append(input)
         if args[:2] == ["pr", "list"]:
@@ -190,7 +194,10 @@ def repo(tmp_path):
     add_artifact(work, "future_v1", deletion=date(2027, 1, 1))
     git(work, "add", ".")
     git(work, "commit", "-q", "-m", "init")
-    git(work, "remote", "add", "origin", str(origin))
+    # origin looks like GitHub, which the job reads the repo from, but is the bare
+    # repo
+    git(work, "remote", "add", "origin", f"https://github.com/{REPO}.git")
+    git(work, "config", f"url.{origin}.insteadOf", f"https://github.com/{REPO}.git")
     git(work, "push", "-q", "origin", "main")
     git(work, "checkout", "-q", "-b", "feature")
     return work
@@ -204,7 +211,7 @@ def managed():
 
 def run(repo, gh, **kwargs):
     echoed = []
-    prs = DeletionPrs(str(repo / "sql"), REPO, echo=echoed.append, gh=gh, **kwargs)
+    prs = DeletionPrs(str(repo / "sql"), echo=echoed.append, gh=gh, **kwargs)
     ok = prs.run(TODAY)
     return ok, "\n".join(echoed)
 
@@ -298,9 +305,28 @@ class TestOpenPrs:
         # a batch change would need a rebuild, which would drop the fix
         ok, output = run(repo, FakeGitHub([open_pr(7, "a", "a_v1")]))
 
-        assert ok, output
+        # the PR still deletes b_v1, which may no longer be due, so the run fails
+        assert not ok
         assert "has commits not made by this job" in output
         assert git(repo, "ls-remote", "origin", branch) == pushed
+
+    def test_merges_from_update_branch_dont_block_rebuilds(self, repo):
+        run(repo, FakeGitHub())
+        branch = "bqetl-auto/delete-deprecated/a"
+        git(repo, "checkout", "-q", "main")
+        (repo / "dags.yaml").write_text("x")
+        git(repo, "add", ".")
+        git(repo, "commit", "-q", "-m", "main moves on")
+        git(repo, "push", "-q", "origin", "main")
+        # what GitHub's Update branch button does
+        git(repo, "checkout", "-q", "-b", "update", f"origin/{branch}")
+        git(repo, "merge", "-q", "--no-edit", "main")
+        git(repo, "push", "-q", "origin", f"update:{branch}")
+
+        ok, output = run(repo, FakeGitHub([open_pr(7, "a", "a_v1")]))
+
+        assert ok, output
+        assert "Updated #7" in output
 
     def test_fork_prs_are_ignored(self, repo):
         gh = FakeGitHub(
@@ -394,8 +420,8 @@ class TestOpenPrs:
         assert "bqetl-auto/delete-deprecated/a" in create
         assert "a_v1" in gh.bodies[0] and "c_v1" in gh.bodies[0]
 
-    def test_setup_git_errors_restore_the_original_branch(self, repo):
-        git(repo, "remote", "remove", "origin")
+    def test_setup_git_errors_restore_the_original_branch(self, repo, tmp_path):
+        shutil.rmtree(tmp_path / "origin.git")
 
         with pytest.raises(click.ClickException, match="git fetch .* failed"):
             run(repo, FakeGitHub())

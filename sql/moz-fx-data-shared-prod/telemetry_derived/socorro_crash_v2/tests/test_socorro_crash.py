@@ -16,11 +16,6 @@ from bigquery_etl.schema import Schema
 QUERY_DIR = Path(__file__).resolve().parent.parent
 QUERY_PY = QUERY_DIR / "query.py"
 
-# In CI the sql/ directory may be replaced with generated SQL,
-# which removes Python query files. Skip in that case.
-if not QUERY_PY.exists():
-    pytest.skip("query.py not available (sql/ replaced in CI)", allow_module_level=True)
-
 
 def load_query_module():
     # Load the module dynamically since the path contains hyphens

@@ -10,11 +10,6 @@ import pytest
 # Import the query module from its file path.
 _query_path = Path(__file__).resolve().parent.parent / "query.py"
 
-# In CI the sql/ directory may be replaced with generated SQL,
-# which removes Python query files. Skip in that case.
-if not _query_path.exists():
-    pytest.skip("query.py not available (sql/ replaced in CI)", allow_module_level=True)
-
 # Load the module dynamically since the path contains hyphens.
 spec = importlib.util.spec_from_file_location(
     "newtab_merino_propensity_query", _query_path

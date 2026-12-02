@@ -835,6 +835,7 @@ NOT_SHREDDED: dict[str, str] = {
         **{
             f"{dataset}.nimbus_sizing_clients_v1": "14 day partition expiration."
             for dataset in (
+                "firefox_desktop_derived",
                 "org_mozilla_fenix_derived",
                 "org_mozilla_ios_firefox_derived",
             )

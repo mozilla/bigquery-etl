@@ -74,7 +74,24 @@ unioned_pings AS (
     additional_properties,
     client_info,
     document_id,
-    events,
+    ARRAY(
+      SELECT
+        STRUCT(
+          events.category,
+          events.extra,
+          events.name,
+          events.timestamp,
+          events.session,
+          ARRAY(
+            SELECT
+              STRUCT(flows.name, flows.seq)
+            FROM
+              UNNEST(events.flows) AS `flows`
+          ) AS `flows`
+        )
+      FROM
+        UNNEST(events) AS `events`
+    ) AS `events`,
     metadata,
     STRUCT(
       metrics.labeled_counter,
@@ -138,7 +155,24 @@ unioned_pings AS (
     normalized_country_code,
     normalized_os,
     normalized_os_version,
-    ping_info,
+    STRUCT(
+      ping_info.end_time,
+      ping_info.experiments,
+      ping_info.ping_type,
+      ping_info.reason,
+      ping_info.seq,
+      ping_info.start_time,
+      STRUCT(
+        ping_info.server_knobs_config.event_threshold,
+        ping_info.server_knobs_config.metrics_enabled,
+        ping_info.server_knobs_config.pings_enabled,
+        ping_info.server_knobs_config.session_sample_rate,
+        ping_info.server_knobs_config.events_ping_acceleration_factor,
+        ping_info.server_knobs_config.flows_enabled
+      ) AS `server_knobs_config`,
+      ping_info.parsed_start_time,
+      ping_info.parsed_end_time
+    ) AS `ping_info`,
     sample_id,
     submission_timestamp,
     app_version_major,
@@ -173,7 +207,24 @@ unioned_pings AS (
       client_info.distribution
     ) AS `client_info`,
     document_id,
-    events,
+    ARRAY(
+      SELECT
+        STRUCT(
+          events.category,
+          events.extra,
+          events.name,
+          events.timestamp,
+          events.session,
+          ARRAY(
+            SELECT
+              STRUCT(flows.name, flows.seq)
+            FROM
+              UNNEST(events.flows) AS `flows`
+          ) AS `flows`
+        )
+      FROM
+        UNNEST(events) AS `events`
+    ) AS `events`,
     metadata,
     STRUCT(
       metrics.labeled_counter,
@@ -270,7 +321,14 @@ unioned_pings AS (
       ping_info.reason,
       ping_info.seq,
       ping_info.start_time,
-      ping_info.server_knobs_config,
+      STRUCT(
+        ping_info.server_knobs_config.event_threshold,
+        ping_info.server_knobs_config.metrics_enabled,
+        ping_info.server_knobs_config.pings_enabled,
+        ping_info.server_knobs_config.session_sample_rate,
+        ping_info.server_knobs_config.events_ping_acceleration_factor,
+        ping_info.server_knobs_config.flows_enabled
+      ) AS `server_knobs_config`,
       ping_info.parsed_start_time,
       ping_info.parsed_end_time
     ) AS `ping_info`,

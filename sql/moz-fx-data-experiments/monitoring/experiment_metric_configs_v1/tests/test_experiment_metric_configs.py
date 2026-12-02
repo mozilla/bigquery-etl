@@ -15,13 +15,7 @@ from metric_config_parser.config import ConfigCollection, LocalConfigCollection
 
 from bigquery_etl.experiments.experimenter import Branch, NimbusExperiment, Outcome
 
-QUERY_DIR = (
-    Path(__file__).resolve().parents[2]
-    / "sql"
-    / "moz-fx-data-experiments"
-    / "monitoring"
-    / "experiment_metric_configs_v1"
-)
+QUERY_DIR = Path(__file__).resolve().parent.parent
 QUERY_PY = QUERY_DIR / "query.py"
 FIXTURE_DIR = Path(__file__).parent / "metric_hub_fixture"
 OPMON_FIXTURE_DIR = Path(__file__).parent / "opmon_fixture"

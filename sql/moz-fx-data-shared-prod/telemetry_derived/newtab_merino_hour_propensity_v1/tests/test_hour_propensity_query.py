@@ -9,11 +9,7 @@ import pandas as pd
 import pytest
 
 # Import the query module from its file path.
-_repo_root = Path(__file__).resolve().parent.parent.parent
-_query_path = (
-    _repo_root
-    / "sql/moz-fx-data-shared-prod/telemetry_derived/newtab_merino_hour_propensity_v1/query.py"
-)
+_query_path = Path(__file__).resolve().parent.parent / "query.py"
 
 # In CI the sql/ directory may be replaced with generated SQL,
 # which removes Python query files. Skip in that case.

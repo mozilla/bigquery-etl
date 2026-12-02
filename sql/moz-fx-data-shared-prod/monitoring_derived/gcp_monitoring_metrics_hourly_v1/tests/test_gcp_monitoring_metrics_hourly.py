@@ -9,12 +9,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 from click.testing import CliRunner
 
-_repo_root = Path(__file__).resolve().parent.parent.parent
-_query_path = (
-    _repo_root
-    / "sql/moz-fx-data-shared-prod/monitoring_derived"
-    / "gcp_monitoring_metrics_hourly_v1/query.py"
-)
+_query_path = Path(__file__).resolve().parent.parent / "query.py"
 
 # In CI the sql/ directory may be replaced with generated SQL,
 # which removes Python query files. Skip in that case.

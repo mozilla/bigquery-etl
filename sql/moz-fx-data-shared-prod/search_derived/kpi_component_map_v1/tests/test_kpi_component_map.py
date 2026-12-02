@@ -13,10 +13,8 @@ from pathlib import Path
 import pytest
 import yaml
 
-ROOT = Path(__file__).parent.parent
-TABLE_DIR = (
-    ROOT / "sql" / "moz-fx-data-shared-prod" / "search_derived" / "kpi_component_map_v1"
-)
+TABLE_DIR = Path(__file__).parent.parent
+ROOT = TABLE_DIR.parents[3]
 DATA_PATH = (TABLE_DIR / "data.csv").relative_to(ROOT)
 METADATA_PATH = (TABLE_DIR / "metadata.yaml").relative_to(ROOT)
 UDF_PATH = ROOT / "sql" / "mozfun" / "norm" / "result_type_to_product_name" / "udf.sql"

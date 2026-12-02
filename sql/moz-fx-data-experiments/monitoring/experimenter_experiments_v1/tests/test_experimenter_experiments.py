@@ -7,13 +7,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-QUERY_DIR = (
-    Path(__file__).resolve().parents[2]
-    / "sql"
-    / "moz-fx-data-experiments"
-    / "monitoring"
-    / "experimenter_experiments_v1"
-)
+QUERY_DIR = Path(__file__).resolve().parent.parent
 QUERY_PY = QUERY_DIR / "query.py"
 
 # In CI the sql/ directory may be replaced with generated SQL,

@@ -1151,7 +1151,11 @@ fields:
     - name: recovered
       type: BOOLEAN
       mode: NULLABLE
-      description: Whether the engine became ready again after the recovery attempt
+      description: 'Depending on the type of event:
+
+        * Whether the engine became ready again after the recovery attempt
+
+        * Whether the NSS key decrypted the card.'
     - name: reopened_after_removal
       type: BOOLEAN
       mode: NULLABLE

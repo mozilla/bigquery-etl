@@ -856,6 +856,11 @@ fields:
       type: STRING
       mode: NULLABLE
       description: The system language code of the user's device.
+    - name: diagnostics
+      type: STRING
+      mode: NULLABLE
+      description: 'The stored value''s type, value and the UserDefaults domains containing
+        it, e.g. "type: bool, val: 1, dom: app".'
     - name: disabled_engines
       type: STRING
       mode: NULLABLE

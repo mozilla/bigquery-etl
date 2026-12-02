@@ -723,6 +723,10 @@ fields:
       type: BOOLEAN
       mode: NULLABLE
       description: PSI values are available.
+    - name: recovered
+      type: BOOLEAN
+      mode: NULLABLE
+      description: Whether the NSS key decrypted the card.
     - name: reopened_after_removal
       type: BOOLEAN
       mode: NULLABLE

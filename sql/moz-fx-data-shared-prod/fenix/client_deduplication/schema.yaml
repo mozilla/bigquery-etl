@@ -112,6 +112,14 @@ fields:
       type: INTEGER
     - name: session_start_time
       type: STRING
+  - name: flows
+    type: RECORD
+    mode: REPEATED
+    fields:
+    - name: name
+      type: STRING
+    - name: seq
+      type: INTEGER
 - mode: NULLABLE
   name: metadata
   type: RECORD
@@ -351,6 +359,14 @@ fields:
       type: FLOAT
     - name: events_ping_acceleration_factor
       type: FLOAT
+    - name: flows_enabled
+      type: RECORD
+      mode: REPEATED
+      fields:
+      - name: key
+        type: STRING
+      - name: value
+        type: BOOLEAN
   - name: parsed_start_time
     type: TIMESTAMP
   - name: parsed_end_time

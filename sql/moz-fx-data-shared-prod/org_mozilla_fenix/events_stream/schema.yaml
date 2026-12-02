@@ -387,7 +387,13 @@ fields:
     - name: app_foreground
       type: BOOLEAN
       mode: NULLABLE
-      description: Whether or not the app was in the foreground when the tab was killed.
+      description: 'Depending on the type of event:
+
+        * Whether or not the app was in the foreground when the tab was killed.
+
+        * Whether app was in the foreground when the window was closed.
+
+        * Whether app was in the foreground when the window was expanded.'
     - name: auto_show
       type: BOOLEAN
       mode: NULLABLE
@@ -862,6 +868,10 @@ fields:
       type: BOOLEAN
       mode: NULLABLE
       description: PSI values are available.
+    - name: recovered
+      type: BOOLEAN
+      mode: NULLABLE
+      description: Whether the NSS key decrypted the card.
     - name: referrer_is_fenix
       type: BOOLEAN
       mode: NULLABLE

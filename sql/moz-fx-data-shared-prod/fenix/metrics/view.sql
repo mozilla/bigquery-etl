@@ -441,7 +441,8 @@ SELECT
       metrics.counter.listen_to_page_thermal_throttling_entered,
       metrics.counter.network_ssl_token_cache_wrapped_not_persisted,
       metrics.counter.fog_unknown_backup_key,
-      metrics.counter.listen_to_page_chunk_audio_reclaimed
+      metrics.counter.listen_to_page_chunk_audio_reclaimed,
+      metrics.counter.localstorage_database_final_flush_data_loss
     ) AS `counter`,
     STRUCT(
       metrics.custom_distribution.geckoview_document_site_origins,
@@ -2831,7 +2832,8 @@ SELECT
       metrics.counter.listen_to_page_thermal_throttling_entered,
       metrics.counter.network_ssl_token_cache_wrapped_not_persisted,
       metrics.counter.fog_unknown_backup_key,
-      metrics.counter.listen_to_page_chunk_audio_reclaimed
+      metrics.counter.listen_to_page_chunk_audio_reclaimed,
+      metrics.counter.localstorage_database_final_flush_data_loss
     ) AS `counter`,
     STRUCT(
       metrics.custom_distribution.geckoview_document_site_origins,
@@ -5241,7 +5243,8 @@ SELECT
       metrics.counter.listen_to_page_thermal_throttling_entered,
       metrics.counter.network_ssl_token_cache_wrapped_not_persisted,
       metrics.counter.fog_unknown_backup_key,
-      metrics.counter.listen_to_page_chunk_audio_reclaimed
+      metrics.counter.listen_to_page_chunk_audio_reclaimed,
+      metrics.counter.localstorage_database_final_flush_data_loss
     ) AS `counter`,
     STRUCT(
       metrics.custom_distribution.geckoview_document_site_origins,

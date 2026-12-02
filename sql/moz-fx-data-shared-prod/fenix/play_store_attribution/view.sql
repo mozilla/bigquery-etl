@@ -207,7 +207,14 @@ SELECT
   document_id,
   ARRAY(
     SELECT
-      STRUCT(events.category, events.extra, events.name, events.timestamp, events.session)
+      STRUCT(
+        events.category,
+        events.extra,
+        events.name,
+        events.timestamp,
+        events.session,
+        events.flows
+      )
     FROM
       UNNEST(events) AS `events`
   ) AS `events`,
@@ -310,7 +317,14 @@ SELECT
   document_id,
   ARRAY(
     SELECT
-      STRUCT(events.category, events.extra, events.name, events.timestamp, events.session)
+      STRUCT(
+        events.category,
+        events.extra,
+        events.name,
+        events.timestamp,
+        events.session,
+        events.flows
+      )
     FROM
       UNNEST(events) AS `events`
   ) AS `events`,

@@ -52,7 +52,8 @@ SELECT
           events.session.session_sample_rate,
           events.session.session_seq,
           events.session.session_start_time
-        ) AS `session`
+        ) AS `session`,
+        ARRAY(SELECT STRUCT(flows.name, flows.seq) FROM UNNEST(events.flows) AS `flows`) AS `flows`
       )
     FROM
       UNNEST(events) AS `events`
@@ -197,7 +198,8 @@ SELECT
       ping_info.server_knobs_config.metrics_enabled,
       ping_info.server_knobs_config.pings_enabled,
       ping_info.server_knobs_config.session_sample_rate,
-      ping_info.server_knobs_config.events_ping_acceleration_factor
+      ping_info.server_knobs_config.events_ping_acceleration_factor,
+      ping_info.server_knobs_config.flows_enabled
     ) AS `server_knobs_config`,
     CAST(NULL AS TIMESTAMP) AS `parsed_start_time`,
     CAST(NULL AS TIMESTAMP) AS `parsed_end_time`
@@ -266,7 +268,8 @@ SELECT
           events.session.session_sample_rate,
           events.session.session_seq,
           events.session.session_start_time
-        ) AS `session`
+        ) AS `session`,
+        ARRAY(SELECT STRUCT(flows.name, flows.seq) FROM UNNEST(events.flows) AS `flows`) AS `flows`
       )
     FROM
       UNNEST(events) AS `events`
@@ -531,7 +534,13 @@ SELECT
           UNNEST(ping_info.server_knobs_config.pings_enabled) AS `pings_enabled`
       ) AS `pings_enabled`,
       ping_info.server_knobs_config.session_sample_rate,
-      ping_info.server_knobs_config.events_ping_acceleration_factor
+      ping_info.server_knobs_config.events_ping_acceleration_factor,
+      ARRAY(
+        SELECT
+          STRUCT(flows_enabled.key, flows_enabled.value)
+        FROM
+          UNNEST(ping_info.server_knobs_config.flows_enabled) AS `flows_enabled`
+      ) AS `flows_enabled`
     ) AS `server_knobs_config`,
     ping_info.parsed_start_time,
     ping_info.parsed_end_time
@@ -600,7 +609,8 @@ SELECT
           events.session.session_sample_rate,
           events.session.session_seq,
           events.session.session_start_time
-        ) AS `session`
+        ) AS `session`,
+        ARRAY(SELECT STRUCT(flows.name, flows.seq) FROM UNNEST(events.flows) AS `flows`) AS `flows`
       )
     FROM
       UNNEST(events) AS `events`
@@ -865,7 +875,13 @@ SELECT
           UNNEST(ping_info.server_knobs_config.pings_enabled) AS `pings_enabled`
       ) AS `pings_enabled`,
       ping_info.server_knobs_config.session_sample_rate,
-      ping_info.server_knobs_config.events_ping_acceleration_factor
+      ping_info.server_knobs_config.events_ping_acceleration_factor,
+      ARRAY(
+        SELECT
+          STRUCT(flows_enabled.key, flows_enabled.value)
+        FROM
+          UNNEST(ping_info.server_knobs_config.flows_enabled) AS `flows_enabled`
+      ) AS `flows_enabled`
     ) AS `server_knobs_config`,
     ping_info.parsed_start_time,
     ping_info.parsed_end_time
@@ -934,7 +950,8 @@ SELECT
           events.session.session_sample_rate,
           events.session.session_seq,
           events.session.session_start_time
-        ) AS `session`
+        ) AS `session`,
+        ARRAY(SELECT STRUCT(flows.name, flows.seq) FROM UNNEST(events.flows) AS `flows`) AS `flows`
       )
     FROM
       UNNEST(events) AS `events`
@@ -1199,7 +1216,13 @@ SELECT
           UNNEST(ping_info.server_knobs_config.pings_enabled) AS `pings_enabled`
       ) AS `pings_enabled`,
       ping_info.server_knobs_config.session_sample_rate,
-      ping_info.server_knobs_config.events_ping_acceleration_factor
+      ping_info.server_knobs_config.events_ping_acceleration_factor,
+      ARRAY(
+        SELECT
+          STRUCT(flows_enabled.key, flows_enabled.value)
+        FROM
+          UNNEST(ping_info.server_knobs_config.flows_enabled) AS `flows_enabled`
+      ) AS `flows_enabled`
     ) AS `server_knobs_config`,
     ping_info.parsed_start_time,
     ping_info.parsed_end_time
@@ -1268,7 +1291,8 @@ SELECT
           events.session.session_sample_rate,
           events.session.session_seq,
           events.session.session_start_time
-        ) AS `session`
+        ) AS `session`,
+        ARRAY(SELECT STRUCT(flows.name, flows.seq) FROM UNNEST(events.flows) AS `flows`) AS `flows`
       )
     FROM
       UNNEST(events) AS `events`
@@ -1533,7 +1557,13 @@ SELECT
           UNNEST(ping_info.server_knobs_config.pings_enabled) AS `pings_enabled`
       ) AS `pings_enabled`,
       ping_info.server_knobs_config.session_sample_rate,
-      ping_info.server_knobs_config.events_ping_acceleration_factor
+      ping_info.server_knobs_config.events_ping_acceleration_factor,
+      ARRAY(
+        SELECT
+          STRUCT(flows_enabled.key, flows_enabled.value)
+        FROM
+          UNNEST(ping_info.server_knobs_config.flows_enabled) AS `flows_enabled`
+      ) AS `flows_enabled`
     ) AS `server_knobs_config`,
     ping_info.parsed_start_time,
     ping_info.parsed_end_time

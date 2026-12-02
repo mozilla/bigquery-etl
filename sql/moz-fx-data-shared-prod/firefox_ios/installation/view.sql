@@ -28,7 +28,8 @@ SELECT
       metrics.string.glean_client_annotation_experimentation_id,
       metrics.string.installation_original_app_version
     ) AS `string`,
-    STRUCT(metrics.string_list.glean_ping_uploader_capabilities) AS `string_list`
+    STRUCT(metrics.string_list.glean_ping_uploader_capabilities) AS `string_list`,
+    STRUCT(metrics.boolean.installation_app_store_receipt_exists) AS `boolean`
   ) AS `metrics`,
   normalized_app_name,
   normalized_country_code,
@@ -70,7 +71,8 @@ SELECT
       metrics.string.glean_client_annotation_experimentation_id,
       metrics.string.installation_original_app_version
     ) AS `string`,
-    STRUCT(metrics.string_list.glean_ping_uploader_capabilities) AS `string_list`
+    STRUCT(metrics.string_list.glean_ping_uploader_capabilities) AS `string_list`,
+    STRUCT(metrics.boolean.installation_app_store_receipt_exists) AS `boolean`
   ) AS `metrics`,
   normalized_app_name,
   normalized_country_code,
@@ -112,7 +114,8 @@ SELECT
       metrics.string.glean_client_annotation_experimentation_id,
       metrics.string.installation_original_app_version
     ) AS `string`,
-    STRUCT(metrics.string_list.glean_ping_uploader_capabilities) AS `string_list`
+    STRUCT(metrics.string_list.glean_ping_uploader_capabilities) AS `string_list`,
+    STRUCT(metrics.boolean.installation_app_store_receipt_exists) AS `boolean`
   ) AS `metrics`,
   normalized_app_name,
   normalized_country_code,

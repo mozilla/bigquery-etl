@@ -91,6 +91,7 @@ SELECT
       JSON_VALUE(event_extra.country_code) AS `country_code`,
       JSON_VALUE(event_extra.dashboard_state) AS `dashboard_state`,
       JSON_VALUE(event_extra.device_language) AS `device_language`,
+      JSON_VALUE(event_extra.diagnostics) AS `diagnostics`,
       JSON_VALUE(event_extra.disabled_engines) AS `disabled_engines`,
       JSON_VALUE(event_extra.duration) AS `duration`,
       JSON_VALUE(event_extra.enabled_engines) AS `enabled_engines`,

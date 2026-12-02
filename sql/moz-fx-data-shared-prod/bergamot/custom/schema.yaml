@@ -191,6 +191,21 @@ fields:
         from before this field was introduced.
     description: Session metadata attached to this event. Absent for out-of-session
       events and events from before sessions were introduced.
+  - name: flows
+    type: RECORD
+    mode: REPEATED
+    fields:
+    - name: name
+      type: STRING
+      mode: NULLABLE
+      description: The flow's name, as declared in the product's flows.yaml.
+    - name: seq
+      type: INTEGER
+      mode: NULLABLE
+      description: The instance's sequence number within its session, starting at
+        0. Together with the event's session_id, identifies the instance.
+    description: The active flow instances this event belongs to, in alphabetical
+      order by flow name. Absent for events that belong to no active flow instance.
 - name: metadata
   type: RECORD
   mode: NULLABLE
@@ -817,6 +832,18 @@ fields:
       type: FLOAT
       mode: NULLABLE
       description: The number of 'events' pings to accelerate each session, plus one.
+    - name: flows_enabled
+      type: RECORD
+      mode: REPEATED
+      fields:
+      - name: key
+        type: STRING
+        mode: NULLABLE
+      - name: value
+        type: BOOLEAN
+        mode: NULLABLE
+      description: Map of flow names to boolean values indicating whether the flow
+        is enabled
     description: The Server Knobs configuration applied via applyServerKnobsConfig.
       Contains the complete configuration including metrics_enabled, pings_enabled,
       and event_threshold settings.

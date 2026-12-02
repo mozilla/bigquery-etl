@@ -47,6 +47,16 @@ fields:
     - name: session_start_time
       type: STRING
       mode: NULLABLE
+  - name: flows
+    type: RECORD
+    mode: REPEATED
+    fields:
+    - name: name
+      type: STRING
+      mode: NULLABLE
+    - name: seq
+      type: INTEGER
+      mode: NULLABLE
 - name: metadata
   type: RECORD
   mode: NULLABLE

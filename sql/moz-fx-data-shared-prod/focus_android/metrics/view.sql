@@ -334,7 +334,8 @@ SELECT
       metrics.counter.ipprotection_exclusions_rule_applied,
       metrics.counter.ipprotection_inclusions_rule_applied,
       metrics.counter.network_ssl_token_cache_wrapped_not_persisted,
-      metrics.counter.fog_unknown_backup_key
+      metrics.counter.fog_unknown_backup_key,
+      metrics.counter.localstorage_database_final_flush_data_loss
     ) AS `counter`,
     STRUCT(
       metrics.datetime.blocklist_last_modified_rs_addons_mblf,
@@ -2411,7 +2412,8 @@ SELECT
       metrics.counter.ipprotection_exclusions_rule_applied,
       metrics.counter.ipprotection_inclusions_rule_applied,
       metrics.counter.network_ssl_token_cache_wrapped_not_persisted,
-      metrics.counter.fog_unknown_backup_key
+      metrics.counter.fog_unknown_backup_key,
+      metrics.counter.localstorage_database_final_flush_data_loss
     ) AS `counter`,
     STRUCT(
       metrics.datetime.blocklist_last_modified_rs_addons_mblf,
@@ -4488,7 +4490,8 @@ SELECT
       metrics.counter.ipprotection_exclusions_rule_applied,
       metrics.counter.ipprotection_inclusions_rule_applied,
       metrics.counter.network_ssl_token_cache_wrapped_not_persisted,
-      metrics.counter.fog_unknown_backup_key
+      metrics.counter.fog_unknown_backup_key,
+      metrics.counter.localstorage_database_final_flush_data_loss
     ) AS `counter`,
     STRUCT(
       metrics.datetime.blocklist_last_modified_rs_addons_mblf,

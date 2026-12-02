@@ -145,6 +145,14 @@ fields:
         from before this field was introduced.
     description: Session metadata attached to this event. Absent for out-of-session
       events and events from before sessions were introduced.
+  - name: flows
+    type: RECORD
+    mode: REPEATED
+    fields:
+    - name: name
+      type: STRING
+    - name: seq
+      type: INTEGER
 - mode: NULLABLE
   name: metadata
   type: RECORD
@@ -800,6 +808,14 @@ fields:
     - name: events_ping_acceleration_factor
       type: FLOAT
       description: The number of 'events' pings to accelerate each session, plus one.
+    - name: flows_enabled
+      type: RECORD
+      mode: REPEATED
+      fields:
+      - name: key
+        type: STRING
+      - name: value
+        type: BOOLEAN
     description: The Server Knobs configuration applied via applyServerKnobsConfig.
       Contains the complete configuration including metrics_enabled, pings_enabled,
       and event_threshold settings.

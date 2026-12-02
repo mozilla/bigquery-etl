@@ -478,8 +478,8 @@ def deprecate(
 
 
 @metadata.command(help="""
-    Delete the directories of deprecated tables or views, and their tests/sql
-    directories. BigQuery objects are not deleted.
+    Delete the directories of deprecated tables or views, including their tests.
+    BigQuery objects are not deleted.
 
     NAME must match the whole dataset.table, and may use wildcards. Tables whose
     deletion_date hasn't passed need --force. If any match isn't deprecated, isn't
@@ -547,7 +547,7 @@ def delete(name: str, sql_dir: str, project_id: str, force: bool) -> None:
 
     for i, artifact in enumerate(artifacts):
         try:
-            deleted = delete_artifact(artifact)
+            delete_artifact(artifact)
         except OSError as e:
             message = [
                 f"Failed while deleting {artifact.id}, so some of its files may be "
@@ -560,8 +560,7 @@ def delete(name: str, sql_dir: str, project_id: str, force: bool) -> None:
                 "and `git restore <path>` to bring files back."
             )
             raise click.ClickException("\n".join(message))
-        for path in deleted:
-            click.echo(f"Deleted {path}")
+        click.echo(f"Deleted {artifact.path}")
 
     references = find_references(artifacts)
     if references is None:

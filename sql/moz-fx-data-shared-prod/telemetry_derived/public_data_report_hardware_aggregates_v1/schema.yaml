@@ -19,8 +19,8 @@ fields:
   type: STRING
   mode: NULLABLE
   description: Operating system name and version, joined by '-'. Linux and Darwin keep the kernel's major version plus a literal
-    '.x', such as 'Darwin-23.x' (macOS 14). Windows 10.0 builds from 20000 keep the first digit plus a literal 'xxxx', such as
-    'Windows_NT-10.0.2xxxx' for Windows 11. A missing part is 'Other'.
+    '.x', such as 'Darwin-23.x' (macOS 14). Windows 10.0 builds 20000 to 29999 keep the first digit plus a literal 'xxxx', so
+    'Windows_NT-10.0.2xxxx' includes Windows 11 and Windows Server 2022. A missing part is 'Other'.
 - name: memory_gb
   type: INTEGER
   mode: NULLABLE

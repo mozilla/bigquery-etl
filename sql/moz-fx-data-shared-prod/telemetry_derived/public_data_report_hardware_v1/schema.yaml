@@ -121,7 +121,7 @@ fields:
   type: RECORD
   mode: REPEATED
   description: Shares of the week's clients with and without the Shockwave Flash plugin active, keyed TRUE or FALSE. For weeks
-    from 2027-02-01, the list is empty, since Glean has no Flash source.
+    from 2027-02-01, the export writes it empty, since clients counted from Glean have no Flash value.
   fields:
   - name: value
     type: FLOAT

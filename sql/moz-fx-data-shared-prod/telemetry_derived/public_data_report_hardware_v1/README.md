@@ -36,4 +36,4 @@ Weekly, every Monday, as the `hardware_report_export` task in the `firefox_publi
 
 ## History
 
-From the week of 2027-02-01, some clients in the aggregates table come from Glean, the export writes `has_flash` empty, and `os_arch` reflects `is_wow64`. Earlier weeks stay as published.
+Weeks from 2021-03-22 were regenerated with the current export; earlier weeks keep the old CPU speed method. From the week of 2027-02-01, some clients in the aggregates table come from Glean, the export writes `has_flash` empty, and `os_arch` reflects `is_wow64`. Weeks before 2027-02-01 stay as published.

@@ -39,4 +39,4 @@ Weekly, every Monday at 01:00 UTC, as the `hardware_report_query` task in the `f
 
 ## History
 
-Before the week of 2027-02-01, every client is counted from legacy main pings; from it, Firefox 140 or later is counted from Glean. Weeks written before the Glean CPU speed fill was added use no Glean data. Weeks written before 2027-02-01 stay as published.
+Before the week of 2027-02-01, every client is counted from legacy main pings; from it, Firefox 140 or later is counted from Glean. Weeks from 2026-09-07 have CPU speed filled from Glean where the main ping has none; earlier weeks use no Glean data. Weeks written before 2027-02-01 stay as published.

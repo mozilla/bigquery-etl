@@ -89,31 +89,6 @@ flattened_newtab_events AS (
     -- Keep only rows with a non-null corpus_item_id
     AND mozfun.map.get_key(unnested_events.extra, 'corpus_item_id') IS NOT NULL
 ),
-raw_grouped_totals AS (
-  SELECT
-    normalized_country_code,
-    experiment_slug,
-    experiment_branch,
-    corpus_item_id,
-    position,
-    format,
-    section_position,
-    event_hour,
-    SUM(CASE WHEN event_name = 'impression' THEN 1 ELSE 0 END) AS raw_impression_count,
-    SUM(CASE WHEN event_name = 'click' THEN 1 ELSE 0 END) AS click_count,
-    SUM(CASE WHEN event_name = 'report_content_submit' THEN 1 ELSE 0 END) AS report_count
-  FROM
-    flattened_newtab_events
-  GROUP BY
-    normalized_country_code,
-    experiment_slug,
-    experiment_branch,
-    corpus_item_id,
-    position,
-    format,
-    section_position,
-    event_hour
-),
 hour_propensity_weights AS (
   SELECT
     country,
@@ -128,6 +103,44 @@ hour_propensity_weights AS (
     AND country IS NOT NULL
   QUALIFY
     snapshot_date = MAX(snapshot_date) OVER ()
+),
+/* Divide out time-of-day bias per event, before aggregating. Unlike position bias, which is a
+   section-grid phenomenon, this applies to every row -- non-section events included. The
+   position weight does not depend on hour, so dividing here and then by the position weight
+   below equals dividing each (key, hour) cell by both, without grouping by hour. */
+raw_grouped_totals AS (
+  SELECT
+    normalized_country_code,
+    experiment_slug,
+    experiment_branch,
+    corpus_item_id,
+    position,
+    format,
+    section_position,
+    SUM(CASE WHEN event_name = 'impression' THEN 1 ELSE 0 END) AS raw_impression_count,
+    -- No global fallback, unlike the position weight: a UTC-hour curve is a local
+    -- diurnal pattern shifted by the region's offset from UTC, so the global curve
+    -- belongs to a different population and could correct the wrong way. A country
+    -- without its own weight is left unadjusted.
+    SUM(
+      IF(event_name = 'impression', 1 / COALESCE(hwt_country.weight, 1.0), 0)
+    ) AS hour_adjusted_raw_impression_count,
+    SUM(CASE WHEN event_name = 'click' THEN 1 ELSE 0 END) AS click_count,
+    SUM(CASE WHEN event_name = 'report_content_submit' THEN 1 ELSE 0 END) AS report_count
+  FROM
+    flattened_newtab_events fe
+  LEFT JOIN
+    hour_propensity_weights hwt_country
+    ON hwt_country.country = fe.normalized_country_code
+    AND hwt_country.hour = fe.event_hour
+  GROUP BY
+    normalized_country_code,
+    experiment_slug,
+    experiment_branch,
+    corpus_item_id,
+    position,
+    format,
+    section_position
 ),
 propensity_weights AS (
   SELECT
@@ -154,7 +167,7 @@ section_events AS (
     rw.raw_impression_count,
     -- apply propensity scaling to impressions only
     -- prefer exact-format weights, then fall back to 'any' format weights
-    rw.raw_impression_count / COALESCE(
+    rw.hour_adjusted_raw_impression_count / COALESCE(
       wt_country_exact.weight,
       wt_global_exact.weight,
       wt_country_any.weight,
@@ -162,8 +175,7 @@ section_events AS (
       1.0
     ) AS adjusted_impression_count,
     rw.report_count,
-    rw.click_count,
-    rw.event_hour
+    rw.click_count
   FROM
     raw_grouped_totals rw
   LEFT JOIN
@@ -197,10 +209,9 @@ non_section_events AS (
     experiment_branch,
     corpus_item_id,
     raw_impression_count,
-    raw_impression_count AS adjusted_impression_count, -- pass through unchanged
+    hour_adjusted_raw_impression_count AS adjusted_impression_count, -- no position adjustment
     report_count,
-    click_count,
-    event_hour
+    click_count
   FROM
     raw_grouped_totals
   WHERE
@@ -218,26 +229,6 @@ combined_events AS (
   FROM
     section_events
 ),
-/* Divide out time-of-day bias as well. Unlike position bias, which is a section-grid
-   phenomenon, this applies to every row -- non-section events included. */
-hour_adjusted_events AS (
-  SELECT
-    ce.*,
-    -- No global fallback, unlike the position weight: a UTC-hour curve is a local
-    -- diurnal pattern shifted by the region's offset from UTC, so the global curve
-    -- belongs to a different population and could correct the wrong way. A country
-    -- without its own weight is left unadjusted.
-    ce.adjusted_impression_count / COALESCE(
-      hwt_country.weight,
-      1.0
-    ) AS hour_adjusted_impression_count
-  FROM
-    combined_events ce
-  LEFT JOIN
-    hour_propensity_weights hwt_country
-    ON hwt_country.country = ce.normalized_country_code
-    AND hwt_country.hour = ce.event_hour
-),
 /* Aggregate clicks, impressions, and reports by corpus_item_id and normalized_country_code. */
 aggregated_events AS (
   SELECT
@@ -245,11 +236,11 @@ aggregated_events AS (
     fe.normalized_country_code,
     fe.experiment_slug,
     fe.experiment_branch,
-    SAFE_CAST(SUM(hour_adjusted_impression_count) AS INT64) AS impression_count,
+    SAFE_CAST(SUM(adjusted_impression_count) AS INT64) AS impression_count,
     SUM(click_count) AS click_count,
     SUM(report_count) AS report_count
   FROM
-    hour_adjusted_events fe
+    combined_events fe
   GROUP BY
     1,
     2,

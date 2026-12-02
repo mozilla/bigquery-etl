@@ -821,6 +821,40 @@ NOT_SHREDDED: dict[str, str] = {
             "Only has GA client id."
         ),
         "telemetry_stable.bhr_v4": "Client ids are null.",
+        "telemetry_stable.installation_v1": (
+            "Only sent by Fennec 68, which has no deletion requests."
+        ),
+        "telemetry_stable.pre_account_v4": (
+            "uid and ecosystem_client_id only have placeholder values."
+        ),
+        "firefox_accounts_derived.docker_fxa_customs_sanitized_v1": (
+            "split.uid is null in every row and there is no FxA uid column."
+        ),
+        # Partitions expire before deletion requests would be processed
+        "firefox_desktop_derived.onboarding_hourly_v2": "7 day partition expiration.",
+        **{
+            f"{dataset}.nimbus_sizing_clients_v1": "14 day partition expiration."
+            for dataset in (
+                "org_mozilla_fenix_derived",
+                "org_mozilla_ios_firefox_derived",
+            )
+        },
+        # Rebuilt daily from tables that are shredded
+        **{
+            f"{dataset}.cohort_weekly_active_clients_v1": (
+                "Recreated daily from cohort_weekly_active_clients_staging_v1."
+            )
+            for dataset in ("telemetry_derived", "glean_telemetry_derived")
+        },
+        "glean_telemetry_derived.cohort_weekly_cfs_staging_v1": (
+            "Recreated daily from glean_telemetry_derived.rolling_cohorts_v1."
+        ),
+        **{
+            f"telemetry_derived.firefox_desktop_unified_attribution_clients_{version}": (
+                "Recreated daily from telemetry_derived.cfs_ga4_attr_v1."
+            )
+            for version in ("v1", "v2")
+        },
         "firefox_desktop_derived.migration_esr_incorrect_deletion_request_v1": (
             "Deletion request table."
         ),

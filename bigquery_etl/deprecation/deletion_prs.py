@@ -1,0 +1,493 @@
+"""Open one PR per first owner that deletes their managed, past-due deprecated artifacts."""
+
+import hashlib
+import json
+import re
+import subprocess
+from collections.abc import Callable, Sequence
+from datetime import date
+from pathlib import Path
+
+import attrs
+import click
+
+from bigquery_etl.deprecation import (
+    KEPT_REFERENCES_NOTE,
+    DeprecatedArtifact,
+    artifact_paths,
+    batch_by_owner,
+    delete_artifact,
+    find_references,
+    get_past_due,
+    git_root,
+    normalize_owner,
+    split_references,
+)
+from bigquery_etl.query_scheduling.utils import is_email, is_github_identity
+from bigquery_etl.util.common import block_coding_agents
+
+BASE_BRANCH = "main"
+BRANCH_PREFIX = "bqetl-auto/delete-deprecated/"
+FALLBACK_TEAM = "mozilla/dataplatform-wg"
+MARKER = re.compile(r"<!-- bqetl-deletion: (\w+) -->")
+COMMIT_PREFIX = "chore: delete deprecated artifacts owned by "
+STALE_COMMENT = (
+    "Closing: none of these artifacts are managed, deprecated and past their "
+    "`deletion_date` any more, or they now belong to another owner's PR."
+)
+
+
+@attrs.define
+class Batch:
+    """The past-due artifacts of one first owner, and the PR that deletes them."""
+
+    owner: str | None
+    artifacts: list[DeprecatedArtifact]
+
+    @property
+    def ids(self) -> set[str]:
+        """Return the IDs of the batch's artifacts."""
+        return {a.id for a in self.artifacts}
+
+    @property
+    def marker(self) -> str:
+        """Return a digest of the IDs and deletion dates, which keeps bodies short.
+
+        A changed deletion_date changes it, so the PR is rebuilt.
+        """
+        keys = sorted(f"{a.id}@{a.deletion_date}" for a in self.artifacts)
+        return hashlib.sha256(",".join(keys).encode()).hexdigest()[:16]
+
+    @property
+    def branch(self) -> str:
+        """Return the PR branch, e.g. bqetl-auto/delete-deprecated/jdoe."""
+        return BRANCH_PREFIX + owner_slug(self.owner)
+
+    @property
+    def title(self) -> str:
+        """Return the PR title."""
+        return f"chore: Delete deprecated artifacts owned by {self.owner or 'nobody'}"
+
+    @property
+    def commit_message(self) -> str:
+        """Return the commit message."""
+        return COMMIT_PREFIX + (self.owner or "nobody")
+
+
+def owner_slug(owner: str | None) -> str:
+    """Return the branch name part for an owner: team-<team>, or email local part."""
+    if owner is None:
+        return "no-owner"
+    if is_email(owner):
+        local, domain = owner.split("@", 1)
+        # keep non-Mozilla domains so the same local part can't share a branch
+        slug = local if domain == "mozilla.com" else owner
+    else:
+        # the prefix keeps mozilla/foo and foo@mozilla.com apart
+        slug = "team-" + owner.rsplit("/", 1)[-1]
+    slug = re.sub(r"[^a-z0-9._-]+", "-", slug.lower())
+    # git refs can't contain .. or end in .lock
+    slug = re.sub(r"\.{2,}", ".", slug).removesuffix(".lock").strip("-.")
+    return slug or "no-owner"
+
+
+def get_review_teams(artifacts: list[DeprecatedArtifact]) -> list[str]:
+    """Return the team owners (org/team) of the artifacts, or FALLBACK_TEAM.
+
+    Metadata owners are emails or teams, and GitHub can't request a review from an
+    email. GitHub requests reviews from CODEOWNERS itself.
+    """
+    teams = dict.fromkeys(  # keeps insertion order while deduplicating
+        normalize_owner(owner)
+        for artifact in artifacts
+        for owner in artifact.owners
+        if is_github_identity(owner)
+    )
+    return list(teams) or [FALLBACK_TEAM]
+
+
+def body_marker(body: str | None) -> str | None:
+    """Return the digest in a PR body's hidden marker."""
+    match = MARKER.search(body or "")
+    return match.group(1) if match else None
+
+
+def _reference_lines(references: dict[str, list[Path]]) -> list[str]:
+    """Return a markdown list item per referencing file."""
+    return [
+        f"- `{f.as_posix()}` references `{artifact_id}`"
+        for artifact_id, files in sorted(references.items())
+        for f in files
+    ]
+
+
+def pr_body(
+    batch: Batch,
+    references: dict[str, list[Path]] | None,
+    repo_root: Path,
+) -> str:
+    """Return the PR description, ending with the hidden marker of artifact IDs."""
+    lines = [
+        "These tables and views are deprecated and past their `deletion_date`, so "
+        "this PR deletes their files. It was opened by "
+        "`./bqetl metadata open-deletion-prs`.",
+        "",
+        "| ID | deletion_date | Paths |",
+        "|---|---|---|",
+    ]
+    for artifact in sorted(batch.artifacts, key=lambda a: a.id):
+        paths = "<br>".join(
+            f"`{p.resolve().relative_to(repo_root.resolve()).as_posix()}`"
+            for p in artifact_paths(artifact)
+        )
+        lines.append(f"| `{artifact.id}` | {artifact.deletion_date} | {paths} |")
+
+    owners = dict.fromkeys(o for a in batch.artifacts for o in a.owners)
+    if owners:
+        # emails aren't GitHub users, so they're listed without a mention
+        mentions = [
+            "@" + o.removeprefix("@") if is_github_identity(o) else o for o in owners
+        ]
+        lines += ["", f"Owners: {', '.join(mentions)}"]
+
+    if references is None:
+        lines += ["", "⚠️ Could not search for references to these artifacts."]
+    else:
+        to_fix, kept = split_references(references)
+        if any(to_fix.values()):
+            lines += ["", "⚠️ These files still reference the deleted artifacts:", ""]
+            lines += _reference_lines(to_fix)
+        if any(kept.values()):
+            lines += ["", f"Don't edit these: {KEPT_REFERENCES_NOTE}.", ""]
+            lines += _reference_lines(kept)
+
+    lines += [
+        "",
+        "**After merge:** tables get a 30-day expiration, during which they can "
+        "be restored by bringing their files back. Views are dropped on the next "
+        "deploy.",
+        "",
+        "**To keep an artifact:** set a later `deletion_date` in its "
+        "`metadata.yaml` on `main`, or remove `deprecated`. The next weekly run "
+        "takes it out of this PR, or closes the PR if nothing is left. Closing this "
+        "PR without changing the metadata doesn't keep the artifacts: the next run "
+        "opens a new PR.",
+        "",
+        f"<!-- bqetl-deletion: {batch.marker} -->",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def _run(cmd: list[str], cwd: Path, input: str | None = None) -> str:
+    """Run a command and return its stdout, raising CalledProcessError on failure."""
+    return subprocess.run(
+        cmd, cwd=cwd, input=input, capture_output=True, text=True, check=True
+    ).stdout
+
+
+def _stderr(error: subprocess.CalledProcessError) -> str:
+    """Return the stripped stderr of a failed command."""
+    return (error.stderr or "").strip()
+
+
+def plan_action(open_pr: dict | None, batch: Batch) -> str:
+    """Return create, or for an open PR, update if the batch changed or unchanged."""
+    if open_pr is None:
+        return "create"
+    return "unchanged" if body_marker(open_pr["body"]) == batch.marker else "update"
+
+
+def get_batches(sql_dir: str, today: date) -> list[Batch]:
+    """Return the past-due managed artifacts grouped by first owner."""
+    try:
+        past_due = get_past_due(sql_dir, today)
+    except RuntimeError as e:  # git failed
+        raise click.ClickException(str(e))
+    return [
+        Batch(owner, artifacts) for owner, artifacts in batch_by_owner(past_due).items()
+    ]
+
+
+GitHubCli = Callable[..., str]
+
+
+class DeletionPrs:
+    """Opens, updates and closes the deletion PRs for the sql directory of a repo.
+
+    gh runs the GitHub CLI as gh(args, input=None) and returns its stdout.
+    """
+
+    def __init__(
+        self,
+        sql_dir: str,
+        repo: str = "mozilla/bigquery-etl",
+        owners: Sequence[str] = (),
+        echo: Callable[[str], None] = click.echo,
+        gh: GitHubCli | None = None,
+    ):
+        """Find the repo root of sql_dir; owners limits the batches to those owners."""
+        root = git_root(Path(sql_dir))
+        if root is None:
+            raise click.ClickException(f"{sql_dir} isn't in a git repo")
+        self.sql_dir = sql_dir
+        self.root = root
+        self.repo = repo
+        self.owners = [normalize_owner(owner) for owner in owners]
+        self.echo = echo
+        self.gh: GitHubCli = gh or (
+            lambda args, input=None: _run(["gh", *args], root, input)
+        )
+
+    def dry_run(self, today: date) -> None:
+        """Print the batches PRs would be opened or updated for."""
+        batches = get_batches(self.sql_dir, today)
+        if not batches:
+            self.echo("No managed deprecated artifacts are past their deletion_date.")
+        for batch in self._select(batches):
+            self._describe(batch)
+
+    @block_coding_agents
+    def run(self, today: date) -> bool:
+        """Open, update or close PRs, and return False if anything failed.
+
+        Batches are found on origin/main. The original ref is checked out after.
+        """
+        try:
+            if self._git(["status", "--porcelain"]).strip():
+                raise click.ClickException("The git working tree must be clean")
+            original = self._git(["rev-parse", "--abbrev-ref", "HEAD"]).strip()
+            if original == "HEAD":
+                original = self._git(["rev-parse", "HEAD"]).strip()
+        except subprocess.CalledProcessError as e:
+            raise click.ClickException(f"{' '.join(e.cmd)} failed: {_stderr(e)}")
+
+        ok = True
+        try:
+            try:
+                self._git(["fetch", "-q", "origin", BASE_BRANCH])
+                self._git(["checkout", "-q", "--detach", f"origin/{BASE_BRANCH}"])
+            except subprocess.CalledProcessError as e:
+                raise click.ClickException(f"{' '.join(e.cmd)} failed: {_stderr(e)}")
+            batches = get_batches(self.sql_dir, today)
+            if not batches:
+                self.echo(
+                    "No managed deprecated artifacts are past their deletion_date."
+                )
+            ok &= self._process_all(batches)
+            ok &= self._close_stale({b.branch for b in batches})
+        finally:
+            try:
+                self._git(["checkout", "-q", "-f", original])
+            except subprocess.CalledProcessError as e:
+                ok = False
+                self.echo(f"Could not check out {original} again: {_stderr(e)}")
+        return ok
+
+    def _git(self, args: list[str]) -> str:
+        """Run git in the repo root."""
+        return _run(["git", *args], self.root)
+
+    def _select(self, batches: list[Batch]) -> list[Batch]:
+        """Return the batches of the selected owners, or all if none were given."""
+        if not self.owners:
+            return batches
+        found = {batch.owner for batch in batches}
+        for owner in self.owners:
+            if owner not in found:
+                self.echo(
+                    f"Warning: {owner} isn't the first owner of any past-due artifact"
+                )
+        return [batch for batch in batches if batch.owner in self.owners]
+
+    def _describe(self, batch: Batch) -> None:
+        """Print a batch for the dry run."""
+        teams = get_review_teams(batch.artifacts)
+        references = find_references(batch.artifacts)
+        self.echo(batch.title)
+        self.echo(f"  Branch: {batch.branch}")
+        for artifact in batch.artifacts:
+            self.echo(f"  {artifact.id} (deletion_date {artifact.deletion_date})")
+            for path in artifact_paths(artifact):
+                self.echo(f"    {path}")
+        self.echo(
+            f"  Reviewers: {', '.join(teams)}, plus CODEOWNERS (requested by GitHub)"
+        )
+        if references is None:
+            self.echo("  Warning: could not search git for references")
+            return
+        to_fix, kept = split_references(references)
+        for artifact_id, files in sorted(to_fix.items()):
+            for f in files:
+                self.echo(f"  Warning: {f} references {artifact_id}")
+        for artifact_id, files in sorted(kept.items()):
+            for f in files:
+                self.echo(f"  Keep: {f} references {artifact_id}")
+
+    def _process_all(self, batches: list[Batch]) -> bool:
+        """Process the selected batches, and return False if any failed."""
+        ok = True
+        for batch in self._select(batches):
+            self.echo(f"{batch.owner or 'No owner'}: {', '.join(sorted(batch.ids))}")
+            try:
+                self._process(batch)
+            except subprocess.CalledProcessError as e:
+                ok = False
+                self.echo(f"  Failed: {' '.join(e.cmd)}: {_stderr(e)}")
+            except Exception as e:  # e.g. gh missing, or unexpected gh output
+                ok = False
+                self.echo(f"  Failed: {e!r}")
+        return ok
+
+    def _process(self, batch: Batch) -> str:
+        """Create or update the batch's PR, and return the action taken."""
+        # back on main, so references in other batches' deleted files are found
+        self._git(["checkout", "-q", "-f", "--detach", f"origin/{BASE_BRANCH}"])
+        pr = self._find_open_pr(batch.branch)
+        action = plan_action(pr, batch)
+        if pr is not None:
+            self._fetch(batch.branch)
+            # e.g. main edited a file in an artifact directory since the PR was built
+            if action == "unchanged" and self._conflicts(batch.branch):
+                action = "update"
+            if action == "unchanged":
+                self.echo(f"  #{pr['number']} is up to date")
+                return action
+            commits = self._branch_commits(batch.branch)
+            # the owner part can change, e.g. with the case of the owner's email
+            if any(not subject.startswith(COMMIT_PREFIX) for subject in commits):
+                # rebuilding would force-push over someone else's commits
+                self.echo(
+                    f"  #{pr['number']} has commits not made by this job, so it isn't "
+                    "updated. Update or close it by hand."
+                )
+                return "skipped"
+
+        # computed on main, before the files are deleted
+        body = pr_body(batch, find_references(batch.artifacts), self.root)
+        teams = get_review_teams(batch.artifacts)
+
+        self._git(["checkout", "-q", "-f", "-B", batch.branch, f"origin/{BASE_BRANCH}"])
+        deleted = [
+            str(p.absolute()) for a in batch.artifacts for p in delete_artifact(a)
+        ]
+        self._git(["add", "-A", "--", *deleted])
+        self._git(["commit", "-q", "-m", batch.commit_message])
+        self._git(["push", "-q", "--force", "origin", batch.branch])
+
+        if pr is None:
+            url = self.gh(
+                ["pr", "create", "--repo", self.repo, "--base", BASE_BRANCH]
+                + ["--head", batch.branch, "--title", batch.title, "--body-file", "-"],
+                input=body,
+            ).strip()
+            number = int(url.rstrip("/").rsplit("/", 1)[-1])
+            self.echo(f"  Opened {url}")
+        else:
+            number = pr["number"]
+            self.gh(
+                ["pr", "edit", str(number), "--repo", self.repo]
+                + ["--title", batch.title, "--body-file", "-"],
+                input=body,
+            )
+            self.echo(f"  Updated #{number}")
+        self._request_reviewers(number, teams)
+        return action
+
+    def _open_prs(self, fields: str, *args: str) -> list[dict]:
+        """Return open PRs from this repo, not forks, which can reuse branch names."""
+        output = self.gh(
+            ["pr", "list", "--repo", self.repo, "--state", "open", *args]
+            + ["--json", f"{fields},isCrossRepository", "--limit", "1000"]
+        )
+        return [pr for pr in json.loads(output) if not pr["isCrossRepository"]]
+
+    def _find_open_pr(self, branch: str) -> dict | None:
+        """Return the open PR from branch, if there is one."""
+        return next(iter(self._open_prs("number,body", "--head", branch)), None)
+
+    def _conflicts(self, branch: str) -> bool:
+        """Return True if origin/branch doesn't merge cleanly into origin/main.
+
+        GitHub's mergeable field is often UNKNOWN, so this asks git.
+        """
+        # --quiet would be faster, but reports some modify/delete conflicts as clean
+        result = subprocess.run(
+            ["git", "merge-tree", "--write-tree", "--name-only", "--no-messages"]
+            + [f"origin/{BASE_BRANCH}", f"origin/{branch}"],
+            cwd=self.root,
+            capture_output=True,
+            text=True,
+        )
+        # 1 means conflicts only if the merge ran, which prints the tree ID
+        if result.returncode == 1 and result.stdout.strip():
+            return True
+        if result.returncode != 0:
+            raise subprocess.CalledProcessError(
+                result.returncode, result.args, result.stdout, result.stderr
+            )
+        return False
+
+    def _fetch(self, branch: str) -> None:
+        """Fetch origin/branch."""
+        self._git(
+            ["fetch", "-q", "origin"]
+            + [f"+refs/heads/{branch}:refs/remotes/origin/{branch}"]
+        )
+
+    def _branch_commits(self, branch: str) -> list[str]:
+        """Return the subjects of the commits on origin/branch that main lacks."""
+        log = self._git(
+            ["log", "--format=%s", f"origin/{BASE_BRANCH}..origin/{branch}"]
+        )
+        return log.splitlines()
+
+    def _close_stale(self, active_branches: set[str]) -> bool:
+        """Close open PRs whose branch has no batch any more; False on failure.
+
+        With owners, only their branches are considered.
+        """
+        try:
+            prs = self._open_prs("number,headRefName")
+        except subprocess.CalledProcessError as e:
+            self.echo(f"Failed to list open PRs: {_stderr(e)}")
+            return False
+        selected = {BRANCH_PREFIX + owner_slug(owner) for owner in self.owners}
+        ok = True
+        for pr in prs:
+            branch = pr["headRefName"]
+            if (
+                not branch.startswith(BRANCH_PREFIX)
+                or branch in active_branches
+                or (self.owners and branch not in selected)
+            ):
+                continue
+            number = str(pr["number"])
+            try:
+                self.gh(
+                    ["pr", "close", number, "--repo", self.repo, "--delete-branch"]
+                    + ["--comment", STALE_COMMENT]
+                )
+                self.echo(
+                    f"Closed #{number}, whose artifacts are no longer due for deletion"
+                )
+            except subprocess.CalledProcessError as e:
+                ok = False
+                self.echo(f"Failed to close #{number}: {_stderr(e)}")
+        return ok
+
+    def _request_reviewers(self, number: int, teams: list[str]) -> None:
+        """Request team reviews one at a time, so an invalid one doesn't block the rest."""
+        org = self.repo.split("/", 1)[0]
+        for team in teams:
+            team_org, slug = team.split("/", 1)
+            if team_org != org:
+                self.echo(f"  Skipping team {team}, which isn't in {org}")
+                continue
+            try:
+                self.gh(
+                    ["api", "--method", "POST"]
+                    + [f"repos/{self.repo}/pulls/{number}/requested_reviewers"]
+                    + ["-f", f"team_reviewers[]={slug}"]
+                )
+            except subprocess.CalledProcessError as e:
+                self.echo(f"  Could not request a review from {team}: {_stderr(e)}")

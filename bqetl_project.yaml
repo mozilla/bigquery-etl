@@ -356,6 +356,16 @@ dry_run:
 deprecation:
   retain_dataset_roles:  # the following roles are retain permissions on datasets when a dataset table is deprecated
   - roles/bigquery.dataEditor  # operational access
+  # The projects telemetry-airflow's bqetl_artifact_deployment DAG publishes with
+  # `metadata publish --add-managed-label`, which labels all their tables,
+  # including past-due deprecated ones that deploy skips. Deletion PRs are only
+  # opened for these projects.
+  managed_projects:
+  - moz-fx-data-shared-prod
+  - mozdata
+  - moz-fx-data-marketing-prod
+  - moz-fx-data-experiments
+  - moz-fx-data-bq-people
 
 format:
   skip:

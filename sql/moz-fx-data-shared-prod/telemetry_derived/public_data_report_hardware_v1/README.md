@@ -11,8 +11,8 @@ One row per week. `date_from` is the week's Monday and `date_to` the Monday afte
 - `browser_arch`, `os`, `memory_gb`, `resolution`, `cpu_cores`, `cpu_vendor`, `cpu_speed`: shares by each value in `telemetry_derived.public_data_report_hardware_aggregates_v1`
 - `has_flash`: shares by each value in the aggregates table, for weeks before 2027-02-01
 - `os_arch`: shares by operating system architecture, inferred from the browser architecture, the OS and `is_wow64`
-- `gfx0_vendor_name`: shares by GPU vendor, named from a fixed list of 13 PCI vendor ids in the export; other vendors are `Other`
-- `gfx0_model`: shares by GPU model, looked up from the PCI ids with gpu-db; unknown models are `Other`
+- `gfx0_vendor_name`: shares by GPU vendor, named from a fixed list of PCI vendor ids in the export; other vendors, and vendors under 1% of clients, are `Other`
+- `gfx0_model`: shares by GPU model, looked up with gpu-db for the vendors the export loads; other GPUs, and models under 1% of clients, are `Other`
 
 ## How to read the values
 

@@ -10,10 +10,12 @@ owners:
 - akommasani@mozilla.com
 labels:
   incremental: true
-  owner1: kbammarito
+  table_type: aggregate
+require_column_descriptions: true
 bigquery:
   time_partitioning:
     type: day
     field: 'date_from'
+    # the hardware export reads every week, with no date filter, to write hwsurvey-weekly.json
     require_partition_filter: false
     expiration_days: null

@@ -23,11 +23,13 @@ owners:
 - akommasani@mozilla.com
 labels:
   incremental: true
-  owner1: kbammarito
   legacy: true
+  table_type: aggregate
+require_column_descriptions: true
 bigquery:
   time_partitioning:
     type: day
     field: 'date_from'
-    require_partition_filter: false
+    # the hardware export reads one week at a time, filtered on date_from
+    require_partition_filter: true
     expiration_days: null

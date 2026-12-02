@@ -1,0 +1,146 @@
+---
+# leg-139: its metrics ping is Firefox 139, so it stays on legacy and this ping counts.
+- submission_timestamp: "2027-02-03 09:00:00"
+  client_id: leg-139
+  environment:
+    build:
+      architecture: x86-64
+    system:
+      os:
+        name: Linux
+        version: 6.5.0
+      memory_mb: 4096
+      is_wow64: false
+      gfx:
+        adapters: []
+        monitors:
+          - screen_width: 1366
+            screen_height: 768
+      cpu:
+        cores: 2
+        vendor: GenuineIntel
+        name: Intel(R) Celeron(R) N4020
+        speed_m_hz: 2400
+    addons:
+      active_plugins: []
+# leg-no-metrics: no metrics ping, so it stays on legacy and this ping counts.
+- submission_timestamp: "2027-02-04 09:00:00"
+  client_id: leg-no-metrics
+  environment:
+    build:
+      architecture: aarch64
+    system:
+      os:
+        name: Darwin
+        version: 22.6.0
+      memory_mb: 8192
+      gfx:
+        adapters:
+          - vendor_id: '0x106b'
+            device_id: '0x0001'
+        monitors:
+          - screen_width: 1440
+            screen_height: 900
+      cpu:
+        cores: 8
+        name: Apple M1
+    addons:
+      active_plugins: []
+# g-140's main ping: g-140 counts from Glean, so this ping is dropped; its 8 GB, 32-bit
+# and Flash would show if it weren't. Its CPU name starts with "Apple ", which mustn't
+# replace g-140's Glean vendor.
+- submission_timestamp: "2027-02-02 09:00:00"
+  client_id: leg-g-140
+  environment:
+    build:
+      architecture: x86
+    system:
+      os:
+        name: Windows_NT
+        version: '10.0'
+        windows_build_number: 22631
+      memory_mb: 8192
+      is_wow64: true
+      gfx:
+        adapters:
+          - vendor_id: '0x8086'
+            device_id: '0x3e92'
+        monitors:
+          - screen_width: 1920
+            screen_height: 1080
+      cpu:
+        cores: 4
+        vendor: GenuineIntel
+        name: Apple M1
+        speed_m_hz: 2000
+    addons:
+      active_plugins:
+        - name: Shockwave Flash
+# g-two-ids's main pings, one under each legacy id it reported: g-two-ids counts from Glean,
+# so both are dropped; leg-two-a's 2 GB Linux row would show if only the kept id were.
+- submission_timestamp: "2027-02-03 12:00:00"
+  client_id: leg-two-a
+  environment:
+    build:
+      architecture: x86-64
+    system:
+      os:
+        name: Linux
+        version: 6.1.0
+      memory_mb: 2048
+      gfx:
+        adapters: []
+        monitors: []
+      cpu:
+        cores: 2
+        vendor: GenuineIntel
+        speed_m_hz: 1600
+    addons:
+      active_plugins: []
+- submission_timestamp: "2027-02-05 12:00:00"
+  client_id: leg-two-b
+  environment:
+    build:
+      architecture: x86-64
+    system:
+      os:
+        name: Windows_NT
+        version: '10.0'
+        windows_build_number: 19045
+      memory_mb: 4096
+      gfx:
+        adapters: []
+        monitors: []
+      cpu:
+        cores: 2
+        vendor: GenuineIntel
+        speed_m_hz: 1600
+    addons:
+      active_plugins: []
+# g-mixed-id's main ping: g-mixed-id counts from Glean, so this ping is dropped, but its
+# CPU vendor and speed fill the ones Glean lacks.
+- submission_timestamp: "2027-02-05 09:00:00"
+  client_id: leg-mixed
+  environment:
+    build:
+      architecture: x86
+    system:
+      os:
+        name: Windows_NT
+        version: '10.0'
+        windows_build_number: 19045
+      memory_mb: 4096
+      is_wow64: true
+      gfx:
+        adapters: []
+        monitors:
+          - screen_width: 1280
+            screen_height: 1024
+      cpu:
+        cores: 4
+        vendor: GenuineIntel
+        name: Intel(R) Core(TM) i5-8250U
+        speed_m_hz: 3200
+    addons:
+      active_plugins:
+        - name: Shockwave Flash

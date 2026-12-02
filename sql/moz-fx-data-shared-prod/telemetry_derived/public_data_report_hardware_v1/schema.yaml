@@ -33,9 +33,7 @@ fields:
 - name: cpu_cores
   type: RECORD
   mode: REPEATED
-  description: !include-field-description
-    file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
-    field: cpu_cores
+  description: Shares of the week's clients by number of physical CPU cores.
   fields:
   - name: value
     type: FLOAT
@@ -122,9 +120,8 @@ fields:
 - name: has_flash
   type: RECORD
   mode: REPEATED
-  description: !include-field-description
-    file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
-    field: has_flash
+  description: Shares of the week's clients with and without the Shockwave Flash plugin active, keyed TRUE or FALSE. For weeks
+    from 2027-02-01, the list is empty, since Glean has no Flash source.
   fields:
   - name: value
     type: FLOAT
@@ -160,9 +157,9 @@ fields:
 - name: os
   type: RECORD
   mode: REPEATED
-  description: !include-field-description
-    file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
-    field: os
+  description: Shares of the week's clients by operating system name and version, keyed by the values of os in
+    telemetry_derived.public_data_report_hardware_aggregates_v1, such as 'Windows_NT-10.0.2xxxx'. Versions under 1% of clients
+    are grouped as '<name>-Other', and names under 1% as 'Other'.
   fields:
   - name: value
     type: FLOAT

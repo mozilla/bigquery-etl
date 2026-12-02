@@ -336,7 +336,8 @@
       gfx_monitors:
         - screenWidth: 1920
           screenHeight: 1200
-# g-chosen's later ping, with no OS name; its 64 GB would show if it were chosen.
+# g-chosen's later ping, with an empty system_os_name, which counts as missing, so the earlier
+# ping is chosen; its 64 GB would show if this one were.
 - submission_timestamp: "2027-02-07 09:00:00"
   client_info:
     client_id: glean-g-chosen
@@ -351,6 +352,7 @@
       system_cpu_physical_cores: 2
       system_cpu_speed: 1800
     string:
+      system_os_name: ''
       system_os_version: 5.15.0
       system_cpu_vendor: GenuineIntel
     object:

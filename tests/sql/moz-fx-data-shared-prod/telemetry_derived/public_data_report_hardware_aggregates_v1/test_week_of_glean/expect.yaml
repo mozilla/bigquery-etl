@@ -13,8 +13,8 @@
 #     chosen; a 16 GB row would show if the two counted separately.
 #   - glean-g-mixed-id's earlier ping: the same client as its later ping, which is chosen;
 #     a 16 GB row would show if it were.
-#   - glean-g-chosen's later ping: it has no OS name, so the earlier ping is chosen; a
-#     64 GB row would show if it were.
+#   - glean-g-chosen's later ping: its system_os_name is empty, which counts as missing, so
+#     the earlier ping is chosen; a 64 GB row would show if it were.
 # Without the empty legacy id counting as missing, g-no-legacy-id and g-chosen would share
 # the identity '' and count as one client, so one of their rows wouldn't show.
 #

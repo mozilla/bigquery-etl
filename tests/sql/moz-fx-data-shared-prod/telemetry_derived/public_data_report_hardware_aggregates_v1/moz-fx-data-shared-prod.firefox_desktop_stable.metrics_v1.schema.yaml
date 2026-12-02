@@ -21,6 +21,9 @@ fields:
   - name: os
     type: STRING
     mode: NULLABLE
+  - name: os_version
+    type: STRING
+    mode: NULLABLE
 - name: metrics
   type: RECORD
   mode: NULLABLE

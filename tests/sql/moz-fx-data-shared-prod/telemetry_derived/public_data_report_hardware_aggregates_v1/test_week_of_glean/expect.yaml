@@ -164,8 +164,8 @@
   cpu_speed: '1.5'
   has_flash: false
   client_count: 1
-# g-empty-version, from its Glean ping: its empty OS version counts as missing, so the
-# version is Other.
+# g-empty-version, from its Glean ping: its empty OS version counts as missing, and it has no
+# client_info.os_version to fall back to, so the version is Other.
 - date_from: 2027-02-01
   date_to: 2027-02-08
   browser_arch: x86
@@ -189,5 +189,47 @@
   cpu_cores: 2
   cpu_vendor: GenuineIntel
   cpu_speed: '1.8'
+  has_flash: false
+  client_count: 1
+# g-version-fallback, from its Glean ping: its empty system_os_version falls back to
+# client_info.os_version, so the Windows 11 build is grouped.
+- date_from: 2027-02-01
+  date_to: 2027-02-08
+  browser_arch: x86-64
+  os: Windows_NT-10.0.2xxxx
+  memory_gb: 20
+  is_wow64: false
+  resolution: 1680x1050
+  cpu_cores: 6
+  cpu_vendor: GenuineIntel
+  cpu_speed: '3.1'
+  has_flash: false
+  client_count: 1
+# g-unknown-version, from its Glean ping: its client_info.os_version of Unknown counts as
+# missing, so the version is Other.
+- date_from: 2027-02-01
+  date_to: 2027-02-08
+  browser_arch: x86-64
+  os: OpenBSD-Other
+  memory_gb: 3
+  is_wow64: false
+  resolution: 1024x768
+  cpu_cores: 2
+  cpu_vendor: GenuineIntel
+  cpu_speed: '2.2'
+  has_flash: false
+  client_count: 1
+# g-empty-fallback-version, from its Glean ping: both OS versions are empty and count as
+# missing, so the version is Other.
+- date_from: 2027-02-01
+  date_to: 2027-02-08
+  browser_arch: x86
+  os: Windows_NT-Other
+  memory_gb: 10
+  is_wow64: false
+  resolution: 1360x768
+  cpu_cores: 3
+  cpu_vendor: GenuineIntel
+  cpu_speed: '2.6'
   has_flash: false
   client_count: 1

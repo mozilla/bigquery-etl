@@ -310,8 +310,9 @@
       gfx_monitors:
         - screenWidth: 800
           screenHeight: 600
-# g-empty-version: an empty OS version on Windows counts as missing, so os is
-# Windows_NT-Other; it would be "Windows_NT-" if the empty string were kept.
+# g-empty-version: an empty OS version on Windows, with no client_info.os_version to fall back
+# to, counts as missing, so os is Windows_NT-Other; it would be "Windows_NT-" if the empty string
+# were kept.
 - submission_timestamp: "2027-02-05 09:00:00"
   client_info:
     client_id: glean-g-empty-version
@@ -382,3 +383,73 @@
       gfx_monitors:
         - screenWidth: 1920
           screenHeight: 1200
+# g-version-fallback: an empty system_os_version on Windows falls back to client_info.os_version,
+# 10.0, so the Windows 11 build is grouped; os would be Windows_NT-Other without the fallback.
+- submission_timestamp: "2027-02-04 15:00:00"
+  client_info:
+    client_id: glean-g-version-fallback
+    app_display_version: '140.0'
+    architecture: x86_64
+    os: Windows
+    os_version: '10.0'
+  metrics:
+    quantity:
+      system_os_windows_build_number: 22631
+      system_memory: 20480
+      system_cpu_physical_cores: 6
+      system_cpu_speed: 3100
+    string:
+      system_os_name: Windows_NT
+      system_os_version: ''
+      system_cpu_vendor: GenuineIntel
+    object:
+      gfx_adapters: []
+      gfx_monitors:
+        - screenWidth: 1680
+          screenHeight: 1050
+# g-unknown-version: no system_os_version, and a client_info.os_version of Unknown, which counts
+# as missing, so os is OpenBSD-Other; it would be OpenBSD-Unknown if Unknown were kept.
+- submission_timestamp: "2027-02-05 12:00:00"
+  client_info:
+    client_id: glean-g-unknown-version
+    app_display_version: '140.0'
+    architecture: x86_64
+    os: OpenBSD
+    os_version: Unknown
+  metrics:
+    quantity:
+      system_memory: 3072
+      system_cpu_physical_cores: 2
+      system_cpu_speed: 2200
+    string:
+      system_os_name: OpenBSD
+      system_cpu_vendor: GenuineIntel
+    object:
+      gfx_adapters: []
+      gfx_monitors:
+        - screenWidth: 1024
+          screenHeight: 768
+# g-empty-fallback-version: both OS versions are empty, and each counts as missing, so os is
+# Windows_NT-Other; it would be "Windows_NT-" if client_info.os_version's empty string were kept.
+- submission_timestamp: "2027-02-03 15:00:00"
+  client_info:
+    client_id: glean-g-empty-fallback-version
+    app_display_version: '140.0'
+    architecture: x86
+    os: Windows
+    os_version: ''
+  metrics:
+    quantity:
+      system_os_windows_build_number: 19045
+      system_memory: 10240
+      system_cpu_physical_cores: 3
+      system_cpu_speed: 2600
+    string:
+      system_os_name: Windows_NT
+      system_os_version: ''
+      system_cpu_vendor: GenuineIntel
+    object:
+      gfx_adapters: []
+      gfx_monitors:
+        - screenWidth: 1360
+          screenHeight: 768

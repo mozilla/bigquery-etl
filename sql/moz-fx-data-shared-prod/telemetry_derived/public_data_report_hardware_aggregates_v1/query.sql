@@ -37,7 +37,8 @@ latest_per_client_all AS (
     rn = 1
 ),
 -- each Glean metrics ping of the week, from 2027-02-01 only, with its dimensions mapped to
--- legacy's values and empty strings as NULL; CPU vendor and speed stay raw for the legacy fill
+-- legacy's values and empty strings as NULL; the OS version falls back to client_info's, with
+-- 'Unknown' as NULL; CPU vendor and speed stay raw for the legacy fill
 glean_pings_staging AS (
   SELECT
     client_info.client_id AS glean_client_id,
@@ -68,14 +69,23 @@ glean_pings_staging AS (
             'Darwin'
           )
           THEN CONCAT(
-              REGEXP_EXTRACT(NULLIF(metrics.string.system_os_version, ''), r"^[0-9]+"),
+              REGEXP_EXTRACT(
+                COALESCE(
+                  NULLIF(metrics.string.system_os_version, ''),
+                  NULLIF(NULLIF(client_info.os_version, ''), 'Unknown')
+                ),
+                r"^[0-9]+"
+              ),
               '.x'
             )
         WHEN COALESCE(NULLIF(metrics.string.system_os_name, ''), NULLIF(client_info.os, '')) IN (
             'Windows',
             'Windows_NT'
           )
-          AND metrics.string.system_os_version = '10.0'
+          AND COALESCE(
+            NULLIF(metrics.string.system_os_version, ''),
+            NULLIF(NULLIF(client_info.os_version, ''), 'Unknown')
+          ) = '10.0'
           AND metrics.quantity.system_os_windows_build_number >= 20000
           THEN CONCAT(
               '10.0.',
@@ -86,7 +96,10 @@ glean_pings_staging AS (
               ),
               'xxxx'
             )
-        ELSE NULLIF(metrics.string.system_os_version, '')
+        ELSE COALESCE(
+            NULLIF(metrics.string.system_os_version, ''),
+            NULLIF(NULLIF(client_info.os_version, ''), 'Unknown')
+          )
       END,
       'Other'
     ) AS os_version,

@@ -22,6 +22,7 @@ One row per week and combination of the eleven hardware dimensions, with `client
 - `cpu_vendor` is `Apple` when the CPU name starts with `Apple `.
 - `cpu_speed` is the speed in GHz, to one decimal place, as text.
 - Clients counted from Glean fill CPU vendor and speed from their legacy main ping where Glean has none, and have `has_flash` `FALSE`, since Glean has no Flash source.
+- Clients counted from Glean take the OS name and version from the ping's `system_os_name` and `system_os_version` metrics, or from its `client_info` where a metric is missing; a `client_info.os_version` of `Unknown` counts as missing.
 - Missing values are `Other` for an OS part and for `cpu_speed`, `0` for `memory_gb`, `0x0` for `resolution` when there's no monitor, `FALSE` for `is_wow64`, and `NULL` for `browser_arch`, the GPU ids, `cpu_cores` and `cpu_vendor`. A monitor with no width or height gives a `NULL` `resolution`.
 
 ## Sources

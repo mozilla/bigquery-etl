@@ -1,0 +1,217 @@
+sources:
+  moz-fx-data-shared-prod.firefox_desktop.baseline_active_users:
+    - submission_date: '2026-09-21'
+      country: US
+      os: Windows
+      client_id: u1
+      is_dau: true
+      app_name: Firefox Desktop
+    - submission_date: '2026-09-21'
+      country: US
+      os: Windows
+      client_id: u2
+      is_dau: true
+      app_name: Firefox Desktop
+    - submission_date: '2026-09-21'
+      country: US
+      os: Windows
+      client_id: u3
+      is_dau: true
+      app_name: Firefox Desktop
+    - submission_date: '2026-09-21'
+      country: DE
+      os: Mac
+      client_id: d1
+      is_dau: true
+      app_name: Firefox Desktop
+    - submission_date: '2026-09-21'
+      country: DE
+      os: Mac
+      client_id: d2
+      is_dau: true
+      app_name: Firefox Desktop
+    - submission_date: '2026-09-21'
+      country: RU
+      os: Windows
+      client_id: r1
+      is_dau: true
+      app_name: Firefox Desktop
+    - submission_date: '2026-09-21'
+      country: FR
+      os: Linux
+      client_id: f1
+      is_dau: true
+      app_name: Firefox Desktop
+    - submission_date: '2026-09-21'
+      country: FR
+      os: Linux
+      client_id: f2
+      is_dau: false
+      app_name: Firefox Desktop
+    - submission_date: '2026-09-21'
+      country: FR
+      os: Linux
+      client_id: f3
+      is_dau: true
+      app_name: MozillaOnline
+  moz-fx-data-shared-prod.search.search_dau_aggregates:
+    - submission_date: '2026-09-21'
+      partner: Google
+      device: desktop
+      country: US
+      dau_w_engine_as_default: 99
+      dau_engaged_w_sap: 99
+    - submission_date: '2026-09-21'
+      partner: Google
+      device: mobile
+      country: US
+      dau_w_engine_as_default: 2
+      dau_engaged_w_sap: 1
+    - submission_date: '2026-09-21'
+      partner: Bing
+      device: mobile
+      country: US
+      dau_w_engine_as_default: 1
+      dau_engaged_w_sap: 0
+    - submission_date: '2026-09-21'
+      partner: DuckDuckGo
+      device: mobile
+      country: GB
+      dau_w_engine_as_default: 1
+      dau_engaged_w_sap: 1
+    - submission_date: '2026-09-21'
+      partner: Google
+      device: mobile
+      country: RU
+      dau_w_engine_as_default: 3
+      dau_engaged_w_sap: 1
+  moz-fx-data-shared-prod.search.search_dau_aggregates_glean:
+    - submission_date: '2026-09-21'
+      partner: Google
+      device: desktop
+      country: US
+      normalized_os: Windows
+      dau_w_engine_as_default: 2
+      dau_engaged_w_sap: 1
+    - submission_date: '2026-09-21'
+      partner: Google
+      device: desktop
+      country: US
+      normalized_os: Windows
+      dau_w_engine_as_default: 1
+      dau_engaged_w_sap: 0
+    - submission_date: '2026-09-21'
+      partner: Google
+      device: desktop
+      country: DE
+      normalized_os: Mac
+      dau_w_engine_as_default: 1
+      dau_engaged_w_sap: 1
+    - submission_date: '2026-09-21'
+      partner: Bing
+      device: desktop
+      country: US
+      normalized_os: Windows
+      dau_w_engine_as_default: 1
+      dau_engaged_w_sap: 0
+    - submission_date: '2026-09-21'
+      partner: DuckDuckGo
+      device: desktop
+      country: FR
+      normalized_os: Linux
+      dau_w_engine_as_default: 1
+      dau_engaged_w_sap: 1
+    - submission_date: '2026-09-21'
+      partner: Google
+      device: desktop
+      country: RU
+      normalized_os: Windows
+      dau_w_engine_as_default: 5
+      dau_engaged_w_sap: 2
+  moz-fx-data-shared-prod.telemetry.mobile_active_users:
+    - submission_date: '2026-09-21'
+      country: US
+      client_id: m1
+      is_dau: true
+      app_name: Fenix
+    - submission_date: '2026-09-21'
+      country: US
+      client_id: m2
+      is_dau: true
+      app_name: Fenix
+    - submission_date: '2026-09-21'
+      country: US
+      client_id: m3
+      is_dau: true
+      app_name: Klar
+    - submission_date: '2026-09-21'
+      country: GB
+      client_id: m4
+      is_dau: true
+      app_name: Focus Android
+
+parameters:
+  - name: submission_date
+    type: DATE
+    value: '2026-09-21'
+
+expect:
+  # Expected output of search_revenue_levers_dau_glean_v1 for 2026-09-21 (7 rows). A NULL column is omitted.
+  # Desktop DAU is the Glean DAU: f2 is not DAU and f3 is MozillaOnline, so Linux in FR has 1.
+  # Mobile DAU has no operating system, so normalized_os is NULL and omitted on mobile rows.
+  # The legacy search_dau_aggregates desktop row (99, 99) must not be counted: only its mobile rows are read.
+  # Rows come from the DAU aggregates, not from search rows.
+  # Google rows for an ineligible country (RU, on desktop and mobile) are left out, even though their fixture values are nonzero.
+  - submission_date: '2026-09-21'
+    partner: Google
+    device: desktop
+    normalized_os: Mac
+    country: DE
+    dau: 2
+    dau_w_engine_as_default: 1
+    dau_engaged_w_sap: 1
+  - submission_date: '2026-09-21'
+    partner: DuckDuckGo
+    device: desktop
+    normalized_os: Linux
+    country: FR
+    dau: 1
+    dau_w_engine_as_default: 1
+    dau_engaged_w_sap: 1
+  - submission_date: '2026-09-21'
+    partner: DuckDuckGo
+    device: mobile
+    country: GB
+    dau: 1
+    dau_w_engine_as_default: 1
+    dau_engaged_w_sap: 1
+  - submission_date: '2026-09-21'
+    partner: Bing
+    device: mobile
+    country: US
+    dau: 2
+    dau_w_engine_as_default: 1
+    dau_engaged_w_sap: 0
+  - submission_date: '2026-09-21'
+    partner: Google
+    device: mobile
+    country: US
+    dau: 2
+    dau_w_engine_as_default: 2
+    dau_engaged_w_sap: 1
+  - submission_date: '2026-09-21'
+    partner: Bing
+    device: desktop
+    normalized_os: Windows
+    country: US
+    dau: 3
+    dau_w_engine_as_default: 1
+    dau_engaged_w_sap: 0
+  - submission_date: '2026-09-21'
+    partner: Google
+    device: desktop
+    normalized_os: Windows
+    country: US
+    dau: 3
+    dau_w_engine_as_default: 3
+    dau_engaged_w_sap: 1

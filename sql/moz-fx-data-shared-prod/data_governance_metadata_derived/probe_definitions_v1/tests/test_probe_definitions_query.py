@@ -8,17 +8,8 @@ import pytest
 import yaml
 
 # Import the query module from its file path.
-_repo_root = Path(__file__).resolve().parent.parent.parent
-_query_dir = (
-    _repo_root
-    / "sql/moz-fx-data-shared-prod/data_governance_metadata_derived/probe_definitions_v1"
-)
+_query_dir = Path(__file__).resolve().parent.parent
 _query_path = _query_dir / "query.py"
-
-# In CI the sql/ directory may be replaced with generated SQL,
-# which removes Python query files. Skip in that case.
-if not _query_path.exists():
-    pytest.skip("query.py not available (sql/ replaced in CI)", allow_module_level=True)
 
 spec = importlib.util.spec_from_file_location("probe_definitions_query", _query_path)
 assert spec is not None and spec.loader is not None

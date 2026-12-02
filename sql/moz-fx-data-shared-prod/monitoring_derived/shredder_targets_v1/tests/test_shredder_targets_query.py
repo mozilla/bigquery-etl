@@ -14,15 +14,7 @@ from bigquery_etl.shredder.config import (
     DeleteTarget,
 )
 
-_query_path = (
-    Path(__file__).resolve().parent.parent.parent
-    / "sql/moz-fx-data-shared-prod/monitoring_derived/shredder_targets_v1/query.py"
-)
-
-# In CI the sql/ directory may be replaced with generated SQL,
-# which removes Python query files. Skip in that case.
-if not _query_path.exists():
-    pytest.skip("query.py not available (sql/ replaced in CI)", allow_module_level=True)
+_query_path = Path(__file__).resolve().parent.parent / "query.py"
 
 spec = importlib.util.spec_from_file_location("shredder_targets_query", _query_path)
 assert spec is not None and spec.loader is not None

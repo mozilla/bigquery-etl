@@ -244,8 +244,6 @@ fields:
 - name: others_engagement_clients
   type: INTEGER
   description: Count of clients with any newtab visits using the default UI with any engagement with wallpaper, topic_selection, sections that day
-
-  # Phase 4 Fields
 - name: organic_content_dismissal_clients
   type: INTEGER
   description: Count of clients with at least one visit that dismissed organic content on the newtab in the default UI

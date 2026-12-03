@@ -90,10 +90,10 @@ def attach_metadata(artifact_file_path: Path, table: bigquery.Table) -> None:
         table.time_partitioning = bigquery.TimePartitioning(
             metadata.bigquery.time_partitioning.type.bigquery_type,
             field=metadata.bigquery.time_partitioning.field,
-            require_partition_filter=(
-                metadata.bigquery.time_partitioning.require_partition_filter
-            ),
             expiration_ms=metadata.bigquery.time_partitioning.expiration_ms,
+        )
+        table.require_partition_filter = (
+            metadata.bigquery.time_partitioning.require_partition_filter is True
         )
     elif metadata.bigquery and metadata.bigquery.range_partitioning:
         table.range_partitioning = bigquery.RangePartitioning(

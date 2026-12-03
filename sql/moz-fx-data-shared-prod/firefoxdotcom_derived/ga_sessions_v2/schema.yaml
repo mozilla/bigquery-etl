@@ -259,3 +259,12 @@ fields:
   type: INTEGER
   mode: NULLABLE
   description: A 1/0 flag indicating if the session was engaged
+- name: redirect_source
+  type: STRING
+  mode: NULLABLE
+  description: |-
+    The redirect_source query string parameter (e.g. mozilla-org) on the
+    page_location of the session's entrance event, identifying the vanity URL
+    or redirect the session entered through. Normalized by lowercasing,
+    removing trailing dots and keeping only values of up to 64 letters,
+    digits, dots, underscores or hyphens, so anything else is NULL.

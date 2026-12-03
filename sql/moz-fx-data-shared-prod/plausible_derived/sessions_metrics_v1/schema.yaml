@@ -44,3 +44,28 @@ fields:
     definition: a session with only one pageview, regardless of time spent).
     Divide by entrances to get bounce rate; do not average a pre-computed
     per-row bounce rate across further grouping. Never exceeds entrances.
+- name: browser
+  type: STRING
+  mode: NULLABLE
+  description: |-
+    Browser name of the session. Browser name only, with no
+    version. NULL when Plausible could not determine it. Labels are
+    Plausible's and may differ from the labels used by
+    ga4_firefoxdotcom_sessions_metrics.
+- name: os
+  type: STRING
+  mode: NULLABLE
+  description: |-
+    Operating system name of the session Name only, with no version.
+    NULL when Plausible could not determine it. Labels are Plausible's and may
+    differ from the labels used by ga4_firefoxdotcom_sessions_metrics.
+- name: redirect_source
+  type: STRING
+  mode: NULLABLE
+  description: |-
+    Vanity URL or redirect the session entered through,
+    from the redirect_source custom property on the session's first pageview.
+    Normalized by lowercasing, removing trailing dots and
+    keeping only values of up to 64 letters, digits, dots, underscores or
+    hyphens, so anything else is NULL, matching the GA4 column. Plausible does
+    not record arbitrary URL query parameters.

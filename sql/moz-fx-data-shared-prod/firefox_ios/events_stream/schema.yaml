@@ -789,6 +789,11 @@ fields:
       type: STRING
       mode: NULLABLE
       description: The users alert setting.
+    - name: blocked_api
+      type: STRING
+      mode: NULLABLE
+      description: The blocked API that triggered the toast. One of `webrtc` or `webauthn`
+        (see `VPNLeakGuardBlockedAPI`).
     - name: bookmark_count
       type: STRING
       mode: NULLABLE

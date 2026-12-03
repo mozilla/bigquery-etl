@@ -127,7 +127,6 @@ SELECT
   SUM(search_interaction_count) AS search_interaction_count,
   SUM(widget_interaction_count) AS widget_interaction_count,
   SUM(widget_impression_count) AS widget_impression_count,
-  SUM(others_engagement_visits) AS other_engagement_visits,
   SUM(other_interaction_count) AS other_interaction_count,
   SUM(other_impression_count) AS other_impression_count,
   COUNT(

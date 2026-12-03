@@ -325,9 +325,6 @@ fields:
 - name: widget_impression_count
   type: INTEGER
   description: Total number of widget impressions on the newtab in the default UI
-- name: other_engagement_visits
-  type: INTEGER
-  description: Count of visits associated with other interactions (e.g., wallpaper, topic_selection, sections) on the newtab in the default UI
 - name: other_interaction_count
   type: INTEGER
   description: Total number of interactions for other categories (e.g., wallpaper, topic_selection, sections) on the newtab in the default UI

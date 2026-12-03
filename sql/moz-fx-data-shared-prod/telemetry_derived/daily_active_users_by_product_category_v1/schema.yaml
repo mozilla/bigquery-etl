@@ -2,16 +2,13 @@ fields:
 - description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: submission_date
-  mode: NULLABLE
   name: submission_date
   type: DATE
 - description: One of the product categories (desktop, mobile, other)
-  mode: NULLABLE
   name: product_category
   type: STRING
 - description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: dau
-  mode: NULLABLE
   name: dau
   type: INTEGER

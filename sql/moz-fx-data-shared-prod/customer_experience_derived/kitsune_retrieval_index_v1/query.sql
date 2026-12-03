@@ -121,6 +121,13 @@ SELECT
       THEN NULL
     ELSE kitsune_joined.question_creator = answer_creator
   END AS is_self_answer,
+  mozfun.customer_experience.normalize_product(product, 'Kitsune') IN (
+    'Firefox',
+    'Firefox Android',
+    'Firefox iOS',
+    'Firefox Focus',
+    'Firefox Enterprise'
+  ) AS is_firefox_product,
   num_helpful_votes,
   num_unhelpful_votes,
   kitsune_llm.llm_result.question_summary_llm,

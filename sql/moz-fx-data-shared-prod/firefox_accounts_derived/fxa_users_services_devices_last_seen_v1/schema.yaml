@@ -1,6 +1,5 @@
 fields:
-- mode: NULLABLE
-  name: submission_date
+- name: submission_date
   type: DATE
   description: 'Used for partitioning in BigQuery and
 
@@ -9,8 +8,7 @@ fields:
     by BQETL.
 
     '
-- mode: NULLABLE
-  name: event_timestamp
+- name: event_timestamp
   type: TIMESTAMP
   description: 'Timestamp when the last recorded event
 
@@ -21,16 +19,14 @@ fields:
     to submission_date.
 
     '
-- mode: NULLABLE
-  name: user_id
+- name: user_id
   type: STRING
   description: '36-char long hash randomly assigned when the account
 
     is created
 
     '
-- mode: NULLABLE
-  name: service
+- name: service
   type: STRING
   description: 'The service identifier. For Sync it may be empty or sync.
 
@@ -39,8 +35,7 @@ fields:
     Example: sync
 
     '
-- mode: NULLABLE
-  name: device_id
+- name: device_id
   type: STRING
   description: 'This DOES NOT correspond to a physical device! Everytime a user logs
     out and back
@@ -65,97 +60,83 @@ fields:
     _devide_id generation: https://github.com/mozilla/fxa/blob/main/packages/fxa-content-server/app/scripts/models/flow.js#L61-L69_
 
     '
-- mode: NULLABLE
-  name: os_name
+- name: os_name
   type: STRING
   description: 'Name of the operating system the device was using.
 
     E.g. Android
 
     '
-- mode: NULLABLE
-  name: flow_id
+- name: flow_id
   type: STRING
   description: 'The flow identifier. A randomly-generated opaque id.
 
     '
-- mode: NULLABLE
-  name: event_type
+- name: event_type
   type: STRING
   description: 'Type of the FxA event recorded.
 
     '
-- mode: NULLABLE
-  name: country
+- name: country
   type: STRING
   description: '2 char string representing the country where the device was located.
 
     '
-- mode: NULLABLE
-  name: language
+- name: language
   type: STRING
   description: Language settings used by the device.
-- mode: NULLABLE
-  name: entrypoint
+- name: entrypoint
   type: STRING
   description: FxA entry point where the user started the authentication flow, set
     by Firefox UI callsites (e.g., 'menupanel', 'preferences', 'synced-tabs'). Not
     a fixed enum. Sourced from `jsonPayload.fields.entrypoint` in auth tables, `jsonPayload.entrypoint`
     in content tables, or Amplitude `user_properties` in aggregated tables.
-- mode: NULLABLE
-  name: utm_term
+- name: utm_term
   type: STRING
   description: 'In FxA, repurposed from the standard paid-search UTM term to track
     A/B test cohort assignments (e.g., ''my-experiment-var-a''). Not a paid search
     keyword. Sourced from Amplitude `user_properties`.
 
     Not stored if the DNT request header was 1.'
-- mode: NULLABLE
-  name: utm_medium
+- name: utm_medium
   type: STRING
   description: 'UTM medium parameter identifying the marketing channel (e.g., ''cpc'',
     ''email'', ''social''). Sourced from Amplitude `user_properties` in aggregated
     tables.
 
     Not stored if the DNT request header was 1.'
-- mode: NULLABLE
-  name: utm_source
+- name: utm_source
   type: STRING
   description: 'UTM source parameter identifying the traffic origin (e.g., ''google'',
     ''newsletter'', ''email''). Captured when users arrive at FxA via a marketing
     campaign URL. Sourced from Amplitude `user_properties` in aggregated tables.
 
     Not stored if the DNT request header was 1.'
-- mode: NULLABLE
-  name: utm_campaign
+- name: utm_campaign
   type: STRING
   description: 'UTM campaign parameter identifying the specific marketing campaign
     (e.g., ''spring_sale'', ''email-onboarding''). Sourced from Amplitude `user_properties`
     in aggregated tables.
 
     Not stored if the DNT request header was 1.'
-- mode: NULLABLE
-  name: utm_content
+- name: utm_content
   type: STRING
   description: 'UTM content parameter used to differentiate links within the same
     campaign, typically for A/B testing creative. Sourced from Amplitude `user_properties`
     in aggregated tables.
 
     Not stored if the DNT request header was 1.'
-- mode: NULLABLE
-  name: ua_version
+- name: ua_version
   type: STRING
   description: 'The user''s browser version.
 
     '
-- mode: NULLABLE
-  name: ua_browser
+- name: ua_browser
   type: STRING
   description: 'The user''s web browser, e.g. ''Firefox'' or ''Chrome''.
 
     '
-- mode: NULLABLE
-  name: days_seen_bits
+- name: days_seen_bits
   type: INTEGER
   description: 'Represents specific device''s activity over the last 28 days.
 

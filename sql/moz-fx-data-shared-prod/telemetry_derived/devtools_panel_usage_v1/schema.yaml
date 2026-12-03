@@ -1,18 +1,15 @@
 fields:
-- mode: NULLABLE
-  name: submission_date
+- name: submission_date
   type: DATE
   description: The UTC calendar date on which a ping or record was received by Mozilla's
     ingestion pipeline. Used as the primary partitioning and filtering dimension for
     date-based analysis.
-- mode: NULLABLE
-  name: tool
+- name: tool
   type: STRING
   description: The identifier of the DevTools panel or tool (e.g., 'inspector', 'webconsole',
     'jsdebugger', 'accessibility'), representing the specific panel whose daily active
     user count is reported in this row.
-- mode: NULLABLE
-  name: dau
+- name: dau
   type: INTEGER
   description: Daily Active Users (DAU). The count of distinct clients active on a
     given day. See detailed DAU definitions for Desktop and Mobile in https://mozilla-hub.atlassian.net/wiki/spaces/DATA/pages/314704478/Daily+Active+Users+DAU+Metric#Definitions.

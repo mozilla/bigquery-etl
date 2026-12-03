@@ -1,23 +1,18 @@
 fields:
 - name: submission_date
   type: DATE
-  mode: NULLABLE
   description: Day the event was received in the newtab ping
 - name: client_id
   type: STRING
-  mode: NULLABLE
   description: Unique ID for the client installation.
 - name: app_version
   type: INTEGER
-  mode: NULLABLE
   description: Firefox Desktop major version
 - name: os
   type: STRING
-  mode: NULLABLE
   description: OS name of the host system
 - name: os_version
   type: STRING
-  mode: NULLABLE
   description: The operating system version running at the client prior to normalization
     (e.g. "4.18.0-553.97.1.el8_10.aarch64" or "6.11+parrot-amd64" for Linux; "10.0"
     for Windows, "25.3.0" for macOS, "26.3.1" for iOS, "16" for Android). Windows
@@ -25,13 +20,11 @@ fields:
     Windows 11.
 - name: windows_build_number
   type: INTEGER
-  mode: NULLABLE
   description: The Windows build number reported by the operating system (e.g., 19045
     for Windows 10, 22000+ for Windows 11); only populated on Windows clients and
     null on all other platforms.
 - name: windows_version
   type: STRING
-  mode: NULLABLE
   description: Windows version name derived from os, os_version and windows_build_number
     with mozfun.norm.glean_windows_version_info (e.g. 'Windows 10', 'Windows 11').
     Builds 22000 and above on os_version 10.0 are Windows 11. 'build unknown - likely
@@ -41,11 +34,9 @@ fields:
     whose OS changed during the day.
 - name: channel
   type: STRING
-  mode: NULLABLE
   description: Firefox Desktop deployment channel
 - name: newtab_addon_version
   type: STRING
-  mode: NULLABLE
   description: 'Version of the newtab@mozilla.org addon reported by the client (`$.version`
     in metrics.object.addons_active_addons).
 
@@ -55,43 +46,33 @@ fields:
     has data.'
 - name: locale
   type: STRING
-  mode: NULLABLE
   description: language or country based preferences of the host system
 - name: country
   type: STRING
-  mode: NULLABLE
   description: country where the newtab event is reported
 - name: homepage_category
   type: STRING
-  mode: NULLABLE
   description: user setting for the appearance of homepage or new window during open
 - name: newtab_category
   type: STRING
-  mode: NULLABLE
   description: user setting for the appearance of a newtab during open
 - name: organic_content_enabled
   type: BOOLEAN
-  mode: NULLABLE
   description: TRUE if the user has enabled organic stories in the browser.
 - name: sponsored_content_enabled
   type: BOOLEAN
-  mode: NULLABLE
   description: TRUE if the user has enabled sponsored stories in the browser.
 - name: sponsored_topsites_enabled
   type: BOOLEAN
-  mode: NULLABLE
   description: TRUE if the user has enabled sponsored topsites in the browser.
 - name: organic_topsites_enabled
   type: BOOLEAN
-  mode: NULLABLE
   description: TRUE if the user has enabled organic topsites in the browser.
 - name: newtab_search_enabled
   type: BOOLEAN
-  mode: NULLABLE
   description: TRUE if the user has enabled search in the browser.
 - name: newtab_content_surface_id
   type: STRING
-  mode: NULLABLE
   description: Scheduled surface identifier based on locale and region, with fallback
     to computed value from country and locale
 - name: all_visits
@@ -246,24 +227,18 @@ fields:
   fields:
   - name: key
     type: STRING
-    mode: NULLABLE
   - name: value
     type: RECORD
-    mode: NULLABLE
     fields:
     - name: branch
       type: STRING
-      mode: NULLABLE
     - name: extra
       type: RECORD
-      mode: NULLABLE
       fields:
       - name: type
         type: STRING
-        mode: NULLABLE
       - name: enrollment_id
         type: STRING
-        mode: NULLABLE
 - name: newtab_weather_enabled
   type: BOOLEAN
   description: Whether the weather widget was enabled

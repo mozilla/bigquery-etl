@@ -13,7 +13,6 @@ fields:
     the data pipeline.
 - name: signature
   type: STRING
-  mode: NULLABLE
   description: A symbolic crash or error signature identifying the code location responsible
     for a crash or error event. Used to group similar crashes together for triage
     and analysis.

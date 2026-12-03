@@ -1,29 +1,24 @@
 fields:
-- mode: NULLABLE
-  name: submission_date
+- name: submission_date
   type: DATE
   description: The UTC date on which the data was submitted or received for processing.
     Used as the primary partition date for organizing and querying records by day.
-- mode: NULLABLE
-  name: country
+- name: country
   type: STRING
   description: The ISO 3166-1 alpha-2 country code representing the geographic country
     of the user or request origin. Used to segment search and suggestion data by geography.
-- mode: NULLABLE
-  name: form_factor
+- name: form_factor
   type: STRING
   description: 'The form factor of the device used to make the request. Allows segmentation
     of search and suggestion activity by device category.
 
     Sourced from Merino logs; e.g. "desktop", "phone".'
-- mode: NULLABLE
-  name: advertiser
+- name: advertiser
   type: STRING
   description: The name of the advertiser or brand associated with a search suggestion
     or sponsored ad placement. Identifies the commercial entity whose content was
     surfaced to the user.
-- mode: NULLABLE
-  name: partial
+- name: partial
   type: STRING
   description: 'The partial query string typed by the user at the time a suggestion
     was triggered, representing an incomplete search term. Captures the incremental
@@ -31,14 +26,12 @@ fields:
 
     Lowercased and trimmed. Sourced from Merino logs; rows without a Merino match
     are excluded.'
-- mode: NULLABLE
-  name: position
+- name: position
   type: INTEGER
   description: The numeric position at which a suggestion or sponsored result was
     displayed in the list of results shown to the user. Lower position numbers generally
     indicate higher placement in the suggestion UI.
-- mode: NULLABLE
-  name: match_type
+- name: match_type
   type: STRING
   description: 'The type of match used to surface a search suggestion, either ''firefox-suggest''
     for standard suggestions or ''best-match'' for a prominently featured top result.
@@ -46,12 +39,10 @@ fields:
 
     Only populated for Glean impressions; NULL for legacy impressions.'
 - fields:
-  - mode: NULLABLE
-    name: slug
+  - name: slug
     type: STRING
     description: Experiment slug identifier.
-  - mode: NULLABLE
-    name: branch
+  - name: branch
     type: STRING
     description: Experiment branch the client was enrolled in.
   mode: REPEATED
@@ -61,14 +52,12 @@ fields:
     event, each containing a slug identifying the experiment and a branch identifying
     the variant the user was assigned to. Used to associate search and suggestion
     events with active A/B tests or rollouts.
-- mode: NULLABLE
-  name: is_clicked
+- name: is_clicked
   type: BOOLEAN
   description: A boolean flag indicating whether the user clicked on the suggestion
     or sponsored result. True means the user clicked on it; false means it was shown
     but not clicked.
-- mode: NULLABLE
-  name: version
+- name: version
   type: STRING
   description: The major version number of the Firefox browser used by the client
     at the time of the event. Allows analysis of search and suggestion behavior across

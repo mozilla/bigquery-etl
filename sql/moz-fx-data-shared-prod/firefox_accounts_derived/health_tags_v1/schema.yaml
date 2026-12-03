@@ -1,24 +1,17 @@
 fields:
-- mode: NULLABLE
-  name: timestamp
+- name: timestamp
   type: TIMESTAMP
   description: The time the event described by the log entry occurred, as reported
     by the originating FxA service.
-- mode: NULLABLE
-  name: server
+- name: server
   type: STRING
-- mode: NULLABLE
-  name: version
+- name: version
   type: STRING
-- mode: NULLABLE
-  name: commit
+- name: commit
   type: STRING
-- mode: NULLABLE
-  name: l10n
+- name: l10n
   type: STRING
-- mode: NULLABLE
-  name: tospp
+- name: tospp
   type: STRING
-- mode: NULLABLE
-  name: since_last_push
+- name: since_last_push
   type: FLOAT

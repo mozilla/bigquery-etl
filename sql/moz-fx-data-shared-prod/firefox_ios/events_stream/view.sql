@@ -99,7 +99,6 @@ SELECT
       JSON_VALUE(event_extra.activity_identifier) AS `activity_identifier`,
       JSON_VALUE(event_extra.age) AS `age`,
       JSON_VALUE(event_extra.alert_setting) AS `alert_setting`,
-      JSON_VALUE(event_extra.blocked_api) AS `blocked_api`,
       JSON_VALUE(event_extra.bookmark_count) AS `bookmark_count`,
       JSON_VALUE(event_extra.branch) AS `branch`,
       JSON_VALUE(event_extra.button_action) AS `button_action`,

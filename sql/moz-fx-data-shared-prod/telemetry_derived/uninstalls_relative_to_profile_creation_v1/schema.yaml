@@ -1,16 +1,13 @@
 fields:
-- mode: NULLABLE
-  name: submission_date
+- name: submission_date
   type: DATE
   description: The UTC calendar date on which a ping or record was received by Mozilla's
     ingestion pipeline. Used as the primary partitioning and filtering dimension for
     date-based analysis.
 - name: profile_age_at_time_of_uninstall
   type: STRING
-  mode: NULLABLE
   description: Profile Age at Time of Uninstall
 - name: nbr_clients_uninstalling
   type: INTEGER
-  mode: NULLABLE
   description: The count of distinct clients that uninstalled the application or a
     component during the observation period. Used to track uninstall volume and churn.

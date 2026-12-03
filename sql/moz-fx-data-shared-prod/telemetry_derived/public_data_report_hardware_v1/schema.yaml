@@ -1,12 +1,10 @@
 fields:
 - name: date_from
   type: DATE
-  mode: NULLABLE
   description: The inclusive start date of the reporting or aggregation window. Records
     in the row apply to activity on or after this date.
 - name: date_to
   type: DATE
-  mode: NULLABLE
   description: The inclusive end date of the reporting or aggregation window. Records
     in the row apply to activity on or before this date.
 - name: browser_arch
@@ -18,12 +16,10 @@ fields:
   fields:
   - name: value
     type: FLOAT
-    mode: NULLABLE
     description: A generic integer value associated with a measurement, event, or
       metric. The specific meaning depends on the context of the surrounding fields.
   - name: key
     type: STRING
-    mode: NULLABLE
     description: A string identifier representing the specific action, search engine,
       or event type associated with a record, such as a search entry point or provider
       key. An empty string indicates no specific key was recorded.
@@ -36,12 +32,10 @@ fields:
   fields:
   - name: value
     type: FLOAT
-    mode: NULLABLE
     description: A generic integer value associated with a measurement, event, or
       metric. The specific meaning depends on the context of the surrounding fields.
   - name: key
     type: STRING
-    mode: NULLABLE
     description: A string identifier representing the specific action, search engine,
       or event type associated with a record, such as a search entry point or provider
       key. An empty string indicates no specific key was recorded.
@@ -53,12 +47,10 @@ fields:
   fields:
   - name: value
     type: FLOAT
-    mode: NULLABLE
     description: A generic integer value associated with a measurement, event, or
       metric. The specific meaning depends on the context of the surrounding fields.
   - name: key
     type: STRING
-    mode: NULLABLE
     description: A string identifier representing the specific action, search engine,
       or event type associated with a record, such as a search entry point or provider
       key. An empty string indicates no specific key was recorded.
@@ -70,12 +62,10 @@ fields:
   fields:
   - name: value
     type: FLOAT
-    mode: NULLABLE
     description: A generic integer value associated with a measurement, event, or
       metric. The specific meaning depends on the context of the surrounding fields.
   - name: key
     type: STRING
-    mode: NULLABLE
     description: A string identifier representing the specific action, search engine,
       or event type associated with a record, such as a search entry point or provider
       key. An empty string indicates no specific key was recorded.
@@ -85,12 +75,10 @@ fields:
   fields:
   - name: value
     type: FLOAT
-    mode: NULLABLE
     description: A generic integer value associated with a measurement, event, or
       metric. The specific meaning depends on the context of the surrounding fields.
   - name: key
     type: STRING
-    mode: NULLABLE
     description: A string identifier representing the specific action, search engine,
       or event type associated with a record, such as a search entry point or provider
       key. An empty string indicates no specific key was recorded.
@@ -100,12 +88,10 @@ fields:
   fields:
   - name: value
     type: FLOAT
-    mode: NULLABLE
     description: A generic integer value associated with a measurement, event, or
       metric. The specific meaning depends on the context of the surrounding fields.
   - name: key
     type: STRING
-    mode: NULLABLE
     description: A string identifier representing the specific action, search engine,
       or event type associated with a record, such as a search entry point or provider
       key. An empty string indicates no specific key was recorded.
@@ -117,12 +103,10 @@ fields:
   fields:
   - name: value
     type: FLOAT
-    mode: NULLABLE
     description: A generic integer value associated with a measurement, event, or
       metric. The specific meaning depends on the context of the surrounding fields.
   - name: key
     type: BOOLEAN
-    mode: NULLABLE
     description: A string identifier representing the specific action, search engine,
       or event type associated with a record, such as a search entry point or provider
       key. An empty string indicates no specific key was recorded.
@@ -134,12 +118,10 @@ fields:
   fields:
   - name: value
     type: FLOAT
-    mode: NULLABLE
     description: A generic integer value associated with a measurement, event, or
       metric. The specific meaning depends on the context of the surrounding fields.
   - name: key
     type: STRING
-    mode: NULLABLE
     description: A string identifier representing the specific action, search engine,
       or event type associated with a record, such as a search entry point or provider
       key. An empty string indicates no specific key was recorded.
@@ -152,12 +134,10 @@ fields:
   fields:
   - name: value
     type: FLOAT
-    mode: NULLABLE
     description: A generic integer value associated with a measurement, event, or
       metric. The specific meaning depends on the context of the surrounding fields.
   - name: key
     type: STRING
-    mode: NULLABLE
     description: A string identifier representing the specific action, search engine,
       or event type associated with a record, such as a search entry point or provider
       key. An empty string indicates no specific key was recorded.
@@ -167,12 +147,10 @@ fields:
   fields:
   - name: value
     type: FLOAT
-    mode: NULLABLE
     description: A generic integer value associated with a measurement, event, or
       metric. The specific meaning depends on the context of the surrounding fields.
   - name: key
     type: STRING
-    mode: NULLABLE
     description: A string identifier representing the specific action, search engine,
       or event type associated with a record, such as a search entry point or provider
       key. An empty string indicates no specific key was recorded.
@@ -185,12 +163,10 @@ fields:
   fields:
   - name: value
     type: FLOAT
-    mode: NULLABLE
     description: A generic integer value associated with a measurement, event, or
       metric. The specific meaning depends on the context of the surrounding fields.
   - name: key
     type: STRING
-    mode: NULLABLE
     description: A string identifier representing the specific action, search engine,
       or event type associated with a record, such as a search entry point or provider
       key. An empty string indicates no specific key was recorded.

@@ -28,10 +28,8 @@ fields:
   mode: REQUIRED
 - name: file
   type: STRING
-  mode: NULLABLE
 - name: line
   type: INT64
-  mode: NULLABLE
 - name: inlines
   type: RECORD
   mode: REPEATED
@@ -41,7 +39,5 @@ fields:
     mode: REQUIRED
   - name: file
     type: STRING
-    mode: NULLABLE
   - name: line
     type: INT64
-    mode: NULLABLE

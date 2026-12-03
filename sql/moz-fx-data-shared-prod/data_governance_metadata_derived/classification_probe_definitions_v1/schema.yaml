@@ -11,18 +11,15 @@ fields:
     per app.
 - name: probe_name
   type: STRING
-  mode: NULLABLE
   description: Probe or metric name from the source artifact. Glean metrics use snake_case
     (e.g. glean.baseline.duration); legacy telemetry probes use the field path of
     the stable table schema (e.g. environment.system.os).
 - name: probe_description
   type: STRING
-  mode: NULLABLE
   description: Description from the Glean Dictionary (Glean) or the stable table column
     schema (legacy telemetry).
 - name: probe_type
   type: STRING
-  mode: NULLABLE
   description: Data type or kind of the probe (e.g. string, counter, labeled_counter,
     uint32).
 - name: fetched_at

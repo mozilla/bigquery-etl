@@ -1,11 +1,9 @@
 fields:
-- mode: NULLABLE
-  name: additional_properties
+- name: additional_properties
   type: STRING
   description: A JSON string containing any payload properties not present in the
     schema
-- mode: NULLABLE
-  name: client_info
+- name: client_info
   type: RECORD
   fields:
   - name: android_sdk_version
@@ -102,8 +100,7 @@ fields:
       description: The distribution name (e.g. 'MozillaOnline').
     - name: ext
       type: JSON
-- mode: NULLABLE
-  name: document_id
+- name: document_id
   type: STRING
   description: The document ID specified in the URI when the client sent this message
 - name: events
@@ -158,8 +155,7 @@ fields:
         0. Together with the event's session_id, identifies the instance.
     description: The active flow instances this event belongs to, in alphabetical
       order by flow name. Absent for events that belong to no active flow instance.
-- mode: NULLABLE
-  name: metadata
+- name: metadata
   type: RECORD
   fields:
   - name: geo
@@ -245,8 +241,7 @@ fields:
     - name: version
       type: STRING
     description: Parsed components of the client's user agent string
-- mode: NULLABLE
-  name: metrics
+- name: metrics
   type: RECORD
   fields:
   - name: labeled_counter
@@ -553,8 +548,7 @@ fields:
     - name: crash_distribution_id
       type: STRING
       description: The distribution ID of the application.
-    - mode: NULLABLE
-      name: crash_cause
+    - name: crash_cause
       type: STRING
       description: 'The cause of the crash. May be one of `os_fault` or `java_exception`.
 
@@ -660,8 +654,7 @@ fields:
     - name: meta_annotations
       type: JSON
       description: The source crash annotations for this ping.
-    - mode: NULLABLE
-      name: crash_breadcrumbs
+    - name: crash_breadcrumbs
       type: JSON
       description: 'Crash breadcrumb information.
 
@@ -775,27 +768,21 @@ fields:
         This metric is only attached to a ping if it already contains other data.
 
         '
-- mode: NULLABLE
-  name: normalized_app_name
+- name: normalized_app_name
   type: STRING
   description: Set to "Other" if this message contained an unrecognized app name
-- mode: NULLABLE
-  name: normalized_channel
+- name: normalized_channel
   type: STRING
   description: Set to "Other" if this message contained an unrecognized channel name
-- mode: NULLABLE
-  name: normalized_country_code
+- name: normalized_country_code
   type: STRING
   description: An ISO 3166-1 alpha-2 country code
-- mode: NULLABLE
-  name: normalized_os
+- name: normalized_os
   type: STRING
   description: Set to "Other" if this message contained an unrecognized OS name
-- mode: NULLABLE
-  name: normalized_os_version
+- name: normalized_os_version
   type: STRING
-- mode: NULLABLE
-  name: ping_info
+- name: ping_info
   type: RECORD
   fields:
   - name: end_time
@@ -876,28 +863,21 @@ fields:
     type: TIMESTAMP
   - name: parsed_end_time
     type: TIMESTAMP
-- mode: NULLABLE
-  name: sample_id
+- name: sample_id
   type: INTEGER
   description: Hashed version of client_id (if present) useful for partitioning; ranges
     from 0 to 99
-- mode: NULLABLE
-  name: submission_timestamp
+- name: submission_timestamp
   type: TIMESTAMP
   description: Time when the ingestion edge server accepted this message
-- mode: NULLABLE
-  name: app_version_major
+- name: app_version_major
   type: NUMERIC
-- mode: NULLABLE
-  name: app_version_minor
+- name: app_version_minor
   type: NUMERIC
-- mode: NULLABLE
-  name: app_version_patch
+- name: app_version_patch
   type: NUMERIC
-- mode: NULLABLE
-  name: is_bot_generated
+- name: is_bot_generated
   type: BOOLEAN
-- mode: NULLABLE
-  name: normalized_app_id
+- name: normalized_app_id
   type: STRING
   description: App ID of the channel data was received from

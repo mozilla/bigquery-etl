@@ -1,43 +1,29 @@
 fields:
-- mode: NULLABLE
-  name: external_id
+- name: external_id
   type: STRING
-- mode: NULLABLE
-  type: STRING
+- type: STRING
   name: status
-- mode: NULLABLE
-  name: email
+- name: email
   type: STRING
-- mode: NULLABLE
-  name: mailing_country
+- name: mailing_country
   type: STRING
-- mode: NULLABLE
-  name: email_subscribe
+- name: email_subscribe
   type: STRING
-- mode: NULLABLE
-  name: basket_token
+- name: basket_token
   type: STRING
-- mode: NULLABLE
-  name: email_lang
+- name: email_lang
   type: STRING
-- mode: NULLABLE
-  name: create_timestamp
+- name: create_timestamp
   type: TIMESTAMP
-- mode: NULLABLE
-  name: update_timestamp
+- name: update_timestamp
   type: TIMESTAMP
-- mode: NULLABLE
-  name: has_fxa
+- name: has_fxa
   type: BOOLEAN
-- mode: NULLABLE
-  name: fxa_primary_email
+- name: fxa_primary_email
   type: STRING
-- mode: NULLABLE
-  name: fxa_lang
+- name: fxa_lang
   type: STRING
-- mode: NULLABLE
-  name: fxa_first_service
+- name: fxa_first_service
   type: STRING
-- mode: NULLABLE
-  name: fxa_created_at
+- name: fxa_created_at
   type: TIMESTAMP

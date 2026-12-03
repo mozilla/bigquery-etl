@@ -1,70 +1,47 @@
 fields:
-- mode: NULLABLE
-  name: id
+- name: id
   type: STRING
-- mode: NULLABLE
-  name: _fivetran_synced
+- name: _fivetran_synced
   type: TIMESTAMP
-- mode: NULLABLE
-  name: account_id
+- name: account_id
   type: STRING
-- mode: NULLABLE
-  name: address_country
+- name: address_country
   type: STRING
-- mode: NULLABLE
-  name: address_state
+- name: address_state
   type: STRING
-- mode: NULLABLE
-  name: address_zip
+- name: address_zip
   type: STRING
-- mode: NULLABLE
-  name: address_zip_check
+- name: address_zip_check
   type: STRING
-- mode: NULLABLE
-  name: connected_account_id
+- name: connected_account_id
   type: STRING
-- mode: NULLABLE
-  name: country
+- name: country
   type: STRING
-- mode: NULLABLE
-  name: customer_id
+- name: customer_id
   type: STRING
-- mode: NULLABLE
-  name: three_d_secure_usage_supported
+- name: three_d_secure_usage_supported
   type: BOOLEAN
-- mode: NULLABLE
-  name: wallet_type
+- name: wallet_type
   type: STRING
-- mode: NULLABLE
-  name: description
+- name: description
   type: STRING
-- mode: NULLABLE
-  name: issuer
+- name: issuer
   type: STRING
-- mode: NULLABLE
-  name: iin
+- name: iin
   type: STRING
-- mode: NULLABLE
-  name: created
+- name: created
   type: TIMESTAMP
-- mode: NULLABLE
-  name: three_d_secure_authentication_flow
+- name: three_d_secure_authentication_flow
   type: STRING
-- mode: NULLABLE
-  name: three_d_secure_version
+- name: three_d_secure_version
   type: STRING
-- mode: NULLABLE
-  name: three_d_secure_authenticated
+- name: three_d_secure_authenticated
   type: BOOLEAN
-- mode: NULLABLE
-  name: three_d_secure_succeeded
+- name: three_d_secure_succeeded
   type: BOOLEAN
-- mode: NULLABLE
-  name: three_d_secure
+- name: three_d_secure
   type: STRING
-- mode: NULLABLE
-  name: three_d_secure_result
+- name: three_d_secure_result
   type: STRING
-- mode: NULLABLE
-  name: three_d_secure_result_reason
+- name: three_d_secure_result_reason
   type: STRING

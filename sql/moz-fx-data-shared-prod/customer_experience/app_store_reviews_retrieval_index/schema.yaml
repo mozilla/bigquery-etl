@@ -1,56 +1,44 @@
 fields:
 - name: creation_date
   type: TIMESTAMP
-  mode: NULLABLE
   description: Timestamp when the App Store review was created, truncated to seconds.
 - name: id
   type: STRING
-  mode: NULLABLE
   description: Unique identifier of the App Store review.
 - name: app_id
   type: INTEGER
-  mode: NULLABLE
   description: Apple App Store identifier of the Mozilla app the review is for.
 - name: territory
   type: STRING
-  mode: NULLABLE
   description: App Store territory (country or region) where the review was posted.
 - name: rating
   type: INTEGER
-  mode: NULLABLE
   description: Star rating given by the reviewer.
 - name: reviewer_nickname
   type: STRING
-  mode: NULLABLE
   description: Nickname of the reviewer, as shown on the App Store.
 - name: app_version
   type: STRING
-  mode: NULLABLE
   description: Version of the app that the review was written for, from the App Store
     version string. NULL when the review has no linked app version.
 - name: title
   type: STRING
-  mode: NULLABLE
   description: Title of the App Store review, as currently stored in the source table.
 - name: body
   type: STRING
-  mode: NULLABLE
   description: Body text of the App Store review, as currently stored in the source
     table.
 - name: review_summary_llm
   type: STRING
-  mode: NULLABLE
   description: AI-generated summary of the review in english, limited to a maximum
     of 8 words. NULL when empty.
 - name: review_category_llm
   type: STRING
-  mode: NULLABLE
   description: AI-generated category of the review, requested as exactly one of complaint,
     bug, request, praise, question. Any other value is tagged `review_category_llm_not_allowed`
     in `metadata.failure_reasons`. Stored lowercase. NULL when empty.
 - name: review_language_llm
   type: STRING
-  mode: NULLABLE
   description: AI-detected BCP 47 language tag (e.g., en-US, es-MX) for the review
     text. NULL when empty.
 - name: review_entities_llm
@@ -67,7 +55,6 @@ fields:
     when none.
 - name: review_sentiment_score
   type: FLOAT
-  mode: NULLABLE
   description: AI-generated sentiment score ranging from -1.0 (very negative) to 1.0
     (very positive), with 0 as neutral. Values returned by the model outside [-1,
     1] are set to NULL and tracked in `metadata.failure_reasons`.

@@ -1,29 +1,23 @@
 fields:
-- mode: NULLABLE
-  name: submission_date_pacific
+- name: submission_date_pacific
   type: DATE
-- mode: NULLABLE
-  name: user_id
+- name: user_id
   type: STRING
   description: SHA-256 hashed Firefox Accounts user identifier (uid), hex-encoded.
     Primary key for joining user-level tables.
-- mode: NULLABLE
-  name: insert_id
+- name: insert_id
   type: STRING
-- mode: NULLABLE
-  name: region
+- name: region
   type: STRING
   description: Geographic subdivision name derived from the user's IP address (e.g.,
     'California', 'Bavaria'). In aggregated tables, this is the mode-last value across
     all events on the submission date. Full name format, not ISO code. Pair with `country`
     for full geo context.
-- mode: NULLABLE
-  name: country
+- name: country
   type: STRING
   description: Country associated with the user or event, as a full country name (e.g.,
     'United States', 'Germany').
-- mode: NULLABLE
-  name: language
+- name: language
   type: STRING
   description: BCP 47 language tag representing the user's preferred language (e.g.,
     'en-US', 'de', 'fr').
@@ -37,48 +31,37 @@ fields:
   name: fxa_services_used
   type: STRING
 - fields:
-  - mode: NULLABLE
-    name: key
+  - name: key
     type: STRING
-  - mode: NULLABLE
-    name: value
+  - name: value
     type: INTEGER
   mode: REPEATED
   name: os_used_month
   type: RECORD
-- mode: NULLABLE
-  name: sync_device_count
+- name: sync_device_count
   type: INTEGER
-- mode: NULLABLE
-  name: sync_active_devices_day
+- name: sync_active_devices_day
   type: INTEGER
-- mode: NULLABLE
-  name: sync_active_devices_week
+- name: sync_active_devices_week
   type: INTEGER
-- mode: NULLABLE
-  name: sync_active_devices_month
+- name: sync_active_devices_month
   type: INTEGER
-- mode: NULLABLE
-  name: ua_version
+- name: ua_version
   type: STRING
   description: Browser or client version parsed from the user agent string (e.g.,
     '148.0', '149.0').
-- mode: NULLABLE
-  name: ua_browser
+- name: ua_browser
   type: STRING
   description: Browser name parsed from the user agent string (e.g., 'Firefox', 'Firefox
     iOS').
-- mode: NULLABLE
-  name: app_version
+- name: app_version
   type: FLOAT
-- mode: NULLABLE
-  name: days_seen_bits
+- name: days_seen_bits
   type: INTEGER
 - mode: REPEATED
   name: rollup_events
   type: STRING
-- mode: NULLABLE
-  name: timestamp
+- name: timestamp
   type: DATETIME
   description: The time the event described by the log entry occurred, as reported
     by the originating FxA service.

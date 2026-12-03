@@ -1,23 +1,17 @@
 fields:
 - name: normalized_app_id
-  mode: NULLABLE
   type: STRING
   description: App ID of the channel data was received from
 - name: normalized_channel
-  mode: NULLABLE
   type: STRING
   description: Normalized channel name
-- mode: NULLABLE
-  name: submission_date
+- name: submission_date
   type: DATE
-- mode: NULLABLE
-  name: normalized_app_id
+- name: normalized_app_id
   type: STRING
-- mode: NULLABLE
-  name: additional_properties
+- name: additional_properties
   type: STRING
-- mode: NULLABLE
-  name: client_info
+- name: client_info
   type: RECORD
   fields:
   - name: android_sdk_version
@@ -67,19 +61,16 @@ fields:
       type: STRING
     - name: term
       type: STRING
-    - mode: NULLABLE
-      name: ext
+    - name: ext
       type: JSON
   - name: distribution
     type: RECORD
     fields:
     - name: name
       type: STRING
-    - mode: NULLABLE
-      name: ext
+    - name: ext
       type: JSON
-- mode: NULLABLE
-  name: document_id
+- name: document_id
   type: STRING
 - name: events
   type: RECORD
@@ -120,8 +111,7 @@ fields:
       type: STRING
     - name: seq
       type: INTEGER
-- mode: NULLABLE
-  name: metadata
+- name: metadata
   type: RECORD
   fields:
   - name: geo
@@ -186,8 +176,7 @@ fields:
       type: STRING
     - name: version
       type: STRING
-- mode: NULLABLE
-  name: metrics
+- name: metrics
   type: RECORD
   fields:
   - name: boolean
@@ -290,20 +279,15 @@ fields:
     - name: glean_ping_uploader_capabilities
       type: STRING
       mode: REPEATED
-- mode: NULLABLE
-  name: normalized_app_name
+- name: normalized_app_name
   type: STRING
-- mode: NULLABLE
-  name: normalized_country_code
+- name: normalized_country_code
   type: STRING
-- mode: NULLABLE
-  name: normalized_os
+- name: normalized_os
   type: STRING
-- mode: NULLABLE
-  name: normalized_os_version
+- name: normalized_os_version
   type: STRING
-- mode: NULLABLE
-  name: ping_info
+- name: ping_info
   type: RECORD
   fields:
   - name: end_time
@@ -371,21 +355,15 @@ fields:
     type: TIMESTAMP
   - name: parsed_end_time
     type: TIMESTAMP
-- mode: NULLABLE
-  name: sample_id
+- name: sample_id
   type: INTEGER
-- mode: NULLABLE
-  name: submission_timestamp
+- name: submission_timestamp
   type: TIMESTAMP
-- mode: NULLABLE
-  name: app_version_major
+- name: app_version_major
   type: NUMERIC
-- mode: NULLABLE
-  name: app_version_minor
+- name: app_version_minor
   type: NUMERIC
-- mode: NULLABLE
-  name: app_version_patch
+- name: app_version_patch
   type: NUMERIC
-- mode: NULLABLE
-  name: is_bot_generated
+- name: is_bot_generated
   type: BOOLEAN

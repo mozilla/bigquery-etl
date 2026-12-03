@@ -1,1296 +1,962 @@
 fields:
 - name: fxa_server
   type: STRING
-  mode: NULLABLE
   description: FxA server component that generated the log entry, derived from the
     logger name by extracting the service token (e.g., auth, content, oauth, profile,
     customs). Use to filter to a specific FxA service log stream.
 - name: logName
   type: STRING
-  mode: NULLABLE
   description: The resource name of the log to which this log entry belongs.
 - name: resource
   type: RECORD
-  mode: NULLABLE
   description: The monitored resource that produced this log entry.
   fields:
   - name: type
     type: STRING
-    mode: NULLABLE
     description: The monitored resource type. For example, the type of a Compute Engine
       VM instance is `gce_instance`.
   - name: labels
     type: RECORD
-    mode: NULLABLE
     description: GCP resource metadata labels attached to the log entry by Cloud Logging.
     fields:
     - name: project_id
       type: STRING
-      mode: NULLABLE
       description: GCP project ID of the log source.
     - name: cluster_name
       type: STRING
-      mode: NULLABLE
       description: Kubernetes cluster name where the FxA service is running (e.g.,
         'webservices-high-prod').
     - name: namespace_name
       type: STRING
-      mode: NULLABLE
       description: Kubernetes namespace of the pod that generated the log entry (e.g.,
         'fxa-prod').
     - name: container_name
       type: STRING
-      mode: NULLABLE
       description: Container name within the pod that generated the log entry.
     - name: pod_name
       type: STRING
-      mode: NULLABLE
       description: Kubernetes pod name that generated the log entry.
     - name: location
       type: STRING
-      mode: NULLABLE
       description: GCP region of the log source (e.g., 'us-west1').
 - name: textPayload
   type: STRING
-  mode: NULLABLE
   description: The log entry payload, represented as a Unicode string (UTF-8).
 - name: jsonPayload
   type: RECORD
-  mode: NULLABLE
   description: The log entry payload, represented as a structure that is expressed
     as a JSON object.
   fields:
   - name: type
     type: STRING
-    mode: NULLABLE
     description: Log entry type classifier (e.g., 'amplitudeEvent').
   - name: fields
     type: RECORD
-    mode: NULLABLE
     description: Application-level structured event data from the FxA service.
     fields:
     - name: errno
       type: FLOAT
-      mode: NULLABLE
       description: FxA error number. See FxA errno documentation for values.
     - name: path
       type: STRING
-      mode: NULLABLE
       description: URL path of the request.
     - name: method
       type: STRING
-      mode: NULLABLE
       description: HTTP method associated with the request.
     - name: t
       type: FLOAT
-      mode: NULLABLE
       description: Elapsed time in milliseconds for the operation.
     - name: traceid
       type: STRING
-      mode: NULLABLE
       description: Distributed tracing identifier for correlating events across services.
     - name: remoteaddresschain
       type: STRING
-      mode: NULLABLE
       description: Forwarding chain of client IP addresses from X-Forwarded-For headers.
     - name: keys
       type: BOOLEAN
-      mode: NULLABLE
       description: JSON-encoded account key bundle or key metadata.
     - name: status
       type: FLOAT
-      mode: NULLABLE
       description: HTTP or application status code for the event.
     - name: uid
       type: STRING
-      mode: NULLABLE
       description: Raw FxA user identifier. Use `user_id` for the hashed version.
     - name: agent
       type: STRING
-      mode: NULLABLE
       description: User agent string from the event payload.
     - name: domain
       type: STRING
-      mode: NULLABLE
       description: Domain string associated with the event (e.g., an email domain).
     - name: template
       type: STRING
-      mode: NULLABLE
       description: Email or notification template identifier.
     - name: processingtimemillis
       type: FLOAT
-      mode: NULLABLE
       description: Time in milliseconds taken to process the event.
     - name: email
       type: STRING
-      mode: NULLABLE
       description: Hashed or redacted email identifier associated with the event.
         Present only when the event is tied to a specific account action; null for
         anonymous or pre-login flows. Stored as raw bytes (hashed) in admin server
         tables. Not a raw email address.
     - name: templatename
       type: STRING
-      mode: NULLABLE
       description: Name of the email or notification template used for the event.
     - name: currenttime
       type: FLOAT
-      mode: NULLABLE
       description: Current server time as a Unix epoch milliseconds float.
     - name: flowid
       type: STRING
-      mode: NULLABLE
       description: Flow identifier. See top-level `flow_id`.
     - name: flowbegintime
       type: STRING
-      mode: NULLABLE
       description: Unix epoch timestamp of when the authentication flow began.
     - name: type
       type: STRING
-      mode: NULLABLE
       description: Event type classifier within the fields payload.
     - name: templateversion
       type: STRING
-      mode: NULLABLE
       description: Email template version number.
     - name: locale
       type: STRING
-      mode: NULLABLE
       description: BCP 47 locale string.
     - name: event
       type: STRING
-      mode: NULLABLE
       description: Event name from the FxA service payload. In Amplitude-connected
         tables this is an Amplitude event name; in admin and log tables it is a service-level
         action name.
     - name: flow_id
       type: STRING
-      mode: NULLABLE
       description: Flow identifier for the authentication or account creation session.
         See top-level `flow_id`.
     - name: time
       type: FLOAT
-      mode: NULLABLE
       description: Event time as a Unix epoch milliseconds float.
     - name: flow_time
       type: FLOAT
-      mode: NULLABLE
       description: Elapsed time in milliseconds within the current authentication
         flow.
     - name: lang
       type: STRING
-      mode: NULLABLE
       description: Language code from the event payload. See `jsonPayload.fields.language`
         for the primary language field.
     - name: bouncesubtype
       type: STRING
-      mode: NULLABLE
     - name: bouncetype
       type: STRING
-      mode: NULLABLE
     - name: action
       type: STRING
-      mode: NULLABLE
       description: Action type associated with the event.
     - name: bounce
       type: BOOLEAN
-      mode: NULLABLE
     - name: diagnosticcode
       type: STRING
-      mode: NULLABLE
     - name: user_properties
       type: STRING
-      mode: NULLABLE
       description: Structured user properties for the amplitude event, as a JSON string.
     - name: app_version
       type: STRING
-      mode: NULLABLE
       description: Firefox Accounts application version at the time of the event (e.g.,
         '333.6').
     - name: language
       type: STRING
-      mode: NULLABLE
       description: BCP 47 language tag for the user's locale at the time of the event
         (e.g., 'en-US', 'de').
     - name: device_id
       type: STRING
-      mode: NULLABLE
       description: SHA-256 hashed FxA device identifier, hex-encoded.
     - name: user_id
       type: STRING
-      mode: NULLABLE
       description: SHA-256 hashed FxA user identifier, hex-encoded.
     - name: event_type
       type: STRING
-      mode: NULLABLE
       description: Event type string identifying the category of event (e.g., 'fxa_login
         - complete', 'fxa_email - sent').
     - name: op
       type: STRING
-      mode: NULLABLE
       description: Operation or action type associated with the event.
     - name: session_id
       type: STRING
-      mode: NULLABLE
       description: Identifier for the user's FxA session, represented as an epoch
         millisecond timestamp.
     - name: event_properties
       type: STRING
-      mode: NULLABLE
       description: Structured event properties for the amplitude event, as a JSON
         string.
     - name: err
       type: STRING
-      mode: NULLABLE
       description: Error details associated with the event, if any.
     - name: bounced
       type: BOOLEAN
-      mode: NULLABLE
     - name: missingflowid
       type: BOOLEAN
-      mode: NULLABLE
       description: Whether the event was missing a flow_id at logging time.
     - name: stack
       type: STRING
-      mode: NULLABLE
       description: Stack trace string. Populated on error events.
     - name: os_version
       type: STRING
-      mode: NULLABLE
       description: Operating system version string from the event payload.
     - name: os_name
       type: STRING
-      mode: NULLABLE
       description: Operating system name from the event payload (e.g., 'Windows',
         'iOS', 'Android').
     - name: region
       type: STRING
-      mode: NULLABLE
       description: Geographic region associated with the event (e.g., 'California').
     - name: country
       type: STRING
-      mode: NULLABLE
       description: Country associated with the event, as a full country name (e.g.,
         'United States').
     - name: service
       type: STRING
-      mode: NULLABLE
       description: Service or relying party identifier associated with the event.
     - name: useragent
       type: STRING
-      mode: NULLABLE
       description: Raw user agent string from the request.
     - name: granttype
       type: STRING
-      mode: NULLABLE
       description: OAuth grant type.
     - name: clientid
       type: STRING
-      mode: NULLABLE
       description: Client identifier associated with the event.
     - name: command
       type: STRING
-      mode: NULLABLE
       description: Device command name dispatched or received.
     - name: uaos
       type: STRING
-      mode: NULLABLE
       description: Operating system name parsed from the user agent string.
     - name: redirectto
       type: STRING
-      mode: NULLABLE
       description: URL the user was redirected to after the authentication flow.
     - name: complaint
       type: BOOLEAN
-      mode: NULLABLE
     - name: complaintfeedbacktype
       type: STRING
-      mode: NULLABLE
     - name: complaintuseragent
       type: STRING
-      mode: NULLABLE
     - name: browser
       type: STRING
-      mode: NULLABLE
     - name: createdat
       type: FLOAT
-      mode: NULLABLE
       description: Unix epoch timestamp of when the account or resource was created.
     - name: emailverified
       type: BOOLEAN
-      mode: NULLABLE
       description: Whether the account's primary email address has been verified.
     - name: tokenverified
       type: BOOLEAN
-      mode: NULLABLE
     - name: msg
       type: STRING
-      mode: NULLABLE
       description: Log message string from the structured event payload.
     - name: dbpath
       type: STRING
-      mode: NULLABLE
       description: Database path or connection string identifier.
     - name: enabled
       type: BOOLEAN
-      mode: NULLABLE
       description: Whether the feature or configuration option is enabled.
     - name: poolstats
       type: STRING
-      mode: NULLABLE
       description: Database connection pool statistics as a JSON string, including
         pool UUID, connection limit, and active/free connection counts.
     - name: reason
       type: STRING
-      mode: NULLABLE
       description: Reason associated with the event.
     - name: port
       type: FLOAT
-      mode: NULLABLE
       description: Network port number associated with the request.
     - name: host
       type: STRING
-      mode: NULLABLE
       description: Hostname of the server handling the request.
     - name: error
       type: STRING
-      mode: NULLABLE
       description: Error message or details associated with the event.
     - name: flowcompletesignal
       type: STRING
-      mode: NULLABLE
       description: Event name that signalled flow completion.
     - name: flowtype
       type: STRING
-      mode: NULLABLE
       description: Type classification of the authentication flow.
     - name: sender
       type: STRING
-      mode: NULLABLE
       description: Sender identifier for email or notification events.
     - name: index
       type: FLOAT
-      mode: NULLABLE
       description: Index position within a list or sequence in the event payload.
     - name: target
       type: STRING
-      mode: NULLABLE
       description: Target resource or endpoint associated with the event.
     - name: targetos
       type: STRING
-      mode: NULLABLE
       description: Target operating system for the event.
     - name: targettype
       type: STRING
-      mode: NULLABLE
       description: Type of the target resource for the event.
     - name: senderos
       type: STRING
-      mode: NULLABLE
       description: Operating system of the sender in a device command event.
     - name: sendertype
       type: STRING
-      mode: NULLABLE
       description: Type of email sender used for the notification.
     - name: recency
       type: STRING
-      mode: NULLABLE
       description: Recency classification of the user session.
     - name: events
       type: FLOAT
-      mode: NULLABLE
       description: JSON-encoded list of sub-events or event sequence associated with
         the log entry.
     - name: deviceid
       type: STRING
-      mode: NULLABLE
       description: FxA device identifier. See also device_id for the hashed version.
     - name: tokenverificationid
       type: STRING
-      mode: NULLABLE
       description: Identifier for a token verification attempt.
     - name: newsletters
       type: STRING
-      mode: NULLABLE
       description: JSON-encoded list of newsletter subscription identifiers the user
         opted into.
     - name: emailcode
       type: STRING
-      mode: NULLABLE
       description: Verification code sent to the user's email address.
     - name: emails
       type: STRING
-      mode: NULLABLE
       description: JSON-encoded list of email objects associated with the account.
     - name: wrapwrapkb
       type: STRING
-      mode: NULLABLE
       description: Double-wrapped kB key value used in FxA sync key exchange.
     - name: ecosystemanonid
       type: STRING
-      mode: NULLABLE
       description: Anonymized ecosystem user identifier for cross-product analytics,
         derived without exposing the raw user ID.
     - name: ka
       type: STRING
-      mode: NULLABLE
       description: Key agreement value used in FxA account key derivation.
     - name: verifiersetat
       type: FLOAT
-      mode: NULLABLE
       description: Unix epoch timestamp of when the account verifier (password) was
         last set.
     - name: lockedat
       type: STRING
-      mode: NULLABLE
       description: Unix epoch timestamp of when the account was locked.
     - name: _intboolfields
       type: STRING
-      mode: NULLABLE
       description: Comma-separated list of field names cast from integer to boolean
         during log normalization.
     - name: normalizedemail
       type: STRING
-      mode: NULLABLE
       description: Normalized form of the account email address (lowercased, Gmail
         dots removed).
     - name: verifierversion
       type: FLOAT
-      mode: NULLABLE
       description: Version of the account verifier (password hashing algorithm) in
         use.
     - name: profilechangedat
       type: FLOAT
-      mode: NULLABLE
       description: Unix epoch timestamp of the last profile change for the user.
     - name: disabledat
       type: STRING
-      mode: NULLABLE
       description: Unix epoch timestamp of when the account was disabled.
     - name: keyschangedat
       type: FLOAT
-      mode: NULLABLE
       description: Unix epoch timestamp of when the account encryption keys were last
         changed.
     - name: _uuidfields
       type: STRING
-      mode: NULLABLE
       description: Comma-separated list of field names containing UUID strings, used
         for schema normalization metadata.
     - name: metricsoptoutat
       type: STRING
-      mode: NULLABLE
       description: Unix epoch timestamp of when the user opted out of metrics collection.
     - name: authsalt
       type: STRING
-      mode: NULLABLE
       description: Authentication salt value used in account credential derivation.
     - name: primaryemail
       type: STRING
-      mode: NULLABLE
       description: Hashed primary email address for the FxA account. Not a raw email
         address.
     - name: entrypoint
       type: STRING
-      mode: NULLABLE
       description: Entry point identifier for the authentication or account creation
         flow.
     - name: is_placeholder
       type: BOOLEAN
-      mode: NULLABLE
       description: Whether this record is a placeholder entry.
     - name: name
       type: STRING
-      mode: NULLABLE
       description: Name field from the event payload.
     - name: originaltransactionids
       type: STRING
-      mode: NULLABLE
       description: Stringified list of original transaction identifiers.
     - name: message
       type: STRING
-      mode: NULLABLE
       description: Log message from the event payload.
     - name: originaltransactionid
       type: STRING
-      mode: NULLABLE
       description: Original transaction identifier for subscription or payment events.
     - name: device_model
       type: STRING
-      mode: NULLABLE
       description: Device model associated with the event (e.g., 'iPhone', 'iPad').
     - name: utm_medium
       type: STRING
-      mode: NULLABLE
       description: UTM medium parameter from the originating URL.
     - name: utm_source
       type: STRING
-      mode: NULLABLE
       description: UTM source parameter from the originating URL.
     - name: utm_term
       type: STRING
-      mode: NULLABLE
       description: In FxA, repurposed from the standard paid-search UTM term to track
         A/B test cohort assignments (e.g., 'my-experiment-var-a'). Not a paid search
         keyword.
     - name: utm_campaign
       type: STRING
-      mode: NULLABLE
       description: UTM campaign parameter from the originating URL.
     - name: body
       type: STRING
-      mode: NULLABLE
       description: Request or response body.
     - name: bodysize
       type: FLOAT
-      mode: NULLABLE
       description: Size of the HTTP request body in bytes.
     - name: numsessions
       type: FLOAT
-      mode: NULLABLE
       description: Number of active sessions for the account.
     - name: ipnmessage
       type: STRING
-      mode: NULLABLE
       description: IPN (Instant Payment Notification) message payload for subscription
         billing events.
     - name: customeruid
       type: STRING
-      mode: NULLABLE
       description: Unique identifier for the customer in the subscription billing
         system.
     - name: productid
       type: STRING
-      mode: NULLABLE
       description: Mozilla subscription product identifier. See also product_id.
     - name: utm_content
       type: STRING
-      mode: NULLABLE
       description: UTM content parameter from the originating URL, used to differentiate
         ads or links.
     - name: isprimary
       type: BOOLEAN
-      mode: NULLABLE
       description: Whether the associated email address is the account's primary email.
     - name: id
       type: FLOAT
-      mode: NULLABLE
       description: Unique identifier for the event record.
     - name: isverified
       type: BOOLEAN
-      mode: NULLABLE
       description: Whether the account has been verified.
     - name: verifiedat
       type: STRING
-      mode: NULLABLE
       description: Unix epoch timestamp of when the account or email was verified.
     - name: accountrecreated
       type: BOOLEAN
-      mode: NULLABLE
       description: Whether the account was recreated (deleted and re-registered with
         the same email).
     - name: clientname
       type: STRING
-      mode: NULLABLE
     - name: uabrowserversion
       type: STRING
-      mode: NULLABLE
       description: Browser version string parsed from the user agent.
     - name: uabrowser
       type: STRING
-      mode: NULLABLE
       description: Browser name parsed from the user agent string.
     - name: planid
       type: STRING
-      mode: NULLABLE
       description: Subscription plan identifier.
     - name: plan_id
       type: STRING
-      mode: NULLABLE
       description: Subscription plan identifier. See also planid.
     - name: product_id
       type: STRING
-      mode: NULLABLE
       description: Mozilla subscription product identifier.
     - name: token
       type: STRING
-      mode: NULLABLE
       description: Authentication or session token associated with the event.
     - name: hostname
       type: STRING
-      mode: NULLABLE
       description: Hostname of the server that processed the event.
     - name: syscall
       type: STRING
-      mode: NULLABLE
       description: System call name associated with an OS-level error event.
     - name: code
       type: STRING
-      mode: NULLABLE
       description: Code field from the event payload (e.g., OAuth authorization code,
         error code).
     - name: subscriptionid
       type: STRING
-      mode: NULLABLE
       description: Subscription identifier for subscription-related events.
     - name: entrypoint_variation
       type: STRING
-      mode: NULLABLE
       description: A/B variation identifier for the entrypoint experiment.
     - name: entrypoint_experiment
       type: STRING
-      mode: NULLABLE
       description: A/B experiment identifier associated with the entrypoint that started
         the authentication flow.
     - name: to
       type: STRING
-      mode: NULLABLE
       description: Destination or recipient field.
     - name: payload
       type: STRING
-      mode: NULLABLE
       description: Raw payload string from the event.
     - name: query
       type: STRING
-      mode: NULLABLE
       description: URL query parameters associated with the request.
     - name: params
       type: STRING
-      mode: NULLABLE
       description: Request parameters from the event.
     - name: location
       type: STRING
-      mode: NULLABLE
       description: JSON-encoded location object containing city, country, and region
         for the request.
     - name: ipaddress
       type: STRING
-      mode: NULLABLE
       description: Client IP address associated with the event.
     - name: statuscode
       type: FLOAT
-      mode: NULLABLE
       description: HTTP or application status code from the event payload.
     - name: response
       type: STRING
-      mode: NULLABLE
       description: Response data associated with the event.
     - name: config
       type: STRING
-      mode: NULLABLE
       description: Configuration metadata associated with the event.
     - name: isaxioserror
       type: BOOLEAN
-      mode: NULLABLE
     - name: request
       type: STRING
-      mode: NULLABLE
       description: Request metadata associated with the event.
     - name: data
       type: STRING
-      mode: NULLABLE
       description: Generic data field from the event payload.
     - name: purchasetoken
       type: STRING
-      mode: NULLABLE
       description: Google Play Store purchase token for in-app purchase events.
     - name: purchase
       type: STRING
-      mode: NULLABLE
       description: Purchase identifier or metadata for a subscription purchase.
     - name: automatic_tax
       type: STRING
-      mode: NULLABLE
       description: Whether tax was calculated automatically for a subscription event.
     - name: uaosversion
       type: STRING
-      mode: NULLABLE
       description: Operating system version string parsed from the user agent.
     - name: requestid
       type: STRING
-      mode: NULLABLE
       description: Unique identifier for the HTTP request.
     - name: headers
       type: STRING
-      mode: NULLABLE
       description: JSON-encoded HTTP request headers associated with the event.
     - name: raw
       type: STRING
-      mode: NULLABLE
       description: Raw log line or payload before parsing.
     - name: rawtype
       type: STRING
-      mode: NULLABLE
       description: Type classification of the raw log payload.
     - name: param
       type: STRING
-      mode: NULLABLE
       description: Parameter field from the event payload.
     - name: countrycode
       type: STRING
-      mode: NULLABLE
       description: Two-letter ISO 3166-1 country code associated with the event.
     - name: postalcode
       type: STRING
-      mode: NULLABLE
       description: Postal code from the subscription billing address.
     - name: priceid
       type: STRING
-      mode: NULLABLE
       description: Stripe price identifier for a subscription plan.
     - name: remaining
       type: FLOAT
-      mode: NULLABLE
       description: Remaining allowed attempts before rate limiting applies.
     - name: unblockcode
       type: STRING
-      mode: NULLABLE
       description: One-time code sent to the user to unblock their account after rate
         limiting.
     - name: invoiceid
       type: STRING
-      mode: NULLABLE
       description: Invoice identifier for subscription billing events.
     - name: isserver
       type: BOOLEAN
-      mode: NULLABLE
       description: Whether the event originated from a server-side operation rather
         than a client request.
     - name: output
       type: STRING
-      mode: NULLABLE
       description: Output value or result string from the operation.
     - name: details
       type: STRING
-      mode: NULLABLE
       description: Additional detail string associated with the event.
     - name: _original
       type: STRING
-      mode: NULLABLE
       description: Original raw value before transformation or normalization.
     - name: isboom
       type: BOOLEAN
-      mode: NULLABLE
       description: Whether the error is a Boom HTTP error object.
     - name: zip
       type: STRING
-      mode: NULLABLE
       description: Postal ZIP code from the subscription billing address.
     - name: mailstatus
       type: STRING
-      mode: NULLABLE
     - name: cutoff
       type: FLOAT
-      mode: NULLABLE
     - name: now
       type: FLOAT
-      mode: NULLABLE
     - name: key
       type: STRING
-      mode: NULLABLE
     - name: count
       type: FLOAT
-      mode: NULLABLE
     - name: nvpdata
       type: STRING
-      mode: NULLABLE
     - name: created
       type: FLOAT
-      mode: NULLABLE
     - name: due
       type: FLOAT
-      mode: NULLABLE
     - name: reminders
       type: STRING
-      mode: NULLABLE
     - name: maxsessions
       type: STRING
-      mode: NULLABLE
     - name: maxaccountsprocessed
       type: STRING
-      mode: NULLABLE
     - name: maxsessionsbatchsize
       type: STRING
-      mode: NULLABLE
     - name: maxtokenage
       type: STRING
-      mode: NULLABLE
     - name: wait
       type: STRING
-      mode: NULLABLE
     - name: maxsessionsmaxdeletions
       type: STRING
-      mode: NULLABLE
     - name: maxtokenagewindowsize
       type: FLOAT
-      mode: NULLABLE
     - name: maxcodeage
       type: STRING
-      mode: NULLABLE
     - name: maxsessionsmaxaccounts
       type: STRING
-      mode: NULLABLE
     - name: currentperiodend
       type: FLOAT
-      mode: NULLABLE
     - name: currentdatems
       type: FLOAT
-      mode: NULLABLE
     - name: currentperiodstart
       type: FLOAT
-      mode: NULLABLE
     - name: deletions
       type: FLOAT
-      mode: NULLABLE
     - name: currentdeletions
       type: FLOAT
-      mode: NULLABLE
     - name: maxsessionsdeleted
       type: STRING
-      mode: NULLABLE
     - name: account
       type: STRING
-      mode: NULLABLE
     - name: codemaxage
       type: STRING
-      mode: NULLABLE
     - name: tokenmaxage
       type: STRING
-      mode: NULLABLE
     - name: _passwordforgottokensdeleted
       type: FLOAT
-      mode: NULLABLE
     - name: _accountresettokensdeleted
       type: FLOAT
-      mode: NULLABLE
     - name: _sessiontokensdeleted
       type: FLOAT
-      mode: NULLABLE
     - name: _signincodesdeleted
       type: FLOAT
-      mode: NULLABLE
     - name: _unblockcodesdeleted
       type: FLOAT
-      mode: NULLABLE
     - name: _passwordchangetokensdeleted
       type: FLOAT
-      mode: NULLABLE
     - name: result
       type: FLOAT
-      mode: NULLABLE
       description: Result or outcome of the operation.
     - name: closed
       type: BOOLEAN
-      mode: NULLABLE
       description: Boolean flag indicating a closed connection or session.
     - name: promotioncode
       type: STRING
-      mode: NULLABLE
     - name: doc_url
       type: STRING
-      mode: NULLABLE
     - name: plan
       type: STRING
-      mode: NULLABLE
       description: Subscription plan name or identifier associated with the event.
     - name: isunverifiedaccount
       type: BOOLEAN
-      mode: NULLABLE
     - name: mustverifysession
       type: BOOLEAN
-      mode: NULLABLE
     - name: userid
       type: STRING
-      mode: NULLABLE
       description: User identifier from the event payload. Use top-level `user_id`
         for the hashed identifier.
     - name: provider
       type: STRING
-      mode: NULLABLE
     - name: version
       type: STRING
-      mode: NULLABLE
       description: Version string from the event payload.
     - name: packagename
       type: STRING
-      mode: NULLABLE
     - name: voidedpurchasenotification
       type: STRING
-      mode: NULLABLE
     - name: eventtimemillis
       type: STRING
-      mode: NULLABLE
     - name: devicecreatedat
       type: STRING
-      mode: NULLABLE
     - name: uaformfactor
       type: STRING
-      mode: NULLABLE
     - name: devicetype
       type: STRING
-      mode: NULLABLE
     - name: bundlekey
       type: STRING
-      mode: NULLABLE
     - name: authkey
       type: STRING
-      mode: NULLABLE
     - name: devicename
       type: STRING
-      mode: NULLABLE
     - name: providerid
       type: STRING
-      mode: NULLABLE
     - name: uadevicetype
       type: STRING
-      mode: NULLABLE
     - name: mustverify
       type: BOOLEAN
-      mode: NULLABLE
     - name: authat
       type: FLOAT
-      mode: NULLABLE
     - name: lastaccesstime
       type: FLOAT
-      mode: NULLABLE
     - name: lifetime
       type: FLOAT
-      mode: NULLABLE
     - name: verificationmethod
       type: STRING
-      mode: NULLABLE
     - name: wrapwrapkbversion2
       type: STRING
-      mode: NULLABLE
     - name: clientsalt
       type: STRING
-      mode: NULLABLE
     - name: atleast18atreg
       type: BOOLEAN
-      mode: NULLABLE
     - name: grant_type
       type: STRING
-      mode: NULLABLE
     - name: total
       type: FLOAT
-      mode: NULLABLE
     - name: currency
       type: STRING
-      mode: NULLABLE
     - name: cause
       type: STRING
-      mode: NULLABLE
       description: Cause or underlying reason for an error event.
     - name: url
       type: STRING
-      mode: NULLABLE
       description: URL associated with the event.
     - name: enddate
       type: STRING
-      mode: NULLABLE
     - name: initiatedat
       type: STRING
-      mode: NULLABLE
     - name: startdate
       type: STRING
-      mode: NULLABLE
     - name: cloudtaskid
       type: STRING
-      mode: NULLABLE
     - name: product
       type: STRING
-      mode: NULLABLE
     - name: input
       type: STRING
-      mode: NULLABLE
     - name: hasbackupcodes
       type: BOOLEAN
-      mode: NULLABLE
     - name: nonmatchingplans
       type: STRING
-      mode: NULLABLE
     - name: acceptlanguage
       type: STRING
-      mode: NULLABLE
     - name: stripeeligibilityresult
       type: STRING
-      mode: NULLABLE
     - name: targetplanid
       type: STRING
-      mode: NULLABLE
     - name: eligibilitymanagerresult
       type: STRING
-      mode: NULLABLE
     - name: stripesubscribedplans
       type: STRING
-      mode: NULLABLE
     - name: iapsubscribedplans
       type: STRING
-      mode: NULLABLE
     - name: address
       type: STRING
-      mode: NULLABLE
     - name: jse_shortmsg
       type: STRING
-      mode: NULLABLE
     - name: jse_info
       type: STRING
-      mode: NULLABLE
     - name: cloudtaskqueueerror
       type: STRING
-      mode: NULLABLE
     - name: bundle
       type: STRING
-      mode: NULLABLE
       description: Bundle identifier. Reserved field.
     - name: sid
       type: STRING
-      mode: NULLABLE
     - name: moreinfo
       type: STRING
-      mode: NULLABLE
     - name: from
       type: STRING
-      mode: NULLABLE
     - name: messagesid
       type: STRING
-      mode: NULLABLE
     - name: rawdlrdonedate
       type: STRING
-      mode: NULLABLE
     - name: errorcode
       type: STRING
-      mode: NULLABLE
       description: Application-level error code.
     - name: segmentscount
       type: FLOAT
-      mode: NULLABLE
     - name: encoding
       type: STRING
-      mode: NULLABLE
     - name: recordedfuture
       type: BOOLEAN
-      mode: NULLABLE
     - name: jse_cause
       type: STRING
-      mode: NULLABLE
   - name: envversion
     type: STRING
-    mode: NULLABLE
     description: Log envelope version used by the FxA logging framework.
   - name: severity
     type: FLOAT
-    mode: NULLABLE
     description: Application-level numeric log severity from the FxA service payload,
       using syslog-style levels (6=informational, 2=critical). Distinct from the top-level
       Cloud Logging `severity` STRING field.
   - name: timestamp
     type: FLOAT
-    mode: NULLABLE
     description: Application-level event timestamp as a Unix epoch nanoseconds float,
       as reported by the FxA service. Distinct from the top-level Cloud Logging `timestamp`.
   - name: pid
     type: FLOAT
-    mode: NULLABLE
     description: Process ID of the FxA service instance that generated the log entry.
   - name: logger
     type: STRING
-    mode: NULLABLE
     description: Name of the logger or component that emitted the log entry (e.g.,
       'fxa-auth-server', 'fxa-content-server', 'fxa-oauth-server'). Used to derive
       the top-level `fxa_server` field.
   - name: regex
     type: STRING
-    mode: NULLABLE
     description: Regular expression pattern used in user-agent blocklist matching
       (e.g., matching browser or device strings to identify blocked clients).
   - name: msg
     type: STRING
-    mode: NULLABLE
     description: Log message string from the FxA service payload.
   - name: op
     type: STRING
-    mode: NULLABLE
     description: Operation type from the log payload.
   - name: hostname
     type: STRING
-    mode: NULLABLE
     description: Hostname of the server or container that generated the log entry.
   - name: level
     type: FLOAT
-    mode: NULLABLE
     description: Log severity level. Numeric Bunyan-style in some tables (30=info,
       50=error); string level name in others.
   - name: name
     type: STRING
-    mode: NULLABLE
     description: Name field from the log payload, identifying the process or subsystem
       (e.g., 'customs-server', 'configure-sentry').
   - name: v
     type: FLOAT
-    mode: NULLABLE
     description: Payload schema version number used by the FxA logging framework.
   - name: useragent
     type: STRING
-    mode: NULLABLE
     description: User agent string from the log payload.
   - name: event
     type: STRING
-    mode: NULLABLE
     description: FxA content server event name (e.g., 'flow.signin.view', 'flow.signin.submit').
       Excludes Amplitude-captured event types.
   - name: country
     type: STRING
-    mode: NULLABLE
     description: Country associated with the event, as a full country name.
   - name: region
     type: STRING
-    mode: NULLABLE
     description: Geographic region associated with the event.
   - name: flow_id
     type: STRING
-    mode: NULLABLE
     description: UUID flow identifier from the FxA content server log payload, linking
       all events in a single authentication session.
   - name: flow_time
     type: FLOAT
-    mode: NULLABLE
     description: Milliseconds elapsed since the authentication flow began, as reported
       by the FxA content server. Pair with `flow_id` to measure funnel completion
       latency.
   - name: context
     type: STRING
-    mode: NULLABLE
     description: OAuth context string identifying the FxA flow type (e.g., 'oauth',
       'fx_desktop_v3'). Set when the flow originates from a relying party OAuth integration.
   - name: locale
     type: STRING
-    mode: NULLABLE
     description: BCP 47 locale string (e.g., 'en-US', 'fr', 'de') from the FxA content
       server log payload.
   - name: utm_source
     type: STRING
-    mode: NULLABLE
     description: UTM source parameter identifying the traffic origin (e.g., 'google',
       'email'). Present when the user arrived at FxA via a tracked marketing URL.
   - name: utm_campaign
     type: STRING
-    mode: NULLABLE
     description: UTM campaign parameter identifying the marketing campaign that drove
       the user to FxA.
   - name: utm_medium
     type: STRING
-    mode: NULLABLE
     description: UTM medium parameter identifying the marketing channel (e.g., 'cpc',
       'email', 'social').
   - name: utm_content
     type: STRING
-    mode: NULLABLE
     description: UTM content parameter used to distinguish links within the same campaign
       (for A/B testing creative).
   - name: err
     type: RECORD
-    mode: NULLABLE
     fields:
     - name: isoperational
       type: BOOLEAN
-      mode: NULLABLE
     - name: cause
       type: RECORD
-      mode: NULLABLE
       fields:
       - name: code
         type: STRING
-        mode: NULLABLE
     - name: code
       type: STRING
-      mode: NULLABLE
     - name: message
       type: STRING
-      mode: NULLABLE
     - name: command
       type: RECORD
-      mode: NULLABLE
       fields:
       - name: name
         type: STRING
-        mode: NULLABLE
       - name: args
         type: STRING
         mode: REPEATED
     - name: stack
       type: STRING
-      mode: NULLABLE
     - name: name
       type: STRING
-      mode: NULLABLE
     description: Error details from the top-level log payload.
   - name: loadedin
     type: FLOAT
-    mode: NULLABLE
     description: Time in milliseconds for the page or resource to load.
   - name: filename
     type: STRING
-    mode: NULLABLE
     description: Name of an IP blocklist data file associated with the log event.
   - name: filesize
     type: FLOAT
-    mode: NULLABLE
     description: File size in bytes associated with the log event.
   - name: error
     type: STRING
-    mode: NULLABLE
     description: Error message from the top-level log payload.
   - name: port
     type: FLOAT
-    mode: NULLABLE
     description: Network port from the top-level log payload.
   - name: host
     type: STRING
-    mode: NULLABLE
     description: Hostname from the top-level log payload.
   - name: config
     type: RECORD
-    mode: NULLABLE
     fields:
     - name: dataflow
       type: RECORD
-      mode: NULLABLE
       fields:
       - name: gcppubsub
         type: RECORD
-        mode: NULLABLE
         fields:
         - name: projectid
           type: STRING
-          mode: NULLABLE
         - name: subscriptionname
           type: STRING
-          mode: NULLABLE
       - name: reportonly
         type: BOOLEAN
-        mode: NULLABLE
       - name: ignoreolderthan
         type: FLOAT
-        mode: NULLABLE
       - name: enabled
         type: BOOLEAN
-        mode: NULLABLE
     - name: listen
       type: RECORD
-      mode: NULLABLE
       fields:
       - name: host
         type: STRING
-        mode: NULLABLE
       - name: port
         type: FLOAT
-        mode: NULLABLE
     - name: env
       type: STRING
-      mode: NULLABLE
     - name: ipblocklist
       type: RECORD
-      mode: NULLABLE
       fields:
       - name: lists
         type: STRING
@@ -1300,952 +966,697 @@ fields:
         mode: REPEATED
       - name: enable
         type: BOOLEAN
-        mode: NULLABLE
       - name: updatepollinterval
         type: FLOAT
-        mode: NULLABLE
     - name: log
       type: RECORD
-      mode: NULLABLE
       fields:
       - name: level
         type: STRING
-        mode: NULLABLE
     - name: updatepollintervalseconds
       type: FLOAT
-      mode: NULLABLE
     - name: limits
       type: RECORD
-      mode: NULLABLE
       fields:
       - name: maxemails
         type: FLOAT
-        mode: NULLABLE
       - name: ipratelimitbandurationseconds
         type: FLOAT
-        mode: NULLABLE
       - name: suspectinterval
         type: FLOAT
-        mode: NULLABLE
       - name: maxverifycodes
         type: FLOAT
-        mode: NULLABLE
       - name: maxbadloginsperemail
         type: FLOAT
-        mode: NULLABLE
       - name: maxunblockattempts
         type: FLOAT
-        mode: NULLABLE
       - name: blockintervalseconds
         type: FLOAT
-        mode: NULLABLE
       - name: maxaccountaccess
         type: FLOAT
-        mode: NULLABLE
       - name: smsratelimit
         type: RECORD
-        mode: NULLABLE
         fields:
         - name: limitintervalseconds
           type: FLOAT
-          mode: NULLABLE
         - name: maxsms
           type: FLOAT
-          mode: NULLABLE
         - name: maxtwiliorequests
           type: FLOAT
-          mode: NULLABLE
       - name: maxbadlogins
         type: FLOAT
-        mode: NULLABLE
       - name: maxbadloginsperip
         type: FLOAT
-        mode: NULLABLE
       - name: uidratelimit
         type: RECORD
-        mode: NULLABLE
         fields:
         - name: bandurationseconds
           type: FLOAT
-          mode: NULLABLE
         - name: maxchecks
           type: FLOAT
-          mode: NULLABLE
         - name: limitintervalseconds
           type: FLOAT
-          mode: NULLABLE
       - name: maxaccountstatuscheck
         type: FLOAT
-        mode: NULLABLE
       - name: disableinterval
         type: FLOAT
-        mode: NULLABLE
       - name: ratelimitintervalseconds
         type: FLOAT
-        mode: NULLABLE
       - name: ipratelimitintervalseconds
         type: FLOAT
-        mode: NULLABLE
       - name: passwordresetotplimits
         type: RECORD
-        mode: NULLABLE
         fields:
         - name: passwordresetotpratelimitintervalseconds
           type: FLOAT
-          mode: NULLABLE
         - name: maxpasswordresetotpemails
           type: FLOAT
-          mode: NULLABLE
         - name: passwordresetotpemailrequestwindowseconds
           type: FLOAT
-          mode: NULLABLE
         - name: passwordresetotpverificationlimitintervalseconds
           type: FLOAT
-          mode: NULLABLE
         - name: maxpasswordresetotpverificationratelimit
           type: FLOAT
-          mode: NULLABLE
         - name: passwordresetotpverificationblockwindowseconds
           type: FLOAT
-          mode: NULLABLE
         - name: maxpasswordresetotpverificationblocklimit
           type: FLOAT
-          mode: NULLABLE
     - name: memcache
       type: RECORD
-      mode: NULLABLE
       fields:
       - name: address
         type: STRING
-        mode: NULLABLE
       - name: recordlifetimeseconds
         type: FLOAT
-        mode: NULLABLE
     - name: requestchecks
       type: RECORD
-      mode: NULLABLE
       fields:
       - name: treateveryonewithsuspicion
         type: BOOLEAN
-        mode: NULLABLE
       - name: flowidexemptuseragentres
         type: STRING
         mode: REPEATED
       - name: flowidrequiredonlogin
         type: BOOLEAN
-        mode: NULLABLE
     - name: allowedips
       type: STRING
       mode: REPEATED
     - name: reputationservice
       type: RECORD
-      mode: NULLABLE
       fields:
       - name: blockbelow
         type: FLOAT
-        mode: NULLABLE
       - name: timeout
         type: FLOAT
-        mode: NULLABLE
       - name: enable
         type: BOOLEAN
-        mode: NULLABLE
       - name: hawkkey
         type: STRING
-        mode: NULLABLE
       - name: suspectbelow
         type: FLOAT
-        mode: NULLABLE
       - name: enablecheck
         type: BOOLEAN
-        mode: NULLABLE
       - name: hawkid
         type: STRING
-        mode: NULLABLE
       - name: baseurl
         type: STRING
-        mode: NULLABLE
     - name: publicurl
       type: STRING
-      mode: NULLABLE
     - name: allowedemaildomains
       type: STRING
       mode: REPEATED
     - name: tracing
       type: RECORD
-      mode: NULLABLE
       fields:
       - name: servicename
         type: STRING
-        mode: NULLABLE
       - name: corsurls
         type: STRING
-        mode: NULLABLE
       - name: gcp
         type: RECORD
-        mode: NULLABLE
         fields:
         - name: enabled
           type: BOOLEAN
-          mode: NULLABLE
       - name: clientname
         type: STRING
-        mode: NULLABLE
       - name: samplerate
         type: FLOAT
-        mode: NULLABLE
       - name: otel
         type: RECORD
-        mode: NULLABLE
         fields:
         - name: url
           type: STRING
-          mode: NULLABLE
         - name: concurrencylimit
           type: FLOAT
-          mode: NULLABLE
         - name: enabled
           type: BOOLEAN
-          mode: NULLABLE
       - name: filterpii
         type: BOOLEAN
-        mode: NULLABLE
       - name: batchprocessor
         type: BOOLEAN
-        mode: NULLABLE
       - name: console
         type: RECORD
-        mode: NULLABLE
         fields:
         - name: enabled
           type: BOOLEAN
-          mode: NULLABLE
       - name: sentry
         type: RECORD
-        mode: NULLABLE
         fields:
         - name: enabled
           type: BOOLEAN
-          mode: NULLABLE
     - name: userdefinedratelimitrules
       type: RECORD
-      mode: NULLABLE
       fields:
       - name: totpcoderules
         type: RECORD
-        mode: NULLABLE
         fields:
         - name: actions
           type: STRING
           mode: REPEATED
         - name: limits
           type: RECORD
-          mode: NULLABLE
           fields:
           - name: max
             type: FLOAT
-            mode: NULLABLE
           - name: periodms
             type: FLOAT
-            mode: NULLABLE
           - name: ratelimitintervalms
             type: FLOAT
-            mode: NULLABLE
       - name: tokencoderules
         type: RECORD
-        mode: NULLABLE
         fields:
         - name: limits
           type: RECORD
-          mode: NULLABLE
           fields:
           - name: ratelimitintervalms
             type: FLOAT
-            mode: NULLABLE
           - name: max
             type: FLOAT
-            mode: NULLABLE
           - name: periodms
             type: FLOAT
-            mode: NULLABLE
         - name: actions
           type: STRING
           mode: REPEATED
       - name: getcredentialsstatusrules
         type: RECORD
-        mode: NULLABLE
         fields:
         - name: limits
           type: RECORD
-          mode: NULLABLE
           fields:
           - name: periodms
             type: FLOAT
-            mode: NULLABLE
           - name: ratelimitintervalms
             type: FLOAT
-            mode: NULLABLE
           - name: max
             type: FLOAT
-            mode: NULLABLE
         - name: actions
           type: STRING
           mode: REPEATED
       - name: recoveryphonecreatecoderules
         type: RECORD
-        mode: NULLABLE
         fields:
         - name: actions
           type: STRING
           mode: REPEATED
         - name: limits
           type: RECORD
-          mode: NULLABLE
           fields:
           - name: ratelimitintervalms
             type: FLOAT
-            mode: NULLABLE
           - name: max
             type: FLOAT
-            mode: NULLABLE
           - name: periodms
             type: FLOAT
-            mode: NULLABLE
       - name: recoveryphoneconfirmcoderules
         type: RECORD
-        mode: NULLABLE
         fields:
         - name: actions
           type: STRING
           mode: REPEATED
         - name: limits
           type: RECORD
-          mode: NULLABLE
           fields:
           - name: ratelimitintervalms
             type: FLOAT
-            mode: NULLABLE
           - name: periodms
             type: FLOAT
-            mode: NULLABLE
           - name: max
             type: FLOAT
-            mode: NULLABLE
       - name: recoveryphonesendsignincoderules
         type: RECORD
-        mode: NULLABLE
         fields:
         - name: limits
           type: RECORD
-          mode: NULLABLE
           fields:
           - name: ratelimitintervalms
             type: FLOAT
-            mode: NULLABLE
           - name: max
             type: FLOAT
-            mode: NULLABLE
           - name: periodms
             type: FLOAT
-            mode: NULLABLE
         - name: actions
           type: STRING
           mode: REPEATED
       - name: recoveryphonesendsetupcoderules
         type: RECORD
-        mode: NULLABLE
         fields:
         - name: actions
           type: STRING
           mode: REPEATED
         - name: limits
           type: RECORD
-          mode: NULLABLE
           fields:
           - name: max
             type: FLOAT
-            mode: NULLABLE
           - name: ratelimitintervalms
             type: FLOAT
-            mode: NULLABLE
           - name: periodms
             type: FLOAT
-            mode: NULLABLE
       - name: recoveryphonetotpcoderules
         type: RECORD
-        mode: NULLABLE
         fields:
         - name: actions
           type: STRING
           mode: REPEATED
         - name: limits
           type: RECORD
-          mode: NULLABLE
           fields:
           - name: ratelimitintervalms
             type: FLOAT
-            mode: NULLABLE
           - name: max
             type: FLOAT
-            mode: NULLABLE
           - name: periodms
             type: FLOAT
-            mode: NULLABLE
     - name: sentry
       type: RECORD
-      mode: NULLABLE
       fields:
       - name: env
         type: STRING
-        mode: NULLABLE
       - name: servername
         type: STRING
-        mode: NULLABLE
       - name: dsn
         type: STRING
-        mode: NULLABLE
       - name: samplerate
         type: FLOAT
-        mode: NULLABLE
       - name: tracessamplerate
         type: FLOAT
-        mode: NULLABLE
     - name: statsd
       type: RECORD
-      mode: NULLABLE
       fields:
       - name: maxbuffersize
         type: FLOAT
-        mode: NULLABLE
       - name: host
         type: STRING
-        mode: NULLABLE
       - name: enabled
         type: BOOLEAN
-        mode: NULLABLE
       - name: prefix
         type: STRING
-        mode: NULLABLE
       - name: samplerate
         type: FLOAT
-        mode: NULLABLE
       - name: port
         type: FLOAT
-        mode: NULLABLE
     - name: redis
       type: RECORD
-      mode: NULLABLE
       fields:
       - name: accesstokens
         type: RECORD
-        mode: NULLABLE
         fields:
         - name: password
           type: STRING
-          mode: NULLABLE
         - name: recordlimit
           type: FLOAT
-          mode: NULLABLE
         - name: host
           type: STRING
-          mode: NULLABLE
         - name: prefix
           type: STRING
-          mode: NULLABLE
         - name: maxttl
           type: FLOAT
-          mode: NULLABLE
         - name: port
           type: FLOAT
-          mode: NULLABLE
         - name: enabled
           type: BOOLEAN
-          mode: NULLABLE
       - name: password
         type: STRING
-        mode: NULLABLE
       - name: port
         type: FLOAT
-        mode: NULLABLE
       - name: initialbackoff
         type: FLOAT
-        mode: NULLABLE
       - name: retrycount
         type: FLOAT
-        mode: NULLABLE
       - name: host
         type: STRING
-        mode: NULLABLE
       - name: customs
         type: RECORD
-        mode: NULLABLE
         fields:
         - name: enabled
           type: BOOLEAN
-          mode: NULLABLE
         - name: host
           type: STRING
-          mode: NULLABLE
         - name: prefix
           type: STRING
-          mode: NULLABLE
         - name: port
           type: FLOAT
-          mode: NULLABLE
         - name: password
           type: STRING
-          mode: NULLABLE
       - name: sessiontokens
         type: RECORD
-        mode: NULLABLE
         fields:
         - name: enabled
           type: BOOLEAN
-          mode: NULLABLE
         - name: prefix
           type: STRING
-          mode: NULLABLE
         - name: maxconnections
           type: FLOAT
-          mode: NULLABLE
         - name: minconnections
           type: FLOAT
-          mode: NULLABLE
       - name: email
         type: RECORD
-        mode: NULLABLE
         fields:
         - name: minconnections
           type: FLOAT
-          mode: NULLABLE
         - name: prefix
           type: STRING
-          mode: NULLABLE
         - name: maxconnections
           type: FLOAT
-          mode: NULLABLE
         - name: enabled
           type: BOOLEAN
-          mode: NULLABLE
       - name: maxpending
         type: FLOAT
-        mode: NULLABLE
       - name: subhub
         type: RECORD
-        mode: NULLABLE
         fields:
         - name: maxconnections
           type: FLOAT
-          mode: NULLABLE
         - name: enabled
           type: BOOLEAN
-          mode: NULLABLE
         - name: minconnections
           type: FLOAT
-          mode: NULLABLE
         - name: prefix
           type: STRING
-          mode: NULLABLE
       - name: refreshtokens
         type: RECORD
-        mode: NULLABLE
         fields:
         - name: maxttl
           type: FLOAT
-          mode: NULLABLE
         - name: host
           type: STRING
-          mode: NULLABLE
         - name: prefix
           type: STRING
-          mode: NULLABLE
         - name: enabled
           type: BOOLEAN
-          mode: NULLABLE
         - name: password
           type: STRING
-          mode: NULLABLE
         - name: port
           type: FLOAT
-          mode: NULLABLE
         - name: recordlimit
           type: FLOAT
-          mode: NULLABLE
       - name: metrics
         type: RECORD
-        mode: NULLABLE
         fields:
         - name: host
           type: STRING
-          mode: NULLABLE
         - name: lifetime
           type: FLOAT
-          mode: NULLABLE
         - name: port
           type: FLOAT
-          mode: NULLABLE
         - name: enabled
           type: BOOLEAN
-          mode: NULLABLE
         - name: password
           type: STRING
-          mode: NULLABLE
         - name: prefix
           type: STRING
-          mode: NULLABLE
       - name: authservercache
         type: RECORD
-        mode: NULLABLE
         fields:
         - name: host
           type: STRING
-          mode: NULLABLE
         - name: enabled
           type: BOOLEAN
-          mode: NULLABLE
         - name: password
           type: STRING
-          mode: NULLABLE
         - name: port
           type: FLOAT
-          mode: NULLABLE
         - name: prefix
           type: STRING
-          mode: NULLABLE
       - name: recoveryphone
         type: RECORD
-        mode: NULLABLE
         fields:
         - name: host
           type: STRING
-          mode: NULLABLE
         - name: password
           type: STRING
-          mode: NULLABLE
         - name: prefix
           type: STRING
-          mode: NULLABLE
         - name: enabled
           type: BOOLEAN
-          mode: NULLABLE
         - name: port
           type: FLOAT
-          mode: NULLABLE
     - name: cache
       type: RECORD
-      mode: NULLABLE
       fields:
       - name: recordlifetimeseconds
         type: FLOAT
-        mode: NULLABLE
   - name: ip
     type: STRING
-    mode: NULLABLE
     description: Client IP address from the customs server log payload.
   - name: statuscode
     type: FLOAT
-    mode: NULLABLE
     description: HTTP or application status code from the log payload.
   - name: rtime
     type: STRING
-    mode: NULLABLE
     description: Request processing time from the customs server log payload, in seconds.
   - name: action
     type: STRING
-    mode: NULLABLE
     description: Action type from the customs server log payload.
   - name: email
     type: STRING
-    mode: NULLABLE
     description: Hashed or redacted email identifier. Not a raw email address.
   - name: unblock
     type: BOOLEAN
-    mode: NULLABLE
     description: Whether the request was unblocked by the customs server.
   - name: suspect
     type: BOOLEAN
-    mode: NULLABLE
     description: Whether the IP or account was flagged as suspect by the customs server.
   - name: block
     type: BOOLEAN
-    mode: NULLABLE
     description: Whether the request was blocked by the customs server.
   - name: entrypoint
     type: STRING
-    mode: NULLABLE
     description: FxA entry point where the user started the flow, set by Firefox UI
       callsites (e.g., 'menupanel', 'preferences', 'synced-tabs'). Not a fixed enum.
   - name: service
     type: STRING
-    mode: NULLABLE
     description: The Mozilla service or relying party associated with the event.
   - name: errno
     type: FLOAT
-    mode: NULLABLE
     description: FxA error number from the customs server payload.
   - name: foundin
     type: FLOAT
-    mode: NULLABLE
     description: IP blocklist name in which the client address was found.
   - name: listhits
     type: STRING
-    mode: NULLABLE
     description: JSON-encoded list of IP blocklist names that matched the request.
   - name: listhitcount
     type: FLOAT
-    mode: NULLABLE
     description: Number of IP blocklists that matched the request.
   - name: blockreason
     type: STRING
-    mode: NULLABLE
     description: Reason the request was blocked by the customs server.
   - name: message
     type: STRING
-    mode: NULLABLE
     description: Structured log message from the FxA service payload.
 - name: timestamp
   type: TIMESTAMP
-  mode: NULLABLE
   description: The time the event described by the log entry occurred, as reported
     by the originating FxA service.
 - name: receiveTimestamp
   type: TIMESTAMP
-  mode: NULLABLE
   description: The time the log entry was received by Logging.
 - name: severity
   type: STRING
-  mode: NULLABLE
   description: The severity of the log entry. The default value is `LogSeverity.DEFAULT`.
 - name: insertId
   type: STRING
-  mode: NULLABLE
   description: A unique identifier for the log entry. Logging considers other log
     entries in the same project, with the same `timestamp`, and with the same `insertId`
     to be duplicates which are removed in a single query result.
 - name: httpRequest
   type: RECORD
-  mode: NULLABLE
   description: Information about the HTTP request associated with this log entry,
     if applicable.
   fields:
   - name: requestMethod
     type: STRING
-    mode: NULLABLE
     description: 'The request method. Examples: "GET", "HEAD", "PUT", "POST".'
   - name: requestUrl
     type: STRING
-    mode: NULLABLE
     description: The scheme (http, https), the host name, the path and the query portion
       of the URL that was requested.
   - name: requestSize
     type: INTEGER
-    mode: NULLABLE
     description: The size of the HTTP request message in bytes, including the request
       headers and the request body.
   - name: status
     type: INTEGER
-    mode: NULLABLE
     description: 'The response code indicating the status of response. Examples: 200,
       404.'
   - name: responseSize
     type: INTEGER
-    mode: NULLABLE
     description: The size of the HTTP response message sent back to the client, in
       bytes.
   - name: userAgent
     type: STRING
-    mode: NULLABLE
     description: The user agent sent by the client.
   - name: remoteIp
     type: STRING
-    mode: NULLABLE
     description: The IP address (IPv4 or IPv6) of the client that issued the HTTP
       request.
   - name: serverIp
     type: STRING
-    mode: NULLABLE
     description: The IP address (IPv4 or IPv6) of the origin server that the request
       was sent to.
   - name: referer
     type: STRING
-    mode: NULLABLE
     description: The referer URL of the request, as defined in HTTP/1.1 Header Field
       Definitions.
   - name: cacheLookup
     type: BOOLEAN
-    mode: NULLABLE
     description: Whether or not a cache lookup was attempted.
   - name: cacheHit
     type: BOOLEAN
-    mode: NULLABLE
     description: Whether or not an entity was served from cache (with or without validation).
   - name: cacheValidatedWithOriginServer
     type: BOOLEAN
-    mode: NULLABLE
     description: Whether or not the response was validated with the origin server
       before being served from cache. This field is only meaningful if `cacheHit`
       is True.
   - name: cacheFillBytes
     type: INTEGER
-    mode: NULLABLE
     description: The number of HTTP response bytes inserted into cache. Set only when
       a cache fill was attempted.
   - name: protocol
     type: STRING
-    mode: NULLABLE
     description: 'Protocol used for the request. Examples: "HTTP/1.1", "HTTP/2".'
 - name: labels
   type: RECORD
-  mode: NULLABLE
   description: A map of key, value pairs that provides additional information about
     the log entry.
   fields:
   - name: compute_googleapis_com_resource_name
     type: STRING
-    mode: NULLABLE
     description: GCP Compute resource name (compute.googleapis.com/resource_name),
       identifying the VM or node that generated the log entry.
   - name: k8s_pod_deployment
     type: STRING
-    mode: NULLABLE
     description: Kubernetes deployment name label for the pod that generated the log
       entry.
   - name: k8s_pod_app_kubernetes_io_component
     type: STRING
-    mode: NULLABLE
     description: Kubernetes pod label app.kubernetes.io/component, identifying the
       component role within the application (e.g., 'auth', 'content').
   - name: k8s_pod_env_code
     type: STRING
-    mode: NULLABLE
     description: Kubernetes pod environment code label (e.g., 'prod').
   - name: k8s_pod_pod_template_hash
     type: STRING
-    mode: NULLABLE
     description: Kubernetes pod template hash label, used to track pod revisions across
       rolling deployments.
   - name: k8s_pod_app_kubernetes_io_name
     type: STRING
-    mode: NULLABLE
     description: Kubernetes pod label app.kubernetes.io/name, identifying the application
       name.
   - name: k8s_pod_app_kubernetes_io_instance
     type: STRING
-    mode: NULLABLE
     description: Kubernetes pod label app.kubernetes.io/instance, identifying the
       specific deployment instance.
   - name: k8s_pod_controller_uid
     type: STRING
-    mode: NULLABLE
     description: Kubernetes pod controller UID.
   - name: k8s_pod_job_name
     type: STRING
-    mode: NULLABLE
     description: Kubernetes pod job name. Populated only for scheduled job pods.
   - name: k8s_pod_redis
     type: STRING
-    mode: NULLABLE
     description: Kubernetes pod label for Redis workloads.
   - name: k8s_pod_batch_kubernetes_io_controller_uid
     type: STRING
-    mode: NULLABLE
     description: Kubernetes batch controller UID (batch.kubernetes.io/controller-uid).
       Null for non-batch workloads.
   - name: k8s_pod_batch_kubernetes_io_job_name
     type: STRING
-    mode: NULLABLE
     description: Kubernetes batch job name (batch.kubernetes.io/job-name). Null for
       non-batch workloads.
   - name: k8s_pod_component
     type: STRING
-    mode: NULLABLE
   - name: logging_gke_io_top_level_controller_type
     type: STRING
-    mode: NULLABLE
     description: GKE top-level controller type managing the pod (e.g., 'Deployment',
       'CronJob').
   - name: logging_gke_io_top_level_controller_name
     type: STRING
-    mode: NULLABLE
     description: GKE top-level controller name (e.g., the Deployment name) managing
       the pod that generated the log entry.
 - name: operation
   type: RECORD
-  mode: NULLABLE
   description: Information about an operation associated with the log entry, if applicable.
   fields:
   - name: id
     type: STRING
-    mode: NULLABLE
     description: An arbitrary operation identifier. Log entries with the same identifier
       are assumed to be part of the same operation.
   - name: producer
     type: STRING
-    mode: NULLABLE
     description: An arbitrary producer identifier. The combination of `id` and `producer`
       must be globally unique.
   - name: first
     type: BOOLEAN
-    mode: NULLABLE
     description: Set this to True if this is the first log entry in the operation.
   - name: last
     type: BOOLEAN
-    mode: NULLABLE
     description: Set this to True if this is the last log entry in the operation.
 - name: trace
   type: STRING
-  mode: NULLABLE
   description: The trace ID being written to Cloud Trace in association with this
     log entry.
 - name: spanId
   type: STRING
-  mode: NULLABLE
   description: The ID of the Cloud Trace span associated with the current operation
     in which the log is being written.
 - name: traceSampled
   type: BOOLEAN
-  mode: NULLABLE
   description: The sampling decision of the span associated with the log entry at
     the time the log entry was created.
 - name: sourceLocation
   type: RECORD
-  mode: NULLABLE
   description: Source code location information associated with the log entry, if
     any.
   fields:
   - name: file
     type: STRING
-    mode: NULLABLE
     description: Source file name. Depending on the runtime environment, this might
       be a simple name or a fully-qualified name.
   - name: line
     type: INTEGER
-    mode: NULLABLE
     description: Line within the source file. 1-based; 0 indicates no line number
       available.
   - name: function
     type: STRING
-    mode: NULLABLE
     description: Human-readable name of the function or method being invoked, with
       optional context such as the class or package name.
 - name: split
   type: RECORD
-  mode: NULLABLE
   description: Information indicating this LogEntry is part of a sequence of multiple
     log entries split from a single LogEntry.
   fields:
   - name: uid
     type: STRING
-    mode: NULLABLE
     description: A globally unique identifier for all log entries in a sequence of
       split log entries.
   - name: index
     type: INTEGER
-    mode: NULLABLE
     description: The index of this LogEntry in the sequence of split log entries.
   - name: totalSplits
     type: INTEGER
-    mode: NULLABLE
     description: The total number of log entries that the original LogEntry was split
       into.
 - name: errorGroups
@@ -2255,62 +1666,48 @@ fields:
   fields:
   - name: id
     type: STRING
-    mode: NULLABLE
     description: The id is a unique identifier for a particular error group; it is
       the last part of the error group resource name.
 - name: apphub
   type: RECORD
-  mode: NULLABLE
   description: GCP App Hub metadata associated with this log entry.
   fields:
   - name: application
     type: RECORD
-    mode: NULLABLE
     description: App Hub application context.
     fields:
     - name: container
       type: STRING
-      mode: NULLABLE
       description: App Hub application container.
     - name: location
       type: STRING
-      mode: NULLABLE
       description: App Hub application location.
     - name: id
       type: STRING
-      mode: NULLABLE
       description: App Hub application identifier.
   - name: service
     type: RECORD
-    mode: NULLABLE
     description: App Hub service context.
     fields:
     - name: id
       type: STRING
-      mode: NULLABLE
       description: App Hub service identifier.
     - name: environmentType
       type: STRING
-      mode: NULLABLE
       description: App Hub service environment type.
     - name: criticalityType
       type: STRING
-      mode: NULLABLE
       description: App Hub service criticality classification.
   - name: workload
     type: RECORD
-    mode: NULLABLE
     description: App Hub workload context.
     fields:
     - name: id
       type: STRING
-      mode: NULLABLE
       description: App Hub workload identifier.
     - name: environmentType
       type: STRING
-      mode: NULLABLE
       description: App Hub workload environment type.
     - name: criticalityType
       type: STRING
-      mode: NULLABLE
       description: App Hub workload criticality classification.

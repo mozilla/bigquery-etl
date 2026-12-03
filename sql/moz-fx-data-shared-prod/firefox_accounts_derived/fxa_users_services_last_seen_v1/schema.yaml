@@ -1,52 +1,39 @@
 fields:
-- mode: NULLABLE
-  name: submission_date
+- name: submission_date
   type: DATE
   description: Date the record was ingested into the pipeline, used as the partition
     key.
 - name: days_seen_bits
   type: INTEGER
-  mode: NULLABLE
 - name: days_seen_in_tier1_country_bits
   type: INTEGER
-  mode: NULLABLE
 - name: days_registered_bits
   type: INTEGER
-  mode: NULLABLE
 - name: resurrected_same_service
   type: BOOLEAN
-  mode: NULLABLE
 - name: resurrected_any_service
   type: BOOLEAN
-  mode: NULLABLE
 - name: user_id
   type: STRING
-  mode: NULLABLE
   description: SHA-256 hashed Firefox Accounts user identifier (uid), hex-encoded.
     Primary key for joining user-level tables.
 - name: service
   type: STRING
-  mode: NULLABLE
   description: The Mozilla service or relying party associated with the event (e.g.,
     'sync', 'fenix', 'fx-private-relay', 'amo-web').
 - name: country
   type: STRING
-  mode: NULLABLE
   description: Country associated with the user or event, as a full country name (e.g.,
     'United States', 'Germany').
 - name: language
   type: STRING
-  mode: NULLABLE
   description: BCP 47 language tag representing the user's preferred language (e.g.,
     'en-US', 'de', 'fr').
 - name: app_version
   type: STRING
-  mode: NULLABLE
 - name: os_name
   type: STRING
-  mode: NULLABLE
   description: Operating system name (e.g., 'Windows', 'Mac OS X', 'Android', 'iOS').
 - name: os_version
   type: STRING
-  mode: NULLABLE
   description: Operating system version string (e.g., '10', '10.15', '16').

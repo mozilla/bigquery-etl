@@ -1,131 +1,109 @@
 fields:
 - name: client_id
   type: STRING
-  mode: NULLABLE
   description: A UUID that uniquely identifies a Firefox client installation. Used
     to join and deduplicate records across tables at the individual client level.
 - name: submission_date
   type: DATE
-  mode: NULLABLE
   description: The UTC calendar date on which a ping or record was received by Mozilla's
     ingestion pipeline. Used as the primary partitioning and filtering dimension for
     date-based analysis.
 - name: legacy_telemetry_client_id
   type: STRING
-  mode: NULLABLE
   description: The unique client identifier used in Firefox's legacy telemetry system,
     formatted as a UUID. This is used to track individual browser installations across
     telemetry pings.
 - name: newtab_visit_count
   type: INTEGER
-  mode: NULLABLE
   description: The total number of new tab page visits recorded for the client within
     the aggregation period. Higher values indicate more frequent new tab usage.
 - name: normalized_os
   type: STRING
-  mode: NULLABLE
   description: The standardized operating system name for the client device, such
     as 'Windows', 'Mac', or 'Linux'. This normalizes raw OS strings into a consistent
     set of values.
 - name: normalized_os_version
   type: STRING
-  mode: NULLABLE
   description: The standardized version string of the client's operating system, such
     as '10.0' for Windows 10 or '6.8.0' for a Linux kernel version. Provides a normalized
     representation across different OS reporting formats.
 - name: country_code
   type: STRING
-  mode: NULLABLE
   description: The ISO 3166-1 alpha-2 country code (e.g., 'IN', 'US', 'RU') associated
     with the record. Equivalent in format to the `country` field and used for geographic
     filtering and grouping.
 - name: locale
   type: STRING
-  mode: NULLABLE
   description: The language and region locale of the Firefox browser or application,
     such as 'en' for English or 'fr' for French. A null value indicates the locale
     could not be determined.
 - name: channel
   type: STRING
-  mode: NULLABLE
   description: The Firefox release channel through which the client received its build,
     such as 'release', 'beta', 'aurora', or 'esr'. Used to segment data by product
     maturity and release train.
 - name: browser_version
   type: STRING
-  mode: NULLABLE
   description: The full version string of the browser (e.g., '151.0.2'). Represents
     the complete, human-readable version of the Firefox browser build.
 - name: browser_name
   type: STRING
-  mode: NULLABLE
   description: The display name of the browser product (e.g., 'Firefox Desktop').
     Identifies the browser brand and surface as reported by the client.
 - name: default_search_engine
   type: STRING
-  mode: NULLABLE
   description: The internal identifier of the user's default search engine (e.g.,
     'google-b-d', 'baidu'), which encodes both the engine and any partner or distribution-specific
     configuration. This field represents the engine key as recognized by Firefox's
     search service.
 - name: default_private_search_engine
   type: STRING
-  mode: NULLABLE
   description: The identifier of the search engine configured as the default for private
     browsing windows (e.g., 'google-b-d', 'ddg'). This corresponds to the engine's
     internal slug as defined in the search configuration.
 - name: pocket_is_signed_in
   type: BOOLEAN
-  mode: NULLABLE
   description: Indicates whether the user is signed in to their Pocket account within
     Firefox. True means the user is authenticated; false means Pocket is present but
     the user is not signed in. Null when sign-in state could not be determined.
 - name: pocket_enabled
   type: BOOLEAN
-  mode: NULLABLE
   description: Indicates whether the Pocket integration is enabled in the user's Firefox
     New Tab page settings. True means Pocket content is turned on; false means it
     has been disabled by the user.
 - name: pocket_sponsored_stories_enabled
   type: BOOLEAN
-  mode: NULLABLE
   description: Indicates whether sponsored story recommendations from Pocket are enabled
     on the user's New Tab page. True means sponsored stories are turned on; false
     means they have been disabled.
 - name: topsites_enabled
   type: BOOLEAN
-  mode: NULLABLE
   description: Indicates whether the Top Sites feature is enabled on the user's New
     Tab page. True means the feature is active; false means the user has disabled
     it.
 - name: topsites_sponsored_enabled
   type: BOOLEAN
-  mode: NULLABLE
   description: Indicates whether sponsored tiles are enabled within the Top Sites
     section of the New Tab page. True means sponsored tiles are shown; false means
     they are disabled.
 - name: newtab_weather_widget_enabled
   type: BOOLEAN
-  mode: NULLABLE
   description: A boolean flag indicating whether the weather widget on the new tab
     page is enabled for the client. True means the widget is enabled; False means
     it is disabled. Null indicates the setting was not recorded.
 - name: newtab_homepage_category
   type: STRING
-  mode: NULLABLE
   description: A categorical classification of the page configured as the browser
     homepage, such as 'enabled' (the default new tab), 'search-engine', 'disabled',
     'social-media', 'extension', or 'known-hijacker-v3'. Null indicates the value
     was not available or not applicable.
 - name: newtab_newtab_category
   type: STRING
-  mode: NULLABLE
   description: A categorical classification of the page configured as the new tab
     page, such as 'enabled' (the default Firefox new tab), 'extension', 'disabled',
     or 'other'. Null indicates the value was unavailable.
 - name: topsites_rows
   type: INTEGER
-  mode: NULLABLE
   description: The number of rows of top site tiles configured to be displayed on
     the New Tab page. Higher values indicate more rows of tiles visible to the user.
 - name: experiments
@@ -138,414 +116,337 @@ fields:
   fields:
   - name: key
     type: STRING
-    mode: NULLABLE
     description: The experiment slug identifying the experiment the client was enrolled
       in.
   - name: value
     type: RECORD
-    mode: NULLABLE
     description: The enrollment details for the experiment identified by key, including
       the assigned branch and additional enrollment metadata.
     fields:
     - name: branch
       type: STRING
-      mode: NULLABLE
       description: The experiment branch to which a client was assigned (e.g., 'control',
         'treatment-a', 'rollout'). Used to segment clients for A/B test and rollout
         analyses.
     - name: extra
       type: RECORD
-      mode: NULLABLE
       fields:
       - name: type
         type: STRING
-        mode: NULLABLE
         description: The type of the experiment enrollment, identifying the framework
           or mechanism that enrolled the client (e.g., Nimbus).
       - name: enrollment_id
         type: STRING
-        mode: NULLABLE
         description: The UUID identifying the specific enrollment instance for the
           experiment within the experiments repeated struct.
 - name: visits_with_non_impression_engagement
   type: INTEGER
-  mode: NULLABLE
   description: The number of urlbar visits where the user engaged with a result beyond
     a passive impression, such as clicking or interacting with a suggestion. A value
     of 0 indicates no such engagements occurred.
 - name: visits_with_non_search_engagement
   type: INTEGER
-  mode: NULLABLE
   description: The number of urlbar visits where the user engaged with a non-search
     result, such as navigating to a URL or selecting a bookmark suggestion. A value
     of 0 indicates all engagements were search-type.
 - name: visits_with_non_default_ui
   type: INTEGER
-  mode: NULLABLE
   description: Number of newtab visits where the page was not in the default Firefox
     New Tab configuration (e.g., overridden by an extension or about:home/welcome).
 - name: is_new_profile
   type: BOOLEAN
-  mode: NULLABLE
   description: Indicates whether the Firefox profile associated with the client was
     newly created. True means the profile was created recently; false means it is
     an existing profile.
 - name: activity_segment
   type: STRING
-  mode: NULLABLE
   description: A categorical label describing the user's activity level, such as 'core_user',
     'regular_user', 'casual_user', 'infrequent_user', or 'other', based on their engagement
     frequency.
 - name: searches
   type: INTEGER
-  mode: NULLABLE
   description: The total number of searches performed during the period. A value of
     zero indicates no search activity was recorded.
 - name: tagged_search_ad_clicks
   type: INTEGER
-  mode: NULLABLE
   description: The total number of ad clicks on searches that were tagged with a Mozilla
     partner attribution code, originating directly from the browser's search entry
     points. A value of zero indicates no tagged search ads were clicked.
 - name: tagged_search_ad_impressions
   type: INTEGER
-  mode: NULLABLE
   description: The total number of ad impressions on searches that were tagged with
     a Mozilla partner attribution code, originating directly from the browser's search
     entry points. A value of zero indicates no tagged search ads were shown.
 - name: follow_on_search_ad_clicks
   type: INTEGER
-  mode: NULLABLE
   description: The number of times a user clicked on a search advertisement following
     an initial search query originating from the browser's search features. A value
     of 0 indicates the user performed searches but did not click any follow-on ads.
 - name: follow_on_search_ad_impressions
   type: INTEGER
-  mode: NULLABLE
   description: The number of search advertisement impressions shown to the user as
     a result of follow-on searches initiated from the browser's search features. A
     value of 0 indicates no ad impressions were recorded for the period.
 - name: tagged_follow_on_search_ad_clicks
   type: INTEGER
-  mode: NULLABLE
   description: The total number of ad clicks on follow-on searches that were tagged
     with a Mozilla partner attribution code. Follow-on searches originate from a search
     results page rather than directly from the browser's search bar.
 - name: tagged_follow_on_search_ad_impressions
   type: INTEGER
-  mode: NULLABLE
   description: The total number of ad impressions on follow-on searches that were
     tagged with a Mozilla partner attribution code. A value of zero indicates no tagged
     follow-on search ads were shown.
 - name: topsite_tile_clicks
   type: INTEGER
-  mode: NULLABLE
   description: The total number of clicks on sponsored top site tiles specifically.
     A value of 0 indicates the user did not click any sponsored tiles.
 - name: sponsored_topsite_tile_clicks
   type: INTEGER
-  mode: NULLABLE
   description: The total number of clicks specifically on sponsored top site tiles
     (as distinct from other top site interactions) on the New Tab page. A value of
     zero indicates no such tile clicks occurred.
 - name: organic_topsite_tile_clicks
   type: INTEGER
-  mode: NULLABLE
   description: The number of times a user clicked on a specific organic (non-sponsored)
     top site tile on the new tab page. This is a more granular click metric compared
     to the broader organic_topsite_clicks field.
 - name: topsite_tile_impressions
   type: INTEGER
-  mode: NULLABLE
   description: The total number of impressions for sponsored top site tiles on the
     New Tab page. A value of 0 indicates no sponsored tile impressions were recorded.
 - name: sponsored_topsite_tile_impressions
   type: INTEGER
-  mode: NULLABLE
   description: The total number of times individual sponsored top site tiles were
     rendered and displayed to the user on the New Tab page. A value of zero indicates
     no tile-level impressions were recorded.
 - name: organic_topsite_tile_impressions
   type: INTEGER
-  mode: NULLABLE
   description: The number of times a specific organic (non-sponsored) top site tile
     was displayed to the user on the new tab page. A value of 0 indicates the tile
     was not shown during the aggregation period.
 - name: topsite_tile_dismissals
   type: INTEGER
-  mode: NULLABLE
   description: The total number of times the user dismissed a sponsored top site tile.
     A value of 0 indicates no sponsored tile dismissals occurred.
 - name: sponsored_topsite_tile_dismissals
   type: INTEGER
-  mode: NULLABLE
   description: The total number of times a user dismissed a sponsored top site tile
     (tile-level dismissal) on the New Tab page. A value of zero indicates no tile-level
     dismissals occurred.
 - name: organic_topsite_tile_dismissals
   type: INTEGER
-  mode: NULLABLE
   description: The number of times a user dismissed a specific organic (non-sponsored)
     top site tile on the new tab page. A value of 0 indicates no tile-level dismissals
     occurred.
 - name: pocket_impressions
   type: INTEGER
-  mode: NULLABLE
   description: The total number of Pocket story impressions recorded on the New Tab
     page during the reporting period. An impression is counted each time a Pocket
     recommendation is rendered and visible to the user.
 - name: sponsored_pocket_impressions
   type: INTEGER
-  mode: NULLABLE
   description: The total number of times sponsored Pocket content tiles were displayed
     to the user on the New Tab page. A value of zero indicates the tiles were never
     shown.
 - name: organic_pocket_impressions
   type: INTEGER
-  mode: NULLABLE
   description: The number of times organic (non-sponsored) Pocket recommendations
     were displayed to the user on the new tab page within the aggregation period.
     A value of 0 indicates no impressions were recorded.
 - name: pocket_clicks
   type: INTEGER
-  mode: NULLABLE
   description: The total number of times the user clicked on a Pocket recommendation
     on the New Tab page during the reporting period. A value of 0 indicates the feature
     was visible but no clicks occurred.
 - name: sponsored_pocket_clicks
   type: INTEGER
-  mode: NULLABLE
   description: The total number of clicks on sponsored Pocket content tiles within
     the New Tab page for a given client or period. A value of zero indicates no sponsored
     Pocket tiles were clicked.
 - name: organic_pocket_clicks
   type: INTEGER
-  mode: NULLABLE
   description: The number of times a user clicked on an organic (non-sponsored) Pocket
     recommendation on the new tab page within the aggregation period. A value of 0
     indicates no clicks occurred.
 - name: pocket_saves
   type: INTEGER
-  mode: NULLABLE
   description: The total number of items the user saved to Pocket from the New Tab
     page during the reporting period. A value of 0 indicates no saves occurred.
 - name: sponsored_pocket_saves
   type: INTEGER
-  mode: NULLABLE
   description: The total number of times a user saved a sponsored Pocket content tile.
     A value of zero indicates no sponsored Pocket items were saved.
 - name: organic_pocket_saves
   type: INTEGER
-  mode: NULLABLE
   description: The number of times a user saved an organic (non-sponsored) Pocket
     recommendation from the new tab page within the aggregation period. A value of
     0 indicates no saves occurred.
 - name: wallpaper_clicks
   type: INTEGER
-  mode: NULLABLE
   description: The number of times a user clicked on a wallpaper or background element
     in the browser's New Tab Page. A value of 0 indicates no wallpaper clicks occurred
     during the period.
 - name: wallpaper_clicks_had_previous_wallpaper
   type: INTEGER
-  mode: NULLABLE
   description: Number of wallpaper selections where the user already had a wallpaper
     set (i.e., this was a wallpaper change rather than a first selection).
 - name: wallpaper_clicks_first_selected_wallpaper
   type: INTEGER
-  mode: NULLABLE
   description: Number of times the user selected a wallpaper for the very first time
     (no prior wallpaper set).
 - name: wallpaper_category_clicks
   type: INTEGER
-  mode: NULLABLE
   description: Number of times the user clicked a wallpaper category option in the
     wallpaper picker on the New Tab page.
 - name: wallpaper_highlight_dismissals
   type: INTEGER
-  mode: NULLABLE
   description: Number of times the user dismissed the wallpaper feature highlight
     tooltip on the New Tab page.
 - name: wallpaper_highlight_cta_clicks
   type: INTEGER
-  mode: NULLABLE
   description: Number of times the user clicked the CTA button on the wallpaper feature
     highlight on the New Tab page.
 - name: weather_widget_impressions
   type: INTEGER
-  mode: NULLABLE
   description: Number of times the weather widget was visible (impressed) to the user
     on the New Tab page.
 - name: weather_widget_clicks
   type: INTEGER
-  mode: NULLABLE
   description: The number of times a user clicked on the weather widget displayed
     on the New Tab Page. A value of 0 indicates no clicks on the weather widget were
     recorded.
 - name: weather_widget_load_errors
   type: INTEGER
-  mode: NULLABLE
   description: Number of times the weather widget failed to load on the New Tab page.
 - name: weather_widget_change_display_to_detailed
   type: INTEGER
-  mode: NULLABLE
   description: The number of times a user switched the New Tab Page weather widget
     from the simple view to the detailed view. A value of 0 indicates the display
     was never changed to detailed during the period.
 - name: weather_widget_change_display_to_simple
   type: INTEGER
-  mode: NULLABLE
   description: The number of times a user switched the New Tab Page weather widget
     from the detailed view back to the simple view. A value of 0 indicates the display
     was never changed to simple during the period.
 - name: weather_widget_location_selected
   type: INTEGER
-  mode: NULLABLE
   description: Number of times the user selected a location for the weather widget.
 - name: visits_with_default_ui
   type: INTEGER
-  mode: NULLABLE
   description: The number of urlbar or search visits in which the default UI configuration
     was presented to the user without any experimental treatment applied.
 - name: visits_with_default_ui_with_non_impression_engagement
   type: INTEGER
-  mode: NULLABLE
   description: Number of newtab visits in the default UI configuration where the user
     engaged with content beyond just seeing impressions (e.g., clicks or searches).
 - name: visits_with_default_ui_with_non_search_engagement
   type: INTEGER
-  mode: NULLABLE
   description: Number of newtab visits in the default UI configuration where the user
     engaged with non-search content (e.g., clicked a topsite or Pocket story).
 - name: topic_preferences_set
   type: BOOLEAN
-  mode: NULLABLE
   description: Indicates whether the user has explicitly configured topic preferences
     for content recommendations. True means preferences have been set; false or null
     means they have not.
 - name: sponsored_pocket_dismissals
   type: INTEGER
-  mode: NULLABLE
   description: The total number of times a user dismissed a sponsored Pocket content
     tile on the New Tab page. A value of zero indicates no dismissals occurred.
 - name: organic_pocket_dismissals
   type: INTEGER
-  mode: NULLABLE
   description: The number of times a user dismissed an organic (non-sponsored) Pocket
     recommendation on the new tab page within the aggregation period. A value of 0
     indicates no dismissals occurred.
 - name: pocket_thumbs_up
   type: INTEGER
-  mode: NULLABLE
   description: Number of times the user gave a thumbs-up rating to a Pocket story
     on the New Tab page.
 - name: pocket_thumbs_down
   type: INTEGER
-  mode: NULLABLE
   description: Number of times the user gave a thumbs-down rating to a Pocket story
     on the New Tab page.
 - name: pocket_thumb_voting_events
   type: INTEGER
-  mode: NULLABLE
   description: The total number of Pocket thumb-voting events (thumbs up or thumbs
     down) recorded for a client. A value of 0 indicates no voting activity occurred.
 - name: topic_selection_selected_topics_first_time
   type: BOOLEAN
-  mode: NULLABLE
   description: Whether the user selected topics for personalization for the very first
     time; true if this was their initial topic selection.
 - name: topic_selection_updates
   type: INTEGER
-  mode: NULLABLE
   description: The number of times the user saved or updated their topic selection
     preferences. A value of 0 indicates no updates were made.
 - name: topic_selection_opened
   type: INTEGER
-  mode: NULLABLE
   description: The number of times the user opened the topic selection interface.
     A value of 0 indicates the interface was never opened.
 - name: topic_selection_dismissals
   type: INTEGER
-  mode: NULLABLE
   description: The number of times the user dismissed the topic selection prompt without
     making a selection. A value of 0 indicates the prompt was never dismissed.
 - name: profile_group_id
   type: STRING
-  mode: NULLABLE
   description: A UUID that identifies a group of profiles belonging to the same user
     or installation context. Null when profile group information is unavailable.
 - name: topsites_sponsored_tiles_configured
   type: INTEGER
-  mode: NULLABLE
   description: The number of sponsored tile slots configured to be shown in the Top
     Sites section of the New Tab page. Common values are 2, 3, or 4 slots.
 - name: non_search_engagement_count
   type: INTEGER
-  mode: NULLABLE
   description: Total number of non-search engagement actions (e.g., topsite clicks,
     Pocket clicks) across all newtab visits for this client on this day.
 - name: newtab_dismissal_count
   type: INTEGER
-  mode: NULLABLE
   description: Total number of content dismissals on the New Tab page (top-site tiles,
     organic and sponsored Pocket stories, and topic selections combined).
 - name: list_card_clicks
   type: INTEGER
-  mode: NULLABLE
   description: Total number of clicks on list-type widget cards (organic and sponsored
     combined) on the New Tab page.
 - name: organic_list_card_clicks
   type: INTEGER
-  mode: NULLABLE
   description: Number of clicks on organic (non-sponsored) list-type widget cards
     on the New Tab page.
 - name: sponsored_list_card_clicks
   type: INTEGER
-  mode: NULLABLE
   description: Number of clicks on sponsored list-type widget cards on the New Tab
     page.
 - name: list_card_impressions
   type: INTEGER
-  mode: NULLABLE
   description: Total number of times list-type widget cards were shown (impressed)
     to the user on the New Tab page.
 - name: organic_list_card_impressions
   type: INTEGER
-  mode: NULLABLE
   description: Number of times organic list-type widget cards were shown to the user
     on the New Tab page.
 - name: sponsored_list_card_impressions
   type: INTEGER
-  mode: NULLABLE
   description: Number of times sponsored list-type widget cards were shown to the
     user on the New Tab page.
 - name: list_card_saves
   type: INTEGER
-  mode: NULLABLE
   description: Total number of saves from list-type widget cards (organic and sponsored
     combined) on the New Tab page.
 - name: organic_list_card_saves
   type: INTEGER
-  mode: NULLABLE
   description: Number of saves from organic list-type widget cards on the New Tab
     page.
 - name: sponsored_list_card_saves
   type: INTEGER
-  mode: NULLABLE
   description: Number of saves from sponsored list-type widget cards on the New Tab
     page.
 - name: list_card_dismissals
   type: INTEGER
-  mode: NULLABLE
   description: Total number of dismissals of list-type widget cards on the New Tab
     page.
 - name: organic_list_card_dismissals
   type: INTEGER
-  mode: NULLABLE
   description: Number of dismissals of organic list-type widget cards on the New Tab
     page.
 - name: sponsored_list_card_dismissals
   type: INTEGER
-  mode: NULLABLE
   description: Number of dismissals of sponsored list-type widget cards on the New
     Tab page.

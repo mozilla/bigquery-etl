@@ -1,17 +1,14 @@
 fields:
-- mode: NULLABLE
-  name: client_id
+- name: client_id
   type: STRING
   description: A UUID that uniquely identifies a Firefox client installation. Used
     to join and deduplicate records across tables at the individual client level.
-- mode: NULLABLE
-  name: linked_client_id
+- name: linked_client_id
   type: STRING
   description: A UUID representing a Firefox client that has been linked or associated
     with another identifier, such as a Glean client ID or a profile ID. Used to join
     records across different telemetry systems.
-- mode: NULLABLE
-  name: submission_date
+- name: submission_date
   type: DATE
   description: The UTC calendar date on which a ping or record was received by Mozilla's
     ingestion pipeline. Used as the primary partitioning and filtering dimension for

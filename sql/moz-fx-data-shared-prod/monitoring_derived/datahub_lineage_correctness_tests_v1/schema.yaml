@@ -1,0 +1,24 @@
+fields:
+- name: submission_date
+  type: DATE
+  mode: NULLABLE
+- name: table_name
+  type: STRING
+  mode: NULLABLE
+  description: Fully qualified BigQuery table checked.
+- name: upstream_count
+  type: INTEGER
+  mode: NULLABLE
+  description: Number of direct upstream datasets DataHub shows.
+- name: upstreams
+  type: STRING
+  mode: REPEATED
+  description: Qualified names of the direct upstreams, project.dataset.table for BigQuery.
+- name: missing_upstreams
+  type: STRING
+  mode: REPEATED
+  description: Upstreams in expected.yaml that DataHub doesn't show.
+- name: min_upstreams
+  type: INTEGER
+  mode: NULLABLE
+  description: Lowest allowed upstream_count, from expected.yaml.

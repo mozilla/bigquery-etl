@@ -1561,7 +1561,6 @@ def main():
                 fields:
                 - name: x
                   type: INTEGER
-                  mode: NULLABLE
                 """)
 
             metadata_conf = {
@@ -1623,7 +1622,6 @@ def main():
                 fields:
                 - name: x
                   type: INTEGER
-                  mode: NULLABLE
                 """)
 
             metadata_conf = {
@@ -1686,7 +1684,6 @@ def main():
                 fields:
                 - name: x
                   type: INTEGER
-                  mode: NULLABLE
                 """)
 
             metadata_conf = {

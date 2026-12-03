@@ -1,49 +1,39 @@
 fields:
-- mode: NULLABLE
-  name: app_channel
+- name: app_channel
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: app_channel
-- mode: NULLABLE
-  name: app_description
+- name: app_description
   type: STRING
   description: App Description
-- mode: NULLABLE
-  name: app_id
+- name: app_id
   type: STRING
   description: App ID
-- mode: NULLABLE
-  name: app_name
+- name: app_name
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: app_name
-- mode: NULLABLE
-  name: bq_dataset_family
+- name: bq_dataset_family
   type: STRING
   description: Dataset name ping data is stored in
-- mode: NULLABLE
-  name: canonical_app_name
+- name: canonical_app_name
   type: STRING
   description: Human readable app name
-- mode: NULLABLE
-  name: document_namespace
+- name: document_namespace
   type: STRING
   description: Document Namespace
 - mode: REPEATED
   name: notification_emails
   type: STRING
   description: Set of emails that will receive any app-related notifications
-- mode: NULLABLE
-  name: url
+- name: url
   type: STRING
   description: Repository URL
-- mode: NULLABLE
-  name: v1_name
+- name: v1_name
   type: STRING
   description: V1 App Name
-- mode: NULLABLE
-  name: is_glean
+- name: is_glean
   type: BOOL
   description: Whether the application is using Glean

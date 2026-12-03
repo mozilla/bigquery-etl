@@ -1849,8 +1849,7 @@ class TestMetadata:
         }
         schema = """
             fields:
-              - mode: NULLABLE
-                name: column_1
+              - name: column_1
                 type: DATE
             """
 

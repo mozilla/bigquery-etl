@@ -1,49 +1,34 @@
 fields:
-- mode: NULLABLE
-  name: timestamp
+- name: timestamp
   type: TIMESTAMP
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: timestamp
-- mode: NULLABLE
-  name: email_address
+- name: email_address
   type: STRING
-- mode: NULLABLE
-  name: freq_deep_focused_work
+- name: freq_deep_focused_work
   type: STRING
-- mode: NULLABLE
-  name: freq_understand_code
+- name: freq_understand_code
   type: STRING
-- mode: NULLABLE
-  name: freq_tools_intuitive
+- name: freq_tools_intuitive
   type: STRING
-- mode: NULLABLE
-  name: freq_tech_debt_impact
+- name: freq_tech_debt_impact
   type: STRING
-- mode: NULLABLE
-  name: freq_long_technical_question_wait
+- name: freq_long_technical_question_wait
   type: STRING
-- mode: NULLABLE
-  name: freq_code_review_within_4h
+- name: freq_code_review_within_4h
   type: STRING
-- mode: NULLABLE
-  name: freq_processes_easy
+- name: freq_processes_easy
   type: STRING
-- mode: NULLABLE
-  name: agree_felt_productive
+- name: agree_felt_productive
   type: STRING
-- mode: NULLABLE
-  name: agree_been_creative
+- name: agree_been_creative
   type: STRING
-- mode: NULLABLE
-  name: agree_ci_intuitive
+- name: agree_ci_intuitive
   type: STRING
-- mode: NULLABLE
-  name: agree_change_confidence
+- name: agree_change_confidence
   type: STRING
-- mode: NULLABLE
-  name: agree_learned_new_skills
+- name: agree_learned_new_skills
   type: STRING
-- mode: NULLABLE
-  name: improvement_suggestion
+- name: improvement_suggestion
   type: STRING

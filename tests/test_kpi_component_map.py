@@ -73,7 +73,7 @@ def test_columns_match_schema(fields, rows):
         for field in fields:
             value = row[field["name"]]
             where = f"{DATA_PATH} line {line} ({row['result_type']}), {field['name']}"
-            if field["mode"] == "REQUIRED":
+            if field.get("mode") == "REQUIRED":
                 assert value, f"{where} is empty but required (see schema.yaml)."
             try:
                 if field["type"] == "DATE":

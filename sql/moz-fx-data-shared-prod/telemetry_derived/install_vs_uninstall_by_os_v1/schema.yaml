@@ -1,17 +1,14 @@
 fields:
-- mode: NULLABLE
-  name: submission_date
+- name: submission_date
   type: DATE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: submission_date
 - name: normalized_os_version
   type: STRING
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: normalized_os_version
 - name: ratio_uninstalls_to_installs
   type: FLOAT
-  mode: NULLABLE
   description: Ratio of uninstalls to installs

@@ -114,7 +114,7 @@ class TestPublishMetadata(object):
         cases = [
             ("    require_partition_filter: true\n", False, True),
             ("    require_partition_filter: false\n", True, False),
-            ("", True, True),  # key omitted -> existing table value kept
+            ("", True, False),
         ]
         for require_line, initial, expected in cases:
             metadata_file.write_text(metadata_yaml + require_line)

@@ -1,24 +1,20 @@
 fields:
 - name: date
   type: DATE
-  mode: NULLABLE
   description: |-
     The date this row aggregates, matching sessions_v1's `start` partition
     column for this day.
 - name: entry_page
   type: STRING
-  mode: NULLABLE
   description: |-
     Path of the first page viewed in the session (sessions_v1.entry_page).
 - name: country_code
   type: STRING
-  mode: NULLABLE
   description: |-
     ISO 3166-1 alpha-2 country code of the visitor, as reported by Plausible
     (sessions_v1.country_code).
 - name: acquisition_channel
   type: STRING
-  mode: NULLABLE
   description: |-
     Marketing channel Plausible attributes the session to, e.g. Referral,
     Organic Search, Direct, Paid Search. Derived by Plausible's own
@@ -26,19 +22,16 @@ fields:
     channel groupings -- do not compare the two directly.
 - name: utm_campaign
   type: STRING
-  mode: NULLABLE
   description: |-
     utm_campaign query parameter of the session's entry URL, as recorded by
     Plausible. Not parsed or normalized.
 - name: entrances
   type: INTEGER
-  mode: NULLABLE
   description: |-
     Count of Plausible sessions with this entry_page on this date. The
     denominator for bounce rate.
 - name: bounces
   type: INTEGER
-  mode: NULLABLE
   description: |-
     Of the sessions counted in entrances, how many were a bounce (Plausible's
     definition: a session with only one pageview, regardless of time spent).
@@ -46,7 +39,6 @@ fields:
     per-row bounce rate across further grouping. Never exceeds entrances.
 - name: browser
   type: STRING
-  mode: NULLABLE
   description: |-
     Browser name of the session. Browser name only, with no
     version. NULL when Plausible could not determine it. Labels are
@@ -54,14 +46,12 @@ fields:
     ga4_firefoxdotcom_sessions_metrics.
 - name: os
   type: STRING
-  mode: NULLABLE
   description: |-
     Operating system name of the session Name only, with no version.
     NULL when Plausible could not determine it. Labels are Plausible's and may
     differ from the labels used by ga4_firefoxdotcom_sessions_metrics.
 - name: redirect_source
   type: STRING
-  mode: NULLABLE
   description: |-
     Vanity URL or redirect the session entered through,
     from the redirect_source custom property on the session's first pageview.

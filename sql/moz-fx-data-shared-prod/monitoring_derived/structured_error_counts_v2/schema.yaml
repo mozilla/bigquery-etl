@@ -1,25 +1,17 @@
 fields:
-- mode: NULLABLE
-  name: submission_date
+- name: submission_date
   type: DATE
-- mode: NULLABLE
-  name: document_namespace
+- name: document_namespace
   type: STRING
-- mode: NULLABLE
-  name: document_type
+- name: document_type
   type: STRING
-- mode: NULLABLE
-  name: document_version
+- name: document_version
   type: STRING
-- mode: NULLABLE
-  name: ping_count
+- name: ping_count
   type: INTEGER
-- mode: NULLABLE
-  name: error_type
+- name: error_type
   type: STRING
-- mode: NULLABLE
-  name: error_count
+- name: error_count
   type: INTEGER
-- mode: NULLABLE
-  name: error_ratio
+- name: error_ratio
   type: FLOAT

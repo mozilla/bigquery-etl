@@ -1,31 +1,21 @@
 fields:
-- mode: NULLABLE
-  name: Model
+- name: Model
   type: STRING
-- mode: NULLABLE
-  name: Explore
+- name: Explore
   type: STRING
-- mode: NULLABLE
-  name: Is Hidden
+- name: Is Hidden
   type: BOOLEAN
-- mode: NULLABLE
-  name: Has Description
+- name: Has Description
   type: BOOLEAN
-- mode: NULLABLE
-  name: '# Joins'
+- name: '# Joins'
   type: INTEGER
-- mode: NULLABLE
-  name: '# Unused Joins'
+- name: '# Unused Joins'
   type: INTEGER
-- mode: NULLABLE
-  name: '# Fields'
+- name: '# Fields'
   type: INTEGER
-- mode: NULLABLE
-  name: '# Unused Fields'
+- name: '# Unused Fields'
   type: INTEGER
-- mode: NULLABLE
-  name: Query Count
+- name: Query Count
   type: INTEGER
-- mode: NULLABLE
-  name: submission_date
+- name: submission_date
   type: DATE

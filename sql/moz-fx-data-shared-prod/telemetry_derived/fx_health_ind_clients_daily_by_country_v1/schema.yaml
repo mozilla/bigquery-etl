@@ -1,84 +1,70 @@
 fields:
-- mode: NULLABLE
-  name: submission_date
+- name: submission_date
   type: DATE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: submission_date
-- mode: NULLABLE
-  name: country
+- name: country
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: country
-- mode: NULLABLE
-  name: searches_per_user_ratio
+- name: searches_per_user_ratio
   type: FLOAT
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: searches_per_user_ratio
-- mode: NULLABLE
-  name: subsession_hours_per_user_ratio
+- name: subsession_hours_per_user_ratio
   type: NUMERIC
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: subsession_hours_per_user_ratio
-- mode: NULLABLE
-  name: active_hours_per_user_ratio
+- name: active_hours_per_user_ratio
   type: FLOAT
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: active_hours_per_user_ratio
-- mode: NULLABLE
-  name: default_percent
+- name: default_percent
   type: FLOAT
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: default_percent
-- mode: NULLABLE
-  name: average_profile_age
+- name: average_profile_age
   type: FLOAT
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: average_profile_age
-- mode: NULLABLE
-  name: pct_users_profile_age_less_than_7_days
+- name: pct_users_profile_age_less_than_7_days
   type: FLOAT
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: pct_users_profile_age_less_than_7_days
-- mode: NULLABLE
-  name: pct_users_profile_age_8_to_365_days
+- name: pct_users_profile_age_8_to_365_days
   type: FLOAT
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: pct_users_profile_age_8_to_365_days
-- mode: NULLABLE
-  name: pct_users_profile_age_over_365_days
+- name: pct_users_profile_age_over_365_days
   type: FLOAT
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: pct_users_profile_age_over_365_days
-- mode: NULLABLE
-  name: sessions_per_user
+- name: sessions_per_user
   type: FLOAT
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: sessions_per_user
-- mode: NULLABLE
-  name: uris_per_user
+- name: uris_per_user
   type: FLOAT
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: uris_per_user
-- mode: NULLABLE
-  name: new_profile_ratio
+- name: new_profile_ratio
   type: FLOAT
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: new_profile_ratio
-- mode: NULLABLE
-  name: domains_per_user
+- name: domains_per_user
   type: FLOAT
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml

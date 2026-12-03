@@ -39,7 +39,6 @@ fields:
     per-row bounce rate across further grouping. Never exceeds entrances.
 - name: browser
   type: STRING
-  mode: NULLABLE
   description: |-
     Browser name of the session. Browser name only, with no
     version. NULL when Plausible could not determine it. Labels are
@@ -47,14 +46,12 @@ fields:
     ga4_firefoxdotcom_sessions_metrics.
 - name: os
   type: STRING
-  mode: NULLABLE
   description: |-
     Operating system name of the session Name only, with no version.
     NULL when Plausible could not determine it. Labels are Plausible's and may
     differ from the labels used by ga4_firefoxdotcom_sessions_metrics.
 - name: redirect_source
   type: STRING
-  mode: NULLABLE
   description: |-
     Vanity URL or redirect the session entered through,
     from the redirect_source custom property on the session's first pageview.

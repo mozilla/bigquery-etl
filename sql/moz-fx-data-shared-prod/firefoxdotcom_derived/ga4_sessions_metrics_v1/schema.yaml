@@ -55,14 +55,12 @@ fields:
   description: Sum of time on site in seconds across sessions.
 - name: redirect_source
   type: STRING
-  mode: NULLABLE
   description: |-
     Vanity URL or redirect the session entered through, from
     ga_sessions_v2.redirect_source (the redirect_source query string parameter
     of the session's entrance page, e.g. mozilla-org).
 - name: browser
   type: STRING
-  mode: NULLABLE
   description: |-
     Browser of the session (e.g. Chrome, Firefox, Safari), from
     ga_sessions_v2.browser, reported by GA4 during the session_start event.
@@ -70,7 +68,6 @@ fields:
     plausible_sessions_metrics.
 - name: os
   type: STRING
-  mode: NULLABLE
   description: |-
     Operating system of the session (e.g. Windows, Macintosh, Android, iOS),
     from ga_sessions_v2.os, reported by GA4 during the session_start event.

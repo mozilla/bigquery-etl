@@ -209,7 +209,6 @@ fields:
   description: A 1/0 flag indicating if the session was engaged
 - name: redirect_source
   type: STRING
-  mode: NULLABLE
   description: |-
     The redirect_source query string parameter (e.g. mozilla-org) on the
     page_location of the session's entrance event, identifying the vanity URL

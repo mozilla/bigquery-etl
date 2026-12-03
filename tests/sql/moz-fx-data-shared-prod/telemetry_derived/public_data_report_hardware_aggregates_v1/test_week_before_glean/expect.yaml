@@ -1,0 +1,42 @@
+---
+# client-a's latest ping: Windows 11 grouped by its build's first digit, and Flash.
+- date_from: 2027-01-25
+  date_to: 2027-02-01
+  browser_arch: x86-64
+  os: Windows_NT-10.0.2xxxx
+  memory_gb: 16
+  is_wow64: false
+  gfx0_vendor_id: '0x10de'
+  gfx0_device_id: '0x2484'
+  resolution: 1920x1080
+  cpu_cores: 8
+  cpu_vendor: GenuineIntel
+  cpu_speed: '3.6'
+  has_flash: true
+  client_count: 1
+# client-b: Apple from the CPU name, and its speed from its latest Glean ping in the week.
+- date_from: 2027-01-25
+  date_to: 2027-02-01
+  browser_arch: aarch64
+  os: Darwin-23.x
+  memory_gb: 8
+  is_wow64: false
+  gfx0_vendor_id: '0x106b'
+  gfx0_device_id: '0x0001'
+  resolution: 2560x1600
+  cpu_cores: 8
+  cpu_vendor: Apple
+  cpu_speed: '3.5'
+  has_flash: false
+  client_count: 1
+# client-c: each missing value; browser_arch, the GPU ids, cpu_cores and cpu_vendor are
+# NULL, so they're left out.
+- date_from: 2027-01-25
+  date_to: 2027-02-01
+  os: Other-Other
+  memory_gb: 0
+  is_wow64: false
+  resolution: '0x0'
+  cpu_speed: Other
+  has_flash: false
+  client_count: 1

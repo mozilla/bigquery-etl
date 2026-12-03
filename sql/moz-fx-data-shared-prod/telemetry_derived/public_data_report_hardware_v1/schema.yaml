@@ -8,206 +8,153 @@ fields:
 - name: date_to
   type: DATE
   mode: NULLABLE
-  description: !include-field-description
-    file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
-    field: date_to
+  description: The exclusive end date of the 7-day reporting window (the day after the last included date).
 - name: browser_arch
   type: RECORD
   mode: REPEATED
-  description: !include-field-description
-    file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
-    field: browser_arch
+  description: Shares of the week's clients by browser architecture.
   fields:
   - name: value
     type: FLOAT
     mode: NULLABLE
-    description: !include-field-description
-      file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
-      field: value
+    description: The key's share of the week's clients, from 0 to 1.
   - name: key
     type: STRING
     mode: NULLABLE
-    description: !include-field-description
-      file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
-      field: key
+    description: A browser architecture, such as 'x86-64', or 'Other'.
 - name: cpu_cores
   type: RECORD
   mode: REPEATED
-  description: !include-field-description
-    file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
-    field: cpu_cores
+  description: Shares of the week's clients by number of physical CPU cores.
   fields:
   - name: value
     type: FLOAT
     mode: NULLABLE
-    description: !include-field-description
-      file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
-      field: value
+    description: The key's share of the week's clients, from 0 to 1.
   - name: key
     type: STRING
     mode: NULLABLE
-    description: !include-field-description
-      file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
-      field: key
+    description: A number of physical CPU cores, such as '8', or 'Other'.
 - name: cpu_speed
   type: RECORD
   mode: REPEATED
-  description: !include-field-description
-    file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
-    field: cpu_speed
+  description: Shares of the week's clients that report a CPU speed, by speed in GHz.
   fields:
   - name: value
     type: FLOAT
     mode: NULLABLE
-    description: !include-field-description
-      file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
-      field: value
+    description: The key's share of the week's clients that report a CPU speed, from 0 to 1.
   - name: key
     type: STRING
     mode: NULLABLE
-    description: !include-field-description
-      file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
-      field: key
+    description: A CPU speed in GHz, to one decimal place, such as '3.6', or 'Other'.
 - name: cpu_vendor
   type: RECORD
   mode: REPEATED
-  description: !include-field-description
-    file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
-    field: cpu_vendor
+  description: Shares of the week's clients by CPU vendor.
   fields:
   - name: value
     type: FLOAT
     mode: NULLABLE
-    description: !include-field-description
-      file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
-      field: value
+    description: The key's share of the week's clients, from 0 to 1.
   - name: key
     type: STRING
     mode: NULLABLE
-    description: !include-field-description
-      file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
-      field: key
+    description: A CPU vendor, or 'Other'.
 - name: gfx0_model
   type: RECORD
   mode: REPEATED
+  description: Shares of the week's clients by GPU model, as '<family>-<chipset>' looked up with gpu-db for the vendors the
+    export loads; other GPUs, and models under 1% of clients, are 'Other'.
   fields:
   - name: value
     type: FLOAT
     mode: NULLABLE
-    description: !include-field-description
-      file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
-      field: value
+    description: The key's share of the week's clients, from 0 to 1.
   - name: key
     type: STRING
     mode: NULLABLE
-    description: !include-field-description
-      file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
-      field: key
+    description: A GPU model, as '<family>-<chipset>', or 'Other'.
 - name: gfx0_vendor_name
   type: RECORD
   mode: REPEATED
+  description: Shares of the week's clients by GPU vendor, named from a fixed list of PCI vendor ids in the export; other
+    vendors, and vendors under 1% of clients, are 'Other'.
   fields:
   - name: value
     type: FLOAT
     mode: NULLABLE
-    description: !include-field-description
-      file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
-      field: value
+    description: The key's share of the week's clients, from 0 to 1.
   - name: key
     type: STRING
     mode: NULLABLE
-    description: !include-field-description
-      file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
-      field: key
+    description: A GPU vendor, or 'Other'.
 - name: has_flash
   type: RECORD
   mode: REPEATED
-  description: !include-field-description
-    file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
-    field: has_flash
+  description: Shares of the week's clients with and without the Shockwave Flash plugin active, keyed TRUE or FALSE. For weeks
+    from 2027-02-01, the export writes it empty, since clients counted from Glean have no Flash value.
   fields:
   - name: value
     type: FLOAT
     mode: NULLABLE
-    description: !include-field-description
-      file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
-      field: value
+    description: The key's share of the week's clients, from 0 to 1.
   - name: key
     type: BOOLEAN
     mode: NULLABLE
-    description: !include-field-description
-      file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
-      field: key
+    description: Whether the Shockwave Flash plugin was active, TRUE or FALSE.
 - name: memory_gb
   type: RECORD
   mode: REPEATED
-  description: !include-field-description
-    file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
-    field: memory_gb
+  description: Shares of the week's clients by memory, in GB.
   fields:
   - name: value
     type: FLOAT
     mode: NULLABLE
-    description: !include-field-description
-      file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
-      field: value
+    description: The key's share of the week's clients, from 0 to 1.
   - name: key
     type: STRING
     mode: NULLABLE
-    description: !include-field-description
-      file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
-      field: key
+    description: An amount of memory in GB, such as '16', or 'Other'.
 - name: os
   type: RECORD
   mode: REPEATED
-  description: !include-field-description
-    file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
-    field: os
+  description: Shares of the week's clients by operating system name and version, keyed by the values of os in
+    telemetry_derived.public_data_report_hardware_aggregates_v1, such as 'Windows_NT-10.0.2xxxx'. Versions under 1% of clients
+    are grouped as '<name>-Other', and names under 1% as 'Other'.
   fields:
   - name: value
     type: FLOAT
     mode: NULLABLE
-    description: !include-field-description
-      file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
-      field: value
+    description: The key's share of the week's clients, from 0 to 1.
   - name: key
     type: STRING
     mode: NULLABLE
-    description: !include-field-description
-      file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
-      field: key
+    description: An operating system name and version, such as 'Windows_NT-10.0', '<name>-Other' or 'Other'.
 - name: os_arch
   type: RECORD
   mode: REPEATED
+  description: Shares of the week's clients by operating system architecture, 'x86', 'x86-64' or 'aarch64', inferred from the
+    browser architecture, the OS and, for 32-bit Firefox on Windows from the week of 2027-02-01, is_wow64.
   fields:
   - name: value
     type: FLOAT
     mode: NULLABLE
-    description: !include-field-description
-      file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
-      field: value
+    description: The key's share of the week's clients, from 0 to 1.
   - name: key
     type: STRING
     mode: NULLABLE
-    description: !include-field-description
-      file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
-      field: key
+    description: An operating system architecture, 'x86', 'x86-64' or 'aarch64'.
 - name: resolution
   type: RECORD
   mode: REPEATED
-  description: !include-field-description
-    file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
-    field: resolution
+  description: Shares of the week's clients by primary screen resolution.
   fields:
   - name: value
     type: FLOAT
     mode: NULLABLE
-    description: !include-field-description
-      file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
-      field: value
+    description: The key's share of the week's clients, from 0 to 1.
   - name: key
     type: STRING
     mode: NULLABLE
-    description: !include-field-description
-      file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
-      field: key
+    description: A screen resolution as width by height, such as '1920x1080', or 'Other'.

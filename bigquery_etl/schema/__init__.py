@@ -244,24 +244,28 @@ class Schema:
     ):
         """Traverses two schemas for validation and optionally updates the first schema."""
         nodes = {n["name"]: n for n in columns}
-        # In some cases the `mode` attribute is omitted for nullable fields, but since this method relies on
-        # looping over the attributes of `other_nodes` we fill in `mode` for those to ensure it's processed.
         other_nodes = {
-            n["name"]: n if "mode" in n else {"mode": "NULLABLE", **n}
+            n["name"]: n
             for n in other_columns
             if exclude is None or n["name"] not in exclude
         }
 
         for node_name, other_node in other_nodes.items():
             field_path = other_node["name"] + (
-                ".[]" if other_node["mode"] == "REPEATED" else ""
+                ".[]" if other_node.get("mode") == "REPEATED" else ""
             )
             dtype = other_node["type"]
 
             if node_name in nodes:
                 # node exists in schema, update attributes where necessary
                 node = nodes[node_name]
-                for node_attr_key, other_node_attr_value in other_node.items():
+                # Traverse the `mode` attribute even if it's omitted from the other node.
+                other_node_attrs = (
+                    other_node
+                    if "mode" in other_node
+                    else {"mode": "NULLABLE", **other_node}
+                )
+                for node_attr_key, other_node_attr_value in other_node_attrs.items():
                     if attributes and node_attr_key not in attributes:
                         continue
 

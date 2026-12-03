@@ -216,6 +216,11 @@ def run(repo, gh, **kwargs):
     return ok, "\n".join(echoed)
 
 
+def push_branch(repo, owner):
+    """Push a deletion branch for owner, e.g. of an open PR."""
+    git(repo, "push", "-q", "origin", f"main:bqetl-auto/delete-deprecated/{owner}")
+
+
 def branch_files(repo, branch):
     return git(repo, "ls-tree", "-r", "--name-only", f"origin/{branch}").split()
 
@@ -344,6 +349,7 @@ class TestOpenPrs:
         assert not gh.commands("pr", "close")
 
     def test_owner_selects_batches_and_their_stale_prs(self, repo):
+        push_branch(repo, "gone")
         gh = FakeGitHub(
             [open_pr(5, "gone", "gone_v1"), open_pr(6, "other", "other_v1")]
         )
@@ -390,11 +396,19 @@ class TestOpenPrs:
 
     def test_closes_open_prs_without_a_batch(self, repo):
         run(repo, FakeGitHub())
+        push_branch(repo, "gone")
+        # someone else pushed a commit to this one
+        git(repo, "checkout", "-q", "-b", "fix", "main")
+        (repo / "dags.yaml").write_text("fixed")
+        git(repo, "add", ".")
+        git(repo, "commit", "-q", "-m", "remove references")
+        git(repo, "push", "-q", "origin", "fix:bqetl-auto/delete-deprecated/fixed")
         gh = FakeGitHub(
             [
                 open_pr(5, "gone", "gone_v1"),
+                open_pr(6, "fixed", "fixed_v1"),
                 # a current batch's branch, and a PR that isn't from this job
-                open_pr(6, "a", "a_v1"),
+                open_pr(7, "a", "a_v1"),
                 {"number": 9, "headRefName": "someone/feature"},
             ]
         )
@@ -402,8 +416,11 @@ class TestOpenPrs:
         ok, output = run(repo, gh)
 
         assert ok, output
-        (close,) = gh.commands("pr", "close")
-        assert close[2] == "5" and "--delete-branch" in close
+        closes = {c[2]: c for c in gh.commands("pr", "close")}
+        assert closes.keys() == {"5", "6"}
+        assert "--delete-branch" in closes["5"]
+        # deleting the branch would lose that commit
+        assert "--delete-branch" not in closes["6"]
 
     def test_owner_case_and_at_are_normalized(self, repo):
         git(repo, "checkout", "-q", "main")

@@ -354,9 +354,7 @@ class DeletionPrs:
             if action == "unchanged":
                 self.echo(f"  #{pr['number']} is up to date")
                 return action
-            commits = self._branch_commits(batch.branch)
-            # the owner part can change, e.g. with the case of the owner's email
-            if any(not subject.startswith(COMMIT_PREFIX) for subject in commits):
+            if self._has_foreign_commits(batch.branch):
                 # rebuilding would force-push over someone else's commits
                 self.echo(
                     f"  #{pr['number']} has commits not made by this job, so it isn't "
@@ -437,16 +435,17 @@ class DeletionPrs:
             + [f"+refs/heads/{branch}:refs/remotes/origin/{branch}"]
         )
 
-    def _branch_commits(self, branch: str) -> list[str]:
-        """Return the subjects of the commits on origin/branch that main lacks.
+    def _has_foreign_commits(self, branch: str) -> bool:
+        """Return True if fetched origin/branch has commits this job didn't make.
 
-        Merges, e.g. from GitHub's Update branch button, are left out.
+        Ignores merges (like from GitHub's Update branch button).
         """
         log = self._git(
             ["log", "--no-merges", "--format=%s"]
             + [f"origin/{BASE_BRANCH}..origin/{branch}"]
         )
-        return log.splitlines()
+        # the owner part can change, e.g. with the case of the owner's email
+        return any(not s.startswith(COMMIT_PREFIX) for s in log.splitlines())
 
     def _close_stale(self, active_branches: set[str]) -> bool:
         """Close open PRs whose branch has no batch any more; False on failure.
@@ -470,12 +469,17 @@ class DeletionPrs:
                 continue
             number = str(pr["number"])
             try:
+                self._fetch(branch)
+                # keep the branch, so commits someone else pushed aren't lost
+                keep = self._has_foreign_commits(branch)
                 self.gh(
-                    ["pr", "close", number, "--repo", self.repo, "--delete-branch"]
+                    ["pr", "close", number, "--repo", self.repo]
                     + ["--comment", STALE_COMMENT]
+                    + ([] if keep else ["--delete-branch"])
                 )
                 self.echo(
                     f"Closed #{number}, whose artifacts are no longer due for deletion"
+                    + (f"; kept {branch}, which has others' commits" if keep else "")
                 )
             except subprocess.CalledProcessError as e:
                 ok = False

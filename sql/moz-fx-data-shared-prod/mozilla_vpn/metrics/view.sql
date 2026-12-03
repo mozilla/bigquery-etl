@@ -44,7 +44,8 @@ SELECT
       metrics.labeled_counter.glean_error_invalid_state,
       metrics.labeled_counter.glean_error_invalid_value,
       metrics.labeled_counter.glean_upload_ping_upload_failure,
-      metrics.labeled_counter.glean_validation_pings_submitted
+      metrics.labeled_counter.glean_validation_pings_submitted,
+      metrics.labeled_counter.glean_flows_not_started
     ) AS `labeled_counter`,
     STRUCT(
       metrics.memory_distribution.glean_database_size,
@@ -128,7 +129,8 @@ SELECT
       metrics.labeled_counter.glean_error_invalid_state,
       metrics.labeled_counter.glean_error_invalid_value,
       metrics.labeled_counter.glean_upload_ping_upload_failure,
-      metrics.labeled_counter.glean_validation_pings_submitted
+      metrics.labeled_counter.glean_validation_pings_submitted,
+      metrics.labeled_counter.glean_flows_not_started
     ) AS `labeled_counter`,
     STRUCT(
       STRUCT(
@@ -245,7 +247,8 @@ SELECT
       metrics.labeled_counter.glean_error_invalid_state,
       metrics.labeled_counter.glean_error_invalid_value,
       metrics.labeled_counter.glean_upload_ping_upload_failure,
-      metrics.labeled_counter.glean_validation_pings_submitted
+      metrics.labeled_counter.glean_validation_pings_submitted,
+      metrics.labeled_counter.glean_flows_not_started
     ) AS `labeled_counter`,
     STRUCT(
       metrics.memory_distribution.glean_database_size,
@@ -329,7 +332,8 @@ SELECT
       metrics.labeled_counter.glean_error_invalid_state,
       metrics.labeled_counter.glean_error_invalid_value,
       metrics.labeled_counter.glean_upload_ping_upload_failure,
-      metrics.labeled_counter.glean_validation_pings_submitted
+      metrics.labeled_counter.glean_validation_pings_submitted,
+      metrics.labeled_counter.glean_flows_not_started
     ) AS `labeled_counter`,
     STRUCT(
       metrics.memory_distribution.glean_database_size,

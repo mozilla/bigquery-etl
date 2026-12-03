@@ -789,7 +789,8 @@ SELECT
       metrics.labeled_counter.geckoview_scroll_capture_tile_result,
       metrics.labeled_counter.javascript_gc_gray_bits_valid,
       metrics.labeled_counter.networking_doh_ddr_discovery,
-      metrics.labeled_counter.networking_doh_ddr_result
+      metrics.labeled_counter.networking_doh_ddr_result,
+      metrics.labeled_counter.glean_flows_not_started
     ) AS `labeled_counter`,
     STRUCT(
       metrics.memory_distribution.glean_database_size,
@@ -1920,7 +1921,8 @@ SELECT
       metrics.labeled_timing_distribution.dom_fragment_parsing_dom_parser,
       metrics.labeled_timing_distribution.dom_fragment_parsing_dom_parser_fast_path_rejected,
       metrics.labeled_timing_distribution.dom_fragment_parsing_inner_html,
-      metrics.labeled_timing_distribution.dom_fragment_parsing_inner_html_fast_path_rejected
+      metrics.labeled_timing_distribution.dom_fragment_parsing_inner_html_fast_path_rejected,
+      metrics.labeled_timing_distribution.speculation_rules_prefetch_wait_duration
     ) AS `labeled_timing_distribution`,
     STRUCT(
       metrics.labeled_custom_distribution.networking_http_3_ecn_ce_ect0_ratio,
@@ -1978,7 +1980,8 @@ SELECT
       metrics.labeled_custom_distribution.networking_http_3_search_zero_bytes_sent,
       metrics.labeled_custom_distribution.netwerk_happy_eyeballs_connection_attempt_count,
       metrics.labeled_custom_distribution.netwerk_happy_eyeballs_connection_establishment_time,
-      metrics.labeled_custom_distribution.netwerk_happy_eyeballs_last_answer_to_attempt
+      metrics.labeled_custom_distribution.netwerk_happy_eyeballs_last_answer_to_attempt,
+      metrics.labeled_custom_distribution.http_transaction_retry_count
     ) AS `labeled_custom_distribution`,
     STRUCT(
       metrics.labeled_quantity.normandy_recipe_freshness,
@@ -2867,7 +2870,8 @@ SELECT
       metrics.labeled_counter.geckoview_scroll_capture_tile_result,
       metrics.labeled_counter.javascript_gc_gray_bits_valid,
       metrics.labeled_counter.networking_doh_ddr_discovery,
-      metrics.labeled_counter.networking_doh_ddr_result
+      metrics.labeled_counter.networking_doh_ddr_result,
+      metrics.labeled_counter.glean_flows_not_started
     ) AS `labeled_counter`,
     STRUCT(
       metrics.memory_distribution.glean_database_size,
@@ -3998,7 +4002,8 @@ SELECT
       metrics.labeled_timing_distribution.dom_fragment_parsing_dom_parser,
       metrics.labeled_timing_distribution.dom_fragment_parsing_dom_parser_fast_path_rejected,
       metrics.labeled_timing_distribution.dom_fragment_parsing_inner_html,
-      metrics.labeled_timing_distribution.dom_fragment_parsing_inner_html_fast_path_rejected
+      metrics.labeled_timing_distribution.dom_fragment_parsing_inner_html_fast_path_rejected,
+      metrics.labeled_timing_distribution.speculation_rules_prefetch_wait_duration
     ) AS `labeled_timing_distribution`,
     STRUCT(
       metrics.labeled_custom_distribution.networking_http_3_ecn_ce_ect0_ratio,
@@ -4056,7 +4061,8 @@ SELECT
       metrics.labeled_custom_distribution.networking_http_3_search_zero_bytes_sent,
       metrics.labeled_custom_distribution.netwerk_happy_eyeballs_connection_attempt_count,
       metrics.labeled_custom_distribution.netwerk_happy_eyeballs_connection_establishment_time,
-      metrics.labeled_custom_distribution.netwerk_happy_eyeballs_last_answer_to_attempt
+      metrics.labeled_custom_distribution.netwerk_happy_eyeballs_last_answer_to_attempt,
+      metrics.labeled_custom_distribution.http_transaction_retry_count
     ) AS `labeled_custom_distribution`,
     STRUCT(
       metrics.labeled_quantity.normandy_recipe_freshness,
@@ -4945,7 +4951,8 @@ SELECT
       metrics.labeled_counter.geckoview_scroll_capture_tile_result,
       metrics.labeled_counter.javascript_gc_gray_bits_valid,
       metrics.labeled_counter.networking_doh_ddr_discovery,
-      metrics.labeled_counter.networking_doh_ddr_result
+      metrics.labeled_counter.networking_doh_ddr_result,
+      metrics.labeled_counter.glean_flows_not_started
     ) AS `labeled_counter`,
     STRUCT(
       metrics.memory_distribution.glean_database_size,
@@ -6076,7 +6083,8 @@ SELECT
       metrics.labeled_timing_distribution.dom_fragment_parsing_dom_parser,
       metrics.labeled_timing_distribution.dom_fragment_parsing_dom_parser_fast_path_rejected,
       metrics.labeled_timing_distribution.dom_fragment_parsing_inner_html,
-      metrics.labeled_timing_distribution.dom_fragment_parsing_inner_html_fast_path_rejected
+      metrics.labeled_timing_distribution.dom_fragment_parsing_inner_html_fast_path_rejected,
+      metrics.labeled_timing_distribution.speculation_rules_prefetch_wait_duration
     ) AS `labeled_timing_distribution`,
     STRUCT(
       metrics.labeled_custom_distribution.networking_http_3_ecn_ce_ect0_ratio,
@@ -6134,7 +6142,8 @@ SELECT
       metrics.labeled_custom_distribution.networking_http_3_search_zero_bytes_sent,
       metrics.labeled_custom_distribution.netwerk_happy_eyeballs_connection_attempt_count,
       metrics.labeled_custom_distribution.netwerk_happy_eyeballs_connection_establishment_time,
-      metrics.labeled_custom_distribution.netwerk_happy_eyeballs_last_answer_to_attempt
+      metrics.labeled_custom_distribution.netwerk_happy_eyeballs_last_answer_to_attempt,
+      metrics.labeled_custom_distribution.http_transaction_retry_count
     ) AS `labeled_custom_distribution`,
     STRUCT(
       metrics.labeled_quantity.normandy_recipe_freshness,

@@ -1885,9 +1885,9 @@ fields:
       mode: NULLABLE
       description: 'Depending on the type of event:
 
-        * HTTP status from the inference back-end, or 0 if no response
+        * HTTP status from the search back-end, or 0 if no response arrived.
 
-        * HTTP status from the search back-end, or 0 if no response arrived.'
+        * HTTP status from the inference back-end, or 0 if no response'
     - name: httpStatus
       type: INTEGER
       mode: NULLABLE
@@ -4544,22 +4544,17 @@ fields:
         nothing_to_change, history_limit, empty_response, invalid_json, content_related,
         invalid_format, or generation_failed
 
-        * error class or message
+        * Canonical reason the flow ended. One of: "" on success; "invalid_query"
+        when the assistant supplied no usable query; "config_error" when the endpoint
+        or auth token was unavailable; "timeout" when the search request exceeded
+        its deadline; "http_error" when the back-end returned a non-2xx status, whose
+        value is in http_status; "network_error" when the request failed below the
+        HTTP layer; "retrieval_failed" for any other retrieval failure; "no_results"
+        when nothing usable survived processing; "internal_error" when the flow itself
+        threw, which is a client bug rather than a search failure. Never a free form
+        message.
 
-        * Canonical error code, or absent on success: no_content, canceled, page_load_failed,
-        page_not_found, conversation_unavailable, pages_unreadable, nothing_to_change,
-        history_limit, empty_response, invalid_json, invalid_format, or generation_failed
-
-        * Canonical error code, or absent on success: no_content, canceled, page_load_failed,
-        page_not_found, conversation_unavailable, pages_unreadable, nothing_to_change,
-        history_limit, empty_response, invalid_json, content_related, invalid_format,
-        or generation_failed
-
-        * Error code if Undo was not successful
-
-        * Canonical chat error name, or empty on success
-
-        *...'
+        * err...'
     - name: error_code
       type: STRING
       mode: NULLABLE
@@ -6813,15 +6808,15 @@ fields:
 
         * The toolbox session start time e.g. 13963.
 
+        * The session that owned the instance. Only present when `reason` is "abnormal",
+        since that `flow_end` is recorded outside any session.
+
         * The `session_id` of the `session_started` this ends.
 
         * Identifies this session, and is recorded again on the matching `session_ended`.
         Lets a start be paired with its outcome, which is what makes the two reconcile
         across a day boundary and lets an outcome be cross-tabulated against `lang`.
         Freshly generated per session and stored nowhere.
-
-        * The session that owned the instance. Only present when `reason` is "abnormal",
-        since that `flow_end` is recorded outside any session.
 
         * The unique UUID of the ended session.
 

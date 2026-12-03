@@ -546,9 +546,9 @@ fields:
       mode: NULLABLE
       description: 'Depending on the type of event:
 
-        * Whether the user selected a photo before the camera interface closed.
+        * Whether the user selected a photo before the photo picker closed.
 
-        * Whether the user selected a photo before the photo picker closed.'
+        * Whether the user selected a photo before the camera interface closed.'
     - name: sampled_in
       type: BOOLEAN
       mode: NULLABLE
@@ -1198,20 +1198,19 @@ fields:
         * The reason associated with the system photo picker interaction. Options
         are listed in the PhotoPickerReason enumeration.
 
-        * The reason for the enrollment failure
-
-        * The reason for the unenrollment failure
-
-        * Why the pill went away. One of `swipe` or `new_session`. See the `QuickAnswersReturnPillDismissReason`
-        enum for the valid values.
-
-        * The selected issue category. Options are listed in the WebCompatIssueCategory
-        enumeration.
+        * The reason associated with the system photo picker interaction. Options
+        are listed in the PhotoPickerReason enumeration (googleLens, wallpaper).
 
         * Why the instance ended: - "exit": an event in the flow''s `ends_on` was
         recorded - "timeout": the flow''s `auto_close_timeout` elapsed - "session_end":
         the session ended while the instance was active - "abnormal": the app ended
-        abnormally while the instance...'
+        abnormally while the instance was active
+
+        * The reason for the enrollment failure
+
+        * The reason for the unenrollment failure
+
+        * Why the pill went away. One of `swipe` or `new_session`. See the...'
     - name: received_url
       type: STRING
       mode: NULLABLE

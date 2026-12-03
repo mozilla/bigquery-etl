@@ -517,14 +517,14 @@ fields:
 
         * The reason the client is in the noted status
 
-        * The reason for the enrollment failure
-
-        * The reason for the unenrollment failure
-
         * Why the instance ended: - "exit": an event in the flow''s `ends_on` was
         recorded - "timeout": the flow''s `auto_close_timeout` elapsed - "session_end":
         the session ended while the instance was active - "abnormal": the app ended
         abnormally while the instance was active
+
+        * The reason for the enrollment failure
+
+        * The reason for the unenrollment failure
 
         * Why the session ended. When in MANUAL mode, the reason can optionally be
         set by the application. Possible values set by Glean in AUTO or LIFECYCLE

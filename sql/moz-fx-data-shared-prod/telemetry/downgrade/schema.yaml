@@ -267,6 +267,15 @@ fields:
     type: STRING
     mode: NULLABLE
     description: How the profile manager picked a profile to use during startup
+  - name: is_different_machine
+    type: BOOLEAN
+    mode: NULLABLE
+    description: Whether the profile was previously used on a different device
+  - name: profile_type
+    type: STRING
+    mode: NULLABLE
+    description: 'The Windows user profile type: "normal", "roaming", "mandatory"
+      or "temporary"'
 - name: sample_id
   type: INTEGER
   mode: NULLABLE

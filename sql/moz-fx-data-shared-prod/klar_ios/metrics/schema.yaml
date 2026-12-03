@@ -766,6 +766,33 @@ fields:
       description: 'Records the type of interaction a user has on SERP pages.
 
         '
+    - name: glean_flows_not_started
+      type: RECORD
+      mode: REPEATED
+      fields:
+      - name: key
+        type: STRING
+        mode: NULLABLE
+      - name: value
+        type: INTEGER
+        mode: NULLABLE
+      description: 'The number of times a flow''s entry event was recorded while no
+        session
+
+        was active, so no instance of the flow could open. Labeled by flow name;
+
+        the labels are the flows the application registers.
+
+
+        Not incremented for a disabled flow. This shows the size of the
+
+        problem, not a loss rate: it is sent in the metrics ping, on a different
+
+        schedule from the events ping that carries tagged events and
+
+        `glean.flow_end`, so it can''t be used as a numerator against them.
+
+        '
   - name: memory_distribution
     type: RECORD
     mode: NULLABLE

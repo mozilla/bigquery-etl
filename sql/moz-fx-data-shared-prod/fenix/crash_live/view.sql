@@ -167,7 +167,20 @@ SELECT
       metrics.string.crash_os,
       metrics.string.crash_os_version,
       metrics.string.crash_useragent_locale,
-      metrics.string.crash_shutting_down_threads
+      metrics.string.crash_shutting_down_threads,
+      metrics.string.crash_android_board,
+      metrics.string.crash_android_brand,
+      metrics.string.crash_android_cpu_abi,
+      metrics.string.crash_android_cpu_abi2,
+      metrics.string.crash_android_device,
+      metrics.string.crash_android_display,
+      metrics.string.crash_android_fingerprint,
+      metrics.string.crash_android_hardware,
+      metrics.string.crash_android_manufacturer,
+      metrics.string.crash_android_model,
+      metrics.string.crash_android_package_name,
+      metrics.string.crash_android_version,
+      metrics.string.crash_distribution_id
     ) AS `string`,
     STRUCT(
       STRUCT(
@@ -443,7 +456,20 @@ SELECT
       metrics.string.crash_os,
       metrics.string.crash_os_version,
       metrics.string.crash_useragent_locale,
-      metrics.string.crash_shutting_down_threads
+      metrics.string.crash_shutting_down_threads,
+      metrics.string.crash_android_board,
+      metrics.string.crash_android_brand,
+      metrics.string.crash_android_cpu_abi,
+      metrics.string.crash_android_cpu_abi2,
+      metrics.string.crash_android_device,
+      metrics.string.crash_android_display,
+      metrics.string.crash_android_fingerprint,
+      metrics.string.crash_android_hardware,
+      metrics.string.crash_android_manufacturer,
+      metrics.string.crash_android_model,
+      metrics.string.crash_android_package_name,
+      metrics.string.crash_android_version,
+      metrics.string.crash_distribution_id
     ) AS `string`,
     STRUCT(
       STRUCT(
@@ -719,7 +745,20 @@ SELECT
       metrics.string.crash_os,
       metrics.string.crash_os_version,
       metrics.string.crash_useragent_locale,
-      metrics.string.crash_shutting_down_threads
+      metrics.string.crash_shutting_down_threads,
+      metrics.string.crash_android_board,
+      metrics.string.crash_android_brand,
+      metrics.string.crash_android_cpu_abi,
+      metrics.string.crash_android_cpu_abi2,
+      metrics.string.crash_android_device,
+      metrics.string.crash_android_display,
+      metrics.string.crash_android_fingerprint,
+      metrics.string.crash_android_hardware,
+      metrics.string.crash_android_manufacturer,
+      metrics.string.crash_android_model,
+      metrics.string.crash_android_package_name,
+      metrics.string.crash_android_version,
+      metrics.string.crash_distribution_id
     ) AS `string`,
     STRUCT(
       STRUCT(

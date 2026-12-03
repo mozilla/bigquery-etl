@@ -24,7 +24,8 @@ SELECT
       metrics.labeled_counter.glean_error_invalid_state,
       metrics.labeled_counter.glean_error_invalid_overflow,
       metrics.labeled_counter.glean_upload_ping_upload_failure,
-      metrics.labeled_counter.glean_validation_pings_submitted
+      metrics.labeled_counter.glean_validation_pings_submitted,
+      metrics.labeled_counter.glean_flows_not_started
     ) AS `labeled_counter`,
     STRUCT(
       metrics.boolean.glean_core_migration_successful,

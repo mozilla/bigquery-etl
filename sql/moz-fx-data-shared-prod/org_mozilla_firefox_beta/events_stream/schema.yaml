@@ -1582,12 +1582,6 @@ fields:
 
         * The tile placement (1-based)
 
-        * The position of the clicked recent site suggestion.
-
-        * The position of the clicked top site suggestion.
-
-        * The position of the clicked trending search suggestion.
-
         * The 1-based position of the item after being hidden: in the top-level hidden
         items list (ignoring the items inside a hidden More), or among the items inside
         the hidden More that the app can show when moved into a hidden More.
@@ -1601,6 +1595,12 @@ fields:
 
         * The flat 1-based position of the item among the shown items after being
         shown again (where More counts as an entry followed by its shown sub-items).
+
+        * The position of the clicked recent site suggestion.
+
+        * The position of the clicked top site suggestion.
+
+        * The position of the clicked trending search suggestion.
 
         * The position of the sect...'
     - name: primary_password_deferrals
@@ -3293,10 +3293,19 @@ fields:
     - name: hidden_items
       type: STRING
       mode: NULLABLE
-      description: 'Comma separated names of the items the user removed from the menu,
-        from top to bottom, top level only: a hidden More is listed and its items
-        are not (the screen shows it collapsed), and an item the user hid on its own
-        is listed. Each name is one of: find_in_page, desktop_site, extensions, more,
+      description: 'Depending on the type of event:
+
+        * Comma separated names of the items the user removed from the menu, from
+        top to bottom, top level only: a hidden More is listed and its items are not
+        (the screen shows it collapsed), and an item the user hid on its own is listed.
+        Each name is one of: find_in_page, desktop_site, extensions, more, translate,
+        summarize_page, move_to_normal_tabs, report_broken_site, shortcut, add_to_home_screen,
+        tab_group, open_in_app, save_as_pdf, print.
+
+        * Comma separated names of the items the user removed from the menu, from
+        top to bottom, top level only: a hidden More is listed and its items are not
+        (the screen shows it collapsed), and an item the user hid on its own is listed.
+        Each name is one of: bookmark, find_in_page, desktop_site, extensions, more,
         translate, summarize_page, move_to_normal_tabs, report_broken_site, shortcut,
         add_to_home_screen, tab_group, open_in_app, save_as_pdf, print.'
     - name: hidden_sections
@@ -3799,10 +3808,19 @@ fields:
     - name: more_items
       type: STRING
       mode: NULLABLE
-      description: 'Comma separated names of the shown items inside More, from top
-        to bottom (empty if none). Only More has items inside it today. Tells which
-        entries of `shown_items` are inside More and which are directly in the section.
-        Each name is one of: find_in_page, desktop_site, extensions, more, translate,
+      description: 'Depending on the type of event:
+
+        * Comma separated names of the shown items inside More, from top to bottom
+        (empty if none). Only More has items inside it today. Tells which entries
+        of `shown_items` are inside More and which are directly in the section. Each
+        name is one of: find_in_page, desktop_site, extensions, more, translate, summarize_page,
+        move_to_normal_tabs, report_broken_site, shortcut, add_to_home_screen, tab_group,
+        open_in_app, save_as_pdf, print.
+
+        * Comma separated names of the shown items inside More, from top to bottom
+        (empty if none). Only More has items inside it today. Tells which entries
+        of `shown_items` are inside More and which are directly in the section. Each
+        name is one of: bookmark, find_in_page, desktop_site, extensions, more, translate,
         summarize_page, move_to_normal_tabs, report_broken_site, shortcut, add_to_home_screen,
         tab_group, open_in_app, save_as_pdf, print.'
     - name: name
@@ -4552,15 +4570,15 @@ fields:
 
         * The toolbox session start time e.g. 13963.
 
+        * The session that owned the instance. Only present when `reason` is "abnormal",
+        since that `flow_end` is recorded outside any session.
+
         * The `session_id` of the `session_started` this ends.
 
         * Identifies this session, and is recorded again on the matching `session_ended`.
         Lets a start be paired with its outcome, which is what makes the two reconcile
         across a day boundary and lets an outcome be cross-tabulated against `lang`.
         Freshly generated per session and stored nowhere.
-
-        * The session that owned the instance. Only present when `reason` is "abnormal",
-        since that `flow_end` is recorded outside any session.
 
         * The unique UUID of the ended session.
 
@@ -4600,10 +4618,19 @@ fields:
     - name: shown_items
       type: STRING
       mode: NULLABLE
-      description: 'Comma separated names of the items the screen lists as shown,
-        from top to bottom, as one flat list where the shown items inside More come
-        right after More (1-based placement by position). More is listed even when
-        none of its items is shown. Each name is one of: find_in_page, desktop_site,
+      description: 'Depending on the type of event:
+
+        * Comma separated names of the items the screen lists as shown, from top to
+        bottom, as one flat list where the shown items inside More come right after
+        More (1-based placement by position). More is listed even when none of its
+        items is shown. Each name is one of: find_in_page, desktop_site, extensions,
+        more, translate, summarize_page, move_to_normal_tabs, report_broken_site,
+        shortcut, add_to_home_screen, tab_group, open_in_app, save_as_pdf, print.
+
+        * Comma separated names of the items the screen lists as shown, from top to
+        bottom, as one flat list where the shown items inside More come right after
+        More (1-based placement by position). More is listed even when none of its
+        items is shown. Each name is one of: bookmark, find_in_page, desktop_site,
         extensions, more, translate, summarize_page, move_to_normal_tabs, report_broken_site,
         shortcut, add_to_home_screen, tab_group, open_in_app, save_as_pdf, print.'
     - name: shown_sections

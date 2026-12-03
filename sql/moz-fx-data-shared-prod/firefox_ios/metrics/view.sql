@@ -234,7 +234,8 @@ SELECT
       metrics.labeled_counter.firefox_home_page_synced_tab_opened_origin,
       metrics.labeled_counter.firefox_home_page_synced_tab_show_all_origin,
       metrics.labeled_counter.homepage_section_viewed,
-      metrics.labeled_counter.ads_client_client_operation_total
+      metrics.labeled_counter.ads_client_client_operation_total,
+      metrics.labeled_counter.glean_flows_not_started
     ) AS `labeled_counter`,
     STRUCT(
       metrics.string.ping_reason,
@@ -589,7 +590,8 @@ SELECT
       metrics.labeled_counter.firefox_home_page_synced_tab_opened_origin,
       metrics.labeled_counter.firefox_home_page_synced_tab_show_all_origin,
       metrics.labeled_counter.homepage_section_viewed,
-      metrics.labeled_counter.ads_client_client_operation_total
+      metrics.labeled_counter.ads_client_client_operation_total,
+      metrics.labeled_counter.glean_flows_not_started
     ) AS `labeled_counter`,
     STRUCT(
       metrics.string.ping_reason,
@@ -944,7 +946,8 @@ SELECT
       metrics.labeled_counter.firefox_home_page_synced_tab_opened_origin,
       metrics.labeled_counter.firefox_home_page_synced_tab_show_all_origin,
       metrics.labeled_counter.homepage_section_viewed,
-      metrics.labeled_counter.ads_client_client_operation_total
+      metrics.labeled_counter.ads_client_client_operation_total,
+      metrics.labeled_counter.glean_flows_not_started
     ) AS `labeled_counter`,
     STRUCT(
       metrics.string.ping_reason,

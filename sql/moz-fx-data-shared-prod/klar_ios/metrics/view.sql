@@ -56,7 +56,8 @@ SELECT
       metrics.labeled_counter.browser_search_ad_clicks,
       metrics.labeled_counter.browser_search_with_ads,
       metrics.labeled_counter.browser_search_search_count,
-      metrics.labeled_counter.browser_search_in_content
+      metrics.labeled_counter.browser_search_in_content,
+      metrics.labeled_counter.glean_flows_not_started
     ) AS `labeled_counter`,
     STRUCT(
       metrics.memory_distribution.glean_database_size,

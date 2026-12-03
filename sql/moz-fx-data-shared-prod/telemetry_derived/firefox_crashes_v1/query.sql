@@ -74,24 +74,7 @@ unioned_pings AS (
     additional_properties,
     client_info,
     document_id,
-    ARRAY(
-      SELECT
-        STRUCT(
-          events.category,
-          events.extra,
-          events.name,
-          events.timestamp,
-          events.session,
-          ARRAY(
-            SELECT
-              STRUCT(flows.name, flows.seq)
-            FROM
-              UNNEST(events.flows) AS `flows`
-          ) AS `flows`
-        )
-      FROM
-        UNNEST(events) AS `events`
-    ) AS `events`,
+    events,
     metadata,
     STRUCT(
       metrics.labeled_counter,
@@ -136,6 +119,19 @@ unioned_pings AS (
         metrics.string.crash_os_version,
         metrics.string.crash_useragent_locale,
         metrics.string.crash_shutting_down_threads,
+        metrics.string.crash_android_board,
+        metrics.string.crash_android_brand,
+        metrics.string.crash_android_cpu_abi,
+        metrics.string.crash_android_cpu_abi2,
+        metrics.string.crash_android_device,
+        metrics.string.crash_android_display,
+        metrics.string.crash_android_fingerprint,
+        metrics.string.crash_android_hardware,
+        metrics.string.crash_android_manufacturer,
+        metrics.string.crash_android_model,
+        metrics.string.crash_android_package_name,
+        metrics.string.crash_android_version,
+        metrics.string.crash_distribution_id,
         CAST(NULL AS STRING) AS `crash_cause`
       ) AS `string`,
       metrics.timespan,
@@ -155,24 +151,7 @@ unioned_pings AS (
     normalized_country_code,
     normalized_os,
     normalized_os_version,
-    STRUCT(
-      ping_info.end_time,
-      ping_info.experiments,
-      ping_info.ping_type,
-      ping_info.reason,
-      ping_info.seq,
-      ping_info.start_time,
-      STRUCT(
-        ping_info.server_knobs_config.event_threshold,
-        ping_info.server_knobs_config.metrics_enabled,
-        ping_info.server_knobs_config.pings_enabled,
-        ping_info.server_knobs_config.session_sample_rate,
-        ping_info.server_knobs_config.events_ping_acceleration_factor,
-        ping_info.server_knobs_config.flows_enabled
-      ) AS `server_knobs_config`,
-      ping_info.parsed_start_time,
-      ping_info.parsed_end_time
-    ) AS `ping_info`,
+    ping_info,
     sample_id,
     submission_timestamp,
     app_version_major,
@@ -207,24 +186,7 @@ unioned_pings AS (
       client_info.distribution
     ) AS `client_info`,
     document_id,
-    ARRAY(
-      SELECT
-        STRUCT(
-          events.category,
-          events.extra,
-          events.name,
-          events.timestamp,
-          events.session,
-          ARRAY(
-            SELECT
-              STRUCT(flows.name, flows.seq)
-            FROM
-              UNNEST(events.flows) AS `flows`
-          ) AS `flows`
-        )
-      FROM
-        UNNEST(events) AS `events`
-    ) AS `events`,
+    events,
     metadata,
     STRUCT(
       metrics.labeled_counter,
@@ -277,6 +239,19 @@ unioned_pings AS (
         metrics.string.crash_os_version,
         metrics.string.crash_useragent_locale,
         metrics.string.crash_shutting_down_threads,
+        metrics.string.crash_android_board,
+        metrics.string.crash_android_brand,
+        metrics.string.crash_android_cpu_abi,
+        metrics.string.crash_android_cpu_abi2,
+        metrics.string.crash_android_device,
+        metrics.string.crash_android_display,
+        metrics.string.crash_android_fingerprint,
+        metrics.string.crash_android_hardware,
+        metrics.string.crash_android_manufacturer,
+        metrics.string.crash_android_model,
+        metrics.string.crash_android_package_name,
+        metrics.string.crash_android_version,
+        metrics.string.crash_distribution_id,
         CAST(NULL AS STRING) AS `crash_cause`
       ) AS `string`,
       STRUCT(
@@ -321,14 +296,7 @@ unioned_pings AS (
       ping_info.reason,
       ping_info.seq,
       ping_info.start_time,
-      STRUCT(
-        ping_info.server_knobs_config.event_threshold,
-        ping_info.server_knobs_config.metrics_enabled,
-        ping_info.server_knobs_config.pings_enabled,
-        ping_info.server_knobs_config.session_sample_rate,
-        ping_info.server_knobs_config.events_ping_acceleration_factor,
-        ping_info.server_knobs_config.flows_enabled
-      ) AS `server_knobs_config`,
+      ping_info.server_knobs_config,
       ping_info.parsed_start_time,
       ping_info.parsed_end_time
     ) AS `ping_info`,
@@ -399,6 +367,19 @@ unioned_pings AS (
         metrics.string.crash_os_version,
         metrics.string.crash_useragent_locale,
         metrics.string.crash_shutting_down_threads,
+        CAST(NULL AS STRING) AS `crash_android_board`,
+        CAST(NULL AS STRING) AS `crash_android_brand`,
+        CAST(NULL AS STRING) AS `crash_android_cpu_abi`,
+        CAST(NULL AS STRING) AS `crash_android_cpu_abi2`,
+        CAST(NULL AS STRING) AS `crash_android_device`,
+        CAST(NULL AS STRING) AS `crash_android_display`,
+        CAST(NULL AS STRING) AS `crash_android_fingerprint`,
+        CAST(NULL AS STRING) AS `crash_android_hardware`,
+        CAST(NULL AS STRING) AS `crash_android_manufacturer`,
+        CAST(NULL AS STRING) AS `crash_android_model`,
+        CAST(NULL AS STRING) AS `crash_android_package_name`,
+        CAST(NULL AS STRING) AS `crash_android_version`,
+        CAST(NULL AS STRING) AS `crash_distribution_id`,
         metrics.string.crash_cause
       ) AS `string`,
       metrics.timespan,
@@ -492,6 +473,19 @@ unioned_pings AS (
         metrics.string.crash_os_version,
         metrics.string.crash_useragent_locale,
         metrics.string.crash_shutting_down_threads,
+        CAST(NULL AS STRING) AS `crash_android_board`,
+        CAST(NULL AS STRING) AS `crash_android_brand`,
+        CAST(NULL AS STRING) AS `crash_android_cpu_abi`,
+        CAST(NULL AS STRING) AS `crash_android_cpu_abi2`,
+        CAST(NULL AS STRING) AS `crash_android_device`,
+        CAST(NULL AS STRING) AS `crash_android_display`,
+        CAST(NULL AS STRING) AS `crash_android_fingerprint`,
+        CAST(NULL AS STRING) AS `crash_android_hardware`,
+        CAST(NULL AS STRING) AS `crash_android_manufacturer`,
+        CAST(NULL AS STRING) AS `crash_android_model`,
+        CAST(NULL AS STRING) AS `crash_android_package_name`,
+        CAST(NULL AS STRING) AS `crash_android_version`,
+        CAST(NULL AS STRING) AS `crash_distribution_id`,
         metrics.string.crash_cause
       ) AS `string`,
       metrics.timespan,
@@ -585,6 +579,19 @@ unioned_pings AS (
         metrics.string.crash_os_version,
         metrics.string.crash_useragent_locale,
         metrics.string.crash_shutting_down_threads,
+        CAST(NULL AS STRING) AS `crash_android_board`,
+        CAST(NULL AS STRING) AS `crash_android_brand`,
+        CAST(NULL AS STRING) AS `crash_android_cpu_abi`,
+        CAST(NULL AS STRING) AS `crash_android_cpu_abi2`,
+        CAST(NULL AS STRING) AS `crash_android_device`,
+        CAST(NULL AS STRING) AS `crash_android_display`,
+        CAST(NULL AS STRING) AS `crash_android_fingerprint`,
+        CAST(NULL AS STRING) AS `crash_android_hardware`,
+        CAST(NULL AS STRING) AS `crash_android_manufacturer`,
+        CAST(NULL AS STRING) AS `crash_android_model`,
+        CAST(NULL AS STRING) AS `crash_android_package_name`,
+        CAST(NULL AS STRING) AS `crash_android_version`,
+        CAST(NULL AS STRING) AS `crash_distribution_id`,
         metrics.string.crash_cause
       ) AS `string`,
       metrics.timespan,

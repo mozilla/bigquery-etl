@@ -403,12 +403,12 @@ fields:
       mode: NULLABLE
       description: 'Depending on the type of event:
 
-        * The reason why the crash failed to be submitted.
-
         * Why the instance ended: - "exit": an event in the flow''s `ends_on` was
         recorded - "timeout": the flow''s `auto_close_timeout` elapsed - "session_end":
         the session ended while the instance was active - "abnormal": the app ended
         abnormally while the instance was active
+
+        * The reason why the crash failed to be submitted.
 
         * Why the session ended. When in MANUAL mode, the reason can optionally be
         set by the application. Possible values set by Glean in AUTO or LIFECYCLE

@@ -507,6 +507,32 @@ fields:
         when that phase was entered, in seconds since the Epoch. A single entry of
         {"error": "contended"} means the thread list was locked and could not be read
         without blocking.'
+    - name: crash_android_board
+      type: STRING
+    - name: crash_android_brand
+      type: STRING
+    - name: crash_android_cpu_abi
+      type: STRING
+    - name: crash_android_cpu_abi2
+      type: STRING
+    - name: crash_android_device
+      type: STRING
+    - name: crash_android_display
+      type: STRING
+    - name: crash_android_fingerprint
+      type: STRING
+    - name: crash_android_hardware
+      type: STRING
+    - name: crash_android_manufacturer
+      type: STRING
+    - name: crash_android_model
+      type: STRING
+    - name: crash_android_package_name
+      type: STRING
+    - name: crash_android_version
+      type: STRING
+    - name: crash_distribution_id
+      type: STRING
     - mode: NULLABLE
       name: crash_cause
       type: STRING

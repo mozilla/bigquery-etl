@@ -2010,9 +2010,6 @@ fields:
       description: 'The number of successfully connected calls made during a session
         (discounting re-negotiations).
 
-        This metric was generated to correspond to the Legacy Telemetry count histogram
-        WEBRTC_CALL_COUNT_3.
-
         '
     - name: workers_dedicated_worker_spawn_gets_queued
       type: INTEGER
@@ -6517,9 +6514,6 @@ fields:
       description: 'Locally measured data rate on inbound audio (kbit/s). Computed
         every second of a call.
 
-        This metric was generated to correspond to the Legacy Telemetry exponential
-        histogram WEBRTC_AUDIO_QUALITY_INBOUND_BANDWIDTH_KBITS.
-
         '
     - name: webrtc_audio_quality_inbound_packetloss_rate
       type: RECORD
@@ -6545,9 +6539,6 @@ fields:
           mode: NULLABLE
       description: 'Locally measured packet loss on inbound audio (permille). Sampled
         every second of a call.
-
-        This metric was generated to correspond to the Legacy Telemetry exponential
-        histogram WEBRTC_AUDIO_QUALITY_INBOUND_PACKETLOSS_RATE.
 
         '
     - name: webrtc_audio_quality_outbound_packetloss_rate
@@ -6575,9 +6566,6 @@ fields:
       description: 'RTCP-reported packet loss by remote recipient of outbound audio
         (permille). Sampled every second of a call (for easy comparison).
 
-        This metric was generated to correspond to the Legacy Telemetry exponential
-        histogram WEBRTC_AUDIO_QUALITY_OUTBOUND_PACKETLOSS_RATE.
-
         '
     - name: webrtc_call_type
       type: RECORD
@@ -6602,9 +6590,6 @@ fields:
           type: INTEGER
           mode: NULLABLE
       description: 'Type of call: (Bitmask) Audio = 1, Video = 2, DataChannels = 4
-
-        This metric was generated to correspond to the Legacy Telemetry enumerated
-        histogram WEBRTC_CALL_TYPE.
 
         '
     - name: webrtc_get_user_media_type
@@ -6632,9 +6617,6 @@ fields:
       description: 'Type for media in getUserMedia calls (0=Camera, 1=Screen, 2=Application,
         3=Window, 4=Browser, 5=Microphone, 6=AudioCapture, 7=Other)
 
-        This metric was generated to correspond to the Legacy Telemetry enumerated
-        histogram WEBRTC_GET_USER_MEDIA_TYPE.
-
         '
     - name: webrtc_max_audio_receive_track
       type: RECORD
@@ -6659,9 +6641,6 @@ fields:
           type: INTEGER
           mode: NULLABLE
       description: 'Number of Audio tracks received simultaneously
-
-        This metric was generated to correspond to the Legacy Telemetry linear histogram
-        WEBRTC_MAX_AUDIO_RECEIVE_TRACK.
 
         '
     - name: webrtc_max_audio_send_track
@@ -6688,9 +6667,6 @@ fields:
           mode: NULLABLE
       description: 'Number of Audio tracks sent simultaneously
 
-        This metric was generated to correspond to the Legacy Telemetry linear histogram
-        WEBRTC_MAX_AUDIO_SEND_TRACK.
-
         '
     - name: webrtc_max_video_receive_track
       type: RECORD
@@ -6715,9 +6691,6 @@ fields:
           type: INTEGER
           mode: NULLABLE
       description: 'Number of Video tracks received simultaneously
-
-        This metric was generated to correspond to the Legacy Telemetry linear histogram
-        WEBRTC_MAX_VIDEO_RECEIVE_TRACK.
 
         '
     - name: webrtc_max_video_send_track
@@ -6744,9 +6717,6 @@ fields:
           mode: NULLABLE
       description: 'Number of Video tracks sent simultaneously
 
-        This metric was generated to correspond to the Legacy Telemetry linear histogram
-        WEBRTC_MAX_VIDEO_SEND_TRACK.
-
         '
     - name: webrtc_renegotiations
       type: RECORD
@@ -6772,9 +6742,6 @@ fields:
           mode: NULLABLE
       description: 'Number of Renegotiations during each call
 
-        This metric was generated to correspond to the Legacy Telemetry linear histogram
-        WEBRTC_RENEGOTIATIONS.
-
         '
     - name: webrtc_video_decoder_bitrate_avg_per_call_kbps
       type: RECORD
@@ -6799,9 +6766,6 @@ fields:
           type: INTEGER
           mode: NULLABLE
       description: 'Video decoder''s average bitrate (in kbits/s) over an entire call
-
-        This metric was generated to correspond to the Legacy Telemetry exponential
-        histogram WEBRTC_VIDEO_DECODER_BITRATE_AVG_PER_CALL_KBPS.
 
         '
     - name: webrtc_video_decoder_bitrate_std_dev_per_call_kbps
@@ -6829,9 +6793,6 @@ fields:
       description: 'Standard deviation from video decoder''s average bitrate (in kbits/s)
         over an entire call
 
-        This metric was generated to correspond to the Legacy Telemetry exponential
-        histogram WEBRTC_VIDEO_DECODER_BITRATE_STD_DEV_PER_CALL_KBPS.
-
         '
     - name: webrtc_video_decoder_discarded_packets_per_call_ppm
       type: RECORD
@@ -6857,9 +6818,6 @@ fields:
           mode: NULLABLE
       description: 'Video decoder''s number of discarded packets (in packets/min)
         over an entire call
-
-        This metric was generated to correspond to the Legacy Telemetry exponential
-        histogram WEBRTC_VIDEO_DECODER_DISCARDED_PACKETS_PER_CALL_PPM.
 
         '
     - name: webrtc_video_decoder_framerate_10x_std_dev_per_call
@@ -6887,9 +6845,6 @@ fields:
       description: 'Standard deviation from video decoder''s average framerate (in
         1/10 fps) over an entire call
 
-        This metric was generated to correspond to the Legacy Telemetry exponential
-        histogram WEBRTC_VIDEO_DECODER_FRAMERATE_10X_STD_DEV_PER_CALL.
-
         '
     - name: webrtc_video_decoder_framerate_avg_per_call
       type: RECORD
@@ -6915,9 +6870,6 @@ fields:
           mode: NULLABLE
       description: 'Video decoder''s average framerate (in fps) over an entire call
 
-        This metric was generated to correspond to the Legacy Telemetry exponential
-        histogram WEBRTC_VIDEO_DECODER_FRAMERATE_AVG_PER_CALL.
-
         '
     - name: webrtc_video_encoder_bitrate_avg_per_call_kbps
       type: RECORD
@@ -6942,9 +6894,6 @@ fields:
           type: INTEGER
           mode: NULLABLE
       description: 'Video encoder''s average bitrate (in kbits/s) over an entire call
-
-        This metric was generated to correspond to the Legacy Telemetry exponential
-        histogram WEBRTC_VIDEO_ENCODER_BITRATE_AVG_PER_CALL_KBPS.
 
         '
     - name: webrtc_video_encoder_bitrate_std_dev_per_call_kbps
@@ -6972,9 +6921,6 @@ fields:
       description: 'Standard deviation from video encoder''s average bitrate (in kbits/s)
         over an entire call
 
-        This metric was generated to correspond to the Legacy Telemetry exponential
-        histogram WEBRTC_VIDEO_ENCODER_BITRATE_STD_DEV_PER_CALL_KBPS.
-
         '
     - name: webrtc_video_encoder_framerate_10x_std_dev_per_call
       type: RECORD
@@ -7001,9 +6947,6 @@ fields:
       description: 'Standard deviation from video encoder''s average framerate (in
         1/10 fps) over an entire call
 
-        This metric was generated to correspond to the Legacy Telemetry exponential
-        histogram WEBRTC_VIDEO_ENCODER_FRAMERATE_10X_STD_DEV_PER_CALL.
-
         '
     - name: webrtc_video_encoder_framerate_avg_per_call
       type: RECORD
@@ -7028,9 +6971,6 @@ fields:
           type: INTEGER
           mode: NULLABLE
       description: 'Video encoder''s average framerate (in fps) over an entire call
-
-        This metric was generated to correspond to the Legacy Telemetry exponential
-        histogram WEBRTC_VIDEO_ENCODER_FRAMERATE_AVG_PER_CALL.
 
         '
     - name: webrtc_video_quality_inbound_bandwidth_kbits
@@ -7058,9 +6998,6 @@ fields:
       description: 'Locally measured data rate of inbound video (kbit/s). Computed
         every second of a call.
 
-        This metric was generated to correspond to the Legacy Telemetry exponential
-        histogram WEBRTC_VIDEO_QUALITY_INBOUND_BANDWIDTH_KBITS.
-
         '
     - name: webrtc_video_quality_inbound_packetloss_rate
       type: RECORD
@@ -7087,9 +7024,6 @@ fields:
       description: 'Locally measured packet loss on inbound video (permille). Sampled
         every second of a call.
 
-        This metric was generated to correspond to the Legacy Telemetry exponential
-        histogram WEBRTC_VIDEO_QUALITY_INBOUND_PACKETLOSS_RATE.
-
         '
     - name: webrtc_video_quality_outbound_packetloss_rate
       type: RECORD
@@ -7115,9 +7049,6 @@ fields:
           mode: NULLABLE
       description: 'RTCP-reported packet loss by remote recipient of outbound video
         (permille). Sampled every second of a call (for easy comparison).
-
-        This metric was generated to correspond to the Legacy Telemetry exponential
-        histogram WEBRTC_VIDEO_QUALITY_OUTBOUND_PACKETLOSS_RATE.
 
         '
     - name: mixed_content_hsts
@@ -16109,8 +16040,7 @@ fields:
       - name: value
         type: INTEGER
         mode: NULLABLE
-      description: 'The video codec used for receiving video on a WebRTC call. This
-        metric was generated to correspond to the Legacy Telemetry scalar webrtc.video.recv_codec_used.
+      description: 'The video codec used for receiving video on a WebRTC call.
 
         '
     - name: webrtc_video_send_codec_used
@@ -16123,8 +16053,7 @@ fields:
       - name: value
         type: INTEGER
         mode: NULLABLE
-      description: 'The video codec used for sending video on a WebRTC call. This
-        metric was generated to correspond to the Legacy Telemetry scalar webrtc.video.send_codec_used.
+      description: 'The video codec used for sending video on a WebRTC call.
 
         '
     - name: os_environment_invoked_to_handle
@@ -19003,9 +18932,6 @@ fields:
         mode: NULLABLE
       description: 'Was DataChannels negotiated
 
-        This metric was generated to correspond to the Legacy Telemetry boolean histogram
-        WEBRTC_DATACHANNEL_NEGOTIATED.
-
         '
     - name: webrtc_gmp_init_success
       type: RECORD
@@ -19018,9 +18944,6 @@ fields:
         type: INTEGER
         mode: NULLABLE
       description: 'Counts of GMP codec initialization success and failure
-
-        This metric was generated to correspond to the Legacy Telemetry boolean histogram
-        WEBRTC_GMP_INIT_SUCCESS.
 
         '
     - name: webrtc_h264_enabled
@@ -19035,9 +18958,6 @@ fields:
         mode: NULLABLE
       description: 'Whether any kind of H264 is enabled
 
-        This metric was generated to correspond to the Legacy Telemetry boolean histogram
-        WEBRTC_H264_ENABLED.
-
         '
     - name: webrtc_hardware_h264_enabled
       type: RECORD
@@ -19050,9 +18970,6 @@ fields:
         type: INTEGER
         mode: NULLABLE
       description: 'Whether software H264 is enabled
-
-        This metric was generated to correspond to the Legacy Telemetry boolean histogram
-        WEBRTC_HARDWARE_H264_ENABLED.
 
         '
     - name: webrtc_has_h264_hardware
@@ -19067,9 +18984,6 @@ fields:
         mode: NULLABLE
       description: 'Whether the user has H264 hardware
 
-        This metric was generated to correspond to the Legacy Telemetry boolean histogram
-        WEBRTC_HAS_H264_HARDWARE.
-
         '
     - name: webrtc_software_h264_enabled
       type: RECORD
@@ -19082,9 +18996,6 @@ fields:
         type: INTEGER
         mode: NULLABLE
       description: 'Whether hardware H264 is enabled
-
-        This metric was generated to correspond to the Legacy Telemetry boolean histogram
-        WEBRTC_SOFTWARE_H264_ENABLED.
 
         '
     - name: mixed_content_audio
@@ -22795,6 +22706,33 @@ fields:
         \ or doesn't cover the\n               resolver's name\n  no_cert_match -\
         \ connected but the resolver's certificate did not cover\n               \
         \   any"
+    - name: glean_flows_not_started
+      type: RECORD
+      mode: REPEATED
+      fields:
+      - name: key
+        type: STRING
+        mode: NULLABLE
+      - name: value
+        type: INTEGER
+        mode: NULLABLE
+      description: 'The number of times a flow''s entry event was recorded while no
+        session
+
+        was active, so no instance of the flow could open. Labeled by flow name;
+
+        the labels are the flows the application registers.
+
+
+        Not incremented for a disabled flow. This shows the size of the
+
+        problem, not a loss rate: it is sent in the metrics ping, on a different
+
+        schedule from the events ping that carries tagged events and
+
+        `glean.flow_end`, so it can''t be used as a numerator against them.
+
+        '
   - name: memory_distribution
     type: RECORD
     mode: NULLABLE
@@ -35998,9 +35936,6 @@ fields:
       description: 'Locally measured jitter on inbound audio (ms). Sampled every second
         of a call.
 
-        This metric was generated to correspond to the Legacy Telemetry exponential
-        histogram WEBRTC_AUDIO_QUALITY_INBOUND_JITTER.
-
         '
     - name: webrtc_audio_quality_outbound_jitter
       type: RECORD
@@ -36044,9 +35979,6 @@ fields:
           mode: NULLABLE
       description: 'RTCP-reported jitter by remote recipient of outbound audio (ms).
         Sampled every second of a call (for easy comparison).
-
-        This metric was generated to correspond to the Legacy Telemetry exponential
-        histogram WEBRTC_AUDIO_QUALITY_OUTBOUND_JITTER.
 
         '
     - name: webrtc_audio_quality_outbound_rtt
@@ -36092,9 +36024,6 @@ fields:
       description: 'Roundtrip time of outbound audio (ms). Sampled every second of
         a call.
 
-        This metric was generated to correspond to the Legacy Telemetry exponential
-        histogram WEBRTC_AUDIO_QUALITY_OUTBOUND_RTT.
-
         '
     - name: webrtc_av_call_duration
       type: RECORD
@@ -36139,9 +36068,6 @@ fields:
       description: 'The length of time (in seconds) that a call with audio or video
         in it lasted.
 
-        This metric was generated to correspond to the Legacy Telemetry exponential
-        histogram WEBRTC_AV_CALL_DURATION.
-
         '
     - name: webrtc_call_duration
       type: RECORD
@@ -36184,9 +36110,6 @@ fields:
           type: INTEGER
           mode: NULLABLE
       description: 'The length of time (in seconds) that a call lasted.
-
-        This metric was generated to correspond to the Legacy Telemetry exponential
-        histogram WEBRTC_CALL_DURATION.
 
         '
     - name: webrtc_video_quality_inbound_jitter
@@ -36232,9 +36155,6 @@ fields:
       description: 'Locally measured jitter on inbound video (ms). Sampled every second
         of a call.
 
-        This metric was generated to correspond to the Legacy Telemetry exponential
-        histogram WEBRTC_VIDEO_QUALITY_INBOUND_JITTER.
-
         '
     - name: webrtc_video_quality_outbound_jitter
       type: RECORD
@@ -36279,9 +36199,6 @@ fields:
       description: 'RTCP-reported jitter by remote recipient of outbound video (ms).
         Sampled every second of a call (for easy comparison).
 
-        This metric was generated to correspond to the Legacy Telemetry exponential
-        histogram WEBRTC_VIDEO_QUALITY_OUTBOUND_JITTER.
-
         '
     - name: webrtc_video_quality_outbound_rtt
       type: RECORD
@@ -36325,9 +36242,6 @@ fields:
           mode: NULLABLE
       description: 'Roundtrip time of outbound video (ms). Sampled every second of
         a call.
-
-        This metric was generated to correspond to the Legacy Telemetry exponential
-        histogram WEBRTC_VIDEO_QUALITY_OUTBOUND_RTT.
 
         '
     - name: dns_by_type_cleanup_age
@@ -51125,6 +51039,64 @@ fields:
         dom.html_fragment_fast_path.telemetry_sample_shift.
 
         '
+    - name: speculation_rules_prefetch_wait_duration
+      type: RECORD
+      mode: REPEATED
+      fields:
+      - name: key
+        type: STRING
+        mode: NULLABLE
+      - name: value
+        type: RECORD
+        mode: NULLABLE
+        fields:
+        - name: bucket_count
+          type: INTEGER
+          mode: NULLABLE
+        - name: count
+          type: INTEGER
+          mode: NULLABLE
+          description: This was accidentally sent in the past and is now deprecated.
+            See https://bugzilla.mozilla.org/show_bug.cgi?id=1799509#c5
+        - name: histogram_type
+          type: STRING
+          mode: NULLABLE
+        - name: overflow
+          type: INTEGER
+          mode: NULLABLE
+        - name: range
+          type: FLOAT
+          mode: REPEATED
+        - name: sum
+          type: INTEGER
+          mode: NULLABLE
+        - name: time_unit
+          type: STRING
+          mode: NULLABLE
+        - name: underflow
+          type: INTEGER
+          mode: NULLABLE
+        - name: values
+          type: RECORD
+          mode: REPEATED
+          fields:
+          - name: key
+            type: STRING
+            mode: NULLABLE
+          - name: value
+            type: INTEGER
+            mode: NULLABLE
+      description: 'Time a navigation spent in "wait for a matching prefetch record"
+        before the PrefetchMatchWaiter resolved. Recorded once per waiter.
+
+        matched: an ongoing prefetch completed and matched the navigation URL. timed_out:
+        dom.speculation_rules.wait_timeout_ms fired first. prefetch_unusable: every
+        ongoing record became unable to satisfy the navigation, a non-2xx final status
+        for instance, so the waiter gave up without using the full timeout.
+
+        Used to tune dom.speculation_rules.wait_timeout_ms (bug 2080290).
+
+        '
   - name: labeled_custom_distribution
     type: RECORD
     mode: NULLABLE
@@ -53140,6 +53112,39 @@ fields:
         - address_timeout: Timer expired awaiting the preferred address family. -
         https_timeout: Timer expired awaiting HTTPS. - both_timeout: Timer expired
         awaiting both.
+
+        '
+    - name: http_transaction_retry_count
+      type: RECORD
+      mode: REPEATED
+      fields:
+      - name: key
+        type: STRING
+        mode: NULLABLE
+      - name: value
+        type: RECORD
+        mode: NULLABLE
+        fields:
+        - name: count
+          type: INTEGER
+          mode: NULLABLE
+          description: This was accidentally sent in the past and is now deprecated.
+            See https://bugzilla.mozilla.org/show_bug.cgi?id=1799509#c5
+        - name: sum
+          type: INTEGER
+          mode: NULLABLE
+        - name: values
+          type: RECORD
+          mode: REPEATED
+          fields:
+          - name: key
+            type: STRING
+            mode: NULLABLE
+          - name: value
+            type: INTEGER
+            mode: NULLABLE
+      description: 'Number of times an HTTP transaction was retried before it finished,
+        labeled by the final outcome.
 
         '
   - name: labeled_quantity

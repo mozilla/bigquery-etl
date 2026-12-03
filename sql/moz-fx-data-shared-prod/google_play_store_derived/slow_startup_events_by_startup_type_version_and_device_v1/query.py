@@ -2,7 +2,6 @@
 
 import json
 import os
-import time
 from argparse import ArgumentParser
 from datetime import datetime, timedelta
 
@@ -11,6 +10,8 @@ import requests
 from google.auth.transport.requests import Request
 from google.cloud import bigquery
 from google.oauth2 import service_account
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
 # Set variables
 DEFAULT_PROJECT = "moz-fx-data-shared-prod"
@@ -19,8 +20,8 @@ TABLE_NAME = "slow_startup_events_by_startup_type_version_and_device_v1"
 DEFAULT_GCS_BUCKET = "gs://moz-fx-data-prod-external-data/"
 RESULTS_FPATH = "GOOGLE_PLAY_STORE/device_slow_startup_events_by_startup_type_%s.csv"
 TIMEOUT_IN_SECONDS = 60
-MAX_ATTEMPTS = 4
-RETRY_BACKOFF_SECONDS = 5
+MAX_RETRIES = 3  # 4 attempts total
+RETRY_BACKOFF_FACTOR = 5
 RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
 SCOPES = ["https://www.googleapis.com/auth/playdeveloperreporting"]
 APP_NAMES = [
@@ -31,6 +32,23 @@ APP_NAMES = [
     "org.mozilla.firefox.vpn",
     "org.mozilla.focus",
 ]
+
+
+def create_session():
+    """Create a requests session that retries transient failures with backoff."""
+    retry = Retry(
+        total=MAX_RETRIES,
+        backoff_factor=RETRY_BACKOFF_FACTOR,
+        status_forcelist=RETRYABLE_STATUS_CODES,
+        allowed_methods={"POST"},
+        raise_on_status=False,
+    )
+    session = requests.Session()
+    session.mount("https://", HTTPAdapter(max_retries=retry))
+    return session
+
+
+SESSION = create_session()
 
 
 def create_request_payload_using_logical_dag_date(date_to_pull_data_for):
@@ -88,29 +106,9 @@ def get_slow_start_rates_by_app_and_date(
     """
     api_url = f"https://playdeveloperreporting.googleapis.com/v1beta1/apps/{app_name}/slowStartRateMetricSet:query"
     headers = {"Authorization": f"Bearer {access_token}", "Accept": "application/json"}
-    response = None
-    for attempt in range(1, MAX_ATTEMPTS + 1):
-        try:
-            response = requests.post(
-                api_url, headers=headers, json=request_payload, timeout=timeout_seconds
-            )
-        except (
-            requests.exceptions.Timeout,
-            requests.exceptions.ConnectionError,
-        ) as err:
-            if attempt == MAX_ATTEMPTS:
-                raise
-            print(f"Attempt {attempt}/{MAX_ATTEMPTS} failed with {type(err).__name__}")
-        else:
-            if (
-                response.status_code not in RETRYABLE_STATUS_CODES
-                or attempt == MAX_ATTEMPTS
-            ):
-                break
-            print(
-                f"Attempt {attempt}/{MAX_ATTEMPTS} failed with status {response.status_code}"
-            )
-        time.sleep(RETRY_BACKOFF_SECONDS * 2 ** (attempt - 1))
+    response = SESSION.post(
+        api_url, headers=headers, json=request_payload, timeout=timeout_seconds
+    )
 
     try:
         response.raise_for_status()

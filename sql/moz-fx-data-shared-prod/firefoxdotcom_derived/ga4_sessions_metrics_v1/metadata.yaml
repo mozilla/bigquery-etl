@@ -1,6 +1,6 @@
 friendly_name: GA4 Sessions Metrics V1
 description: |-
-  Daily aggregate of firefox.com sessions from ga_sessions_v2 by landing page, country, device and traffic source. Counts and sums only: compute rates after summing, e.g. bounce rate is 1 - SUM(engaged_sessions) / SUM(sessions).
+  Daily aggregate of firefox.com sessions from ga_sessions_v2 by landing page, country, device, traffic source, redirect source (the vanity URL the session entered through, e.g. mozilla-org; use it for the vanity-URL split instead of raw GA4 hits), browser and OS (names only, no versions). Counts and sums only: compute rates after summing, e.g. bounce rate is 1 - SUM(engaged_sessions) / SUM(sessions).
 
   Each daily run writes the date three days earlier, once ga_sessions_v2 has stopped updating it, so the latest available session_date is three days behind the run date.
 

@@ -509,30 +509,50 @@ fields:
         without blocking.'
     - name: crash_android_board
       type: STRING
+      description: The name of the underlying board used by the Android device. e.g.
+        "k68v1_64"
     - name: crash_android_brand
       type: STRING
+      description: The consumer-visible brand associated with this Android device.
+        e.g. "vivo"
     - name: crash_android_cpu_abi
       type: STRING
+      description: The Android primary CPU ABI being used. e.g. "arm64-v8a"
     - name: crash_android_cpu_abi2
       type: STRING
+      description: The Android secondary CPU ABI being used. e.g. "armeabi-v7a"
     - name: crash_android_device
       type: STRING
+      description: Android device name. e.g. "1907"
     - name: crash_android_display
       type: STRING
+      description: End-user visible display name of the build id for the Android build.
+        e.g. "SP1A.210812.003 release-keys"
     - name: crash_android_fingerprint
       type: STRING
+      description: A string that uniquely identifies the Android build. e.g. "vivo/1907/1907:12/SP1A.210812.003/compiler03091510:user/release-keys"
     - name: crash_android_hardware
       type: STRING
+      description: The name of the Android hardware from "/proc". e.g. "mt6768"
     - name: crash_android_manufacturer
       type: STRING
+      description: Android device manufacturer. e.g. "vivo"
     - name: crash_android_model
       type: STRING
+      description: End-user visible Android device model name. e.g. "vivo 1907"
     - name: crash_android_package_name
       type: STRING
+      description: The package name of an Android application that uniquely identifies
+        the application on the device, Google Play Store, and third-party Android
+        stores. e.g. "com.example.referencebrowser"
     - name: crash_android_version
       type: STRING
+      description: The developer preview revision of a prerelease SDK plus the current
+        development codename, or the string "REL" if this is a release build. e.g.
+        "31 (REL)"
     - name: crash_distribution_id
       type: STRING
+      description: The distribution ID of the application.
     - mode: NULLABLE
       name: crash_cause
       type: STRING

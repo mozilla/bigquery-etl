@@ -366,6 +366,7 @@ SELECT
       JSON_VALUE(event_extra.choice) AS `choice`,
       JSON_VALUE(event_extra.client) AS `client`,
       JSON_VALUE(event_extra.close_reason) AS `close_reason`,
+      JSON_VALUE(event_extra.club) AS `club`,
       JSON_VALUE(event_extra.codecs) AS `codecs`,
       JSON_VALUE(event_extra.cold) AS `cold`,
       JSON_VALUE(event_extra.collection_name) AS `collection_name`,

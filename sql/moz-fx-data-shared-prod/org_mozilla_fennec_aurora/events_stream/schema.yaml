@@ -1768,19 +1768,8 @@ fields:
         as macOS removes Firefox''s notifications when it quits.'
     - name: auth_provider
       type: STRING
-      description: 'Depending on the type of event:
-
-        * Authentication provider in the store when the event was recorded. One of
-        "unknown", "fxa", "gpi".
-
-        * Authentication provider in the store when the failure was recorded. One
-        of "unknown", "fxa", "gpi".
-
-        * Authentication provider in the store when the action was recorded. One of
-        "unknown", "fxa", "gpi".
-
-        * Authentication provider in the store when the error happened. One of "unknown",
-        "fxa", "gpi".'
+      description: Authentication provider in the store when the failure was recorded.
+        One of "unknown", "fxa", "gpi".
     - name: auth_type
       type: STRING
       description: 'How the account was authenticated: `pairing` (pairing code was
@@ -2020,10 +2009,6 @@ fields:
         a record removal reauthentication or confirmation prompt took focus; usually
         followed by a dropdown_shown with the same flow_id) or "left_page" (navigated
         away or closed the tab while the dropdown was open). "left_page" is be...'
-    - name: club
-      type: STRING
-      description: 'Identifier of the football club shown by the widget. Possible
-        values: wrexham'
     - name: codecs
       type: STRING
       description: 'Depending on the type of event:
@@ -4479,11 +4464,7 @@ fields:
         * The video codec used for EME playback'
     - name: view
       type: STRING
-      description: 'Depending on the type of event:
-
-        * Where the menu item was triggered from. Possible values: onboarding, matches
-
-        * State of the bottom sheet. Possible values are: `half` or `full`.'
+      description: 'State of the bottom sheet. Possible values are: `half` or `full`.'
     - name: view_name
       type: STRING
       description: The type of view shown in the panel.

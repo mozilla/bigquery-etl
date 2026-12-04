@@ -1,0 +1,32 @@
+friendly_name: Reviewed Column Classifications
+description: |-
+  An authorized view combining column classifications from
+  `data_governance_metadata_derived.column_classifications_v1` with human
+  reviews from `data_governance_metadata_derived.column_classification_reviews_v1`.
+  Leaves out the sample values.
+
+  One row per classified column. If the column has been reviewed, the row
+  shows the most recent review together with the classification from the run
+  that review was made against; otherwise it shows the most recent
+  classification. If the reviewed run's classification no longer exists, the
+  most recent classification is shown instead and review_is_current is false.
+
+  primary_label is the reviewer's corrected label when the review corrected the
+  classification, and the model's label otherwise (including when the
+  classification was rejected without a correction); the model's label is
+  always available as model_primary_label.
+owners:
+- akomarzewski@mozilla.com
+- cmorales@mozilla.com
+labels:
+  authorized: true
+  owner1: akomarzewski
+  owner2: cmorales
+workgroup_access:
+- role: roles/bigquery.dataViewer
+  members:
+  - workgroup:mozilla-confidential/data-viewers
+references:
+  view.sql:
+  - moz-fx-data-shared-prod.data_governance_metadata_derived.column_classification_reviews_v1
+  - moz-fx-data-shared-prod.data_governance_metadata_derived.column_classifications_v1

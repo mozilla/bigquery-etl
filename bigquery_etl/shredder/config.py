@@ -179,6 +179,13 @@ LEGACY_MOBILE_SOURCES = tuple(
         "org_mozilla_ios_firefoxbeta",
         "org_mozilla_tv_firefox",
         "mozilla_lockbox",
+        # Focus and Klar also send their pre-Glean core ping id in deletion requests
+        "org_mozilla_focus",
+        "org_mozilla_focus_beta",
+        "org_mozilla_focus_nightly",
+        "org_mozilla_klar",
+        "org_mozilla_ios_focus",
+        "org_mozilla_ios_klar",
     )
 )
 # Focus Android channels that send legacy_ids.client_id in their deletion
@@ -302,8 +309,19 @@ DELETE_TARGETS: DeleteIndex = {
     client_id_target(
         table="telemetry_derived.clients_last_seen_joined_v1"
     ): DESKTOP_SRC,
-    client_id_target(table="telemetry_derived.core_clients_daily_v1"): DESKTOP_SRC,
-    client_id_target(table="telemetry_derived.core_clients_last_seen_v1"): DESKTOP_SRC,
+    # core_clients tables are built from legacy mobile core pings only
+    DeleteTarget(
+        table="telemetry_derived.core_clients_daily_v1",
+        field=LEGACY_MOBILE_IDS,
+    ): LEGACY_MOBILE_SOURCES,
+    DeleteTarget(
+        table="telemetry_derived.core_clients_first_seen_v1",
+        field=LEGACY_MOBILE_IDS,
+    ): LEGACY_MOBILE_SOURCES,
+    DeleteTarget(
+        table="telemetry_derived.core_clients_last_seen_v1",
+        field=LEGACY_MOBILE_IDS,
+    ): LEGACY_MOBILE_SOURCES,
     client_id_target(table="telemetry_derived.event_events_v1"): DESKTOP_SRC,
     client_id_target(table="telemetry_derived.main_events_v1"): DESKTOP_SRC,
     client_id_target(table="telemetry_derived.main_1pct_v1"): DESKTOP_SRC,
@@ -403,7 +421,7 @@ DELETE_TARGETS: DeleteIndex = {
     ): DESKTOP_GLEAN_SRC,
     DeleteTarget(
         table="telemetry_derived.cohort_weekly_cfs_staging_v1",
-        field=(CLIENT_ID,) * 15,
+        field=(CLIENT_ID,) * (10 + len(LEGACY_MOBILE_SOURCES)),
     ): (
         DESKTOP_SRC,
         DeleteSource(table="focus_android.deletion_request", field=GLEAN_CLIENT_ID),
@@ -495,7 +513,7 @@ DELETE_TARGETS: DeleteIndex = {
     ),
     DeleteTarget(
         table="telemetry_derived.rolling_cohorts_v2",
-        field=(CLIENT_ID,) * 15,
+        field=(CLIENT_ID,) * (10 + len(LEGACY_MOBILE_SOURCES)),
     ): (
         DESKTOP_SRC,
         DeleteSource(table="focus_android.deletion_request", field=GLEAN_CLIENT_ID),
@@ -508,8 +526,21 @@ DELETE_TARGETS: DeleteIndex = {
         *LEGACY_MOBILE_SOURCES,
     ),
     DeleteTarget(
+        table="glean_telemetry_derived.rolling_cohorts_v1",
+        field=(CLIENT_ID,) * 10,
+    ): (
+        DESKTOP_GLEAN_SRC,
+        DeleteSource(table="focus_android.deletion_request", field=GLEAN_CLIENT_ID),
+        DeleteSource(table="firefox_ios.deletion_request", field=GLEAN_CLIENT_ID),
+        DeleteSource(table="fenix.deletion_request", field=GLEAN_CLIENT_ID),
+        DeleteSource(table="klar_ios.deletion_request", field=GLEAN_CLIENT_ID),
+        DeleteSource(table="focus_ios.deletion_request", field=GLEAN_CLIENT_ID),
+        DeleteSource(table="klar_android.deletion_request", field=GLEAN_CLIENT_ID),
+        *FOCUS_ADDITIONAL_DELETIONS,
+    ),
+    DeleteTarget(
         table="telemetry_derived.firefox_crashes_v1",
-        field=(GLEAN_CLIENT_ID,) * 5,
+        field=(GLEAN_CLIENT_ID,) * 8,
     ): (
         DESKTOP_GLEAN_SRC,
         DeleteSource(
@@ -519,8 +550,70 @@ DELETE_TARGETS: DeleteIndex = {
         DeleteSource(table="fenix.deletion_request", field=GLEAN_CLIENT_ID),
         DeleteSource(table="focus_android.deletion_request", field=GLEAN_CLIENT_ID),
         DeleteSource(table="klar_android.deletion_request", field=GLEAN_CLIENT_ID),
+        *FOCUS_ADDITIONAL_DELETIONS,
     ),
     client_id_target(table="telemetry_derived.crashes_daily_v1"): DESKTOP_SRC,
+    client_id_target(
+        table="addons_derived.firefox_desktop_addons_by_client_legacy_source_v1"
+    ): DESKTOP_SRC,
+    client_id_target(table="telemetry_derived.addon_aggregates_v2"): DESKTOP_SRC,
+    client_id_target(table="telemetry_derived.addons_v2"): DESKTOP_SRC,
+    client_id_target(table="telemetry_derived.clients_daily_event_v1"): DESKTOP_SRC,
+    client_id_target(table="telemetry_derived.clients_last_seen_event_v1"): DESKTOP_SRC,
+    # glean_client_ids can't be targeted because it's an array, but the row is
+    # removed when the legacy client_id is deleted
+    client_id_target(
+        table="telemetry_derived.desktop_automated_clients_v1"
+    ): DESKTOP_SRC,
+    client_id_target(table="telemetry_derived.events_1pct_v1"): DESKTOP_SRC,
+    client_id_target(table="telemetry_derived.feature_usage_v2"): DESKTOP_SRC,
+    # one-off load from the v2 query, never rebuilt
+    client_id_target(
+        table="telemetry_derived.firefox_desktop_unified_attribution_clients_historical_v2"
+    ): DESKTOP_SRC,
+    client_id_target(table="telemetry_derived.main_nightly_v1"): DESKTOP_SRC,
+    client_id_target(table="telemetry_derived.suggest_clients_daily_v1"): DESKTOP_SRC,
+    client_id_target(table="telemetry_stable.dnssec_study_v1_v4"): DESKTOP_SRC,
+    client_id_target(table="telemetry_stable.uninstall_v4"): DESKTOP_SRC,
+    # These have the Glean client_id and legacy_telemetry_client_id
+    DeleteTarget(
+        table="addons_derived.firefox_desktop_addons_by_client_v1",
+        field=(CLIENT_ID, "legacy_telemetry_client_id"),
+    ): (DESKTOP_GLEAN_SRC, DESKTOP_SRC),
+    DeleteTarget(
+        table="telemetry_derived.newtab_clients_daily_v1",
+        field=(CLIENT_ID, "legacy_telemetry_client_id"),
+    ): (DESKTOP_GLEAN_SRC, DESKTOP_SRC),
+    DeleteTarget(
+        table="telemetry_derived.newtab_interactions_v1",
+        field=(CLIENT_ID, "legacy_telemetry_client_id"),
+    ): (DESKTOP_GLEAN_SRC, DESKTOP_SRC),
+    DeleteTarget(
+        table="telemetry_derived.newtab_visits_v1",
+        field=(CLIENT_ID, "legacy_telemetry_client_id"),
+    ): (DESKTOP_GLEAN_SRC, DESKTOP_SRC),
+    # Glean desktop client_id only
+    client_id_target(
+        table="ads_derived.firefox_desktop_visits_revenue_v1"
+    ): DESKTOP_GLEAN_SRC,
+    client_id_target(
+        table="relay_derived.relay_mask_firefox_retention_v1"
+    ): DESKTOP_GLEAN_SRC,
+    # Fenix client_id only
+    client_id_target(table="addons_derived.fenix_addons_by_client_v1"): DeleteSource(
+        table="fenix.deletion_request", field=GLEAN_CLIENT_ID
+    ),
+    client_id_target(
+        table="device_manufacturer_partnerships_derived.fenix_distribution_deal_clients_v2"
+    ): DeleteSource(table="fenix.deletion_request", field=GLEAN_CLIENT_ID),
+    client_id_target(
+        table="google_ads_derived.fenix_conversion_event_categorization_v1"
+    ): DeleteSource(table="fenix.deletion_request", field=GLEAN_CLIENT_ID),
+    # Rows from the ads backend put ad_client_context_id in client_id, and there is
+    # no Android deletion stream for that id yet, so only the Fenix rows are covered
+    client_id_target(table="ads_derived.android_pocket_spocs_v1"): DeleteSource(
+        table="fenix.deletion_request", field=GLEAN_CLIENT_ID
+    ),
     # activity stream
     DeleteTarget(
         table="messaging_system_stable.cfr_v1", field=(CLIENT_ID, IMPRESSION_ID)
@@ -534,6 +627,23 @@ DELETE_TARGETS: DeleteIndex = {
         field=(CLIENT_ID, IMPRESSION_ID),
     ): (DESKTOP_SRC, IMPRESSION_SRC),
     client_id_target(table="activity_stream_stable.events_v1"): DESKTOP_SRC,
+    DeleteTarget(
+        table="messaging_system_stable.moments_v1", field=(CLIENT_ID, IMPRESSION_ID)
+    ): (DESKTOP_SRC, IMPRESSION_SRC),
+    client_id_target(table="messaging_system_stable.infobar_v1"): DESKTOP_SRC,
+    client_id_target(table="messaging_system_stable.spotlight_v1"): DESKTOP_SRC,
+    # Glean messaging_system pings have include_client_id=false and carry the legacy
+    # client id. The Glean impression id has no braces, unlike the legacy one.
+    **{
+        DeleteTarget(
+            table=f"{app}_stable.messaging_system_v1",
+            field=(
+                "metrics.uuid.messaging_system_client_id",
+                "CONCAT('{', metrics.uuid.messaging_system_impression_id, '}')",
+            ),
+        ): (DESKTOP_SRC, IMPRESSION_SRC)
+        for app in ("firefox_desktop", "firefox_enterprise_desktop")
+    },
     client_id_target(table="messaging_system_stable.onboarding_v1"): DESKTOP_SRC,
     client_id_target(table="messaging_system_stable.snippets_v1"): DESKTOP_SRC,
     client_id_target(table="activity_stream_stable.sessions_v1"): DESKTOP_SRC,
@@ -562,7 +672,45 @@ DELETE_TARGETS: DeleteIndex = {
     # sync
     DeleteTarget(table="telemetry_stable.sync_v4", field=SYNC_IDS): SYNC_SOURCES,
     DeleteTarget(table="telemetry_stable.sync_v5", field=SYNC_IDS): SYNC_SOURCES,
+    # Glean sync pings have include_client_id=false. The hashed device id is 64
+    # characters, and sync deletion requests use the first 32.
+    **{
+        DeleteTarget(
+            table=f"{app}_stable.sync_v1",
+            field=(
+                "SUBSTR(metrics.string.syncs_hashed_device_id, 0, 32)",
+                "SUBSTR(metrics.string.syncs_hashed_device_id, 0, 32)",
+                "metrics.string.syncs_hashed_fxa_uid",
+            ),
+        ): (
+            DeleteSource(
+                table=f"{app}_stable.deletion_request_v1",
+                field="metrics.string.deletion_request_sync_device_id",
+            ),
+            *SYNC_SOURCES,
+        )
+        for app in ("firefox_desktop", "firefox_enterprise_desktop")
+    },
+    DeleteTarget(
+        table="syncstorage_stable.events_v1",
+        field="metrics.string.syncstorage_hashed_fxa_uid",
+    ): SYNC_SOURCES[1],
+    DeleteTarget(
+        table="syncstorage_derived.events_stream_v1",
+        field="JSON_VALUE(metrics, '$.string.syncstorage_hashed_fxa_uid')",
+    ): SYNC_SOURCES[1],
     # fxa
+    # uid is the raw FxA uid, sometimes uppercase
+    **{
+        DeleteTarget(
+            table=f"firefox_accounts_derived.docker_fxa_admin_server_sanitized_{version}",
+            field="TO_HEX(SHA256(LOWER(jsonPayload.fields.uid)))",
+        ): FXA_SRC
+        for version in ("v1", "v2")
+    },
+    DeleteTarget(table="mozilla_vpn_derived.add_device_events_v1", field="fxa_uid"): (
+        FXA_SRC
+    ),
     user_id_target(
         table="firefox_accounts_derived.fxa_amplitude_export_v1"
     ): FXA_HMAC_SRC,
@@ -770,6 +918,25 @@ DELETE_TARGETS: DeleteIndex = {
     client_id_target(table="firefox_desktop_derived.adclick_history_v1"): DESKTOP_SRC,
     client_id_target(table="firefox_desktop_derived.client_ltv_v1"): DESKTOP_SRC,
     client_id_target(table="firefox_desktop_derived.ltv_states_v1"): DESKTOP_SRC,
+    # client_id is metrics.uuid.messaging_system_client_id, the legacy client id
+    client_id_target(table="firefox_desktop_derived.onboarding_v2"): DESKTOP_SRC,
+    client_id_target(
+        table="firefox_desktop_derived.review_checker_microsurvey_v1"
+    ): DESKTOP_SRC,
+    client_id_target(table="firefox_desktop_derived.snippets_v2"): DESKTOP_SRC,
+    DeleteTarget(
+        table="firefox_desktop_derived.terms_of_use_messages_v1",
+        field="legacy_telemetry_client_id",
+    ): DESKTOP_SRC,
+    # client_id is legacy_telemetry_client_id
+    client_id_target(
+        table="firefox_desktop_derived.urlbar_events_daily_engagement_by_product_result_type_v1"
+    ): DESKTOP_SRC,
+    # No client_id column, so find_glean_targets skips it. Same ids as urlbar_events_v2.
+    DeleteTarget(
+        table="firefox_desktop_derived.serp_events_v2",
+        field=("glean_client_id", "legacy_telemetry_client_id"),
+    ): (DESKTOP_GLEAN_SRC, DESKTOP_SRC),
     DeleteTarget(
         table="experimenter_backend_stable.page_view_v1",
         field=NIMBUS_USER_ID,

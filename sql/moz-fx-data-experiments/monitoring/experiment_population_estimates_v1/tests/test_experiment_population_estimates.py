@@ -9,11 +9,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 # Load query.py by file path since sql/ uses hyphens in directory names
-_QUERY_PATH = os.path.join(
-    os.path.dirname(__file__),
-    "../../sql/moz-fx-data-experiments/monitoring"
-    "/experiment_population_estimates_v1/query.py",
-)
+_QUERY_PATH = os.path.join(os.path.dirname(os.path.dirname(__file__)), "query.py")
 _spec = importlib.util.spec_from_file_location(
     "experiment_population_estimates_query", _QUERY_PATH
 )

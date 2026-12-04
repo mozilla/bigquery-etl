@@ -15,21 +15,10 @@ from metric_config_parser.config import ConfigCollection, LocalConfigCollection
 
 from bigquery_etl.experiments.experimenter import Branch, NimbusExperiment, Outcome
 
-QUERY_DIR = (
-    Path(__file__).resolve().parents[2]
-    / "sql"
-    / "moz-fx-data-experiments"
-    / "monitoring"
-    / "experiment_metric_configs_v1"
-)
+QUERY_DIR = Path(__file__).resolve().parent.parent
 QUERY_PY = QUERY_DIR / "query.py"
 FIXTURE_DIR = Path(__file__).parent / "metric_hub_fixture"
 OPMON_FIXTURE_DIR = Path(__file__).parent / "opmon_fixture"
-
-# In CI the sql/ directory may be replaced with generated SQL,
-# which removes Python query files. Skip in that case.
-if not QUERY_PY.exists():
-    pytest.skip("query.py not available (sql/ replaced in CI)", allow_module_level=True)
 
 
 def load_query_module():

@@ -216,6 +216,18 @@ def rewrite_sql_tests(
         target_tests_dir = source_tests_dir
     else:
         target_tests_dir.mkdir(parents=True, exist_ok=True)
+        # Copy any subdirectories as is (e.g. fixtures for Python ETL tests).
+        for source_tests_subdir in (
+            d
+            for d in source_tests_dir.iterdir()
+            if d.is_dir() and d.name != "__pycache__"
+        ):
+            shutil.copytree(
+                source_tests_subdir,
+                target_tests_dir / source_tests_subdir.name,
+                dirs_exist_ok=True,
+                ignore=shutil.ignore_patterns("__pycache__"),
+            )
 
     for source_file in sorted(f for f in source_tests_dir.iterdir() if f.is_file()):
         target_file = target_tests_dir / source_file.name

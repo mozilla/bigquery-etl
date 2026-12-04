@@ -3,6 +3,7 @@
 import logging
 import shutil
 import subprocess
+from collections import defaultdict
 from datetime import date
 from enum import Enum, StrEnum
 from pathlib import Path
@@ -21,6 +22,7 @@ from bigquery_etl.datahub.lineage import (
 )
 from bigquery_etl.dependency import extract_table_references
 from bigquery_etl.metadata.parse_metadata import METADATA_FILE, Metadata
+from bigquery_etl.metadata.publish_metadata import is_stable_skipped
 
 logger = logging.getLogger(__name__)
 
@@ -210,6 +212,11 @@ def recently_added(sql_dir: str) -> set[Path] | None:
     )
 
 
+def normalize_owner(owner: str) -> str:
+    """Return an owner lowercased and without a leading @, e.g. mozilla/team."""
+    return owner.removeprefix("@").lower()
+
+
 @attrs.define
 class DeprecatedArtifact:
     """A table or view directory whose metadata.yaml marks it as deprecated."""
@@ -249,6 +256,11 @@ class DeprecatedArtifact:
         """Return project.dataset.name of the artifact."""
         return f"{self.project}.{self.dataset}.{self.name}"
 
+    @property
+    def first_owner(self) -> str | None:
+        """Return the normalized first owner."""
+        return normalize_owner(self.owners[0]) if self.owners else None
+
     def is_past_due(self, today: date) -> bool:
         """Return True if deletion_date is before today."""
         return self.deletion_date is not None and self.deletion_date < today
@@ -281,12 +293,55 @@ def get_deprecated_artifacts(sql_dir: str) -> list[DeprecatedArtifact]:
     return artifacts
 
 
+def managed_projects() -> list[str]:
+    """Return the projects whose deprecated artifacts get the managed label."""
+    return ConfigLoader.get("deprecation", "managed_projects", fallback=[])
+
+
+def is_managed(artifact: DeprecatedArtifact) -> bool:
+    """Return True if artifact deployment labels this artifact as managed.
+
+    Deploy skips past-due artifacts, so this mirrors which metadata files
+    `metadata publish --add-managed-label` covers.
+    """
+    return artifact.project in managed_projects() and not is_stable_skipped(
+        artifact.path / METADATA_FILE
+    )
+
+
+def get_past_due(sql_dir: str, today: date) -> list[DeprecatedArtifact]:
+    """Return managed deprecated artifacts whose deletion date is before today.
+
+    Only git-tracked artifacts are returned, since generated SQL would come back.
+    """
+    tracked = tracked_files(sql_dir)
+    if tracked is None:
+        raise RuntimeError(f"Could not list git-tracked files in {sql_dir}")
+    return [
+        a
+        for a in get_deprecated_artifacts(sql_dir)
+        if a.is_past_due(today)
+        and is_managed(a)
+        and (a.path / METADATA_FILE).resolve() in tracked
+    ]
+
+
+def batch_by_owner(
+    artifacts: list[DeprecatedArtifact],
+) -> dict[str | None, list[DeprecatedArtifact]]:
+    """Group artifacts by first owner, with artifacts without owners last."""
+    batches = defaultdict(list)
+    for artifact in artifacts:
+        batches[artifact.first_owner].append(artifact)
+    return dict(sorted(batches.items(), key=lambda item: (item[0] is None, item[0])))
+
+
 def delete_artifact(artifact: DeprecatedArtifact) -> None:
     """Delete the directory of an artifact, including its tests."""
     shutil.rmtree(artifact.path)
 
 
-def _git_root(path: Path) -> Path | None:
+def git_root(path: Path) -> Path | None:
     """Return the root of the git repo containing path, or None if git fails."""
     try:
         result = subprocess.run(
@@ -301,6 +356,26 @@ def _git_root(path: Path) -> Path | None:
     return Path(result.stdout.strip())
 
 
+# References that must stay after the files are deleted: shredder still processes
+# the tables until they expire, and skips them once they're gone.
+KEPT_REFERENCES = {Path("bigquery_etl/shredder/config.py")}
+KEPT_REFERENCES_NOTE = (
+    "shredder still processes these tables until they expire, so keep their "
+    "entries; they can be removed after that"
+)
+
+
+def split_references(
+    references: dict[str, list[Path]],
+) -> tuple[dict[str, list[Path]], dict[str, list[Path]]]:
+    """Split references into ones to clean up and KEPT_REFERENCES."""
+    to_fix = {
+        i: [f for f in fs if f not in KEPT_REFERENCES] for i, fs in references.items()
+    }
+    kept = {i: [f for f in fs if f in KEPT_REFERENCES] for i, fs in references.items()}
+    return to_fix, kept
+
+
 def find_references(
     artifacts: list[DeprecatedArtifact],
 ) -> dict[str, list[Path]] | None:
@@ -313,7 +388,7 @@ def find_references(
     references = {}
     for artifact in artifacts:
         # the sql dir still exists after the artifact itself is deleted
-        root = _git_root(artifact.path.parents[2])
+        root = git_root(artifact.path.parents[2])
         if root is None:
             return None
         try:

@@ -17,6 +17,7 @@ from bigquery_etl.cli.metadata import (
     delete,
     deprecate,
     get_downstream_lineage,
+    open_deletion_prs,
     publish,
     update,
 )
@@ -2584,6 +2585,9 @@ class TestMetadataDelete:
         tests_dir = tmp_path / "sql" / self.PROJECT / "d" / "past_v1" / "tests"
         tests_dir.mkdir()
         (tests_dir / "test_x.yaml").write_text("expect: []")
+        shredder = tmp_path / "bigquery_etl" / "shredder"
+        shredder.mkdir(parents=True)
+        (shredder / "config.py").write_text('table="d.past_v1"')
         subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
         subprocess.run(["git", "add", "."], cwd=tmp_path, check=True)
         return tmp_path
@@ -2602,8 +2606,12 @@ class TestMetadataDelete:
 
         assert result.exit_code == 0, result.output
         assert not self.table(repo, "past_v1").exists()
-        assert "files still reference" in result.stderr
-        assert f"sql/{self.PROJECT}/d/live_v1/query.sql" in result.stderr
+        warning, note = result.stderr.split("Note: ")
+        assert "files still reference" in warning
+        assert f"sql/{self.PROJECT}/d/live_v1/query.sql" in warning
+        # shredder still needs its config until the table expires
+        assert note.startswith("bigquery_etl/shredder/config.py references")
+        assert "shredder still processes" in note
 
     def test_future_deletion_date_needs_force(self, repo):
         result = self.invoke(repo, "d.future_v1")
@@ -2707,3 +2715,47 @@ class TestMetadataDelete:
             assert result.exit_code == 0, result.output
             assert not self.table(repo, "past_v1").exists()
         assert other.exists()
+
+
+class TestOpenDeletionPrs:
+    @pytest.fixture
+    def repo(self, tmp_path):
+        path = tmp_path / "sql" / "moz-fx-data-shared-prod" / "d" / "past_v1"
+        path.mkdir(parents=True)
+        (path / "metadata.yaml").write_text(
+            yaml.dump(
+                {
+                    "friendly_name": "x",
+                    "owners": ["a@mozilla.com"],
+                    "deprecated": True,
+                    "deletion_date": date(2020, 1, 1),
+                }
+            )
+        )
+        subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+        subprocess.run(["git", "add", "."], cwd=tmp_path, check=True)
+        return tmp_path
+
+    def test_dry_run_is_the_default_and_only_prints(self, repo):
+        with patch("bigquery_etl.deprecation.deletion_prs.DeletionPrs.run") as run:
+            result = CliRunner().invoke(
+                open_deletion_prs, [f"--sql-dir={repo / 'sql'}"]
+            )
+
+        assert result.exit_code == 0, result.output
+        assert not run.called
+        assert "owned by a@mozilla.com" in result.output
+        assert "bqetl-auto/delete-deprecated/a" in result.output
+        assert "moz-fx-data-shared-prod.d.past_v1" in result.output
+
+    def test_no_dry_run_fails_when_a_batch_fails(self, repo):
+        with patch("bigquery_etl.cli.metadata.DeletionPrs") as prs:
+            prs.return_value.run.return_value = False
+            result = CliRunner().invoke(
+                open_deletion_prs,
+                [f"--sql-dir={repo / 'sql'}", "--no-dry-run", "--owner=a@mozilla.com"],
+            )
+
+        assert result.exit_code != 0
+        assert "could not be opened, updated or closed" in result.output
+        assert prs.call_args.args[1:] == (("a@mozilla.com",),)

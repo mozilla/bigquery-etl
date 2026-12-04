@@ -25,7 +25,7 @@ bug_counts_with_recent_max AS (
   FROM
     bug_counts
 ),
--- The source tables sometimes (rarely) don't all load at on a day, so use the latest
+-- The source tables sometimes (rarely) don't all load on a day, so use the latest
 -- day found in all tables to prevent partial data. Also check that bug count is close to
 -- the max of the previous 7 snapshots to prevent partial loads.
 latest AS (

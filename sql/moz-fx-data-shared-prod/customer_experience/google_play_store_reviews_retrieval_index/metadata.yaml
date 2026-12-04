@@ -1,0 +1,29 @@
+friendly_name: Google Play Store Reviews Retrieval Index
+description: |-
+  Google Play Store reviews of Mozilla apps with their AI-enriched retrieval fields
+  (embeddings and semantic features) to support grounded question answering over app store reviews.
+
+  Grain: one row per review, holding the latest version of the review. `review_id` is NULL for
+  reviews with no id in any of their links seen so far, e.g. reviews with a star rating and no text.
+
+  Review fields come from `google_play_store.reviews_with_versions`, joined on the generated review
+  id (`review_id_generated`, not exposed), `Review_Last_Update_Date_and_Time` and
+  `Developer_Reply_Date_and_Time`. `review_id`, LLM fields and `embedding` come from
+  `customer_experience_derived.google_play_store_reviews_retrieval_index_v1`.
+
+  LLM generated fields:
+  - review_summary_llm
+  - review_category_llm (one of: complaint, bug, request, praise, question)
+  - review_language_llm
+  - review_entities_llm
+  - review_topics_llm
+  - embedding based on [Review_Title, Review_Text]
+  - review_sentiment_score based on [Review_Title, Review_Text]
+
+  Usage
+  - Rows without an embedding are included. Filter `WHERE embedding IS NOT NULL` for vector search.
+  - Reviews with an empty title and text have no LLM fields and no embedding. Use them through
+    their review fields, e.g. `Star_Rating`.
+owners:
+- lvargas@mozilla.com
+- mozilla/customer_experience

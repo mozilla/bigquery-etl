@@ -1,13 +1,11 @@
 fields:
 - name: created_date
   type: DATE
-  mode: NULLABLE
   description: |
     The UTC date the question was created. Main date column for the table;
     use this to aggregate questions_created, TTFR, and helpful-vote metrics.
 - name: first_reply_date
   type: DATE
-  mode: NULLABLE
   description: |
     The UTC date the question received its first qualifying reply (excluding
     OP self-replies, spam answers, and answers from deactivated users). NULL
@@ -15,14 +13,12 @@ fields:
     to aggregate questions_replied by reply date.
 - name: solved_date
   type: DATE
-  mode: NULLABLE
   description: |
     The UTC date the question was marked as solved. NULL for questions that
     are not solved. Use this column to aggregate questions_solved by solve
     date.
 - name: product
   type: STRING
-  mode: NULLABLE
   description: |
     Canonicalized Firefox product name:
     - 'Firefox desktop'
@@ -32,19 +28,16 @@ fields:
     Non-Firefox products are excluded from this table.
 - name: locale
   type: STRING
-  mode: NULLABLE
   description: |
     BCP-47 locale code of the question (e.g. 'en-US', 'pt-BR', 'es').
     Sourced from kitsune_questions_plus.locale.
 - name: questions_created
   type: INTEGER
-  mode: NULLABLE
   description: |
     Number of non-spam, non-locked Firefox questions in this
     (created_date, first_reply_date, solved_date, product, locale) bucket.
 - name: questions_replied
   type: INTEGER
-  mode: NULLABLE
   description: |
     Number of questions in this (created_date, first_reply_date, solved_date,
     product, locale) bucket that received a qualifying first reply. A
@@ -54,7 +47,6 @@ fields:
       SUM(questions_replied) / SUM(questions_created)
 - name: questions_solved
   type: INTEGER
-  mode: NULLABLE
   description: |
     Number of questions in this (created_date, first_reply_date, solved_date,
     product, locale) bucket that have been marked as solved, as of ETL run
@@ -71,7 +63,6 @@ fields:
       SUM(questions_solved) / SUM(questions_created)
 - name: avg_ttfr_hrs
   type: FLOAT
-  mode: NULLABLE
   description: |
     Average time to first qualifying reply in hours for questions in this
     bucket. NULL when no questions received a first reply. For aggregations
@@ -80,7 +71,6 @@ fields:
       SUM(total_ttfr_hrs) / SUM(questions_replied)
 - name: total_ttfr_hrs
   type: FLOAT
-  mode: NULLABLE
   description: |
     Sum of time to first qualifying reply, in hours, across questions in this
     bucket. NULL when no questions received a first reply. Pair with
@@ -89,7 +79,6 @@ fields:
       SUM(total_ttfr_hrs) / SUM(questions_replied)
 - name: total_helpful_votes
   type: INTEGER
-  mode: NULLABLE
   description: |
     Cumulative helpful votes across all qualifying answers on questions
     created on `created_date` (within this bucket), as of ETL run time. Not
@@ -98,12 +87,10 @@ fields:
       SUM(total_helpful_votes) / (SUM(total_helpful_votes) + SUM(total_unhelpful_votes))
 - name: total_unhelpful_votes
   type: INTEGER
-  mode: NULLABLE
   description: |
     Cumulative unhelpful votes across all qualifying answers on questions
     created on `created_date` (within this bucket), as of ETL run time. Not
     filtered to votes cast on this date.
 - name: etl_timestamp
   type: TIMESTAMP
-  mode: NULLABLE
   description: Timestamp when this record was loaded into BigQuery.

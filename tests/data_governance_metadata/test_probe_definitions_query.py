@@ -381,6 +381,8 @@ class TestSchema:
         # The load job schema and the deployed schema must agree, including the
         # three fields declared after the partition column.
         declared = yaml.safe_load((_query_dir / "schema.yaml").read_text())["fields"]
-        assert [(f["name"], f["type"], f["mode"]) for f in declared] == [
+        assert [
+            (f["name"], f["type"], f.get("mode", "NULLABLE")) for f in declared
+        ] == [
             (f.name, f.field_type, f.mode) for f in query_mod._PROBE_DEFINITIONS_SCHEMA
         ]

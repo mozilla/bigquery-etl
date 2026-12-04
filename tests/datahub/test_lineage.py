@@ -379,6 +379,27 @@ class TestDataHubClient:
             "DASHBOARD",
         ]
 
+    @pytest.mark.parametrize(
+        "method,direction",
+        [("search_downstream", "DOWNSTREAM"), ("search_upstream", "UPSTREAM")],
+    )
+    def test_search_sends_direction(self, client, method, direction):
+        client.query = MagicMock(return_value=lineage_page([]))
+        getattr(client, method)(table_urn("p.d.t"))
+        assert client.query.call_args[0][1]["input"]["direction"] == direction
+
+    def test_search_upstream_pages(self, client):
+        a = result(table_urn("p.d.a"), "DATASET")
+        b = result(table_urn("p.d.b"), "DATASET")
+        client.query = MagicMock(
+            side_effect=[
+                lineage_page([a], start=0, total=2),
+                lineage_page([b], start=1, total=2),
+            ]
+        )
+        assets = client.search_upstream(table_urn("p.d.t"), max_degree=1)
+        assert [x["qualified_name"] for x in assets] == ["p.d.a", "p.d.b"]
+
     def test_usage_reads_summary_and_last_query_day(self, client):
         day = 1759536000000  # 2025-10-04 00:00 UTC
         client.query = MagicMock(
@@ -509,7 +530,7 @@ class TestGetDownstreamLineage:
     def test_since_days_becomes_a_time_window(self):
         client = self.make_client([])
         get_downstream_lineage(client, ["p.d.t"], since_days=90)
-        since_ms = client.search_downstream.call_args[0][2]
+        since_ms = client.search_downstream.call_args.kwargs["since_ms"]
         expected = (time.time() - 90 * 86400) * 1000
         assert abs(since_ms - expected) < 60000
 

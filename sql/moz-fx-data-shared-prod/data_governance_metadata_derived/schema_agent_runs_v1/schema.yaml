@@ -17,7 +17,6 @@ fields:
   description: The prompt or task description provided to the agent.
 - name: final_output
   type: STRING
-  mode: NULLABLE
   description: Final text output produced by the agent; null on error.
 - name: status
   type: STRING
@@ -25,23 +24,18 @@ fields:
   description: Run outcome; one of success or error.
 - name: error_message
   type: STRING
-  mode: NULLABLE
   description: Error detail when status is error; null on success.
 - name: input_tokens
   type: INTEGER
-  mode: NULLABLE
   description: Total input tokens consumed across all LLM calls in the run.
 - name: output_tokens
   type: INTEGER
-  mode: NULLABLE
   description: Total output tokens produced across all LLM calls in the run.
 - name: total_tokens
   type: INTEGER
-  mode: NULLABLE
   description: Sum of input and output tokens for the run.
 - name: cost_usd
   type: FLOAT
-  mode: NULLABLE
   description: Estimated cost in USD for all LLM calls in the run.
 - name: started_at
   type: TIMESTAMP
@@ -57,5 +51,4 @@ fields:
   description: Wall-clock duration of the run in seconds.
 - name: run_source
   type: STRING
-  mode: NULLABLE
   description: Source or trigger of the run (e.g. ui, api); null when not specified.

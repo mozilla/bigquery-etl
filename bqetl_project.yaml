@@ -64,6 +64,9 @@ monitoring:
         notification_channels:
         - slack: '#ads-eng'
       - name: Ads Interactions Hourly - No Alerts
+      - name: Sponsored Suggest
+        notification_channels:
+        - slack: '#suggest-ads-alerts'
     509: # Mozilla Revenue - Cat 1
       warehouse: 1977
       collections: []
@@ -135,6 +138,7 @@ dry_run:
   - sql/moz-fx-data-shared-prod/activity_stream/impression_stats_flat/view.sql
   - sql/moz-fx-data-shared-prod/subscription_platform_backend_cirrus_derived/delete_events_v1/query.sql
   - sql/moz-fx-data-shared-prod/subscription_platform_backend_cirrus_derived/delete_events_v2/query.sql
+  - sql/moz-fx-data-shared-prod/accounts_backend_derived/deleted_accounts_v1/query.sql
   - sql/moz-fx-data-shared-prod/sumo_metrics_derived/translation_daily_eng_base_v1/query.sql
   - sql/moz-fx-data-shared-prod/sumo_metrics_derived/translation_daily_locale_base_v1/query.sql
   - sql/moz-fx-data-shared-prod/sumo_metrics_derived/translation_daily_locale_base_v1/query.sql
@@ -289,25 +293,7 @@ dry_run:
   - sql/moz-fx-data-shared-prod/telemetry_derived/experiment_search_aggregates_v1/query.sql
   # Query parameter not found
   - sql/moz-fx-data-shared-prod/telemetry_derived/experiments_v1/query.sql
-  - sql/moz-fx-data-shared-prod/telemetry_derived/clients_daily_scalar_aggregates_v1/query.sql
-  - sql/moz-fx-data-shared-prod/telemetry_derived/clients_daily_keyed_scalar_aggregates_v1/query.sql
-  - sql/moz-fx-data-shared-prod/telemetry_derived/clients_daily_keyed_boolean_aggregates_v1/query.sql
-  - sql/moz-fx-data-shared-prod/telemetry_derived/clients_daily_histogram_aggregates_content_v1/query.sql
-  - sql/moz-fx-data-shared-prod/telemetry_derived/clients_daily_histogram_aggregates_gpu_v1/query.sql
-  - sql/moz-fx-data-shared-prod/telemetry_derived/clients_daily_histogram_aggregates_parent_v1/query.sql
-  - sql/moz-fx-data-shared-prod/telemetry_derived/clients_daily_keyed_histogram_aggregates_v1/query.sql
-  - sql/moz-fx-data-shared-prod/telemetry_derived/clients_histogram_aggregates_v1/query.sql
-  - sql/moz-fx-data-shared-prod/telemetry_derived/clients_histogram_aggregates_v2/query.sql
-  - sql/moz-fx-data-shared-prod/telemetry_derived/clients_histogram_probe_counts_v1/query.sql
-  - sql/moz-fx-data-shared-prod/telemetry_derived/clients_histogram_bucket_counts_v1/query.sql
-  - sql/moz-fx-data-shared-prod/telemetry_derived/glam_client_probe_counts_extract_v1/query.sql
-  - sql/moz-fx-data-shared-prod/telemetry_derived/client_probe_counts/view.sql
-  - sql/moz-fx-data-shared-prod/telemetry_derived/glam_sample_counts_v1/query.sql
-  - sql/moz-fx-data-shared-prod/telemetry_derived/glam_user_counts_v1/query.sql
-  - sql/moz-fx-data-shared-prod/telemetry_derived/clients_scalar_probe_counts_v1/query.sql
-  - sql/moz-fx-data-shared-prod/telemetry/client_probe_counts/view.sql
   - sql/moz-fx-data-shared-prod/monitoring_derived/bigquery_etl_sql_run_check_v1/query.sql
-  - sql/moz-fx-data-shared-prod/telemetry_derived/clients_daily_scalar_aggregates_v1/query.sql
   - sql/moz-fx-data-shared-prod/sumo_ga/analytics_314096102/view.sql
   - sql/moz-fx-data-shared-prod/sumo_ga/analytics_432581103/view.sql
   - sql/moz-fx-data-shared-prod/mofo/analytics_321347134_events/view.sql
@@ -322,6 +308,8 @@ dry_run:
   - sql/moz-fx-data-shared-prod/monitoring_derived/rayserve_cost_fakespot_tenant_prod_v1/view.sql
   # Source tables are in fxa projects
   - sql/moz-fx-data-shared-prod/fxa_fastly_logs/*/view.sql
+  # Source tables are in llm-proxy projects
+  - sql/moz-fx-data-shared-prod/llm_proxy_fastly_logs/*/view.sql
   # Query templates
   - sql/moz-fx-data-shared-prod/search_derived/mobile_search_clients_daily_v1/fenix_metrics.template.sql
   - sql/moz-fx-data-shared-prod/search_derived/mobile_search_clients_daily_v1/mobile_search_clients_daily.template.sql

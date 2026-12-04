@@ -4,7 +4,7 @@
   reason: 'DENG-12046: backfill the DENG-11856 columns added in DENG-12033.'
   watchers:
   - gkaberere@mozilla.com
-  status: Initiate
+  status: Complete
   shredder_mitigation: false
 
 2026-01-23:

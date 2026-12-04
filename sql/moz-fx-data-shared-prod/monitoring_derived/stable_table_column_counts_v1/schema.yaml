@@ -1,13 +1,9 @@
 fields:
-- mode: NULLABLE
-  name: submission_date
+- name: submission_date
   type: DATE
-- mode: NULLABLE
-  name: dataset
+- name: dataset
   type: STRING
-- mode: NULLABLE
-  name: table_name
+- name: table_name
   type: STRING
-- mode: NULLABLE
-  name: total_columns
+- name: total_columns
   type: INTEGER

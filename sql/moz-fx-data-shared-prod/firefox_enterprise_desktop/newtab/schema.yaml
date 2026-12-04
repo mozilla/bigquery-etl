@@ -699,6 +699,30 @@ fields:
         Does not need to be sent in the Glean "deletion-request" ping.
 
         '
+  - name: dual_labeled_counter
+    type: RECORD
+    fields:
+    - name: newtab_widgets_merino_result
+      type: RECORD
+      mode: REPEATED
+      fields:
+      - name: key
+        type: STRING
+      - name: value
+        type: RECORD
+        mode: REPEATED
+        fields:
+        - name: key
+          type: STRING
+        - name: value
+          type: INTEGER
+      description: 'Merino requests from New Tab widgets, by request and result. Requests
+        that aren''t sent, because the widget used its cache or has no endpoint, aren''t
+        counted, and neither are requests replaced by a newer one. Clients whose requests
+        fail retry sooner, so compare the share of clients with errors rather than
+        raw counts.
+
+        '
   - name: text
     type: RECORD
     fields:

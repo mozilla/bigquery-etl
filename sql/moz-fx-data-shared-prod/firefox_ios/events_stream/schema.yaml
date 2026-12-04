@@ -412,11 +412,11 @@ fields:
       type: BOOLEAN
       description: 'Depending on the type of event:
 
-        * Set only when the VPN was connected and reconnected successfully. True when
-        the selected location had no usable server, so a different location is used.
-
         * Set only when the connection succeeded. True when the selected location
-        had no usable server, so a different location is used.'
+        had no usable server, so a different location is used.
+
+        * Set only when the VPN was connected and reconnected successfully. True when
+        the selected location had no usable server, so a different location is used.'
     - name: is_vpn_connected
       type: BOOLEAN
       description: Whether the VPN was connected when the user changed location.
@@ -628,6 +628,10 @@ fields:
     - name: alert_setting
       type: STRING
       description: The users alert setting.
+    - name: blocked_api
+      type: STRING
+      description: The blocked API that triggered the toast. One of `webrtc` or `webauthn`
+        (see `VPNLeakGuardBlockedAPI`).
     - name: bookmark_count
       type: STRING
       description: The number of bookmarked items in the Recently Saved section.
@@ -750,7 +754,10 @@ fields:
         * The reason for the failure, represented as a key (not a raw message).
 
         * Why the alert was shown. One of `monthly_limit` or `session_error` (see
-        `VPNAlertType`).'
+        `VPNAlertType`).
+
+        * Why the alert was shown. One of `monthly_limit`, `session_error` or `launch_error`
+        (see `VPNAlertType`).'
     - name: errorName
       type: STRING
       description: An optional string with the error name attribute in case of failure.
@@ -1081,9 +1088,9 @@ fields:
         * What started the connection. Currently always `settings`, when the user
         turns the VPN on in settings (see `VPNConnectionStartSource`).
 
-        * What turned the VPN off. One of `settings`, when the user turns it off in
-        settings, or the alert choice the user picked: `continue_without_vpn`, `close_this_tab`
-        or `close_all_tabs`...'
+        * What started the connection. One of `settings`, when the user turns the
+        VPN on in settings, or `launch_default`, when the app reconnects at launch
+        because the VPN was on before (see...'
     - name: status
       type: STRING
       description: 'Depending on the type of event:

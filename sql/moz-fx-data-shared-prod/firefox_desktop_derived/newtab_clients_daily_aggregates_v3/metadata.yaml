@@ -1,0 +1,52 @@
+friendly_name: Newtab Daily Aggregations
+description: |-
+  A daily aggregation of Firefox Desktop newtab metrics, built from newtab_clients_daily_v2.
+  One row per submission_date for each combination of:
+      app_version
+      os
+      os_version
+      windows_version
+      channel
+      newtab_addon_version
+      locale
+      country
+      newtab_content_surface_id
+      homepage_category
+      newtab_category
+      organic_content_enabled
+      sponsored_content_enabled
+      sponsored_topsites_enabled
+      organic_topsites_enabled
+      newtab_search_enabled
+
+  Early history is copied from v2, so the columns added in v3 are NULL historically.
+  Later dates are rebuilt with a shredder-mitigated backfill, so existing metric totals match v2.
+owners:
+- data-newtab-wg@mozilla.com
+labels:
+  application: newtab
+  incremental: true
+  schedule: daily
+  dag: bqetl_newtab
+  owner1: data-newtab-wg
+  table_type: aggregate
+scheduling:
+  dag_name: bqetl_newtab
+bigquery:
+  time_partitioning:
+    type: day
+    field: submission_date
+    require_partition_filter: true
+    expiration_days: null
+  clustering:
+    fields:
+    - channel
+    - country
+    - newtab_content_surface_id
+workgroup_access:
+- role: roles/bigquery.dataViewer
+  members:
+  - workgroup:mozilla-confidential/data-viewers
+references:
+  query.sql:
+  - moz-fx-data-shared-prod.firefox_desktop_derived.newtab_clients_daily_v2

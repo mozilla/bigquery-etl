@@ -789,6 +789,13 @@ fields:
       type: INTEGER
       description: How long (in milliseconds) does the our media pipeline has been
         spent on the buffering state before the first frame is loaded.
+    - name: bytes
+      type: INTEGER
+      description: The total size of the downloaded files, in bytes.
+    - name: cached_input_tokens
+      type: INTEGER
+      description: How many of the input tokens a completions endpoint read from its
+        prompt cache, when it reports it.
     - name: cc_number_multi_parts
       type: INTEGER
       description: The count of input fields for splitting the Credit Card Number
@@ -813,7 +820,13 @@ fields:
         counted at most once per field focus.
     - name: cpu_milliseconds
       type: INTEGER
-      description: The combined milliseconds of every cpu core that was running.
+      description: 'Depending on the type of event:
+
+        * The combined milliseconds of every cpu core that was running.
+
+        * CPU time in milliseconds the engine''s process used during the run, across
+        all its threads. Runs that overlap in one process each count the shared time.
+        Set only for a run that returned a response.'
     - name: cpu_utilization
       type: INTEGER
       description: The percentage of the user's CPU used.
@@ -848,9 +861,13 @@ fields:
 
         * Total session duration in milliseconds.
 
+        * How long the attempt took, in milliseconds, including any model download.
+
         * Milliseconds elapsed to reach the step from its start. For end_file_download_*
         this is the time to download a single file; for end_download_* this is the
         total time to download the whole model.
+
+        * Milliseconds from the start of the first file to the end of the last one.
 
         * Wall-clock milliseconds from reaching [[started]] to teardown.'
     - name: duration_ms
@@ -889,6 +906,12 @@ fields:
         is still in the store copied into, so the run fails on it, while a tombstone
         that would not import leaves that store correct and costs a deletion coming
         back at the next sync.'
+    - name: failed_files
+      type: INTEGER
+      description: How many files failed to download.
+    - name: files
+      type: INTEGER
+      description: How many files were downloaded.
     - name: first_frame_loaded_time
       type: INTEGER
       description: How long (in milliseconds) does the our media pipeline take to
@@ -904,6 +927,10 @@ fields:
     - name: has_no_alt_text
       type: INTEGER
       description: Counts how many used signatures haven't an alt-text.
+    - name: http_status
+      type: INTEGER
+      description: The HTTP status of the error response a service refused the run
+        with, e.g. 401, 429, 500. Set only for a run that got one.
     - name: httpStatus
       type: INTEGER
       description: HTTP status returned by the Guardian enrollment endpoint, or 0
@@ -923,7 +950,11 @@ fields:
       description: Duration of initializing the shared Rust components.
     - name: input_tokens
       type: INTEGER
-      description: Number of tokens in the input prompt
+      description: 'Depending on the type of event:
+
+        * Number of tokens in the input prompt
+
+        * The number of tokens in the input, when the backend reports it.'
     - name: items_count
       type: INTEGER
       description: Number of items in sync storage.
@@ -957,7 +988,12 @@ fields:
         value.
     - name: memory_bytes
       type: INTEGER
-      description: The number of RSS bytes for the inference process.
+      description: 'Depending on the type of event:
+
+        * The number of RSS bytes for the inference process.
+
+        * An estimate of the private physical memory of the engine''s process after
+        the run, in bytes. Set only for a run that returned a response.'
     - name: metadata_loaded_time
       type: INTEGER
       description: How long (in milliseconds) does the our media pipeline take to
@@ -1068,7 +1104,11 @@ fields:
         run.
     - name: output_tokens
       type: INTEGER
-      description: Number of tokens generated
+      description: 'Depending on the type of event:
+
+        * Number of tokens generated
+
+        * The number of tokens generated, for text generation tasks.'
     - name: pc_negotiation_count
       type: INTEGER
       description: The number of completed Offer/Answer negotiations for the associated
@@ -1481,7 +1521,9 @@ fields:
         "rust". Both stores are initialized on every startup; this also says which
         store number_of_logins was counted from.
 
-        * The storage backend that served the call: "json", "rust" or "geckoview".'
+        * The storage backend that served the call: "json", "rust" or "geckoview".
+
+        * The backend the engine runs on, e.g. onnx, onnx-native, llama.cpp, openai.'
     - name: backend_source_revision
       type: STRING
       description: Version identifier of the backend library. Populated per-backend
@@ -1801,6 +1843,10 @@ fields:
         "primary_password_canceled" when the user canceled the primary password prompt,
         or "primary_password_limit" when it was not shown because it had been canceled
         too often.'
+    - name: deleted_by
+      type: STRING
+      description: The engine id or the Firefox component that deleted the model,
+        e.g. denylist, webextensions-uninstall.
     - name: deletedBy
       type: STRING
       description: the name of the feature that deleted the model
@@ -1951,8 +1997,14 @@ fields:
         was locked and th...'
     - name: engine_id
       type: STRING
-      description: Similar to the feature id, but is used to ensure only one engine
-        is created under this name.
+      description: 'Depending on the type of event:
+
+        * Similar to the feature id, but is used to ensure only one engine is created
+        under this name.
+
+        * The id of the engine.
+
+        * The id of the engine the model is downloaded for.'
     - name: engineId
       type: STRING
       description: 'Depending on the type of event:
@@ -2005,6 +2057,15 @@ fields:
 
         * If the event value is "decryptionError" or "encryptionError", this contains
         the thrown error name (for example "NS_ERROR_ILLEGAL_VALUE").
+
+        * The name of the error the attempt threw, e.g. TypeError. Set when outcome
+        is error.
+
+        * The name of the error the run threw, e.g. TypeError, or InferenceProcessCrash
+        when the engine''s process died. Set when outcome is error.
+
+        * The name of the error the last failed file threw, e.g. TypeError. Set when
+        outcome is error.
 
         * Error message.'
     - name: error_code
@@ -2133,6 +2194,12 @@ fields:
     - name: extension_ids
       type: STRING
       description: Ids of the extensions that use this model
+    - name: failed_step
+      type: STRING
+      description: 'The step a failed attempt was at: model-download, model-cache
+        (storing or reading back a model file), runtime-load or model-load. For a
+        model file, the last request to settle decides. Set when outcome is error
+        and the attempt reached one of these steps.'
     - name: failedLookups
       type: STRING
       description: When the trigger is failed-lookups, this contains the string representation
@@ -2235,6 +2302,11 @@ fields:
       type: STRING
       description: Comma-separated list of detected parental controls/content filtering
         (browserParent,google,youtube)
+    - name: finish_reason
+      type: STRING
+      description: Why a generation stopped, as its backend reports it, e.g. stop,
+        length, tool_calls or eos. Null when the run threw, or when its stream was
+        cut off before the backend gave a reason.
     - name: first_panel
       type: STRING
       description: The name of the first panel opened.
@@ -2256,6 +2328,10 @@ fields:
         event so the two can be correlated. It is reused when the dropdown reopens
         after a record removal prompt.
 
+        * Identifies the events of one user-level operation across components. On
+        engine_run, it is the flowId passed to the run, defaulting to the flow the
+        engine was created with.
+
         * Flow id of the interaction session with the credit card form, shared with
         the credit card form events.
 
@@ -2264,10 +2340,7 @@ fields:
 
         * An id generated when the dropdown opened, letting this event be correlated
         with the matching dropdown_closed event (and any interactions in between),
-        to measure things like how often a shown dropdown leads to a removal.
-
-        * An id generated when the dropdown opened, letting this event be correlated
-        with the matching dropdown_c...'
+        t...'
     - name: flow_name
       type: STRING
       description: The name of the flow, as declared in `flows.yaml`.
@@ -2629,6 +2702,17 @@ fields:
 
         * The identifier for what model is being used by the engine, e.g. Xenova/all-MiniLM-L6-v2
 
+        * The model the engine loaded. When its creator named none, Remote Settings
+        or the task''s default picks it. A failed attempt records the model its creator
+        asked for.
+
+        * The model the engine loaded, e.g. Xenova/all-MiniLM-L6-v2. When its creator
+        named none, Remote Settings or the task''s default picks it.
+
+        * The model whose files are deleted.
+
+        * The model whose files are downloaded.
+
         * The model the session negotiated to, as named by models.yaml. Unlike `lang`,
         this is what actually ran, so it can be grouped on.'
     - name: model_locale
@@ -2639,6 +2723,9 @@ fields:
         when no language was requested, in which case the engine picks its own default.
         The engine can still fall back to auto-detection if it in turn rejects this
         locale.'
+    - name: model_revision
+      type: STRING
+      description: The revision of the model.
     - name: modelDownloadId
       type: STRING
       description: used to identify models files downloaded together in the pipeline
@@ -2812,12 +2899,21 @@ fields:
         or Escape; "dismissed" if the dialog closed without a choice, for example
         from the Settings dialog''s close button or because its window closed.
 
+        * How the attempt ended: success, error or aborted. aborted: the caller aborted
+        the attempt, or the engine was terminated during it.
+
+        * How the run ended: success, error, aborted or limited. aborted: the caller
+        aborted the run. limited: a service refused it with HTTP 429.
+
+        * How the download ended: success, error or aborted. error: a file failed.
+        aborted: the caller aborted a file and no file failed.
+
         * `recovered` (focus returned and the session resumed), `ended_permanent`
         (a permanent loss inactivated it), or `unresolved_at_teardown` (a transient
         interruption never resolved before the controller went away).
 
         * How the session ended: `stopped`, `aborted`, `error` or `discarded` when
-        the owning window went away before the session finished.'
+        the...'
     - name: packet_error
       type: STRING
       description: The name of the server error.
@@ -3006,6 +3102,18 @@ fields:
     - name: psi_some_avg60
       type: STRING
       description: PSI some avg60 value (60-second average partial stall percentage)
+    - name: purpose
+      type: STRING
+      description: 'Depending on the type of event:
+
+        * The purpose option of the engine, defaulting to its feature id.
+
+        * The product feature the run is for, e.g. link-preview. A feature with several
+        kinds of runs adds the kind after a colon, e.g. memories:index-store. Defaults
+        to the purpose option of the engine, then to its feature id.
+
+        * The purpose option of the engine the model is downloaded for, defaulting
+        to its feature id.'
     - name: re
       type: STRING
       description: String that contains a comma-separated list of field names detected

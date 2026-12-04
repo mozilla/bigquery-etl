@@ -1107,10 +1107,10 @@ fields:
       type: INTEGER
       description: 'Depending on the type of event:
 
-        * The number of times a file picker was shown. The file picker is shown again
-        as long as the selected folder doesn''t give access.
+        * The number of recovery attempts made in this recovery sequence
 
-        * The number of recovery attempts made in this recovery sequence'
+        * The number of times a file picker was shown. The file picker is shown again
+        as long as the selected folder doesn''t give access.'
     - name: auto_adjustments_prior
       type: INTEGER
       description: How many times `effective` changed by itself, without the user
@@ -1151,6 +1151,13 @@ fields:
       type: INTEGER
       description: Action taken by the user, represented as an integer. 0 = continue
         without VPN 1 = close all tabs
+    - name: bytes
+      type: INTEGER
+      description: The total size of the downloaded files, in bytes.
+    - name: cached_input_tokens
+      type: INTEGER
+      description: How many of the input tokens a completions endpoint read from its
+        prompt cache, when it reports it.
     - name: candidates
       type: INTEGER
       description: 'Depending on the type of event:
@@ -1234,7 +1241,13 @@ fields:
         at most once per field focus.'
     - name: cpu_milliseconds
       type: INTEGER
-      description: The combined milliseconds of every cpu core that was running.
+      description: 'Depending on the type of event:
+
+        * The combined milliseconds of every cpu core that was running.
+
+        * CPU time in milliseconds the engine''s process used during the run, across
+        all its threads. Runs that overlap in one process each count the shared time.
+        Set only for a run that returned a response.'
     - name: cpu_utilization
       type: INTEGER
       description: The percentage of the user's CPU used.
@@ -1338,11 +1351,15 @@ fields:
         * The time from the original response request start to turn completion, including
         engine and prompt preparation.
 
+        * How long the attempt took, in milliseconds, including any model download.
+
         * Milliseconds elapsed to reach the step from its start. For end_file_download_*
         this is the time to download a single file; for end_download_* this is the
         total time to download the whole model.
 
-        * Wall-clock milliseconds from reaching [[started]] to teardown.'
+        * Milliseconds from the start of the first file to the end of the last one.
+
+        * Wall-clock milliseconds from reaching [[s...'
     - name: duration_ms
       type: INTEGER
       description: 'Depending on the type of event:
@@ -1406,6 +1423,9 @@ fields:
         is still in the store copied into, so the run fails on it, while a tombstone
         that would not import leaves that store correct and costs a deletion coming
         back at the next sync.'
+    - name: failed_files
+      type: INTEGER
+      description: How many files failed to download.
     - name: field_seq
       type: INTEGER
       description: 'Depending on the type of event:
@@ -1430,6 +1450,9 @@ fields:
         name, so came back as other or unknown. A field with no type at all counts
         in neither this nor fields_typed, so fields_total minus both is how many the
         response left out. Absent when the request failed.
+    - name: files
+      type: INTEGER
+      description: How many files were downloaded.
     - name: filled_length
       type: INTEGER
       description: Character count of the value the fill wrote into the field. This
@@ -1533,7 +1556,10 @@ fields:
 
         * HTTP status from the search back-end, or 0 if no response arrived.
 
-        * HTTP status from the inference back-end, or 0 if no response'
+        * HTTP status from the inference back-end, or 0 if no response
+
+        * The HTTP status of the error response a service refused the run with, e.g.
+        401, 429, 500. Set only for a run that got one.'
     - name: httpStatus
       type: INTEGER
       description: HTTP status returned by the Guardian enrollment endpoint, or 0
@@ -1568,7 +1594,11 @@ fields:
       description: The total number of input elements used for classification.
     - name: input_tokens
       type: INTEGER
-      description: Number of tokens in the input prompt
+      description: 'Depending on the type of event:
+
+        * Number of tokens in the input prompt
+
+        * The number of tokens in the input, when the backend reports it.'
     - name: interest_top_1_hits
       type: INTEGER
       description: The total number of input elements for the interest with the most
@@ -1791,7 +1821,12 @@ fields:
       description: Memory usage before unloading tabs (in bytes)
     - name: memory_bytes
       type: INTEGER
-      description: The number of RSS bytes for the inference process.
+      description: 'Depending on the type of event:
+
+        * The number of RSS bytes for the inference process.
+
+        * An estimate of the private physical memory of the engine''s process after
+        the run, in bytes. Set only for a run that returned a response.'
     - name: mentions
       type: INTEGER
       description: 'Depending on the type of event:
@@ -2024,7 +2059,9 @@ fields:
 
         * The sum of backend completion tokens across chat model responses in the
         turn, including tool follow-up responses but excluding direct tool answer
-        streams. Omitted if any chat model response lacks completion-token usage.'
+        streams. Omitted if any chat model response lacks completion-token usage.
+
+        * The number of tokens generated, for text generation tasks.'
     - name: pc_negotiation_count
       type: INTEGER
       description: The number of completed Offer/Answer negotiations for the associated
@@ -2987,11 +3024,11 @@ fields:
 
         * The backend that is being used, e.g. onnx, onnx-native, wllama
 
+        * The backend that is being used, e.g. onnx, onnx-native, llama.cpp
+
         * The selected backend ("JSONFile" / "IndexedDB").
 
         * Backend engine used, currently either "kinto" or "rust"
-
-        * The backend that is being used, e.g. onnx, onnx-native, llama.cpp
 
         * The backend used for the ML Engine
 
@@ -2999,7 +3036,9 @@ fields:
         "rust". Both stores are initialized on every startup; this also says which
         store number_of_logins was counted from.
 
-        * The storage backend that served the call: "json", "rust" or "geckoview".'
+        * The storage backend that served the call: "json", "rust" or "geckoview".
+
+        * The backend the engine runs on, e.g. onnx, onnx-native, llama.cpp, openai.'
     - name: backend_source_revision
       type: STRING
       description: Version identifier of the backend library. Populated per-backend
@@ -3510,6 +3549,10 @@ fields:
         "primary_password_canceled" when the user canceled the primary password prompt,
         or "primary_password_limit" when it was not shown because it had been canceled
         too often.'
+    - name: deleted_by
+      type: STRING
+      description: The engine id or the Firefox component that deleted the model,
+        e.g. denylist, webextensions-uninstall.
     - name: deletedBy
       type: STRING
       description: the name of the feature that deleted the model
@@ -3695,19 +3738,25 @@ fields:
         * Records how the user selected the result. The possible values are: `ask_button`,
         `click`, `dismiss`, `drop_go`, `enter`, `go_button`, `help`, `inaccurate_location`,
         `manage`, `navigate_button`, `not_interested`, `not_now`, `opt_in`, `paste_go`,
-        `search_button`, `show_less_frequently`
+        `remove_history`, `search_button`, `show_less_frequently`
+
+        * Records how the user selected the result. The possible values are the same
+        as those defined for the engagement event engagement_type property.
 
         * Records how the user selected the result. The possible values are: `ask_button`,
         `click`, `dismiss`, `drop_go`, `enter`, `go_button`, `help`, `inaccurate_location`,
         `manage`, `navigate_button`, `not_interested`, `not_now`, `opt_in`, `paste_go`,
-        `remove_history`, `search_button`, `show_less_frequently`
-
-        * Records how the user selected the result. The possible values are the same
-        as those defined for the engagement event engagement_type property.'
+        `search_button`, `show_less_frequently`'
     - name: engine_id
       type: STRING
-      description: Similar to the feature id, but is used to ensure only one engine
-        is created under this name.
+      description: 'Depending on the type of event:
+
+        * Similar to the feature id, but is used to ensure only one engine is created
+        under this name.
+
+        * The id of the engine.
+
+        * The id of the engine the model is downloaded for.'
     - name: engineId
       type: STRING
       description: 'Depending on the type of event:
@@ -3987,6 +4036,12 @@ fields:
         * "1" if extensions are being migrated. "0" otherwise.
 
         * "1" if extensions were selected. "0" otherwise.'
+    - name: failed_step
+      type: STRING
+      description: 'The step a failed attempt was at: model-download, model-cache
+        (storing or reading back a model file), runtime-load or model-load. For a
+        model file, the last request to settle decides. Set when outcome is error
+        and the attempt reached one of these steps.'
     - name: failedLookups
       type: STRING
       description: When the trigger is failed-lookups, this contains the string representation
@@ -4095,6 +4150,11 @@ fields:
       type: STRING
       description: Comma-separated list of detected parental controls/content filtering
         (browserParent,google,youtube)
+    - name: finish_reason
+      type: STRING
+      description: Why a generation stopped, as its backend reports it, e.g. stop,
+        length, tool_calls or eos. Null when the run threw, or when its stream was
+        cut off before the backend gave a reason.
     - name: first_panel
       type: STRING
       description: The name of the first panel opened.
@@ -4126,6 +4186,10 @@ fields:
         event so the two can be correlated. It is reused when the dropdown reopens
         after a record removal prompt.
 
+        * Identifies the events of one user-level operation across components. On
+        engine_run, it is the flowId passed to the run, defaulting to the flow the
+        engine was created with.
+
         * Flow id of the interaction session with the credit card form, shared with
         the credit card form events.
 
@@ -4134,11 +4198,9 @@ fields:
         * Joins to sibling firefox.ai.runtime.engine_run and run_inference_success_flow
         events for the same inference.
 
-        * An id generated when the dropdown opened, shared with the matching dropdown_shown
-        event so the two can be correlated.
+        * Joins to the sibling firefox.ai.runtime.engine_run event for the same inference.
 
-        * An id generated when the dropdown opened, letting this event be correlated
-        with the matching dropdown_closed event (and any interactions in betwee...'
+        * An id gen...'
     - name: flow_name
       type: STRING
       description: The name of the flow, as declared in `flows.yaml`.
@@ -4449,13 +4511,13 @@ fields:
 
         * The key system used for the EME playback
 
-        * The key system used for the EME playback if exists
-
         * The key system was being used when the error or crash happened
 
         * The key system used for the protected playback
 
         * The key system being used when the recovery happened
+
+        * The key system used for the EME playback if exists
 
         * The value indicates the key system in use when the error occurred. It will
         be null if the error is related to non-EME playback.'
@@ -4761,6 +4823,17 @@ fields:
 
         * Model identifier used by the smoke test run.
 
+        * The model the engine loaded. When its creator named none, Remote Settings
+        or the task''s default picks it. A failed attempt records the model its creator
+        asked for.
+
+        * The model the engine loaded, e.g. Xenova/all-MiniLM-L6-v2. When its creator
+        named none, Remote Settings or the task''s default picks it.
+
+        * The model whose files are deleted.
+
+        * The model whose files are downloaded.
+
         * The model the session negotiated to, as named by models.yaml. Unlike `lang`,
         this is what actually ran, so it can be grouped on.'
     - name: model_locale
@@ -4776,6 +4849,8 @@ fields:
       description: 'Depending on the type of event:
 
         * Model revision used by the smoke test run.
+
+        * The revision of the model.
 
         * embedding model version currently running
 
@@ -5335,8 +5410,6 @@ fields:
       type: STRING
       description: 'Depending on the type of event:
 
-        * Selected provider id.
-
         * The name of the `UrlbarProvider` that provided the selected result. The
         possible values are: `AboutPages`, `AliasEngines`, `Autofill`, `BookmarkKeywords`,
         `calculator`, `UrlbarProviderContextualSearch`, `HeuristicFallback`, `HistoryUrlHeuristic`,
@@ -5348,6 +5421,8 @@ fields:
         And also, if selected_result is `experimental_addon`, it means that the user
         selected a result from an add-on using the urlbar experimental API. In this
         case, this will be the provider name specified by the add-on.
+
+        * Selected provider id.
 
         * The name of the provider.
 
@@ -5380,6 +5455,18 @@ fields:
     - name: psi_some_avg60
       type: STRING
       description: PSI some avg60 value (60-second average partial stall percentage)
+    - name: purpose
+      type: STRING
+      description: 'Depending on the type of event:
+
+        * The purpose option of the engine, defaulting to its feature id.
+
+        * The product feature the run is for, e.g. link-preview. A feature with several
+        kinds of runs adds the kind after a colon, e.g. memories:index-store. Defaults
+        to the purpose option of the engine, then to its feature id.
+
+        * The purpose option of the engine the model is downloaded for, defaulting
+        to its feature id.'
     - name: re
       type: STRING
       description: String that contains a comma-separated list of field names detected
@@ -5491,9 +5578,9 @@ fields:
 
         * The video resolution used for EME playback
 
-        * The video resolution used for playback
+        * The video resolution was being used when the error or crash happened
 
-        * The video resolution was being used when the error or crash happened'
+        * The video resolution used for playback'
     - name: resource_type
       type: STRING
       description: The resource type that was migrated. One of "history", "formdata",
@@ -5621,13 +5708,17 @@ fields:
         started the search action from. The possible values are: `urlbar` , `handoff`,
         `urlbar_newtab`, `urlbar_addonpage`, and `searchbar`.
 
+        * `sap` is the meaning of `search access point`. It records where the user
+        started the search action from. The possible values are: `urlbar` , `handoff`,
+        `urlbar_newtab`, `urlbar_addonpage`, `newtab_searchbar`, `searchbar`, and
+        `smartbar`.
+
         * The search access point. It records where the exposure happened. The possible
         values are: `urlbar`, `handoff`, `urlbar_newtab`, `urlbar_addonpage`, `newtab_searchbar`,
         and `searchbar`.
 
         * The search access point. It records where the exposure happened. The possible
-        values are: `urlbar`, `handoff`, `urlbar_newtab`, `urlbar_addonpage`, and
-        `searchbar`.'
+        values are: `urlbar`, `handoff`, `urlbar_newta...'
     - name: scan
       type: STRING
       description: 'The outcome of the scan that categorizes the components on the
@@ -6352,9 +6443,9 @@ fields:
 
         * The video codec used for EME playback
 
-        * The video codec used for playback
+        * The video codec was being used when the error or crash happened
 
-        * The video codec was being used when the error or crash happened'
+        * The video codec used for playback'
     - name: view_name
       type: STRING
       description: The type of view shown in the panel.

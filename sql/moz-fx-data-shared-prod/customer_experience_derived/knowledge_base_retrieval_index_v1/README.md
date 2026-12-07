@@ -10,12 +10,13 @@ AI-enriched retrieval table derived from the Mozilla Support (SUMO) Knowledge Ba
 |---|---|
 | **Grain** | One row per Knowledge Base article (keyed by `id`) |
 | **Source** | `moz-fx-data-shared-prod.sumo_syndicate.kitsune_wiki_document_plus` |
-| **DAG** | `bqetl_analytics_tables` · daily · **rebuild-on-each-run (incremental reprocess)** |
+| **DAG** | `bqetl_customer_experience` · daily · **rebuild-on-each-run (incremental reprocess)** |
 | **Partitioning** | None (table is rebuilt each run by merging existing rows with newly processed rows) |
 | **Clustering** | `locale`, `category` |
 | **Retention** | No automatic expiration |
 | **Owner** | lvargas@mozilla.com |
 | **Version** | v1 (initial version) |
+| **Level** | Gold |
 
 **Use cases:** support article analysis · semantic search via embeddings · grounded QA retrieval
 
@@ -215,7 +216,7 @@ ORDER BY row_count DESC;
 | What changed | Field to update in `query.sql` |
 |---|---|
 | Prompt text or `output_schema` in `AI.GENERATE` | `prompt_version` — increment to `v2`, `v3`, … |
-| Generative model (currently `gemini-2.5-pro`) | `metadata.model_version` literal |
+| Generative model (currently `gemini-3.8-flash`) | `metadata.model_version` literal |
 | Embedding model (currently `gemini-embedding-001`) | `metadata.embedding_version` literal + re-embed full history |
 
 `prompt_version` is stored per row in `metadata.prompt_version`, so rows written under different prompts can be identified and re-processed. Add a row to this table for every change.

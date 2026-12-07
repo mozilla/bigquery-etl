@@ -1,67 +1,56 @@
 fields:
-- mode: NULLABLE
-  name: timestamp
+- name: timestamp
   type: TIMESTAMP
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/search_terms_derived/dataset_schema.yaml
     field: timestamp
-- mode: NULLABLE
-  name: request_id
+- name: request_id
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/search_terms_derived/dataset_schema.yaml
     field: request_id
-- mode: NULLABLE
-  name: query
+- name: query
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/search_terms_derived/dataset_schema.yaml
     field: query
-- mode: NULLABLE
-  name: country
+- name: country
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/search_terms_derived/dataset_schema.yaml
     field: country
-- mode: NULLABLE
-  name: region
+- name: region
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/search_terms_derived/dataset_schema.yaml
     field: region
-- mode: NULLABLE
-  name: dma
+- name: dma
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/search_terms_derived/dataset_schema.yaml
     field: dma
     append: Frequently null for non-US or unresolvable locations.
-- mode: NULLABLE
-  name: form_factor
+- name: form_factor
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/search_terms_derived/dataset_schema.yaml
     field: form_factor
-- mode: NULLABLE
-  name: browser
+- name: browser
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/search_terms_derived/dataset_schema.yaml
     field: browser
-- mode: NULLABLE
-  name: os_family
+- name: os_family
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/search_terms_derived/dataset_schema.yaml
     field: os_family
-- mode: NULLABLE
-  name: session_id
+- name: session_id
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/search_terms_derived/dataset_schema.yaml
     field: session_id
-- mode: NULLABLE
-  name: sequence_no
+- name: sequence_no
   type: INTEGER
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/search_terms_derived/dataset_schema.yaml

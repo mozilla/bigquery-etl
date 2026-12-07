@@ -1,11 +1,9 @@
 fields:
 - name: date
   type: DATE
-  mode: NULLABLE
   description: Date ticket was created (UTC)
 - name: product
   type: STRING
-  mode: NULLABLE
   description: |
     Mozilla product the ticket is for. Mapped from Zendesk custom_product field:
     - 'firefox-android' → 'firefox-android-reviews'
@@ -15,9 +13,7 @@ fields:
     - Others kept as-is
 - name: zendesk_tickets_created
   type: INTEGER
-  mode: NULLABLE
   description: Number of distinct Zendesk tickets created on this date for this product
 - name: etl_timestamp
   type: TIMESTAMP
-  mode: NULLABLE
   description: Timestamp when this record was loaded into BigQuery

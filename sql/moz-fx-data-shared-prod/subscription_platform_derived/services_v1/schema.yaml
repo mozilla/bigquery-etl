@@ -1,11 +1,9 @@
 fields:
 - name: id
   type: STRING
-  mode: NULLABLE
   description: Short, unique, human-readable ID for the service.
 - name: name
   type: STRING
-  mode: NULLABLE
   description: Proper name for the service.
 - name: tiers
   type: RECORD
@@ -14,7 +12,6 @@ fields:
   fields:
   - name: name
     type: STRING
-    mode: NULLABLE
     description: Human-readable name for the tier.
   - name: subplat_capabilities
     type: STRING
@@ -48,11 +45,9 @@ fields:
   fields:
   - name: id
     type: STRING
-    mode: NULLABLE
     description: OAuth client ID.
   - name: name
     type: STRING
-    mode: NULLABLE
     description: OAuth client name.
 - name: stripe_product_ids
   type: STRING

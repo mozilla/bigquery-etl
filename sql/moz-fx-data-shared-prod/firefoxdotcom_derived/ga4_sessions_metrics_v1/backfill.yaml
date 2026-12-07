@@ -1,3 +1,15 @@
+2026-12-04:
+  start_date: 2025-05-23
+  end_date: 2026-12-02
+  reason: Populate browser, os and redirect_source for history (#10296, WT-1939), session_date 2025-05-20 to 2026-11-29
+  watchers:
+  - sherrera@mozilla.com
+  status: Initiate
+  shredder_mitigation: false
+  override_retention_limit: false
+  override_depends_on_past_end_date: false
+  override_depends_on_past_null_partition: false
+  ignore_partition_offset: false
 2026-10-08:
   start_date: 2025-05-23
   end_date: 2026-10-07
@@ -9,4 +21,4 @@
   override_retention_limit: false
   override_depends_on_past_end_date: false
   override_depends_on_past_null_partition: false
-  ignore_date_partition_offset: false
+  ignore_partition_offset: false

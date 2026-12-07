@@ -2,27 +2,19 @@ friendly_name: Aggregated Search Terms Daily
 description: |-
   Impression, click and client counts for search queries logged via
   Contextual Services Suggest Impression Pings
+
+  This table is no longer populated and is kept for historical reference.
+  It was built from `suggest_impression_sanitized_v2`, which was unscheduled
+  in April 2026.
+workgroup_access:
+  - role: roles/bigquery.dataViewer
+    members:
+      - workgroup:search-terms/aggregated
 owners:
-- najiang@mozilla.com
-- csadilek@mozilla.com
-labels:
-  owner1: najiang
-  owner2: csadilek
+  - najiang@mozilla.com
+  - csadilek@mozilla.com
 bigquery:
   time_partitioning:
     type: day
     field: submission_date
     require_partition_filter: true
-    expiration_days: null
-workgroup_access:
-- role: roles/bigquery.dataViewer
-  members:
-  - workgroup:search-terms/aggregated
-- role: roles/bigquery.metadataViewer
-  members:
-  - workgroup:search-terms/external-outerbounds-task-search-terms-sanitized
-  - workgroup:search-terms/sanitized-writer
-references:
-  query.sql:
-  - moz-fx-data-shared-prod.search_terms_derived.remotesettings_suggestions_v1
-  - moz-fx-data-shared-prod.search_terms_derived.suggest_impression_sanitized_v2

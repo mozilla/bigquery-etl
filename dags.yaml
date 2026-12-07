@@ -724,12 +724,15 @@ bqetl_search_terms_daily:
   description: |
     Derived tables on top of search terms data.
 
-    Note that the tasks for populating `suggest_impression_sanitized_v*` are
-    particularly important because the source unsanitized dataset has only
-    a 2-day retention period, so errors fairly quickly become unrecoverable
-    and can impact reporting to partners. If this task errors out, it could
-    indicate trouble with an upstream task that runs in a restricted project
-    outside of Airflow.
+    These tasks read sanitized search terms through `merino_log_sanitized_v*`,
+    a view over `moz-fx-merino-prod-5de4.search_terms.stdout`. That table has
+    a 14-day retention period, so a task that stays broken for longer than 14
+    days can cause data loss and impact reporting to partners.
+
+    The source table is not populated by Airflow. merino-fleece sanitizes
+    terms in-line and a Cloud Logging sink routes them into the table. If
+    tasks error out or find no source data, check the Merino service and
+    that sink.
   schedule_interval: 0 10 * * *
   tags:
     - impact/tier_2

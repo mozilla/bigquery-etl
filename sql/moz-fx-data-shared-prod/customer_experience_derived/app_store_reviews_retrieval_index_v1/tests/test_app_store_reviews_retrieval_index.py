@@ -7,12 +7,7 @@ import pytest
 
 from bigquery_etl.util.common import render
 
-_repo_root = Path(__file__).resolve().parents[2]
-_query_dir = (
-    _repo_root
-    / "sql/moz-fx-data-shared-prod/customer_experience_derived"
-    / "app_store_reviews_retrieval_index_v1"
-)
+_query_dir = Path(__file__).resolve().parent.parent
 _index_table = (
     "`moz-fx-data-shared-prod.customer_experience_derived."
     "app_store_reviews_retrieval_index_v1`"

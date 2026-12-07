@@ -11,7 +11,7 @@
 {{ not_null(["date"], "date = @submission_date") }}
 
 #fail
-{{ is_unique(["date", "entry_page", "country_code", "acquisition_channel", "utm_campaign"], "date = @submission_date") }}
+{{ is_unique(["date", "entry_page", "country_code", "acquisition_channel", "utm_campaign", "browser", "os", "redirect_source"], "date = @submission_date") }}
 
 #warn
 SELECT

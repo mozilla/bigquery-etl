@@ -1,0 +1,75 @@
+fields:
+- name: submission_date
+  type: DATE
+  description: Date the job was created.
+- name: creation_time
+  type: TIMESTAMP
+  description: Time the job was created.
+- name: start_time
+  type: TIMESTAMP
+  description: Time the job started.
+- name: end_time
+  type: TIMESTAMP
+  description: Time the job ended.
+- name: job_id
+  type: STRING
+  description: BigQuery job ID.
+- name: gcp_project_id
+  type: STRING
+  description: GCP project the job ran (and was billed) in.
+- name: principal_email
+  type: STRING
+  description: Principal that ran the job (service account or user for OAuth integrations).
+- name: is_deepnote_service_account
+  type: BOOLEAN
+  description: Whether the job ran as a Deepnote service account.
+- name: query_source
+  type: STRING
+  description: >-
+    sql_block (attributed to a project via the query comment Deepnote adds), schema_browser (schema browser
+    metadata queries) or python_client (Python code blocks and Streamlit apps; not attributable to a project).
+- name: submitted_by
+  type: STRING
+  description: "From the query comment: user, scheduling, api or detached."
+- name: deepnote_user_email
+  type: STRING
+  description: From the query comment, the Deepnote user that ran the block (or owns the schedule).
+- name: workspace_id
+  type: STRING
+  description: Deepnote workspace ID from the query comment; the default workspace for uncommented service account queries.
+- name: deepnote_project_id
+  type: STRING
+  description: From the query comment, the Deepnote project ID.
+- name: deepnote_notebook_id
+  type: STRING
+  description: From the query comment, the Deepnote notebook ID.
+- name: state
+  type: STRING
+  description: Job state.
+- name: error_reason
+  type: STRING
+  description: Error reason if the job failed.
+- name: cache_hit
+  type: BOOLEAN
+  description: Whether the result came from the query cache.
+- name: statement_type
+  type: STRING
+  description: Statement type, e.g. SELECT.
+- name: reservation_id
+  type: STRING
+  description: Reservation the job ran in, null for on-demand.
+- name: total_bytes_processed
+  type: INTEGER
+  description: Bytes processed.
+- name: total_bytes_billed
+  type: INTEGER
+  description: Bytes billed.
+- name: total_slot_ms
+  type: INTEGER
+  description: Slot milliseconds consumed.
+- name: duration_ms
+  type: INTEGER
+  description: Job run time from start to end in milliseconds.
+- name: query_hash
+  type: STRING
+  description: Hash of the query with literals normalized, to group repeated queries.

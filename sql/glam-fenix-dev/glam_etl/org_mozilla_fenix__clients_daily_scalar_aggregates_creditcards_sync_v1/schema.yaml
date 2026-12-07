@@ -1,40 +1,28 @@
 fields:
-- mode: NULLABLE
-  name: client_id
+- name: client_id
   type: STRING
-- mode: NULLABLE
-  name: ping_type
+- name: ping_type
   type: STRING
-- mode: NULLABLE
-  name: submission_date
+- name: submission_date
   type: DATE
-- mode: NULLABLE
-  name: os
+- name: os
   type: STRING
-- mode: NULLABLE
-  name: app_version
+- name: app_version
   type: INTEGER
-- mode: NULLABLE
-  name: app_build_id
+- name: app_build_id
   type: STRING
-- mode: NULLABLE
-  name: channel
+- name: channel
   type: STRING
 - fields:
-  - mode: NULLABLE
-    name: metric
+  - name: metric
     type: STRING
-  - mode: NULLABLE
-    name: metric_type
+  - name: metric_type
     type: STRING
-  - mode: NULLABLE
-    name: key
+  - name: key
     type: STRING
-  - mode: NULLABLE
-    name: agg_type
+  - name: agg_type
     type: STRING
-  - mode: NULLABLE
-    name: value
+  - name: value
     type: FLOAT
   mode: REPEATED
   name: scalar_aggregates

@@ -45,7 +45,6 @@ fields: !flatten-lists
   {%- if not metrics_as_struct and has_metrics %}
   - name: metrics
     type: JSON
-    mode: NULLABLE
     description: Metrics recorded along with the event, grouped by type and stored as a JSON object.
   {%- endif %}
 - !include-field
@@ -56,7 +55,6 @@ fields: !flatten-lists
   field: ping_info.reason
 - name: experiments
   type: JSON
-  mode: NULLABLE
   description: Any active experiments, stored as a JSON object.
 {%- if has_profile_group_id %}
 - !include-field
@@ -66,7 +64,6 @@ fields: !flatten-lists
 {%- else %}
 - name: profile_group_id
   type: STRING
-  mode: NULLABLE
   description: This app doesn't have a `legacy_telemetry_profile_group_id` UUID metric, so this column will always be null.
 {%- endif %}
 {%- if has_legacy_telemetry_client_id %}
@@ -76,12 +73,10 @@ fields: !flatten-lists
 {%- else %}
 - name: legacy_telemetry_client_id
   type: STRING
-  mode: NULLABLE
   description: This app doesn't have a `legacy_telemetry_client_id` UUID metric, so this column will always be null.
 {%- endif %}
 - name: event_timestamp
   type: TIMESTAMP
-  mode: NULLABLE
   description: When the event ostensibly occurred based on data reported by the client (so be wary that unrealistic values are possible).
 - !include-field
   table: {{ project_id }}.{{ events_view }}
@@ -93,17 +88,13 @@ fields: !flatten-lists
   new_name: event_name
 - name: event
   type: STRING
-  mode: NULLABLE
   description: Fully qualified event name prefixed with the event category separated by a dot.
 - name: event_extra
   type: JSON
-  mode: NULLABLE
   description: Event extras, stored as a JSON object.
 - name: document_event_number
   type: INTEGER
-  mode: NULLABLE
   description: Which event number this was in the original document, in chronological order.
 - name: event_id
   type: STRING
-  mode: NULLABLE
   description: Unique event ID (typically a concatenation of `document_id` and `document_event_number`).

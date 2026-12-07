@@ -1,0 +1,19 @@
+fields:
+- name: submission_timestamp
+  type: TIMESTAMP
+  mode: REQUIRED
+- name: client_info
+  type: RECORD
+  fields:
+  - name: app_build
+    type: STRING
+- name: metrics
+  type: RECORD
+  fields:
+  - name: string
+    type: RECORD
+    fields:
+    - name: gecko_version
+      type: STRING
+    - name: geckoview_version
+      type: STRING

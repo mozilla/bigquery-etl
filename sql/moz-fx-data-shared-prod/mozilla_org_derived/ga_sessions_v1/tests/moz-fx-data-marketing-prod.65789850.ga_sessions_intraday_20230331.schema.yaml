@@ -1,0 +1,93 @@
+fields:
+- name: visitId
+  type: INTEGER
+- name: visitNumber
+  type: INTEGER
+- name: visitStartTime
+  type: INTEGER
+- name: date
+  type: STRING
+- name: totals
+  type: RECORD
+  fields:
+  - name: timeOnSite
+    type: INTEGER
+  - name: pageviews
+    type: INTEGER
+- name: trafficSource
+  type: RECORD
+  fields:
+  - name: campaign
+    type: STRING
+  - name: source
+    type: STRING
+  - name: medium
+    type: STRING
+  - name: adContent
+    type: STRING
+  - name: keyword
+    type: STRING
+  - name: adwordsClickInfo
+    type: RECORD
+    fields:
+    - name: gclId
+      type: STRING
+    - name: campaignId
+      type: INTEGER
+- name: device
+  type: RECORD
+  fields:
+  - name: browser
+    type: STRING
+  - name: browserVersion
+    type: STRING
+  - name: operatingSystem
+    type: STRING
+  - name: operatingSystemVersion
+    type: STRING
+  - name: language
+    type: STRING
+  - name: deviceCategory
+    type: STRING
+  - name: mobileDeviceModel
+    type: STRING
+  - name: mobileDeviceInfo
+    type: STRING
+- name: geoNetwork
+  type: RECORD
+  fields:
+  - name: country
+    type: STRING
+  - name: region
+    type: STRING
+  - name: city
+    type: STRING
+- name: hits
+  type: RECORD
+  mode: REPEATED
+  fields:
+  - name: page
+    type: RECORD
+    fields:
+    - name: pagePath
+      type: STRING
+  - name: appInfo
+    type: RECORD
+    fields:
+    - name: landingScreenName
+      type: STRING
+  - name: eventInfo
+    type: RECORD
+    fields:
+    - name: eventCategory
+      type: STRING
+    - name: eventAction
+      type: STRING
+    - name: eventLabel
+      type: STRING
+  - name: type
+    type: STRING
+  - name: hitNumber
+    type: INTEGER
+- name: clientId
+  type: STRING

@@ -13,7 +13,6 @@ fields:
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: cpu_cores
-- mode: NULLABLE
-  name: cpu_type
+- name: cpu_type
   type: STRING
   description: CPU Type

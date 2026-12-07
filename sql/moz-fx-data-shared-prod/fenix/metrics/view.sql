@@ -1270,7 +1270,10 @@ SELECT
       metrics.labeled_counter.javascript_gc_gray_bits_valid,
       metrics.labeled_counter.networking_doh_ddr_discovery,
       metrics.labeled_counter.networking_doh_ddr_result,
-      metrics.labeled_counter.glean_flows_not_started
+      metrics.labeled_counter.glean_flows_not_started,
+      metrics.labeled_counter.networking_http_chunked_line_endings,
+      metrics.labeled_counter.sandbox_launch_attempts,
+      metrics.labeled_counter.sandbox_launch_failures
     ) AS `labeled_counter`,
     STRUCT(
       metrics.quantity.gfx_adapter_primary_ram,
@@ -3664,7 +3667,10 @@ SELECT
       metrics.labeled_counter.javascript_gc_gray_bits_valid,
       metrics.labeled_counter.networking_doh_ddr_discovery,
       metrics.labeled_counter.networking_doh_ddr_result,
-      metrics.labeled_counter.glean_flows_not_started
+      metrics.labeled_counter.glean_flows_not_started,
+      metrics.labeled_counter.networking_http_chunked_line_endings,
+      metrics.labeled_counter.sandbox_launch_attempts,
+      metrics.labeled_counter.sandbox_launch_failures
     ) AS `labeled_counter`,
     STRUCT(
       metrics.quantity.gfx_adapter_primary_ram,
@@ -6078,7 +6084,10 @@ SELECT
       metrics.labeled_counter.javascript_gc_gray_bits_valid,
       metrics.labeled_counter.networking_doh_ddr_discovery,
       metrics.labeled_counter.networking_doh_ddr_result,
-      metrics.labeled_counter.glean_flows_not_started
+      metrics.labeled_counter.glean_flows_not_started,
+      metrics.labeled_counter.networking_http_chunked_line_endings,
+      metrics.labeled_counter.sandbox_launch_attempts,
+      metrics.labeled_counter.sandbox_launch_failures
     ) AS `labeled_counter`,
     STRUCT(
       metrics.quantity.gfx_adapter_primary_ram,

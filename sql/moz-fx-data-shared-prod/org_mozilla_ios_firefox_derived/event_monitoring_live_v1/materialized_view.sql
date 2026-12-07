@@ -128,7 +128,7 @@ SELECT
 FROM
   combined
 WHERE
-  DATE(submission_timestamp) >= "2026-12-04"
+  DATE(submission_timestamp) >= "2026-12-07"
 GROUP BY
   submission_date,
   window_start,

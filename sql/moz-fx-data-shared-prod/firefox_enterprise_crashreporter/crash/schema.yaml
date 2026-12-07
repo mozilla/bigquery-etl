@@ -629,10 +629,11 @@ fields:
         e.g. "vivo"
     - name: crash_android_cpu_abi
       type: STRING
-      description: The Android primary CPU ABI being used. e.g. "arm64-v8a"
+      description: The device's preferred CPU ABI, which can differ from the crashing
+        process's ABI, for example in a 32-bit build on a 64-bit device. e.g. "arm64-v8a"
     - name: crash_android_cpu_abi2
       type: STRING
-      description: The Android secondary CPU ABI being used. e.g. "armeabi-v7a"
+      description: The device's second preferred CPU ABI, if it has one. e.g. "armeabi-v7a"
     - name: crash_android_device
       type: STRING
       description: Android device name. e.g. "1907"

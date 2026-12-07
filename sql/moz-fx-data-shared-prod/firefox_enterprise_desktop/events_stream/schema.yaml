@@ -2057,11 +2057,11 @@ fields:
 
         * Number of tokens generated
 
+        * The number of tokens generated, for text generation tasks.
+
         * The sum of backend completion tokens across chat model responses in the
         turn, including tool follow-up responses but excluding direct tool answer
-        streams. Omitted if any chat model response lacks completion-token usage.
-
-        * The number of tokens generated, for text generation tasks.'
+        streams. Omitted if any chat model response lacks completion-token usage.'
     - name: pc_negotiation_count
       type: INTEGER
       description: The number of completed Offer/Answer negotiations for the associated
@@ -2178,6 +2178,9 @@ fields:
       type: INTEGER
       description: The restore pass this record belongs to, from signon.storage.rust.restoreTargetVersion.
         The attempt budget is counted per version.
+    - name: result_code
+      type: INTEGER
+      description: The sandbox::ResultCode returned by SpawnTarget, see security/sandbox/chromium/sandbox/win/src/sandbox_types.h.
     - name: results_retrieved
       type: INTEGER
       description: Number of usable results the search provider returned, after results
@@ -2727,6 +2730,12 @@ fields:
         * The width that the window was resized to
 
         * Rounded percentage of view area width'
+    - name: win32_error
+      type: INTEGER
+      description: The last Windows error code when the launch failed. This is usually
+        the error from the failing Windows API call. If the failure was not caused
+        by a Windows API call it is usually 0, but it can be left over from an earlier
+        call that failed harmlessly.
     - name: window_height
       type: INTEGER
       description: The outer height of the browser window, in CSS pixels.
@@ -2975,16 +2984,16 @@ fields:
       description: 'Depending on the type of event:
 
         * The state of the application before the notification was clicked. One of
-        `foreground`, `background_with_window`, `background_no_window` or `unknown`.
-        Only determined on Windows and macOS. `background_no_window` means no browser
-        windows were open, and is only reported on macOS.
-
-        * The state of the application before the notification was clicked. One of
         `foreground`, `background_with_window`, `background_no_window`, `closed` or
         `unknown`. Only determined on Windows and macOS. `background_no_window` means
         Firefox was running with no browser windows open. `closed` means the click
         launched Firefox because it wasn''t running, and is only reported on Windows,
-        as macOS removes Firefox''s notifications when it quits.'
+        as macOS removes Firefox''s notifications when it quits.
+
+        * The state of the application before the notification was clicked. One of
+        `foreground`, `background_with_window`, `background_no_window` or `unknown`.
+        Only determined on Windows and macOS. `background_no_window` means no browser
+        windows were open, and is only reported on macOS.'
     - name: appearance
       type: STRING
       description: 'Depending on the type of event:
@@ -3826,7 +3835,7 @@ fields:
         * The UI surface used to open the referrals tab. One of: app_menu, accounts_menu,
         preferences, help_menu, about_dialog.
 
-        * Where the card came from: browser_action (a chat request handled by the...'
+        * The UI surface used to open the referrals tab. One of: app_menu, accoun...'
     - name: error
       type: STRING
       description: 'Depending on the type of event:
@@ -4182,13 +4191,13 @@ fields:
 
         * Unique id for this fill invocation; correlates all of its events.
 
-        * An id generated when the dropdown opened, shared with the matching dropdown_shown
-        event so the two can be correlated. It is reused when the dropdown reopens
-        after a record removal prompt.
-
         * Identifies the events of one user-level operation across components. On
         engine_run, it is the flowId passed to the run, defaulting to the flow the
         engine was created with.
+
+        * An id generated when the dropdown opened, shared with the matching dropdown_shown
+        event so the two can be correlated. It is reused when the dropdown reopens
+        after a record removal prompt.
 
         * Flow id of the interaction session with the credit card form, shared with
         the credit card form events.
@@ -4823,12 +4832,12 @@ fields:
 
         * Model identifier used by the smoke test run.
 
+        * The model the engine loaded, e.g. Xenova/all-MiniLM-L6-v2. When its creator
+        named none, Remote Settings or the task''s default picks it.
+
         * The model the engine loaded. When its creator named none, Remote Settings
         or the task''s default picks it. A failed attempt records the model its creator
         asked for.
-
-        * The model the engine loaded, e.g. Xenova/all-MiniLM-L6-v2. When its creator
-        named none, Remote Settings or the task''s default picks it.
 
         * The model whose files are deleted.
 
@@ -5106,6 +5115,9 @@ fields:
         cannot be connected, so the sign-in page was never shown), or error (the flow
         threw)
 
+        * How the run ended: success, error, aborted or limited. aborted: the caller
+        aborted the run. limited: a service refused it with HTTP 429.
+
         * "deleted" if the user confirmed deleting, recorded when the deletion starts;
         "cancelled" if the user backed out with Cancel, the dialog''s close button
         or Escape; "dismissed" if the dialog closed without a choice, for example
@@ -5113,8 +5125,7 @@ fields:
 
         * "deleted" if data was cleared, "cancelled" if the user explicitly backed
         out with Cancel, "dismissed" if the confirmation panel was closed without
-        a choice, for example with Escape or a click outside it, "aborted" if the
-        user confirmed but nothing was deleted because the windows could not be ...'
+        a choic...'
     - name: output_hash
       type: STRING
       description: SHA-256 of the greedy output. Analysts bucket users whose output
@@ -5459,11 +5470,11 @@ fields:
       type: STRING
       description: 'Depending on the type of event:
 
-        * The purpose option of the engine, defaulting to its feature id.
-
         * The product feature the run is for, e.g. link-preview. A feature with several
         kinds of runs adds the kind after a colon, e.g. memories:index-store. Defaults
         to the purpose option of the engine, then to its feature id.
+
+        * The purpose option of the engine, defaulting to its feature id.
 
         * The purpose option of the engine the model is downloaded for, defaulting
         to its feature id.'
@@ -5692,6 +5703,10 @@ fields:
 
         * The same as SecurityPolicyViolationEvent''s sample. (Only for violations
         from chrome:)'
+    - name: sandbox_kind
+      type: STRING
+      description: The kind of sandbox policy applied, as used for the launch_attempts
+        labels, for example "utility.generic".
     - name: sandboxed
       type: STRING
       description: String that contains a comma-separated list of fields located in

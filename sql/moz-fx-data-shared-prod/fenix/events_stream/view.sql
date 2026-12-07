@@ -309,6 +309,7 @@ SELECT
       LAX_INT64(event_extra.profile_count) AS `profile_count`,
       LAX_INT64(event_extra.pss) AS `pss`,
       LAX_INT64(event_extra.restore_version) AS `restore_version`,
+      LAX_INT64(event_extra.result_code) AS `result_code`,
       LAX_INT64(event_extra.rss) AS `rss`,
       LAX_INT64(event_extra.saved_count) AS `saved_count`,
       LAX_INT64(event_extra.seq) AS `seq`,
@@ -355,6 +356,7 @@ SELECT
       LAX_INT64(event_extra.wait_count) AS `wait_count`,
       LAX_INT64(event_extra.wall_milliseconds) AS `wall_milliseconds`,
       LAX_INT64(event_extra.when) AS `when`,
+      LAX_INT64(event_extra.win32_error) AS `win32_error`,
       LAX_INT64(event_extra.words_added) AS `words_added`,
       LAX_INT64(event_extra.words_removed) AS `words_removed`
     ) AS `quantity`,
@@ -719,6 +721,7 @@ SELECT
       JSON_VALUE(event_extra.runtime_type) AS `runtime_type`,
       JSON_VALUE(event_extra.runtime_version) AS `runtime_version`,
       JSON_VALUE(event_extra.sample) AS `sample`,
+      JSON_VALUE(event_extra.sandbox_kind) AS `sandbox_kind`,
       JSON_VALUE(event_extra.sandboxed) AS `sandboxed`,
       JSON_VALUE(event_extra.scenario) AS `scenario`,
       JSON_VALUE(event_extra.scheme) AS `scheme`,

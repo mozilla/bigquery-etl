@@ -19932,6 +19932,62 @@ fields:
         `use.counter.top_level_content_documents_destroyed` to calculate the rate.
 
         '
+    - name: use_counter_css_doc_css_webkit_box_decoration_break
+      type: INTEGER
+      description: 'Whether a document used the CSS property -webkit-box-decoration-break.
+        Compare against `use.counter.content_documents_destroyed` to calculate the
+        rate.
+
+        '
+    - name: use_counter_css_page_css_webkit_box_decoration_break
+      type: INTEGER
+      description: 'Whether a page used the CSS property -webkit-box-decoration-break.
+        Compare against `use.counter.top_level_content_documents_destroyed` to calculate
+        the rate.
+
+        '
+    - name: use_counter_doc_js_super_call_in_eval_in_nested_class_computed_key
+      type: INTEGER
+      description: 'Whether a document contains super() in a direct eval in the computed
+        property name of a class nested in a derived class constructor. Compare against
+        `use.counter.content_documents_destroyed` to calculate the rate.
+
+        '
+    - name: use_counter_doc_js_super_call_in_nested_class_computed_key
+      type: INTEGER
+      description: 'Whether a document contains super() in the computed property name
+        of a class nested in a derived class constructor. Compare against `use.counter.content_documents_destroyed`
+        to calculate the rate.
+
+        '
+    - name: use_counter_doc_js_super_call_in_nested_class_heritage
+      type: INTEGER
+      description: 'Whether a document contains super() in the extends clause of a
+        class nested in a derived class constructor. Compare against `use.counter.content_documents_destroyed`
+        to calculate the rate.
+
+        '
+    - name: use_counter_page_js_super_call_in_eval_in_nested_class_computed_key
+      type: INTEGER
+      description: 'Whether a page contains super() in a direct eval in the computed
+        property name of a class nested in a derived class constructor. Compare against
+        `use.counter.top_level_content_documents_destroyed` to calculate the rate.
+
+        '
+    - name: use_counter_page_js_super_call_in_nested_class_computed_key
+      type: INTEGER
+      description: 'Whether a page contains super() in the computed property name
+        of a class nested in a derived class constructor. Compare against `use.counter.top_level_content_documents_destroyed`
+        to calculate the rate.
+
+        '
+    - name: use_counter_page_js_super_call_in_nested_class_heritage
+      type: INTEGER
+      description: 'Whether a page contains super() in the extends clause of a class
+        nested in a derived class constructor. Compare against `use.counter.top_level_content_documents_destroyed`
+        to calculate the rate.
+
+        '
   - name: labeled_counter
     type: RECORD
     fields:

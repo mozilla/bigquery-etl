@@ -8231,6 +8231,50 @@ fields:
         `glean.flow_end`, so it can''t be used as a numerator against them.
 
         '
+    - name: networking_http_chunked_line_endings
+      type: RECORD
+      mode: REPEATED
+      fields:
+      - name: key
+        type: STRING
+      - name: value
+        type: INTEGER
+      description: 'Number of chunked HTTP/1.x responses, by whether any of their
+        chunked framing lines ended with a bare LF instead of CRLF, and by whether
+        they were sent through an HTTP or HTTPS proxy without CONNECT ("proxied")
+        or not ("direct", which includes SOCKS proxies and CONNECT tunnels). A response
+        is counted once: when the first bare LF is found, or when it reaches the end
+        of its chunked body without one. Used to tell whether CRLF can be required
+        on every connection.
+
+        '
+    - name: sandbox_launch_attempts
+      type: RECORD
+      mode: REPEATED
+      fields:
+      - name: key
+        type: STRING
+      - name: value
+        type: INTEGER
+      description: 'Number of attempts to launch a Windows sandboxed process that
+        reach the sandbox broker''s SpawnTarget, labeled by the kind of sandbox policy
+        applied. Labels start with the process type, followed by the sandbox kind
+        where the process type has more than one, for example "utility.generic".
+
+        '
+    - name: sandbox_launch_failures
+      type: RECORD
+      mode: REPEATED
+      fields:
+      - name: key
+        type: STRING
+      - name: value
+        type: INTEGER
+      description: 'Number of attempts to launch a Windows sandboxed process that
+        reach the sandbox broker''s SpawnTarget and fail, labeled the same way as
+        launch_attempts.
+
+        '
   - name: memory_distribution
     type: RECORD
     fields:

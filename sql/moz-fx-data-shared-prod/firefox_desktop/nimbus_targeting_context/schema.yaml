@@ -425,6 +425,12 @@ fields:
     - name: nimbus_targeting_context_addons_info
       type: JSON
       description: Information about installed addons.
+    - name: nimbus_targeting_context_newtab_settings
+      type: JSON
+      description: Information about the user's new tab page settings.
+    - name: nimbus_targeting_context_search_engines
+      type: JSON
+      description: Information about the user's search engines.
   - name: quantity
     type: RECORD
     fields:
@@ -518,6 +524,9 @@ fields:
         or "none" if it is not placed.
 
         '
+    - name: nimbus_targeting_context_newtab_addon_version
+      type: STRING
+      description: The version of the built-in New Tab add-on.
   - name: text2
     type: RECORD
     fields:

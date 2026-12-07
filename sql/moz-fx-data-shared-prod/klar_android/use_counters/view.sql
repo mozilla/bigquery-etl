@@ -3050,7 +3050,15 @@ SELECT
       metrics.counter.use_counter_page_inner_html_fast_path,
       metrics.counter.use_counter_page_inner_html_fast_path_rejected,
       metrics.counter.use_counter_css_doc_css_border_shape,
-      metrics.counter.use_counter_css_page_css_border_shape
+      metrics.counter.use_counter_css_page_css_border_shape,
+      metrics.counter.use_counter_css_doc_css_webkit_box_decoration_break,
+      metrics.counter.use_counter_css_page_css_webkit_box_decoration_break,
+      metrics.counter.use_counter_doc_js_super_call_in_eval_in_nested_class_computed_key,
+      metrics.counter.use_counter_doc_js_super_call_in_nested_class_computed_key,
+      metrics.counter.use_counter_doc_js_super_call_in_nested_class_heritage,
+      metrics.counter.use_counter_page_js_super_call_in_eval_in_nested_class_computed_key,
+      metrics.counter.use_counter_page_js_super_call_in_nested_class_computed_key,
+      metrics.counter.use_counter_page_js_super_call_in_nested_class_heritage
     ) AS `counter`,
     STRUCT(
       metrics.labeled_counter.glean_error_invalid_label,

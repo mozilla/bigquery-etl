@@ -650,6 +650,11 @@ DELETE_TARGETS: DeleteIndex = {
         table="firefox_desktop_stable.fx_accounts_v1",
         field=(MOZ_ACCOUNT_ID, GLEAN_CLIENT_ID),
     ): (FXA_UNHASHED_SRC, DESKTOP_GLEAN_SRC),
+    # fx-accounts-client-info ping has no client_id, only the account uid
+    DeleteTarget(
+        table="firefox_desktop_stable.fx_accounts_client_info_v1",
+        field=MOZ_ACCOUNT_ID,
+    ): FXA_UNHASHED_SRC,
     # client association pings - mobile
     **{
         DeleteTarget(

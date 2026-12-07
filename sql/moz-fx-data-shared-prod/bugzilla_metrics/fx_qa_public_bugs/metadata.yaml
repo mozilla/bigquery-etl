@@ -1,0 +1,38 @@
+friendly_name: Public Bugzilla Bugs for Desktop QA
+description: |-
+  One row per public Bugzilla bug from the latest complete daily snapshot, with
+  its keywords, cf_status_firefox* tracking flags, and whether another bug is
+  recorded as having regressed it.
+
+  A snapshot is complete when it exists in all four source tables (bugs,
+  keywords, tracking_flags, bug_regressions) and its bug count is at least
+  99.9% of the largest of the previous 7 snapshots. When the newest snapshot
+  is incomplete the view serves the previous complete one, so check
+  snapshot_date for freshness.
+
+  Bugs in a restricted group are excluded. Note that bugs.is_public is true
+  for restricted bugs, and some restricted bugs have a NULL group, so a bug is
+  treated as public only when is_public is false, group is NULL, and summary
+  is not NULL (the export removes the summary of restricted bugs).
+
+  This is an authorized view for the desktop QA Test Yield job in
+  mozilla/fx-desktop-qa-automation, which is granted access to this view only.
+  See https://mozilla-hub.atlassian.net/browse/DENG-12054.
+owners:
+- aeghtesadi@mozilla.com
+- bewu@mozilla.com
+labels:
+  authorized: true
+  owner1: aeghtesadi
+  owner2: bewu
+workgroup_access:
+- role: roles/bigquery.dataViewer
+  members:
+  - workgroup:dataplatform/fx-qa-bugzilla
+  - workgroup:mozilla-confidential/data-viewers
+references:
+  view.sql:
+  - moz-fx-data-shared-prod.bugzilla_metrics.bug_regressions
+  - moz-fx-data-shared-prod.bugzilla_metrics.bugs
+  - moz-fx-data-shared-prod.bugzilla_metrics.keywords
+  - moz-fx-data-shared-prod.bugzilla_metrics.tracking_flags

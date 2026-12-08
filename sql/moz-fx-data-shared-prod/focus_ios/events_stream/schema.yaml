@@ -387,6 +387,10 @@ fields:
       description: 'A string containing the name of the item the user tapped: settings,
         open_in_firefox, open_in_chrome, open_in_default_browser, share, copy_url,
         desktop_view_off, desktop_view_on, find_in_page, add_to_shortcuts, remove_from_shortcuts'
+    - name: language
+      type: STRING
+      description: The client language that was missing from the available translations
+        if the client was disqualified for a localization reason.
     - name: migration_error
       type: STRING
       description: If an error occurred during the initial load of the database this

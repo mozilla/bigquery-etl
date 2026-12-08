@@ -39,6 +39,7 @@ SELECT
       JSON_VALUE(event_extra.feature_id) AS `feature_id`,
       JSON_VALUE(event_extra.flow_name) AS `flow_name`,
       JSON_VALUE(event_extra.item) AS `item`,
+      JSON_VALUE(event_extra.language) AS `language`,
       JSON_VALUE(event_extra.migration_error) AS `migration_error`,
       JSON_VALUE(event_extra.part_id) AS `part_id`,
       JSON_VALUE(event_extra.reason) AS `reason`,

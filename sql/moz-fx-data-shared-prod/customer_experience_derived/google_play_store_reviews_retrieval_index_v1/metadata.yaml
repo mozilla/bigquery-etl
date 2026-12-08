@@ -1,0 +1,77 @@
+friendly_name: Google Play Store Reviews Retrieval Index
+description: |-
+  AI-enriched retrieval table derived from Google Play Store reviews of Mozilla apps, containing
+  embeddings and semantic features to support grounded question answering over app store reviews.
+
+  Every day the script looks at the last week of Google Play reviews and takes the newest version
+  of each one. A review is recognised by its Play Store ID, or by a generated hash id of its app, device,
+  language and submit time when it has no ID.
+
+  A new review is added; a stored review is updated to its newest version. The LLM reads a review
+  only once: when it is first stored with text, or when a stored review without text gets text. A
+  review with an ID is matched on its ID; a review without one is matched on its hash.
+
+  Grain: one row per review, holding its latest version. A review is identified by `review_id`, or
+  by `review_id_generated` when there is no `review_id`.
+
+  Only the fields the LLM needs, `review_id`, and the fields that identify the stored version
+  (`review_id_generated`, `Review_Last_Update_Date_and_Time`, `Developer_Reply_Date_and_Time`), are
+  stored here. All other review fields are joined from `google_play_store.reviews_with_versions` on
+  those three fields in the `customer_experience.google_play_store_reviews_retrieval_index` view.
+
+  Each run reads the review versions ingested in the 7 days up to `@submission_date` from
+  `google_play_store.reviews` and merges the latest version of each review. The LLM and embedding
+  run for new reviews with text, and for stored reviews that had no text and now have text; not
+  when a stored review's text changes. Reviews with an empty title and text are stored without LLM
+  fields and tagged `no_text` in `metadata.failure_reasons`.
+
+  Rows are never deleted. A stored row is updated to the latest version of its review
+  (`review_id`, `review_id_generated` and the version dates).
+
+  LLM generated fields:
+  - review_summary_llm
+  - review_category_llm (one of: complaint, bug, request, praise, question)
+  - review_language_llm
+  - review_entities_llm
+  - review_topics_llm
+  - embedding based on [Review_Title, Review_Text]
+  - review_sentiment_score based on [Review_Title, Review_Text]
+
+  Metadata
+  - Additional data to support technical processes, such as backfills or investigations.
+  - The prompt version is a self-managed version for changes in the prompt given to the LLM.
+owners:
+- lvargas@mozilla.com
+- mozilla/customer_experience
+labels:
+  incremental: true
+  dag: bqetl_customer_experience
+  owner1: lvargas
+scheduling:
+  dag_name: bqetl_customer_experience
+  partition_parameter: null
+  parameters:
+  - submission_date:DATE:{{ds}}
+  referenced_tables:
+  - - moz-fx-data-shared-prod
+    - google_play_store
+    - reviews
+bigquery:
+  time_partitioning:
+    type: day
+    field: Review_Submit_Date_and_Time
+    require_partition_filter: false
+    expiration_days: null
+  clustering:
+    fields:
+    - review_id_generated
+schema:
+  allow_field_addition: true
+workgroup_access:
+- role: roles/bigquery.dataViewer
+  members:
+  - workgroup:mozilla-confidential/data-viewers
+references:
+  script.sql:
+  - moz-fx-data-shared-prod.google_play_store.reviews
+require_column_descriptions: true

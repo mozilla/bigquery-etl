@@ -1,0 +1,75 @@
+fields:
+- name: review_id
+  type: STRING
+  description: Review id from `Review_Link` (`reviewid=`), taken from the latest version
+    of the review with a link in each run's 7-day window. Identifies the review. NULL
+    when no version had a link, e.g. reviews with a star rating and no text.
+- name: Package_Name
+  type: STRING
+  description: Package name of the Google Play app the review is for.
+- name: App_Version_Code
+  type: INTEGER
+  description: Version code of the app installed by the reviewer.
+- name: App_Version_Name
+  type: STRING
+  description: Version name of the app installed by the reviewer.
+- name: Reviewer_Language
+  type: STRING
+  description: Language of the reviewer, as reported by Google Play.
+- name: Device
+  type: STRING
+  description: Device of the reviewer, as reported by Google Play.
+- name: Review_Submit_Date_and_Time
+  type: TIMESTAMP
+  description: Date and time when the review was submitted.
+- name: Review_Last_Update_Date_and_Time
+  type: TIMESTAMP
+  description: Date and time when the review was last updated.
+- name: Star_Rating
+  type: INTEGER
+  description: Star rating given by the reviewer.
+- name: Review_Title
+  type: STRING
+  description: Title of the review.
+- name: Review_Text
+  type: STRING
+  description: Text of the review.
+- name: Developer_Reply_Date_and_Time
+  type: TIMESTAMP
+  description: Date and time of the developer reply to the review.
+- name: Developer_Reply_Text
+  type: STRING
+  description: Text of the developer reply to the review.
+- name: review_summary_llm
+  type: STRING
+  description: AI-generated summary of the review in english, limited to a maximum
+    of 8 words.
+- name: review_category_llm
+  type: STRING
+  description: AI-generated category of the review, requested as exactly one of complaint,
+    bug, request, praise, question. Any other value is tagged `review_category_llm_not_allowed`
+    in `metadata.failure_reasons`. Stored lowercase.
+- name: review_language_llm
+  type: STRING
+  description: AI-detected BCP 47 language tag (e.g., en-US, es-MX) for the review
+    text.
+- name: review_entities_llm
+  type: STRING
+  mode: REPEATED
+  description: Array of up to three AI-extracted normalized entities from the review
+    (e.g. product names, features, error codes, companies, websites).
+- name: review_topics_llm
+  type: STRING
+  mode: REPEATED
+  description: Array of up to three AI-generated broad product areas for the review
+    (e.g. ui, updates, privacy, tabs, performance). Stored lowercase.
+- name: review_sentiment_score
+  type: FLOAT
+  description: AI-generated sentiment score ranging from -1.0 (very negative) to 1.0
+    (very positive), with 0 as neutral. Values returned by the model outside [-1,
+    1] are set to NULL and tracked in `metadata.failure_reasons`.
+- name: embedding
+  type: FLOAT
+  mode: REPEATED
+  description: Vector embedding of the concatenated Review_Title and Review_Text.
+    The metadata informs on the LLM used.

@@ -5,3 +5,9 @@ owners:
 - jozhou@mozilla.com
 - phlee@mozilla.com
 - srose@mozilla.com
+workgroup_access:
+- role: roles/bigquery.dataViewer
+  members:
+  # Den (Firefox Program Dashboard) prod reads the daily total for the
+  # Ecosystem VPN sign-ups KR. https://mozilla-hub.atlassian.net/browse/GS-212
+  - workgroup:den/gke-prod

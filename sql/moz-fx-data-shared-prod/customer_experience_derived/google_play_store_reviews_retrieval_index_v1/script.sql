@@ -40,14 +40,8 @@ CREATE TEMP TABLE
 AS
 WITH review_versions AS (
   SELECT
-    TO_HEX(
-      SHA256(
-        TO_JSON_STRING(
-          STRUCT(Package_Name, Review_Submit_Millis_Since_Epoch, Device, Reviewer_Language)
-        )
-      )
-    ) AS review_id_generated,
-    REGEXP_EXTRACT(Review_Link, r'(?i)reviewid=([^&#]+)') AS review_id,
+    review_id_generated,
+    review_id,
     Review_Submit_Date_and_Time,
     Review_Last_Update_Date_and_Time,
     Developer_Reply_Date_and_Time,
@@ -55,7 +49,7 @@ WITH review_versions AS (
     Review_Text,
     _DATA_DATE
   FROM
-    `moz-fx-data-shared-prod.google_play_store.reviews`
+    `moz-fx-data-shared-prod.google_play_store.reviews_with_versions`
   WHERE
     _DATA_DATE
     BETWEEN DATE_SUB(@submission_date, INTERVAL {{ lookback_days }} DAY)

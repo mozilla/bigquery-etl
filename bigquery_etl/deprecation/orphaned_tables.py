@@ -1,7 +1,8 @@
 """Expire managed tables whose directories were deleted from the repo.
 
 Deletion PRs only remove files. This gives the tables left in BigQuery an
-expiration, and takes it off again if their directories come back in time.
+expiration, and takes it off again if their directories come back in time. It's
+the last step after `metadata deprecate` and deletion, run daily in Airflow.
 """
 
 from collections import Counter
@@ -14,12 +15,14 @@ import click
 from google.api_core.exceptions import NotFound
 from google.cloud import bigquery
 
-from bigquery_etl.config import ConfigLoader
 from bigquery_etl.metadata.publish_metadata import MANAGED_LABEL
 
 # Marks tables this job expired, with the date they were found orphaned.
 ORPHANED_LABEL = "orphaned_on"
 SKIPPED_DATASET_SUFFIXES = ("_live", "_stable")
+# A file only private-bigquery-etl's sql dir has, which its CI copies into the
+# merged tree. bigquery-etl's sql dir must never have it.
+MERGED_TREE_MARKER = ".private-bigquery-etl"
 # 30 day default expiration
 EXPIRATION_PERIOD = 30
 
@@ -61,9 +64,13 @@ def _table_id(table: bigquery.Table) -> str:
     return f"{table.project}.{table.dataset_id}.{table.table_id}"
 
 
-def is_merged_tree() -> bool:
-    """Return True if the config comes from the merged public and private trees."""
-    return bool(ConfigLoader.get("deprecation", "private_sql_merged", fallback=False))
+def is_merged_tree(sql_dir: str) -> bool:
+    """Return True if sql_dir is the merged public and private tree.
+
+    Only private-bigquery-etl's sql dir has the marker, so this checks the tree
+    being compared, not just the image it runs in.
+    """
+    return (Path(sql_dir) / MERGED_TREE_MARKER).is_file()
 
 
 def _get_table(client: bigquery.Client, table_id: str) -> bigquery.Table | None:
@@ -88,10 +95,10 @@ def clean_orphaned_tables(
     Raises ClickException before changing anything outside the merged tree, and at
     the end if any table or dataset failed. *_live and *_stable datasets are skipped.
     """
-    if not dry_run and not is_merged_tree():
+    if not dry_run and not is_merged_tree(sql_dir):
         raise click.ClickException(
-            "The config doesn't set deprecation.private_sql_merged, so this isn't "
-            "the merged public and private tree. Use --dry-run to only list tables."
+            f"{sql_dir} has no {MERGED_TREE_MARKER} file, so it isn't the merged "
+            "public and private tree. Use --dry-run to only list tables."
         )
     if not (Path(sql_dir) / project).is_dir():
         # every managed table would look orphaned

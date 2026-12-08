@@ -504,8 +504,14 @@ def info(ctx, name, sql_dir, project_id):
 @query.command(
     help="""Expire managed tables whose directory was deleted from the sql dir.
 
-    Each such table gets an expiration --expiration-days from now and an
-    orphaned_on label. If its directory comes back before it expires, both are
+    This is the last step of deleting tables, and runs daily in Airflow, so it
+    shouldn't need to be run manually. To delete a table, start with
+    `./bqetl metadata deprecate`, which shows its downstream lineage and usage.
+    Its files are then removed by `./bqetl metadata delete`, or by the deletion PR
+    that `./bqetl metadata open-deletion-prs` opens once its deletion_date passes.
+
+    Each managed table without a directory gets an expiration --expiration-days
+    from now and an orphaned_on label. If its directory comes back before it expires, both are
     removed again. Tables that already have an expiration are left alone.
 
     To keep an orphaned table without its directory, remove its managed label.
@@ -518,8 +524,8 @@ def info(ctx, name, sql_dir, project_id):
 
     It must run on the full tree with public, private and generated SQL, as in the
     private-bigquery-etl image: from a bigquery-etl checkout it would expire every
-    private table. Without --dry-run, it refuses unless
-    deprecation.private_sql_merged is set. A dry run from a bigquery-etl
+    private table. Without --dry-run, it refuses unless the sql dir has the
+    .private-bigquery-etl file that only that tree has. A dry run from a bigquery-etl
     checkout also lists private tables, and generated ones unless you run
     `./bqetl generate all` first.
 

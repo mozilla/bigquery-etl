@@ -1,5 +1,6 @@
 import re
 from datetime import datetime, timedelta, timezone
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -12,6 +13,7 @@ from google.cloud import bigquery
 
 from bigquery_etl.cli.query import clean
 from bigquery_etl.deprecation.orphaned_tables import (
+    MERGED_TREE_MARKER,
     ORPHANED_LABEL,
     clean_orphaned_tables,
 )
@@ -71,20 +73,13 @@ def managed(name, expires=None, dataset="d", **labels):
     return SimpleNamespace(table_id=f"{PROJECT}.{dataset}.{name}", table=table)
 
 
-@pytest.fixture(autouse=True)
-def merged_tree():
-    with patch(
-        "bigquery_etl.deprecation.orphaned_tables.is_merged_tree", return_value=True
-    ) as mock:
-        yield mock
-
-
 @pytest.fixture
 def sql_dir(tmp_path):
     """A sql dir with d.kept_v1, and d.empty_v1 holding no files."""
     (tmp_path / "sql" / PROJECT / "d" / "kept_v1").mkdir(parents=True)
     (tmp_path / "sql" / PROJECT / "d" / "kept_v1" / "metadata.yaml").touch()
     (tmp_path / "sql" / PROJECT / "d" / "empty_v1").mkdir()
+    (tmp_path / "sql" / MERGED_TREE_MARKER).touch()
     return str(tmp_path / "sql")
 
 
@@ -202,11 +197,11 @@ def test_a_failed_table_or_dataset_doesnt_stop_the_others(sql_dir):
     assert f"Failed to list tables in {PROJECT}.unreadable: " in "\n".join(echoed)
 
 
-def test_outside_the_merged_tree_only_dry_runs(sql_dir, merged_tree):
-    merged_tree.return_value = False
+def test_outside_the_merged_tree_only_dry_runs(sql_dir):
+    (Path(sql_dir) / MERGED_TREE_MARKER).unlink()
     client = FakeClient(managed("gone_v1"))
 
-    with pytest.raises(click.ClickException, match="private_sql_merged"):
+    with pytest.raises(click.ClickException, match=MERGED_TREE_MARKER):
         run(client, sql_dir)
     output = run(client, sql_dir, dry_run=True)
     assert f"Would expire {PROJECT}.d.gone_v1" in output
@@ -216,6 +211,7 @@ def test_outside_the_merged_tree_only_dry_runs(sql_dir, merged_tree):
 
 def test_missing_project_directory_is_refused(tmp_path):
     (tmp_path / "sql").mkdir()
+    (tmp_path / "sql" / MERGED_TREE_MARKER).touch()
 
     with pytest.raises(click.ClickException, match="doesn't exist"):
         run(FakeClient(managed("gone_v1")), str(tmp_path / "sql"))
@@ -244,3 +240,8 @@ def test_cli_requires_a_project_id(sql_dir):
     assert result.exit_code != 0
     assert "Missing option '--project-id'" in strip_ansi(result.output)
     assert not clean_tables.called
+
+
+def test_public_sql_dir_never_has_the_merged_tree_marker():
+    # it would make every bigquery-etl checkout look like the merged tree
+    assert not (Path(__file__).parents[2] / "sql" / MERGED_TREE_MARKER).exists()

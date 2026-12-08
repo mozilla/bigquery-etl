@@ -1,4 +1,5 @@
 from pathlib import Path
+from textwrap import dedent
 from unittest.mock import patch
 
 from bigquery_etl.metadata.parse_metadata import Metadata

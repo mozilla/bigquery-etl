@@ -3032,10 +3032,7 @@ fields:
 
         * The BCP 47 language the page was read in, as in content_ready.
 
-        * The BCP 47 language of the page.
-
-        * The client language that was missing from the available translations if
-        the client was disqualified for a localization reason.'
+        * The BCP 47 language of the page.'
     - name: language_source
       type: STRING
       description: 'Where the language came from: `page` when the page declares a

@@ -137,7 +137,9 @@ class TestPrBody:
         assert f"- `{shredder}` references `{PROJECT}.d.t_v1`" in kept
         # the PR may be public, so other repos only get a count
         assert "secret_v1" not in body
-        assert f"1 files in private-bigquery-etl reference `{PROJECT}.d.t_v1`" in body
+        assert (
+            f"Files in private-bigquery-etl referencing `{PROJECT}.d.t_v1`: 1" in body
+        )
         assert "--reference-repo <checkout>` to see them" in body
         assert body_marker(body) == marker("t_v1")
 
@@ -293,7 +295,7 @@ class TestOpenPrs:
         assert ok, output
         assert f"private/sql/secret.sql references {PROJECT}.d.b_v1" in output
         assert "secret.sql" not in gh.bodies[0]
-        assert f"1 files in private reference `{PROJECT}.d.b_v1`" in gh.bodies[0]
+        assert f"Files in private referencing `{PROJECT}.d.b_v1`: 1" in gh.bodies[0]
 
     def test_updates_changed_pr(self, repo):
         git(repo, "push", "-q", "origin", "main:bqetl-auto/delete-deprecated/a")

@@ -599,6 +599,10 @@ class TestFindReferences:
         # a kept reference, e.g. when that repo is bigquery-etl itself
         (private / "bigquery_etl" / "shredder").mkdir(parents=True)
         (private / "bigquery_etl" / "shredder" / "config.py").write_text("d.past_v1")
+        # that repo's own copy of the artifact, e.g. a view naming itself
+        copy = private / "sql" / PROJECT / "d" / "past_v1"
+        copy.mkdir(parents=True)
+        (copy / "view.sql").write_text(f"CREATE VIEW `{PROJECT}.d.past_v1`")
         subprocess.run(["git", "init", "-q"], cwd=private, check=True)
         commit(private, when=None)
         echoed = []

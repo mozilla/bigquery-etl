@@ -20,8 +20,8 @@ from bigquery_etl.metadata.publish_metadata import MANAGED_LABEL
 # Marks tables this job expired, with the date they were found orphaned.
 ORPHANED_LABEL = "orphaned_on"
 SKIPPED_DATASET_SUFFIXES = ("_live", "_stable")
-# Written by private-bigquery-etl's CI into the merged tree it builds; no repo
-# commits it. bigquery-etl's sql dir must never have it.
+# Written by private-bigquery-etl's CI into its image's merged sql dir; no repo or
+# CI artifact has it. bigquery-etl's sql dir must never have it.
 MERGED_TREE_MARKER = ".private-bigquery-etl"
 # 30 day default expiration
 EXPIRATION_PERIOD = 30
@@ -67,8 +67,8 @@ def _table_id(table: bigquery.Table) -> str:
 def is_merged_tree(sql_dir: str) -> bool:
     """Return True if sql_dir is the merged public and private tree.
 
-    Only the merged tree that private-bigquery-etl's CI builds has the marker, so
-    this checks the tree being compared, not just the image it runs in.
+    Only the sql dir in private-bigquery-etl's image has the marker, so this checks
+    the tree being compared, not just the image it runs in.
     """
     return (Path(sql_dir) / MERGED_TREE_MARKER).is_file()
 

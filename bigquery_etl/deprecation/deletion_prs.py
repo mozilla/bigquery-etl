@@ -180,8 +180,8 @@ def pr_body(
                 if files:
                     lines += [
                         "",
-                        f"⚠️ {len(files)} files in {root.name} reference "
-                        f"`{artifact_id}`. Their paths are in this job's log, or "
+                        f"⚠️ Files in {root.name} referencing `{artifact_id}`: "
+                        f"{len(files)}. Their paths are in this job's log, or "
                         "run `./bqetl metadata open-deletion-prs --reference-repo "
                         "<checkout>` to see them.",
                     ]

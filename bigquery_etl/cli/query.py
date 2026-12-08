@@ -2816,7 +2816,7 @@ def _update_query_schema(
             metadata.set_bigquery_partitioning(
                 field=table.time_partitioning.field,
                 partition_type=table.time_partitioning.type_.lower(),
-                required=table.time_partitioning.require_partition_filter,
+                required=table.require_partition_filter,
                 expiration_days=(
                     table.time_partitioning.expiration_ms / 86400000.0
                     if table.time_partitioning.expiration_ms

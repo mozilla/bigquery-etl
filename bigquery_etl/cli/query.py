@@ -69,6 +69,7 @@ from ..deploy import (
     SkippedExternalDataException,
     deploy_table,
 )
+from ..deprecation.orphaned_tables import clean_orphaned_tables
 from ..dryrun import DryRun, get_credentials, get_id_token
 from ..format_sql.format import skip_format
 from ..format_sql.formatter import reformat
@@ -498,6 +499,63 @@ def info(ctx, name, sql_dir, project_id):
         # TODO: Add costs and last_updated info
 
         click.echo("")
+
+
+@query.command(
+    help="""Expire managed tables whose directory was deleted from the sql dir.
+
+    Each such table gets an expiration --expiration-days from now and an
+    orphaned_on label. If its directory comes back before it expires, both are
+    removed again. Tables that already have an expiration are left alone.
+
+    Coding agents can't change tables with this. `--target` doesn't redirect it to
+    a dev project: it always compares --project-id's tables with
+    sql/<project-id>, and the sandbox service account agents must impersonate
+    can't change production tables.
+
+    It must run on the full tree with public, private and generated SQL, as in the
+    private-bigquery-etl image: from a bigquery-etl checkout it would expire every
+    private table. Without --dry-run, it refuses unless
+    deprecation.private_sql_merged is set. A dry run from a bigquery-etl
+    checkout also lists private tables, and generated ones unless you run
+    `./bqetl generate all` first.
+
+    Examples:
+
+    \b
+    ./bqetl query clean --project-id=moz-fx-data-shared-prod --dry-run
+    """,
+)
+@block_coding_agents
+@sql_dir_option
+@project_id_option(required=True)
+@click.option(
+    "--dry-run",
+    "--dry_run",
+    is_flag=True,
+    help="Only print the tables that would be expired or restored.",
+)
+@click.option(
+    "--expiration-days",
+    type=click.IntRange(min=1),
+    default=30,
+    show_default=True,
+    help="Days until an orphaned table expires.",
+)
+@parallelism_option()
+def clean(sql_dir, project_id, dry_run, expiration_days, parallelism):
+    """Expire managed tables whose directory was deleted."""
+    # project_id_option's required isn't enforced with click 8.3
+    if project_id is None:
+        raise click.UsageError("Missing option '--project-id'.")
+    clean_orphaned_tables(
+        bigquery.Client(project_id),
+        project_id,
+        sql_dir,
+        expiration_days=expiration_days,
+        dry_run=dry_run,
+        parallelism=parallelism,
+    )
 
 
 def _parse_parameter(parameter: str, param_date: str) -> str:

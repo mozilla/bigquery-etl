@@ -6,6 +6,7 @@ from unittest.mock import patch
 import click
 import pytest
 from click.testing import CliRunner
+from click.utils import strip_ansi
 from google.api_core.exceptions import Forbidden, NotFound
 from google.cloud import bigquery
 
@@ -241,5 +242,5 @@ def test_cli_requires_a_project_id(sql_dir):
         result = CliRunner().invoke(clean, [f"--sql-dir={sql_dir}", "--dry-run"])
 
     assert result.exit_code != 0
-    assert "Missing option '--project-id'" in result.output
+    assert "Missing option '--project-id'" in strip_ansi(result.output)
     assert not clean_tables.called

@@ -69,7 +69,7 @@ from ..deploy import (
     SkippedExternalDataException,
     deploy_table,
 )
-from ..deprecation.orphaned_tables import clean_orphaned_tables
+from ..deprecation.orphaned_tables import EXPIRATION_PERIOD, clean_orphaned_tables
 from ..dryrun import DryRun, get_credentials, get_id_token
 from ..format_sql.format import skip_format
 from ..format_sql.formatter import reformat
@@ -508,6 +508,9 @@ def info(ctx, name, sql_dir, project_id):
     orphaned_on label. If its directory comes back before it expires, both are
     removed again. Tables that already have an expiration are left alone.
 
+    To keep an orphaned table without its directory, remove its managed label.
+    Clearing the expiration alone doesn't work: the next run sets it again.
+
     Coding agents can't change tables with this. `--target` doesn't redirect it to
     a dev project: it always compares --project-id's tables with
     sql/<project-id>, and the sandbox service account agents must impersonate
@@ -538,7 +541,7 @@ def info(ctx, name, sql_dir, project_id):
 @click.option(
     "--expiration-days",
     type=click.IntRange(min=1),
-    default=30,
+    default=EXPIRATION_PERIOD,
     show_default=True,
     help="Days until an orphaned table expires.",
 )

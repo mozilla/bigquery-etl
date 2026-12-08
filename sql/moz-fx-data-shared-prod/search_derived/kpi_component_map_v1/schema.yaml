@@ -22,7 +22,6 @@ fields:
   description: First submission_date this row applies to (inclusive). 1970-01-01 means the row has always applied.
 - name: effective_to
   type: DATE
-  mode: NULLABLE
   description: First submission_date this row no longer applies to. NULL means the row still applies.
 - name: reason
   type: STRING

@@ -1,9 +1,7 @@
 fields:
-- mode: NULLABLE
-  name: client_id
+- name: client_id
   type: STRING
   description: A unique identifier (UUID) for the client.
-- mode: NULLABLE
-  name: submission_timestamp
+- name: submission_timestamp
   type: TIMESTAMP
   description: Timestamp when the ping is received on the server side.

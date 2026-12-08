@@ -1,27 +1,22 @@
 fields:
 - name: id
   type: STRING
-  mode: NULLABLE
   description: |-
     Logical subscription event ID.
 - name: timestamp
   type: TIMESTAMP
-  mode: NULLABLE
   description: |-
     When the event occurred.
 - name: type
   type: STRING
-  mode: NULLABLE
   description: |-
     Type of event.
 - name: reason
   type: STRING
-  mode: NULLABLE
   description: |-
     Reason the event occurred.
 - name: logical_subscriptions_history_id
   type: STRING
-  mode: NULLABLE
   description: |-
     ID of the `logical_subscriptions_history_v1` record this event was derived from.
 - !include-field

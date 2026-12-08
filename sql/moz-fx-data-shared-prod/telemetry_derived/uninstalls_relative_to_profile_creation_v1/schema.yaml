@@ -1,17 +1,14 @@
 fields:
-- mode: NULLABLE
-  name: submission_date
+- name: submission_date
   type: DATE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: submission_date
 - name: profile_age_at_time_of_uninstall
   type: STRING
-  mode: NULLABLE
   description: Profile Age at Time of Uninstall
 - name: nbr_clients_uninstalling
   type: INTEGER
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: nbr_clients_uninstalling

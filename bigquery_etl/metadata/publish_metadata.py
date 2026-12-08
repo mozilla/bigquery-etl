@@ -1,5 +1,6 @@
 """Update metadata of BigQuery tables and views."""
 
+import re
 from argparse import ArgumentParser
 from pathlib import Path
 
@@ -28,6 +29,22 @@ parser.add_argument(
 )
 parser.add_argument("--target", help="File or directory containing metadata files")
 standard_args.add_log_level(parser)
+
+
+def is_stable_skipped(metadata_file: Path | str) -> bool:
+    """Return True for shared-prod *_stable tables, whose metadata infra deploys own.
+
+    `metadata publish --skip-stable-datasets` skips these, see
+    https://mozilla-hub.atlassian.net/browse/SVCSE-4108
+    """
+    return (
+        re.fullmatch(
+            r".+/moz-fx-data-shared-prod/[a-z0-9_]+_stable/[a-z0-9_]+/metadata.yaml$",
+            str(metadata_file),
+            flags=re.IGNORECASE,
+        )
+        is not None
+    )
 
 
 class InvalidExternalDataConfigException(Exception):

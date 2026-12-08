@@ -181,6 +181,14 @@ LEGACY_MOBILE_SOURCES = tuple(
         "mozilla_lockbox",
     )
 )
+# Focus Android channels that send legacy_ids.client_id in their deletion
+# requests and some Glean pings, e.g. activation
+FOCUS_LEGACY_CHANNELS = (
+    "org_mozilla_focus",
+    "org_mozilla_focus_beta",
+    "org_mozilla_focus_nightly",
+    "org_mozilla_klar",
+)
 FOCUS_ADDITIONAL_DELETIONS = tuple(
     DeleteSource(
         table=f"{product}_derived.additional_deletion_requests_v1",
@@ -642,6 +650,11 @@ DELETE_TARGETS: DeleteIndex = {
         table="firefox_desktop_stable.fx_accounts_v1",
         field=(MOZ_ACCOUNT_ID, GLEAN_CLIENT_ID),
     ): (FXA_UNHASHED_SRC, DESKTOP_GLEAN_SRC),
+    # fx-accounts-client-info ping has no client_id, only the account uid
+    DeleteTarget(
+        table="firefox_desktop_stable.fx_accounts_client_info_v1",
+        field=MOZ_ACCOUNT_ID,
+    ): FXA_UNHASHED_SRC,
     # client association pings - mobile
     **{
         DeleteTarget(
@@ -742,6 +755,18 @@ DELETE_TARGETS: DeleteIndex = {
         table="telemetry_stable.mobile_event_v1",
         field=LEGACY_MOBILE_IDS,
     ): LEGACY_MOBILE_SOURCES,
+    # Focus activation pings don't include client_info.client_id, but older app
+    # versions send legacy_ids.client_id, which deletion requests also include
+    **{
+        DeleteTarget(
+            table=f"{channel}_stable.activation_v1",
+            field="metrics.uuid.legacy_ids_client_id",
+        ): DeleteSource(
+            table=f"{channel}_stable.deletion_request_v1",
+            field="metrics.uuid.legacy_ids_client_id",
+        )
+        for channel in FOCUS_LEGACY_CHANNELS
+    },
     DeleteTarget(
         table="firefox_desktop_stable.user_characteristics_v1",
         field=USER_CHARACTERISTICS_ID,
@@ -787,6 +812,55 @@ DELETE_TARGETS: DeleteIndex = {
 NOT_SHREDDED: dict[str, str] = {
     f"{SHARED_PROD}.{table}": reason
     for table, reason in {
+        "default_browser_agent_stable.default_browser_v1": "Client ids are null.",
+        "firefox_accounts_derived.docker_fxa_customs_sanitized_v2": (
+            "uid and user_id are null in every row since 2025."
+        ),
+        "firefox_accounts_derived.fxa_log_auth_events_v1": (
+            "Only has device_id and flow_id, nothing to join deletion requests on."
+        ),
+        "firefoxdotcom_derived.site_engagement_events_v1": "Only has GA client id.",
+        "messaging_system_stable.whats_new_panel_v1": "No client ids, empty table.",
+        "pine_stable.messaging_system_v1": "Test channel with no data.",
+        "telemetry_derived.firefox_desktop_unified_attribution_ga4_sessions_v1": (
+            "Only has GA client id."
+        ),
+        "telemetry_stable.bhr_v4": "Client ids are null.",
+        "telemetry_stable.installation_v1": (
+            "Only sent by Fennec 68, which has no deletion requests."
+        ),
+        "telemetry_stable.pre_account_v4": (
+            "uid and ecosystem_client_id only have placeholder values."
+        ),
+        "firefox_accounts_derived.docker_fxa_customs_sanitized_v1": (
+            "split.uid is null in every row and there is no FxA uid column."
+        ),
+        # Partitions expire before deletion requests would be processed
+        "firefox_desktop_derived.onboarding_hourly_v2": "7 day partition expiration.",
+        **{
+            f"{dataset}.nimbus_sizing_clients_v1": "14 day partition expiration."
+            for dataset in (
+                "firefox_desktop_derived",
+                "org_mozilla_fenix_derived",
+                "org_mozilla_ios_firefox_derived",
+            )
+        },
+        # Rebuilt daily from tables that are shredded
+        **{
+            f"{dataset}.cohort_weekly_active_clients_v1": (
+                "Recreated daily from cohort_weekly_active_clients_staging_v1."
+            )
+            for dataset in ("telemetry_derived", "glean_telemetry_derived")
+        },
+        "glean_telemetry_derived.cohort_weekly_cfs_staging_v1": (
+            "Recreated daily from glean_telemetry_derived.rolling_cohorts_v1."
+        ),
+        **{
+            f"telemetry_derived.firefox_desktop_unified_attribution_clients_{version}": (
+                "Recreated daily from telemetry_derived.cfs_ga4_attr_v1."
+            )
+            for version in ("v1", "v2")
+        },
         "firefox_desktop_derived.migration_esr_incorrect_deletion_request_v1": (
             "Deletion request table."
         ),
@@ -796,18 +870,48 @@ NOT_SHREDDED: dict[str, str] = {
         "firefox_desktop_derived.pageload_nightly_v1": (
             "Subset of firefox_desktop_stable.pageload_v1, which doesn't have client ids."
         ),
-        "ltv_derived.fenix_client_ltv_v1": (
-            "Does not need to be shredded, see "
-            "https://mozilla-hub.atlassian.net/browse/DENG-6169"
-        ),
+        "ltv_derived.fenix_client_ltv_v1": "Recreated daily from a shredded source.",
         **{
-            f"{channel}_stable.migration_v1": "Glean migration ping, not yet supported."
+            f"{channel}_stable.migration_v1": "Glean migration ping, potential deletion source for legacy telemetry."
             for channel in (
                 "org_mozilla_fenix_nightly",
                 "org_mozilla_fenix",
                 "org_mozilla_fennec_aurora",
                 "org_mozilla_firefox_beta",
                 "org_mozilla_firefox",
+            )
+        },
+        **{
+            f"{channel}_stable.sync_v1": (
+                "syncs_hashed_* fields are never populated on Android."
+            )
+            for channel in (
+                "org_mozilla_fenix_nightly",
+                "org_mozilla_fenix",
+                "org_mozilla_fennec_aurora",
+                "org_mozilla_firefox_beta",
+                "org_mozilla_firefox",
+            )
+        },
+        **{
+            f"{channel}_stable.sync_v1": "Only has a per-sync random uuid."
+            for channel in (
+                "org_mozilla_ios_fennec",
+                "org_mozilla_ios_firefox",
+                "org_mozilla_ios_firefoxbeta",
+            )
+        },
+        "mobile_stable.activation_v1": (
+            "Legacy Fennec activation ping with no deletion requests."
+        ),
+        **{
+            f"{product}_derived.additional_deletion_requests_v1": (
+                "Deletion request table."
+            )
+            for product in (
+                "org_mozilla_focus",
+                "org_mozilla_focus_beta",
+                "org_mozilla_focus_nightly",
             )
         },
     }.items()
@@ -834,7 +938,6 @@ SEARCH_IGNORE_TABLES |= {
         # pocket
         DeleteTarget(table="pocket_stable.fire_tv_events_v1", field=POCKET_ID),
         # mobile
-        client_id_target(table="mobile_stable.activation_v1"),
         client_id_target(table="telemetry_stable.core_v1"),
         client_id_target(table="telemetry_stable.core_v2"),
         client_id_target(table="telemetry_stable.core_v3"),

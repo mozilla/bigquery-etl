@@ -98,16 +98,16 @@ class TestPublishMetadata(object):
     def test_attach_metadata_require_partition_filter(
         self, mock_bigquery_table, tmp_path
     ):
-        metadata_yaml = (
-            "friendly_name: Test\n"
-            "description: Test\n"
-            "owners:\n"
-            "  - test@mozilla.com\n"
-            "bigquery:\n"
-            "  time_partitioning:\n"
-            "    type: day\n"
-            "    field: submission_date\n"
-        )
+        metadata_yaml = dedent("""
+            friendly_name: Test
+            description: Test
+            owners:
+              - test@mozilla.com
+            bigquery:
+              time_partitioning:
+                type: day
+                field: submission_date
+        """)
         metadata_file = tmp_path / "metadata.yaml"
 
         # (require_partition_filter line, initial table value, expected value)

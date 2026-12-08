@@ -2475,7 +2475,12 @@ fields:
         could be determined at all).
     - name: language
       type: STRING
-      description: '- The BCP47 language tag.'
+      description: 'Depending on the type of event:
+
+        * - The BCP47 language tag.
+
+        * The client language that was missing from the available translations if
+        the client was disqualified for a localization reason.'
     - name: last_line
       type: STRING
       description: The content of the last line that led to the error.

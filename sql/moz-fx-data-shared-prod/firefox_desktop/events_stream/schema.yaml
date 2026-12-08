@@ -2271,9 +2271,9 @@ fields:
 
         * Position of the entry that was clicked
 
-        * The position of the tab in the recently closed tab list (starting at 1)
-
         * The position (0-index) of the card acted on.
+
+        * The position of the tab in the recently closed tab list (starting at 1)
 
         * The position (0-index) of the card when it became visible.
 

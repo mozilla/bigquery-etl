@@ -1158,6 +1158,9 @@ fields:
       type: INTEGER
       description: How many of the input tokens a completions endpoint read from its
         prompt cache, when it reports it.
+    - name: cached_tokens
+      type: INTEGER
+      description: Total cached prompt tokens across all replies.
     - name: candidates
       type: INTEGER
       description: 'Depending on the type of event:
@@ -1209,6 +1212,9 @@ fields:
     - name: comments_count
       type: INTEGER
       description: Number of comments in the sidebar.
+    - name: completion_tokens
+      type: INTEGER
+      description: Total completion tokens across all replies.
     - name: component_summaries
       type: INTEGER
       description: The number of distinct memories, by summary text, merged into the
@@ -1351,15 +1357,15 @@ fields:
         * The time from the original response request start to turn completion, including
         engine and prompt preparation.
 
+        * Milliseconds spent generating the widget''s files.
+
         * How long the attempt took, in milliseconds, including any model download.
 
         * Milliseconds elapsed to reach the step from its start. For end_file_download_*
         this is the time to download a single file; for end_download_* this is the
         total time to download the whole model.
 
-        * Milliseconds from the start of the first file to the end of the last one.
-
-        * Wall-clock milliseconds from reaching [[s...'
+        * Milliseconds from the start of the first file to the end of the l...'
     - name: duration_ms
       type: INTEGER
       description: 'Depending on the type of event:
@@ -1559,7 +1565,9 @@ fields:
         * HTTP status from the inference back-end, or 0 if no response
 
         * The HTTP status of the error response a service refused the run with, e.g.
-        401, 429, 500. Set only for a run that got one.'
+        401, 429, 500. Set only for a run that got one.
+
+        * HTTP status code from the failed request. Omitted when no response was received.'
     - name: httpStatus
       type: INTEGER
       description: HTTP status returned by the Guardian enrollment endpoint, or 0
@@ -2156,6 +2164,9 @@ fields:
       description: Number of aged memories whose type changed from short term to long
         term. Memories deleted by decay in the same run are not counted. Absent when
         the run failed before ageing finished.
+    - name: prompt_tokens
+      type: INTEGER
+      description: Total prompt tokens across all replies.
     - name: prompts
       type: INTEGER
       description: Number of prompts displayed
@@ -2672,6 +2683,9 @@ fields:
     - name: turn_number
       type: INTEGER
       description: Current chat turn number
+    - name: turns
+      type: INTEGER
+      description: Number of model replies that reported token usage.
     - name: undecryptable
       type: INTEGER
       description: Logins that did not decrypt with the available key. Only with result
@@ -3356,9 +3370,14 @@ fields:
         the panel).'
     - name: code
       type: STRING
-      description: The nsresult or HRESULT as an unsigned hexadecimal string, e.g.
-        0x800705b4. Absent for the other code types, whose payload is a free-form
-        message.
+      description: 'Depending on the type of event:
+
+        * The nsresult or HRESULT as an unsigned hexadecimal string, e.g. 0x800705b4.
+        Absent for the other code types, whose payload is a free-form message.
+
+        * Code of the error that ended the request. Possible values are blocked, auth,
+        service, budget, rate_limit, capacity, network, generation, policy, unsupported,
+        unclear, and install. Omitted when the error has no code.'
     - name: code_type
       type: STRING
       description: 'What kind of code the failure carries: "none", "nsresult", "hresult",
@@ -3701,6 +3720,10 @@ fields:
       description: The window density actually applied to the window, one of "standard",
         "compact" or "touch". This can differ from `current` when the chosen setting
         resolves automatically.
+    - name: effort
+      type: STRING
+      description: reasoning_effort from the widget-generation Remote Settings record.
+        Empty if unset.
     - name: element
       type: STRING
       description: Number of times an element was selected
@@ -4912,6 +4935,9 @@ fields:
 
         * Error name (e.g. TypeError, SyntaxError, or a custom Error name)
 
+        * Name of the error that ended the request, such as WidgetGeneratorError,
+        AbortError, or TypeError.
+
         * name result
 
         * Name of the shadowed property that was accessed.'
@@ -5404,7 +5430,10 @@ fields:
 
         * Version of the relevant tabs prompt config.
 
-        * Version of the classification prompt config.'
+        * Version of the classification prompt config.
+
+        * Version of the Remote Settings record that supplied the prompt. Empty for
+        the prompt bundled with Firefox.'
     - name: property
       type: STRING
       description: 'Depending on the type of event:
@@ -5629,6 +5658,10 @@ fields:
       description: 'Depending on the type of event:
 
         * Comma separated list of result types in the order they were shown to the
+        user. The `unknown` type should not occur and indicates a bug. The types are
+        one of the values defined for the engagement event results property.
+
+        * Comma separated list of result types in the order they were shown to the
         user. The `unknown` type should not occur and indicates a bug. The possible
         types are: `action`, `addon`, `ai_chat`, `ai_search_fallback`, `autofill_about`,
         `autofill_adaptive_origin`, `autofill_adaptive_url`, `autofill_origin`, `autofill_unknown`,
@@ -5637,10 +5670,7 @@ fields:
         `history_adaptive`, `history_adaptive_serp`, `history_autofill_fallback_origin`,
         `history_semantic`, `history_semantic_serp`, `history_serp`, `intervention_clear`,
         `intervention_refresh`, `intervention_unknown`, `intervention_update`, `keyword`,
-        `merino_adm_sponsored`, `merino_amo`, `merino_market`, `merino_top_picks`,
-        `merino_wikipedia`, `ml_yelp`, `recent_search`, `remote_tab`, `restrict_keyword_actions`,
-        `restrict_keyword_bookmarks`, `restrict_keyword_history`, `restrict_keyword_tabs`,
-        `rust_adm_nons...'
+        `merino_adm_sponsored`, `merino_amo`, `me...'
     - name: resume_reason
       type: STRING
       description: Why a session was resumed, set when session_type is "resume". One
@@ -5728,12 +5758,12 @@ fields:
         `urlbar_newtab`, `urlbar_addonpage`, `newtab_searchbar`, `searchbar`, and
         `smartbar`.
 
-        * The search access point. It records where the exposure happened. The possible
-        values are: `urlbar`, `handoff`, `urlbar_newtab`, `urlbar_addonpage`, `newtab_searchbar`,
-        and `searchbar`.
+        * `sap` is the meaning of `search access point`. It records where the user
+        started the search action from. The possible values are: `urlbar` , `handoff`,
+        `urlbar_newtab`, `urlbar_addonpage`, `newtab_searchbar`, `private_newtab_searchbar`,
+        `searchbar`, and `smartbar`.
 
-        * The search access point. It records where the exposure happened. The possible
-        values are: `urlbar`, `handoff`, `urlbar_newta...'
+        * The search access point. It records where t...'
     - name: scan
       type: STRING
       description: 'The outcome of the scan that categorizes the components on the
@@ -5790,6 +5820,13 @@ fields:
       type: STRING
       description: 'Depending on the type of event:
 
+        * The type of the result the user selected. This is to be set as the selected_result
+        value of the last engagement event.
+
+        * The type of the result the user selected. If the last search was an engagement,
+        it will be set to the selected_result value of the engagement event, otherwise
+        in the case of the abandonment event, it will be set to `none`.
+
         * The type of the result the user selected. The `unknown` type should not
         occur and indicates a bug. The possible types are: `action`, `addon`, `ai_chat`,
         `ai_search_fallback`, `autofill_about`, `autofill_adaptive_origin`, `autofill_adaptive_url`,
@@ -5797,11 +5834,7 @@ fields:
         `bookmark_adaptive_serp`, `bookmark_serp`, `calc`, `clipboard`, `experimental_addon`,
         `fxsuggest_data_sharing_opt_in`, `history`, `history_adaptive`, `history_adaptive_serp`,
         `history_autofill_fallback_origin`, `history_semantic`, `history_semantic_serp`,
-        `history_serp`, `input_field`, `intervention_clear`, `intervention_refresh`,
-        `intervention_unknown`, `intervention_update`, `keyword`, `merino_adm_sponsored`,
-        `merino_amo`, `merino_market`, `merino_top_picks`, `merino_wikipedia`, `ml_yelp`,
-        `recent_search`, `remote_tab`, `restrict_keyword_actions`, `restrict_keyword_bookmarks`,
-        `restrict_keyword_history`, `restrict_keyword_tabs`, `rust_adm_nons...'
+        `history_serp`, `input_field`, `intervention_clear`...'
     - name: selection
       type: STRING
       description: The state of the "Block AI Enhancements" dropdown.

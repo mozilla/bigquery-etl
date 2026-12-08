@@ -142,6 +142,7 @@ SELECT
       JSON_VALUE(event_extra.is_enabled) AS `is_enabled`,
       JSON_VALUE(event_extra.is_private) AS `is_private`,
       JSON_VALUE(event_extra.is_running) AS `is_running`,
+      JSON_VALUE(event_extra.language) AS `language`,
       JSON_VALUE(event_extra.last_provided_date) AS `last_provided_date`,
       JSON_VALUE(event_extra.location) AS `location`,
       JSON_VALUE(event_extra.match) AS `match`,

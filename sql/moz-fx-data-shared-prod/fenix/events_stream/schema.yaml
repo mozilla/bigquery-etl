@@ -2391,7 +2391,10 @@ fields:
         values: Settings, Menu, Trust Panel.
 
         * How was the toolbox opened? CommandLine, ContextMenu, HamburgerMenu, KeyShortcut,
-        SessionRestore or SystemMenu'
+        SessionRestore or SystemMenu
+
+        * Where the pairing link was opened from: `intent` when it was opened from
+        outside the app (for example, from the system camera), or `url_bar...'
     - name: error
       type: STRING
       description: 'Depending on the type of event:
@@ -3035,7 +3038,10 @@ fields:
 
         * The BCP 47 language the page was read in, as in content_ready.
 
-        * The BCP 47 language of the page.'
+        * The BCP 47 language of the page.
+
+        * The client language that was missing from the available translations if
+        the client was disqualified for a localization reason.'
     - name: language_source
       type: STRING
       description: 'Where the language came from: `page` when the page declares a

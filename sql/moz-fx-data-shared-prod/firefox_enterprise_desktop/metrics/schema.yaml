@@ -19287,6 +19287,58 @@ fields:
         launch_attempts.
 
         '
+    - name: browser_engagement_navigation_private_newtab_searchbar
+      type: RECORD
+      mode: REPEATED
+      fields:
+      - name: key
+        type: STRING
+      - name: value
+        type: INTEGER
+      description: 'The count of URI loads triggered from the about:privatebrowsing
+
+        search bar, broken down by the originating action.
+
+        '
+    - name: security_clickfix_clipboard_write
+      type: RECORD
+      mode: REPEATED
+      fields:
+      - name: key
+        type: STRING
+      - name: value
+        type: INTEGER
+      description: 'Counts web content writing text to the system clipboard that starts
+        with a command commonly used in ClickFix attacks, labeled by the matching
+        command. Leading whitespace is ignored, matching is ASCII case-insensitive,
+        and the command must be followed by the end of the text or a character other
+        than an ASCII letter, digit or underscore (so "echoes" does not count as echo).
+        Writes are counted from navigator.clipboard.write(), navigator.clipboard.writeText(),
+        document.execCommand("copy"/"cut") called by content, and copy/cut events
+        whose clipboardData was replaced by the page.
+
+        '
+    - name: speculation_rules_prefetch_limited
+      type: RECORD
+      mode: REPEATED
+      fields:
+      - name: key
+        type: STRING
+      - name: value
+        type: INTEGER
+      description: 'Speculation Rules prefetch records affected by a per-document
+        prefetch limit, counted once per record and limit. A record can be counted
+        under more than one label, for instance when it is queued and later rejected.
+
+        immediate_budget_full: an immediate record was not fetched, because the document
+        already had as many immediate prefetches, in flight or completed and not expired,
+        as allowed. non_immediate_evicted: a completed non-immediate record was discarded
+        to make room for a newer one. inflight_queued: a record had to wait, because
+        the document already had as many prefetches in flight as allowed. total_bytes_exceeded:
+        a record was not fetched, or its fetch was cancelled, because the document''s
+        prefetches had received as much data as allowed.
+
+        '
   - name: labeled_custom_distribution
     type: RECORD
     fields:
@@ -24446,11 +24498,12 @@ fields:
         before the PrefetchMatchWaiter resolved. Recorded once per waiter.
 
         matched: an ongoing prefetch completed and matched the navigation URL. timed_out:
-        dom.speculation_rules.wait_timeout_ms fired first. prefetch_unusable: every
-        ongoing record became unable to satisfy the navigation, a non-2xx final status
-        for instance, so the waiter gave up without using the full timeout.
+        the wait timeout fired first, either dom.speculation_rules.wait_timeout_immediate_ms
+        or dom.speculation_rules.wait_timeout_non_immediate_ms. prefetch_unusable:
+        every ongoing record became unable to satisfy the navigation, a non-2xx final
+        status for instance, so the waiter gave up without using the full timeout.
 
-        Used to tune dom.speculation_rules.wait_timeout_ms (bug 2080290).
+        Used to tune those timeouts (bug 2080290).
 
         '
   - name: memory_distribution

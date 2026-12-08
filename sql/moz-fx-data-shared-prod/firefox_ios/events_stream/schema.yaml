@@ -826,6 +826,10 @@ fields:
     - name: is_running
       type: STRING
       description: If is running or not (true / false)
+    - name: language
+      type: STRING
+      description: The client language that was missing from the available translations
+        if the client was disqualified for a localization reason.
     - name: last_provided_date
       type: STRING
       description: The date when the status was last provided (ISO 8601 format)

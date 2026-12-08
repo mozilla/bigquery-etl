@@ -793,7 +793,9 @@ SELECT
       metrics.labeled_counter.glean_flows_not_started,
       metrics.labeled_counter.networking_http_chunked_line_endings,
       metrics.labeled_counter.sandbox_launch_attempts,
-      metrics.labeled_counter.sandbox_launch_failures
+      metrics.labeled_counter.sandbox_launch_failures,
+      metrics.labeled_counter.security_clickfix_clipboard_write,
+      metrics.labeled_counter.speculation_rules_prefetch_limited
     ) AS `labeled_counter`,
     STRUCT(
       metrics.memory_distribution.glean_database_size,

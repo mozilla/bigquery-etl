@@ -55,8 +55,7 @@ FROM
 -- Warn when a code outside the known set (the listed RoW, US and Mint codes plus no_code, ubuntu and
 -- ubuntu-sn, which are known and not monetized) carries more than 1% of Google desktop SAP, such as
 -- a new Google code, so its rule is settled before it is missed in monetizable_sap. This reads the
--- source aggregate, as the output table has no partner_code, and only the countries Google is eligible
--- for, the same population as the table (the list is the one in google_eligible_country in query.sql).
+-- source aggregate, and only the countries Google is eligible for, the same population as the table (the list is the one in google_eligible_country in query.sql).
 WITH google_desktop AS (
   SELECT
     SUM(sap_kpi) AS sap,
@@ -107,8 +106,7 @@ FROM
 -- Bing and DuckDuckGo are monetized on the partner_codes listed in other_partner_code_monetized in
 -- query.sql, and a code that is not listed counts as not monetized. Warn when a code outside the
 -- known set (the listed codes plus no_code and lm) carries more than 1% of either partner's desktop
--- SAP, so it gets a rule before it is missed in monetizable_sap. This reads the source aggregate,
--- as the output table has no partner_code.
+-- SAP, so it gets a rule before it is missed in monetizable_sap. This reads the source aggregate.
 WITH other_partners AS (
   SELECT
     normalized_engine,
@@ -142,7 +140,7 @@ FROM
 -- no_code is in the known set of the unlisted-code checks, so a regression upstream that empties
 -- partner_code would move volume into no_code, which is not monetized, without those checks noticing.
 -- Warn when no_code carries more than 2% of Google desktop SAP in the eligible countries, where it is
--- about 0.6% to 0.8% a day. This reads the source aggregate, as the output table has no partner_code.
+-- about 0.6% to 0.8% a day. This reads the source aggregate.
 WITH google_desktop AS (
   SELECT
     SUM(sap_kpi) AS sap,

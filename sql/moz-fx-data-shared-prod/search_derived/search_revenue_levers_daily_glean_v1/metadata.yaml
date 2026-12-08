@@ -1,3 +1,4 @@
+---
 friendly_name: Search Revenue Levers Daily Glean
 description: |-
   Daily search measures per partner, partner code, device, operating system, search access point
@@ -61,9 +62,9 @@ labels:
   schedule: daily
   change_controlled: true
   dag: bqetl_search_dashboard
-  owner1: data-search-wg
 scheduling:
   dag_name: bqetl_search_dashboard
+  # search_aggregates_glean_v1 fills the previous day's partition on each run, so this table does too.
   partition_offset: -1d
 bigquery:
   time_partitioning:
@@ -71,3 +72,5 @@ bigquery:
     field: submission_date
     require_partition_filter: true
     expiration_days: null
+  range_partitioning: null
+  clustering: null

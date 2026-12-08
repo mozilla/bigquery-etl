@@ -134,6 +134,8 @@ def deploy(
                 if p.suffix in [".sql", ".py"]
                 and p.name != "checks.sql"
                 and len(p.suffixes) == 1
+                # Skip files in ETL `tests` dirs (e.g. Python ETL tests and their helpers).
+                and "tests" not in p.parts[-4:-1]
             ]
         )
 

@@ -15,13 +15,15 @@ from bigquery_etl.deprecation import (
     DeprecatedArtifact,
     DisabledReason,
     IncludeDownstream,
-    artifact_paths,
+    batch_by_owner,
     candidate_label,
     downstream_candidates,
     find_references,
     get_deprecated_artifacts,
+    get_past_due,
     is_unused,
     label_text,
+    managed_projects,
     pick,
     picker_sections,
     preselect,
@@ -462,6 +464,66 @@ class TestDeprecatedArtifact:
         assert (PROJECT, "d", "invalid_v1") not in rows
 
 
+@pytest.fixture
+def managed():
+    with patch(
+        "bigquery_etl.deprecation.managed_projects", return_value=[PROJECT]
+    ) as mock:
+        yield mock
+
+
+class TestPastDue:
+    def test_only_managed_tracked_artifacts_before_today(self, repo, managed):
+        past_due = get_past_due(str(repo / "sql"), TODAY)
+
+        # due_today_v1 is on its deletion date, not past it. untracked_v1,
+        # d_stable and moz-fx-glam-prod aren't labelled as managed.
+        assert [a.id for a in past_due] == [f"{PROJECT}.d.past_v1"]
+
+    def test_raises_when_git_fails(self, tmp_path, managed):
+        add_artifact(tmp_path, "past_v1", deprecated(date(2026, 1, 1)))
+
+        with pytest.raises(RuntimeError, match="git-tracked"):
+            get_past_due(str(tmp_path / "sql"), TODAY)
+
+    def test_stable_datasets_outside_shared_prod_are_managed(self, repo):
+        experiments = "moz-fx-data-experiments"
+        path = add_artifact(
+            repo, "past_v1", deprecated(date(2026, 1, 1)), experiments, "e_stable"
+        )
+        # track only the new artifact, so untracked_v1 stays untracked
+        subprocess.run(["git", "add", str(path)], cwd=repo, check=True)
+
+        with patch(
+            "bigquery_etl.deprecation.managed_projects",
+            return_value=[PROJECT, experiments],
+        ):
+            past_due = get_past_due(str(repo / "sql"), TODAY)
+
+        # publish skips *_stable only in shared-prod, so d_stable stays excluded
+        assert {a.id for a in past_due} == {
+            f"{PROJECT}.d.past_v1",
+            f"{experiments}.e_stable.past_v1",
+        }
+
+    def test_managed_projects_exclude_glam(self):
+        # past-due glam tables are never labelled, see bqetl_project.yaml
+        assert PROJECT in managed_projects()
+        assert "moz-fx-glam-prod" not in managed_projects()
+
+    def test_batch_by_first_owner_with_ownerless_last(self, tmp_path):
+        a = artifact(tmp_path, "a_v1", owners=["z@example.com", "y@example.com"])
+        b = artifact(tmp_path, "b_v1", owners=[])
+        c = artifact(tmp_path, "c_v1", owners=["mozilla/team"])
+        d = artifact(tmp_path, "d_v1", owners=["z@example.com"])
+
+        assert list(batch_by_owner([a, b, c, d]).items()) == [
+            ("mozilla/team", [c]),
+            ("z@example.com", [a, d]),
+            (None, [b]),
+        ]
+
+
 def load_deprecated_tables_job():
     """Import deprecated_tables_v1/query.py, which isn't in a package."""
     path = (
@@ -503,18 +565,6 @@ class TestDeprecatedTablesJob:
         }
 
 
-class TestArtifactPaths:
-    def test_artifact_paths_include_tests_mirror_only_if_present(self, repo):
-        with_tests = artifact(repo, "past_v1")
-        mirror = repo / "tests" / "sql" / PROJECT / "d" / "past_v1"
-        mirror.mkdir(parents=True)
-
-        assert artifact_paths(with_tests) == [with_tests.path, mirror]
-        assert artifact_paths(artifact(repo, "live_v1")) == [
-            repo / "sql" / PROJECT / "d" / "live_v1"
-        ]
-
-
 class TestFindReferences:
     def test_finds_tracked_references_outside_deleted_paths(self, repo):
         sql = repo / "sql" / PROJECT / "d"
@@ -522,9 +572,8 @@ class TestFindReferences:
         (sql / "past_v1" / "query.sql").write_text("SELECT * FROM d.past_v1")
         # a longer name sharing the prefix isn't a reference
         (sql / "no_date_v1" / "query.sql").write_text("SELECT * FROM d.past_v10")
-        mirror = repo / "tests" / "sql" / PROJECT / "d" / "past_v1"
-        mirror.mkdir(parents=True)
-        (mirror / "expect.yaml").write_text("d.past_v1")
+        (sql / "past_v1" / "tests").mkdir()
+        (sql / "past_v1" / "tests" / "test_x.yaml").write_text("d.past_v1")
         # paths count too, e.g. in bqetl_project.yaml skip lists
         (repo / "bqetl_project.yaml").write_text(f"- sql/{PROJECT}/d/past_v1/query.sql")
         commit(repo, when=None)

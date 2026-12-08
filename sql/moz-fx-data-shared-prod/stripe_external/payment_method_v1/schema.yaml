@@ -1,28 +1,19 @@
 fields:
-- mode: NULLABLE
-  name: id
+- name: id
   type: STRING
-- mode: NULLABLE
-  name: billing_detail_address_country
+- name: billing_detail_address_country
   type: STRING
-- mode: NULLABLE
-  name: billing_detail_address_postal_code
+- name: billing_detail_address_postal_code
   type: STRING
-- mode: NULLABLE
-  name: billing_detail_address_state
+- name: billing_detail_address_state
   type: STRING
-- mode: NULLABLE
-  name: created
+- name: created
   type: TIMESTAMP
-- mode: NULLABLE
-  name: metadata
+- name: metadata
   type: STRING
-- mode: NULLABLE
-  name: type
+- name: type
   type: STRING
-- mode: NULLABLE
-  name: customer_id
+- name: customer_id
   type: STRING
-- mode: NULLABLE
-  name: _fivetran_synced
+- name: _fivetran_synced
   type: TIMESTAMP

@@ -1,0 +1,5 @@
+fields:
+- name: id
+  type: INT64
+- name: locale
+  type: STRING

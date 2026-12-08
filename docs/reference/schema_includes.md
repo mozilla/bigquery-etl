@@ -151,7 +151,6 @@ fields: !include-fields
 fields: !flatten-lists
 - name: first_seen_date
   type: DATE
-  mode: NULLABLE
   description: The date when the telemetry ping was first received on the server side.
 - !include-fields
   table: moz-fx-data-shared-prod.firefox_desktop_derived.metrics_clients_daily_v1
@@ -179,7 +178,6 @@ fields: !include-fields
   field_replacements:
   - name: metadata
     type: JSON
-    mode: NULLABLE
     description: Set of key-value pairs attached to the product, stored as a JSON object.
 ```
 ```yaml
@@ -226,7 +224,6 @@ Includes a field description from the specified table/view or schema YAML file.
 fields:
 - name: channel
   type: STRING
-  mode: NULLABLE
   description: !include-field-description
     table: moz-fx-data-shared-prod.firefox_desktop_derived.metrics_clients_daily_v1
     field: normalized_channel
@@ -236,7 +233,6 @@ fields:
 fields:
 - name: channel
   type: STRING
-  mode: NULLABLE
   description: !include-field-description
     table: moz-fx-data-shared-prod.firefox_desktop_derived.metrics_clients_daily_v1
     field: normalized_channel
@@ -247,7 +243,6 @@ fields:
 fields:
 - name: client_locale
   type: STRING
-  mode: NULLABLE
   description: !include-field-description
     table: moz-fx-data-shared-prod.firefox_desktop_stable.metrics_v1
     field: client_info.locale
@@ -257,7 +252,6 @@ fields:
 fields:
 - name: version
   type: STRING
-  mode: NULLABLE
   description: !include-field-description
     file: /bigquery_etl/schema/global.yaml
     field: app_version
@@ -268,7 +262,6 @@ fields:
 fields:
 - name: client_id
   type: STRING
-  mode: NULLABLE
   description: !include-field-description
     file: /sql/moz-fx-data-shared-prod/messaging_system_derived/messaging_system_derived.yaml
     field: client_id
@@ -315,7 +308,6 @@ When applied to a list it will flatten any directly nested lists, like those cre
 fields: !flatten-lists
 - name: first_seen_date
   type: DATE
-  mode: NULLABLE
   description: The date when the telemetry ping was first received on the server side.
 - !include-fields
   table: moz-fx-data-shared-prod.firefox_desktop_derived.metrics_clients_daily_v1

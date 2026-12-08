@@ -1,0 +1,155 @@
+fields:
+- name: submission_date
+  type: DATE
+  description: time_partitioning_field
+- name: glean_client_id
+  type: STRING
+- name: legacy_telemetry_client_id
+  type: STRING
+- name: profile_group_id
+  type: STRING
+- name: sample_id
+  type: INTEGER
+- name: document_id
+  type: STRING
+- name: impression_id
+  type: STRING
+- name: event_timestamp
+  type: INTEGER
+- name: search_engine
+  type: STRING
+- name: partner_code
+  type: STRING
+- name: sap_source
+  type: STRING
+- name: is_tagged
+  type: BOOLEAN
+- name: normalized_country_code
+  type: STRING
+- name: browser_version_info
+  type: RECORD
+  fields:
+  - name: version
+    type: STRING
+  - name: major_version
+    type: NUMERIC
+  - name: minor_version
+    type: NUMERIC
+  - name: patch_revision
+    type: NUMERIC
+  - name: is_major_release
+    type: BOOLEAN
+- name: channel
+  type: STRING
+- name: normalized_channel
+  type: STRING
+- name: locale
+  type: STRING
+- name: os
+  type: STRING
+- name: normalized_os
+  type: STRING
+- name: os_version
+  type: STRING
+- name: normalized_os_version
+  type: STRING
+- name: windows_build_number
+  type: INTEGER
+- name: distribution_id
+  type: STRING
+- name: first_run_date
+  type: STRING
+- name: region_home_region
+  type: STRING
+- name: usage_is_default_browser
+  type: BOOLEAN
+- name: search_engine_default_display_name
+  type: STRING
+- name: search_engine_default_load_path
+  type: STRING
+- name: search_engine_default_partner_code
+  type: STRING
+- name: search_engine_default_provider_id
+  type: STRING
+- name: search_engine_default_submission_url
+  type: STRING
+- name: search_engine_default_overridden_by_third_party
+  type: BOOLEAN
+- name: search_engine_private_display_name
+  type: STRING
+- name: search_engine_private_load_path
+  type: STRING
+- name: search_engine_private_partner_code
+  type: STRING
+- name: search_engine_private_provider_id
+  type: STRING
+- name: search_engine_private_submission_url
+  type: STRING
+- name: search_engine_private_overridden_by_third_party
+  type: BOOLEAN
+- name: subsession_start_time
+  type: STRING
+- name: subsession_end_time
+  type: STRING
+- name: subsession_counter
+  type: INTEGER
+- name: policies_is_enterprise
+  type: BOOLEAN
+- name: browser_engagement_max_concurrent_tab_count
+  type: INTEGER
+- name: experiments
+  type: RECORD
+  mode: REPEATED
+  fields:
+  - name: key
+    type: STRING
+  - name: value
+    type: RECORD
+    fields:
+    - name: branch
+      type: STRING
+    - name: extra
+      type: RECORD
+      fields:
+      - name: type
+        type: STRING
+      - name: enrollment_id
+        type: STRING
+- name: ad_components
+  type: RECORD
+  mode: REPEATED
+  fields:
+  - name: component
+    type: STRING
+  - name: num_loaded
+    type: INTEGER
+  - name: num_visible
+    type: INTEGER
+  - name: num_blocked
+    type: INTEGER
+  - name: num_notshowing
+    type: INTEGER
+  - name: num_clicks
+    type: INTEGER
+  - name: num_other_engagements
+    type: INTEGER
+  - name: blocker_inferred
+    type: BOOLEAN
+- name: ad_blocker_inferred
+  type: BOOLEAN
+- name: abandon_reason
+  type: STRING
+- name: num_ad_clicks
+  type: INTEGER
+- name: num_non_ad_link_clicks
+  type: INTEGER
+- name: num_other_engagements
+  type: INTEGER
+- name: num_ads_loaded
+  type: INTEGER
+- name: num_ads_visible
+  type: INTEGER
+- name: num_ads_blocked
+  type: INTEGER
+- name: num_ads_notshowing
+  type: INTEGER

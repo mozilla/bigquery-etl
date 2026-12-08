@@ -10,8 +10,9 @@ labels:
   incremental: true
   schedule: daily
   table_type: client_level
-scheduling:
-  dag_name: bqetl_fxa_events
+# Descheduled because deletions from 2026-12-01 on come from accounts_backend_derived.deleted_accounts_v1.
+# scheduling:
+#   dag_name: bqetl_fxa_events
 bigquery:
   time_partitioning:
     type: day

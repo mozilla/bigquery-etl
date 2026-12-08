@@ -1,0 +1,11 @@
+2026-12-07:
+  start_date: 2026-11-05
+  end_date: 2026-11-10
+  reason: Fill back to 2026-11-04, where search_kpi_daily_v1 starts (DENG-11872). Offset -1, so this fills partitions 2026-11-04 to 2026-11-09.
+  watchers:
+    - ctroy@mozilla.com
+  status: Initiate
+  shredder_mitigation: false
+  override_retention_limit: false
+  override_depends_on_past_end_date: false
+  ignore_partition_offset: false

@@ -5,6 +5,7 @@ from datetime import date
 from pathlib import Path
 from unittest.mock import patch
 
+import click
 import pytest
 import yaml
 from click.testing import CliRunner
@@ -18,6 +19,7 @@ from bigquery_etl.deprecation import (
     batch_by_owner,
     candidate_label,
     downstream_candidates,
+    find_other_references,
     find_references,
     get_deprecated_artifacts,
     get_past_due,
@@ -27,6 +29,7 @@ from bigquery_etl.deprecation import (
     pick,
     picker_sections,
     preselect,
+    reference_repo_roots,
     selection_summary,
     used_reason,
 )
@@ -589,7 +592,33 @@ class TestFindReferences:
             ]
         }
 
+    def test_other_repos_are_searched_separately(self, repo, tmp_path_factory):
+        private = tmp_path_factory.mktemp("repos") / "private"
+        (private / "sql").mkdir(parents=True)
+        (private / "sql" / "query.sql").write_text("SELECT * FROM d.past_v1")
+        # a kept reference, e.g. when that repo is bigquery-etl itself
+        (private / "bigquery_etl" / "shredder").mkdir(parents=True)
+        (private / "bigquery_etl" / "shredder" / "config.py").write_text("d.past_v1")
+        subprocess.run(["git", "init", "-q"], cwd=private, check=True)
+        commit(private, when=None)
+        echoed = []
+
+        # the current repo is left out, with a note
+        roots = reference_repo_roots([private, repo], repo, echoed.append)
+        references = find_other_references([artifact(repo, "past_v1")], roots)
+
+        assert references == {
+            private: {f"{PROJECT}.d.past_v1": [Path("sql") / "query.sql"]}
+        }
+        assert "the current repo is always searched" in echoed[0]
+
     def test_returns_none_outside_git(self, tmp_path):
         add_artifact(tmp_path, "past_v1", deprecated(date(2026, 1, 1)))
 
         assert find_references([artifact(tmp_path, "past_v1")]) is None
+
+    def test_other_repos_must_be_in_git(self, repo, tmp_path_factory):
+        outside = tmp_path_factory.mktemp("outside")
+
+        with pytest.raises(click.ClickException, match="isn't in a git repo"):
+            reference_repo_roots([outside], repo, print)

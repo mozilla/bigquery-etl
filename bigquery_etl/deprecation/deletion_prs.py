@@ -13,13 +13,16 @@ import click
 
 from bigquery_etl.deprecation import (
     KEPT_REFERENCES_NOTE,
+    NO_REFERENCE_REPOS_NOTE,
     DeprecatedArtifact,
     batch_by_owner,
     delete_artifact,
+    find_other_references,
     find_references,
     get_past_due,
     git_root,
     normalize_owner,
+    reference_repo_roots,
     split_references,
 )
 from bigquery_etl.query_scheduling.utils import is_email, is_github_identity
@@ -122,12 +125,21 @@ def _reference_lines(references: dict[str, list[Path]]) -> list[str]:
     ]
 
 
+# Per other repo root, the files referencing each artifact ID.
+OtherReferences = dict[Path, dict[str, list[Path]]]
+
+
 def pr_body(
     batch: Batch,
     references: dict[str, list[Path]] | None,
     repo_root: Path,
+    other_references: OtherReferences | None,
 ) -> str:
-    """Return the PR description, ending with the hidden marker of artifact IDs."""
+    """Return the PR description, ending with the hidden marker of artifact IDs.
+
+    other_references only shows counts: the PR may be public, and other repos'
+    paths may not be. It's {} if no other repo was searched.
+    """
     lines = [
         "These tables and views are deprecated and past their `deletion_date`, so "
         "this PR deletes their files. It was opened by "
@@ -158,6 +170,21 @@ def pr_body(
         if any(kept.values()):
             lines += ["", f"Don't edit these: {KEPT_REFERENCES_NOTE}.", ""]
             lines += _reference_lines(kept)
+    if other_references is None:
+        lines += ["", "⚠️ Could not search other repos for references."]
+    elif not other_references:
+        lines += ["", "Other repos weren't searched for references."]
+    else:
+        for root, refs in other_references.items():
+            for artifact_id, files in sorted(refs.items()):
+                if files:
+                    lines += [
+                        "",
+                        f"⚠️ {len(files)} files in {root.name} reference "
+                        f"`{artifact_id}`. Their paths are in this job's log, or "
+                        "run `./bqetl metadata open-deletion-prs --reference-repo "
+                        "<checkout>` to see them.",
+                    ]
 
     lines += [
         "",
@@ -219,10 +246,14 @@ class DeletionPrs:
         self,
         sql_dir: str,
         owners: Sequence[str] = (),
+        reference_repos: Sequence[Path] = (),
         echo: Callable[[str], None] = click.echo,
         gh: GitHubCli | None = None,
     ):
-        """Find the repo root of sql_dir; owners limits the batches to those owners."""
+        """Find the repo root of sql_dir; owners limits the batches to those owners.
+
+        reference_repos are also searched for references to the deleted artifacts.
+        """
         root = git_root(Path(sql_dir))
         if root is None:
             raise click.ClickException(f"{sql_dir} isn't in a git repo")
@@ -231,6 +262,7 @@ class DeletionPrs:
         self.repo = ""  # set by run(), from the origin remote
         self.owners = [normalize_owner(owner) for owner in owners]
         self.echo = echo
+        self.reference_repos = reference_repo_roots(reference_repos, root, echo)
         self.gh: GitHubCli = gh or (
             lambda args, input=None: _run(["gh", *args], root, input)
         )
@@ -240,6 +272,8 @@ class DeletionPrs:
         batches = get_batches(self.sql_dir, today)
         if not batches:
             self.echo("No managed deprecated artifacts are past their deletion_date.")
+        elif not self.reference_repos:
+            self.echo(NO_REFERENCE_REPOS_NOTE)
         for batch in self._select(batches):
             self._describe(batch)
 
@@ -305,6 +339,7 @@ class DeletionPrs:
         """Print a batch for the dry run."""
         teams = get_review_teams(batch.artifacts)
         references = find_references(batch.artifacts)
+        other = find_other_references(batch.artifacts, self.reference_repos)
         self.echo(batch.title)
         self.echo(f"  Branch: {batch.branch}")
         for artifact in batch.artifacts:
@@ -315,14 +350,25 @@ class DeletionPrs:
         )
         if references is None:
             self.echo("  Warning: could not search git for references")
+        else:
+            to_fix, kept = split_references(references)
+            for artifact_id, files in sorted(to_fix.items()):
+                for f in files:
+                    self.echo(f"  Warning: {f} references {artifact_id}")
+            for artifact_id, files in sorted(kept.items()):
+                for f in files:
+                    self.echo(f"  Keep: {f} references {artifact_id}")
+        self._echo_other_references(other)
+
+    def _echo_other_references(self, other: OtherReferences | None) -> None:
+        """Print other repos' references, which stay out of PR bodies."""
+        if other is None:
+            self.echo("  Warning: could not search other repos for references")
             return
-        to_fix, kept = split_references(references)
-        for artifact_id, files in sorted(to_fix.items()):
-            for f in files:
-                self.echo(f"  Warning: {f} references {artifact_id}")
-        for artifact_id, files in sorted(kept.items()):
-            for f in files:
-                self.echo(f"  Keep: {f} references {artifact_id}")
+        for root, refs in other.items():
+            for artifact_id, files in sorted(refs.items()):
+                for f in files:
+                    self.echo(f"  Warning: {root.name}/{f} references {artifact_id}")
 
     def _process_all(self, batches: list[Batch]) -> bool:
         """Process the selected batches, and return False if any failed."""
@@ -363,7 +409,11 @@ class DeletionPrs:
                 return "skipped"
 
         # computed on main, before the files are deleted
-        body = pr_body(batch, find_references(batch.artifacts), self.root)
+        references = find_references(batch.artifacts)
+        other = find_other_references(batch.artifacts, self.reference_repos)
+        # the PR only gets counts, so the paths go to the job's log
+        self._echo_other_references(other)
+        body = pr_body(batch, references, self.root, other)
         teams = get_review_teams(batch.artifacts)
 
         self._git(["checkout", "-q", "-f", "-B", batch.branch, f"origin/{BASE_BRANCH}"])

@@ -4,6 +4,7 @@ import logging
 import shutil
 import subprocess
 from collections import defaultdict
+from collections.abc import Callable
 from datetime import date
 from enum import Enum, StrEnum
 from pathlib import Path
@@ -365,6 +366,13 @@ KEPT_REFERENCES_NOTE = (
 )
 
 
+# Printed when find_references only searched the artifacts' own repo.
+NO_REFERENCE_REPOS_NOTE = (
+    "Other repos, e.g. private-bigquery-etl, weren't searched for references. "
+    "Pass --reference-repo <checkout> to include them."
+)
+
+
 def split_references(
     references: dict[str, list[Path]],
 ) -> tuple[dict[str, list[Path]], dict[str, list[Path]]]:
@@ -374,6 +382,26 @@ def split_references(
     }
     kept = {i: [f for f in fs if f in KEPT_REFERENCES] for i, fs in references.items()}
     return to_fix, kept
+
+
+def _grep_references(root: Path, artifact: DeprecatedArtifact) -> list[Path] | None:
+    """Return the git-tracked files under root mentioning artifact, or None if git fails."""
+    try:
+        result = subprocess.run(
+            # dataset/name catches paths, e.g. in bqetl_project.yaml skip lists
+            ["git", "grep", "-l", "-z", "-w", "-F"]
+            + ["-e", f"{artifact.dataset}.{artifact.name}"]
+            + ["-e", f"{artifact.dataset}/{artifact.name}"],
+            cwd=root,
+            capture_output=True,
+            text=True,
+        )
+    except OSError:
+        return None
+    # git grep exits with 1 when nothing matches
+    if result.returncode not in (0, 1):
+        return None
+    return [Path(f) for f in result.stdout.split("\0") if f]
 
 
 def find_references(
@@ -389,29 +417,56 @@ def find_references(
     for artifact in artifacts:
         # the sql dir still exists after the artifact itself is deleted
         root = git_root(artifact.path.parents[2])
-        if root is None:
+        if root is None or (files := _grep_references(root, artifact)) is None:
             return None
-        try:
-            result = subprocess.run(
-                # dataset/name catches paths, e.g. in bqetl_project.yaml skip lists
-                ["git", "grep", "-l", "-z", "-w", "-F"]
-                + ["-e", f"{artifact.dataset}.{artifact.name}"]
-                + ["-e", f"{artifact.dataset}/{artifact.name}"],
-                cwd=root,
-                capture_output=True,
-                text=True,
-            )
-        except OSError:
-            return None
-        # git grep exits with 1 when nothing matches
-        if result.returncode not in (0, 1):
-            return None
-        files = [Path(f) for f in result.stdout.split("\0") if f]
         references[artifact.id] = [
             f
             for f in files
             if not any((root / f).resolve().is_relative_to(d) for d in deleted)
         ]
+    return references
+
+
+def reference_repo_roots(
+    repos: Sequence[Path], own_root: Path | None, echo: Callable[[str], None]
+) -> list[Path]:
+    """Return the git roots of repos to search for references, besides own_root.
+
+    Raises ClickException for a path that isn't in git, so a typo isn't silently
+    ignored.
+    """
+    roots: list[Path] = []
+    for repo in repos:
+        if (root := git_root(Path(repo))) is None:
+            raise click.ClickException(f"--reference-repo {repo} isn't in a git repo")
+        if own_root is not None and root.resolve() == own_root.resolve():
+            echo(
+                f"Skipping --reference-repo {repo}: the current repo is always "
+                "searched, so it can be left out."
+            )
+        elif root not in roots:
+            roots.append(root)
+    return roots
+
+
+def find_other_references(
+    artifacts: list[DeprecatedArtifact], repo_roots: Sequence[Path]
+) -> dict[Path, dict[str, list[Path]]] | None:
+    """Return, per other repo, the files that mention each artifact.
+
+    Kept apart from find_references, e.g. because private repos' paths mustn't
+    appear in public PRs. KEPT_REFERENCES are left out, since they mustn't be
+    edited and the PR doesn't touch other repos anyway. Returns None if git fails.
+    """
+    references: dict[Path, dict[str, list[Path]]] = {}
+    for root in repo_roots:
+        references[root] = {}
+        for artifact in artifacts:
+            if (files := _grep_references(root, artifact)) is None:
+                return None
+            references[root][artifact.id] = [
+                f for f in files if f not in KEPT_REFERENCES
+            ]
     return references
 
 

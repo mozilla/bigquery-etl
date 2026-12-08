@@ -1,0 +1,28 @@
+friendly_name: Google Play Store Reviews With Versions
+description: |-
+  Google Play Store reviews from `google_play_store.reviews`, with `review_id` (Play Store ID) and
+  `review_id_generated` (ingestion hash ID) added to every row.
+  Built to replace `google_play_store.reviews` in the future.
+
+  Grain: one row per review version: `review_id_generated`, `Review_Last_Update_Date_and_Time`,
+  `Developer_Reply_Date_and_Time`.
+
+  Added fields:
+  - review_id_generated: the SHA-256 hash, in hexadecimal, of `Package_Name`,
+    `Review_Submit_Millis_Since_Epoch`, `Device` and `Reviewer_Language`. Same for every version of
+    a review, with or without a link.
+  - review_id: built in this order:
+    1. The id after `reviewid=` (any letter case) in `Review_Link`.
+    2. When `Review_Link` has no id: the id from the link of the latest version of the same review
+       (same `review_id_generated`) that has a link.
+    3. Otherwise: NULL.
+
+  Reviews with a star rating and no text have no id in `Review_Link`, so they get the id from
+  another version of the review, or NULL. The id in the link changed format over time (from a UUID
+  to an id starting with `gp:`), so versions of the same review can have different ids in
+  `Review_Link`; `review_id_generated` is the same for all of them.
+owners:
+- lvargas@mozilla.com
+- mozilla/customer_experience
+labels:
+  authorized: true

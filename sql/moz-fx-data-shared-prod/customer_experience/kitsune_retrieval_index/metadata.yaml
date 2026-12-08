@@ -36,6 +36,13 @@ description: |-
 owners:
 - lvargas@mozilla.com
 - mozilla/customer_experience
+labels:
+  authorized: true
+workgroup_access:
+- role: roles/bigquery.dataViewer
+  members:
+  # https://mozilla-hub.atlassian.net/browse/DENG-12077
+  - workgroup:dataplatform/cx-voc-report
 monitoring:
   enabled: true
   partition_column: creation_date

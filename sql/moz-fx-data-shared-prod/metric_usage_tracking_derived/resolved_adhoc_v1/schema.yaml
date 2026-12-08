@@ -1,16 +1,13 @@
 fields:
 - name: key
   type: STRING
-  mode: NULLABLE
   description: 'Query key (adhoc.KEY_SQL): BigQuery''s literal-normalized hash for
     a service account''s query, else a fingerprint of the query text'
 - name: version
   type: STRING
-  mode: NULLABLE
   description: lineage.resolver_digest() it was resolved with
 - name: resolved_on
   type: DATE
-  mode: NULLABLE
   description: Day the query was last resolved
 - name: deps
   type: RECORD
@@ -20,7 +17,6 @@ fields:
   fields:
   - name: table
     type: STRING
-    mode: NULLABLE
     description: A known table the query names, project.dataset.table
   - name: names
     type: STRING
@@ -28,7 +24,6 @@ fields:
     description: Columns of the table the query mentions
   - name: digest
     type: STRING
-    mode: NULLABLE
     description: Digest of those columns' lineage when the query was resolved
 - name: refs
   type: RECORD

@@ -1,0 +1,92 @@
+fields:
+- name: id
+  type: INTEGER
+  description: |-
+    Bugzilla bug ID. Unique in this view.
+- name: summary
+  type: STRING
+  description: |-
+    Bug title.
+- name: product
+  type: STRING
+  description: |-
+    Bugzilla product, e.g. Firefox or Core.
+- name: component
+  type: STRING
+  description: |-
+    Bugzilla component within the product.
+- name: platform
+  type: STRING
+  description: |-
+    Hardware platform field, e.g. x86_64, ARM, All, or Unspecified.
+- name: op_sys
+  type: STRING
+  description: |-
+    Operating system field.
+- name: status
+  type: STRING
+  description: |-
+    Bug status, e.g. NEW, ASSIGNED, RESOLVED, VERIFIED.
+- name: resolution
+  type: STRING
+  description: |-
+    Resolution, e.g. FIXED, DUPLICATE, WONTFIX. NULL for open bugs.
+- name: type
+  type: STRING
+  description: |-
+    Bug type: defect, enhancement, or task. "--" when unset.
+- name: severity
+  type: STRING
+  description: |-
+    Bug severity. Current bugs use S1 to S4 or N/A, while older bugs may still
+    have values from the previous scale (blocker, critical, major, normal,
+    minor, trivial, enhancement).
+- name: priority
+  type: STRING
+  description: |-
+    Bug priority, P1 to P5. NULL when unset.
+- name: creation_ts
+  type: TIMESTAMP
+  description: |-
+    When the bug was filed.
+- name: updated_ts
+  type: TIMESTAMP
+  description: |-
+    When the bug was last changed.
+- name: snapshot_date
+  type: DATE
+  description: |-
+    Date of the Bugzilla snapshot every row comes from. The view always uses
+    the latest complete snapshot, so this is the same for all rows and shows
+    how fresh the data is. It can be a few days old when recent snapshot
+    loads failed.
+- name: keywords
+  type: STRING
+  mode: REPEATED
+  description: |-
+    Bugzilla keywords on the bug, sorted. Empty array when the bug has none.
+- name: firefox_status_flags
+  type: RECORD
+  mode: REPEATED
+  description: |-
+    Tracking flags whose name starts with cf_status_firefox. This includes
+    release flags (cf_status_firefox123), ESR flags (cf_status_firefox_esr115),
+    and a few dot-release flags (cf_status_firefox67_0_1). Sorted by name as a
+    string, so cf_status_firefox100 comes before cf_status_firefox99. Empty
+    array when none are set.
+  fields:
+  - name: name
+    type: STRING
+    description: |-
+      Flag name, e.g. cf_status_firefox123.
+  - name: value
+    type: STRING
+    description: |-
+      Flag value, e.g. affected, unaffected, fixed, verified, wontfix,
+      fix-optional, disabled, or ?.
+- name: is_regression
+  type: BOOLEAN
+  description: |-
+    True when Bugzilla records another bug as having caused this one (the
+    "Regressed by" field). The regressing bug may be private, so its ID is
+    not exposed.

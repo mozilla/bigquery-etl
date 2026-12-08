@@ -1,13 +1,11 @@
 fields:
 - name: date_from
   type: DATE
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: date_from
 - name: date_to
   type: DATE
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: date_to
@@ -20,13 +18,11 @@ fields:
   fields:
   - name: value
     type: FLOAT
-    mode: NULLABLE
     description: !include-field-description
       file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
       field: value
   - name: key
     type: STRING
-    mode: NULLABLE
     description: !include-field-description
       file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
       field: key
@@ -39,13 +35,11 @@ fields:
   fields:
   - name: value
     type: FLOAT
-    mode: NULLABLE
     description: !include-field-description
       file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
       field: value
   - name: key
     type: STRING
-    mode: NULLABLE
     description: !include-field-description
       file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
       field: key
@@ -58,13 +52,11 @@ fields:
   fields:
   - name: value
     type: FLOAT
-    mode: NULLABLE
     description: !include-field-description
       file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
       field: value
   - name: key
     type: STRING
-    mode: NULLABLE
     description: !include-field-description
       file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
       field: key
@@ -77,13 +69,11 @@ fields:
   fields:
   - name: value
     type: FLOAT
-    mode: NULLABLE
     description: !include-field-description
       file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
       field: value
   - name: key
     type: STRING
-    mode: NULLABLE
     description: !include-field-description
       file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
       field: key
@@ -93,13 +83,11 @@ fields:
   fields:
   - name: value
     type: FLOAT
-    mode: NULLABLE
     description: !include-field-description
       file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
       field: value
   - name: key
     type: STRING
-    mode: NULLABLE
     description: !include-field-description
       file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
       field: key
@@ -109,13 +97,11 @@ fields:
   fields:
   - name: value
     type: FLOAT
-    mode: NULLABLE
     description: !include-field-description
       file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
       field: value
   - name: key
     type: STRING
-    mode: NULLABLE
     description: !include-field-description
       file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
       field: key
@@ -128,13 +114,11 @@ fields:
   fields:
   - name: value
     type: FLOAT
-    mode: NULLABLE
     description: !include-field-description
       file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
       field: value
   - name: key
     type: BOOLEAN
-    mode: NULLABLE
     description: !include-field-description
       file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
       field: key
@@ -147,13 +131,11 @@ fields:
   fields:
   - name: value
     type: FLOAT
-    mode: NULLABLE
     description: !include-field-description
       file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
       field: value
   - name: key
     type: STRING
-    mode: NULLABLE
     description: !include-field-description
       file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
       field: key
@@ -166,13 +148,11 @@ fields:
   fields:
   - name: value
     type: FLOAT
-    mode: NULLABLE
     description: !include-field-description
       file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
       field: value
   - name: key
     type: STRING
-    mode: NULLABLE
     description: !include-field-description
       file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
       field: key
@@ -182,13 +162,11 @@ fields:
   fields:
   - name: value
     type: FLOAT
-    mode: NULLABLE
     description: !include-field-description
       file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
       field: value
   - name: key
     type: STRING
-    mode: NULLABLE
     description: !include-field-description
       file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
       field: key
@@ -201,13 +179,11 @@ fields:
   fields:
   - name: value
     type: FLOAT
-    mode: NULLABLE
     description: !include-field-description
       file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
       field: value
   - name: key
     type: STRING
-    mode: NULLABLE
     description: !include-field-description
       file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
       field: key

@@ -594,7 +594,6 @@ def _placeholder_stub_schema() -> Dict[str, List]:
             {
                 "name": "_bqetl_stub_placeholder",
                 "type": "STRING",
-                "mode": "NULLABLE",
                 "description": "Placeholder for a stub table when schema can't be fetched",
             }
         ]

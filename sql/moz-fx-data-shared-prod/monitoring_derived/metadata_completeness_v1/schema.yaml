@@ -1,34 +1,26 @@
 fields:
-- mode: NULLABLE
-  name: submission_date
+- name: submission_date
   type: DATE
   description: Submission Date
-- mode: NULLABLE
-  name: table_catalog
+- name: table_catalog
   type: STRING
   description: Table Catalog
-- mode: NULLABLE
-  name: table_schema
+- name: table_schema
   type: STRING
   description: Table Schema
-- mode: NULLABLE
-  name: table_name
+- name: table_name
   type: STRING
   description: Table Name
-- mode: NULLABLE
-  name: table_type
+- name: table_type
   type: STRING
   description: Table Type
-- mode: NULLABLE
-  name: object_description
+- name: object_description
   type: STRING
   description: Object Description
-- mode: NULLABLE
-  name: nbr_columns
+- name: nbr_columns
   type: INTEGER
   description: Number of Columns
-- mode: NULLABLE
-  name: nbr_columns_with_non_null_desc
+- name: nbr_columns_with_non_null_desc
   type: INTEGER
   description: Number of Columns with a Non-Empty Description (non-null and not
     an empty string). Prior to DENG-11519, this counted empty-string descriptions

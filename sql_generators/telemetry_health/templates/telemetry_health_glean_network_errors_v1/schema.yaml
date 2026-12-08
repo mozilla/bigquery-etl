@@ -4,15 +4,12 @@ fields:
     description: Date this data was submitted
   - name: app_id
     type: STRING
-    mode: NULLABLE
     description: Application ID this data came from
   - name: application
     type: STRING
-    mode: NULLABLE
     description: Human-friendly application name
   - name: normalized_channel
     type: STRING
-    mode: NULLABLE
     description: Normalized channel the application is being distributed on
   - name: error_type
     type: STRING

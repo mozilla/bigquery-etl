@@ -8,70 +8,57 @@ fields:
     Not unique on its own — multi-channel apps repeat across rows.
 - name: canonical_app_name
   type: STRING
-  mode: NULLABLE
   description: |-
     Human-readable application name (e.g. `Firefox for Desktop`). Intended
     for display in dashboards and documentation.
 - name: app_description
   type: STRING
-  mode: NULLABLE
   description: Free-text description of the application.
 - name: app_id
   type: STRING
-  mode: NULLABLE
   description: |-
     Glean application ID for this channel (e.g. `org.mozilla.firefox`).
     Maps to the `client_info.app_id` field in pings. Unique per row.
 - name: v1_name
   type: STRING
-  mode: NULLABLE
   description: |-
     Legacy v1 channel identifier used in BigQuery dataset names
     (e.g. `firefox-android-release`). Unique per row.
 - name: app_channel
   type: STRING
-  mode: NULLABLE
   description: Release channel name (e.g. `release`, `beta`, `nightly`).
 - name: channel_description
   type: STRING
-  mode: NULLABLE
   description: Channel-specific description (distinct from `app_description`).
 - name: bq_dataset_family
   type: STRING
-  mode: NULLABLE
   description: |-
     BigQuery dataset family this channel ingests into. Pings from this
     channel land in datasets prefixed with this value
     (e.g. `firefox_desktop`, `firefox_desktop_stable`).
 - name: document_namespace
   type: STRING
-  mode: NULLABLE
   description: |-
     Edge/ingestion namespace used by the Glean pipeline (e.g.
     `firefox-desktop`). Differs from `bq_dataset_family` in casing/format.
 - name: url
   type: STRING
-  mode: NULLABLE
   description: URL of the source repository that probe-scraper scrapes for this app.
 - name: branch
   type: STRING
-  mode: NULLABLE
   description: Git branch in `url` that probe-scraper reads from (typically `main`).
 - name: deprecated
   type: BOOLEAN
-  mode: NULLABLE
   description: |-
     True when this app/channel is marked as deprecated and is no longer
     actively scraped or maintained.
 - name: skip_documentation
   type: BOOLEAN
-  mode: NULLABLE
   description: |-
     True when probe-scraper is configured to omit this app/channel from
     generated documentation.
 - name: prototype
   type: BOOLEAN
-  mode: NULLABLE
   description: |-
     True when the application is marked as a prototype / experimental app
     not intended for production reporting.
@@ -108,31 +95,26 @@ fields:
     Includes any channel-specific additional dependencies.
 - name: moz_pipeline_metadata_defaults
   type: RECORD
-  mode: NULLABLE
   description: |-
     Pipeline-level defaults applied to every ping for this channel unless
     overridden by an entry in `moz_pipeline_metadata`.
   fields:
   - name: expiration_policy
     type: RECORD
-    mode: NULLABLE
     description: Default expiration policy applied to pings for this channel.
     fields:
     - name: delete_after_days
       type: INTEGER
-      mode: NULLABLE
       description: |-
         Number of days after submission that ping data is retained before
         deletion by the shredder pipeline.
   - name: geoip_skip_entries
     type: INTEGER
-    mode: NULLABLE
     description: |-
       Number of leading entries to drop when GeoIP-resolving the client
       IP (used to skip CDN / proxy hops).
   - name: submission_timestamp_granularity
     type: STRING
-    mode: NULLABLE
     description: |-
       Default truncation applied to `submission_timestamp` before storage
       (e.g. `seconds`, `minutes`, `hours`, `days`).
@@ -145,11 +127,9 @@ fields:
     fields:
     - name: name
       type: STRING
-      mode: NULLABLE
       description: Attribute name being overridden (e.g. `geo_city`).
     - name: value
       type: STRING
-      mode: NULLABLE
       description: |-
         Replacement value. NULL means the attribute is cleared (the
         common case for redaction).
@@ -163,24 +143,20 @@ fields:
   fields:
   - name: ping_name
     type: STRING
-    mode: NULLABLE
     description: Name of the ping this override applies to (e.g. `baseline`, `metrics`).
   - name: expiration_policy
     type: RECORD
-    mode: NULLABLE
     description: |-
       Per-ping expiration policy, overriding
       `moz_pipeline_metadata_defaults.expiration_policy`.
     fields:
     - name: delete_after_days
       type: INTEGER
-      mode: NULLABLE
       description: |-
         Number of days after submission that this ping's data is retained
         before deletion by the shredder pipeline.
   - name: submission_timestamp_granularity
     type: STRING
-    mode: NULLABLE
     description: |-
       Per-ping submission_timestamp truncation, overriding the channel-level
       default (e.g. `seconds`, `minutes`).
@@ -193,11 +169,9 @@ fields:
     fields:
     - name: name
       type: STRING
-      mode: NULLABLE
       description: Attribute name being overridden (e.g. `geo_city`).
     - name: value
       type: STRING
-      mode: NULLABLE
       description: |-
         Replacement value. NULL means the attribute is cleared (the
         common case for redaction).

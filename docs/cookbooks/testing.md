@@ -118,6 +118,25 @@ expect:
     client_count: 2
 ```
 
+## How to Configure a `query.py` ETL Test
+
+`query.py` ETLs can be tested by putting `pytest`-compatible tests in `test_*.py` files within a `tests` subdirectory in the ETL directory.
+
+- Tests should use patches/mocks to avoid making real external service calls.
+- Tests should use `importlib` to import the `query.py` module relative to the test file, since some `bqetl` commands move ETL directories around:
+  ```python
+  query_path = Path(__file__).parent.parent / "query.py"
+  query_spec = importlib.util.spec_from_file_location("query", query_path)
+  query_module = importlib.util.module_from_spec(query_spec)
+  query_spec.loader.exec_module(query_module)
+  ```
+- The `query.py` module must either be safe to import (i.e. only doing actual work if `__name__` is `"__main__"`) or any necessary patches/mocks must already be in place when the module is imported.
+- Since we're using the `importlib` import mode for `pytest`, tests will either need to use `importlib` to import any local helper modules or put helper code in `pytest` fixtures in a local `conftest.py` file.
+  - Caution that adding an `__init__.py` file and using relative imports wouldn't be safe since all tests are in identically named `tests` directories.
+- Tests shouldn't modify `sys.path`.
+- Each `test_*.py` file can contain more than one test.
+  It's up to ETL developers how to organize the tests into one or more `test_*.py` files.
+
 ## Additional Guidelines and Options
 
 - If the destination table is also an input table then `generated_time` should

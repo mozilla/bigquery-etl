@@ -70,7 +70,7 @@ flowchart TD
 | Date | `creation_date` |
 | Product & Topic | `product`, `locale`, `topic`, `tier{1\|2\|3}_topic` |
 | Content | `title`, `content`, `answer_content`, `type` |
-| Flags | `is_self_answer` |
+| Flags | `is_self_answer`, `is_firefox_product` |
 | Timing | `answer_latency_seconds` |
 | AI-generated | `question_summary_llm`, `question_category_llm`, `question_language_llm`, `question_entities_llm`, `question_topics_llm` |
 

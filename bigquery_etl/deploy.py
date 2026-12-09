@@ -1,6 +1,7 @@
 """Utilities for deploying BigQuery tables from bigquery-etl queries."""
 
 import logging
+from datetime import date
 from pathlib import Path
 from typing import Optional
 
@@ -10,7 +11,11 @@ from google.cloud.exceptions import NotFound
 from .config import ConfigLoader
 from .dryrun import DryRun, get_id_token
 from .metadata.parse_metadata import METADATA_FILE, Metadata
-from .metadata.publish_metadata import attach_external_data_config, attach_metadata
+from .metadata.publish_metadata import (
+    MANAGED_LABEL,
+    attach_external_data_config,
+    attach_metadata,
+)
 from .schema import SCHEMA_FILE, Schema
 
 log = logging.getLogger(__name__)
@@ -41,14 +46,13 @@ def deploy_table(
     credentials=None,
     id_token=None,
     isolated: bool = False,
+    add_managed_label: bool = False,
 ) -> None:
     """Deploy a query to a destination."""
     # Under --isolated, schema.yaml is authoritative and the table must
     # still be created so downstream views can reference it. Skip the
     # dryrun-based validation but proceed with the deploy.
-    dryrun_skipped = (
-        respect_dryrun_skip and str(artifact_file) in DryRun.skipped_files()
-    )
+    dryrun_skipped = respect_dryrun_skip and DryRun.is_skipped(artifact_file)
     if dryrun_skipped and not isolated:
         raise SkippedDeployException(f"Dry run skipped for {artifact_file}.")
 
@@ -78,6 +82,16 @@ def deploy_table(
             raise SkippedDeployException(
                 f"Skipping deploy for {artifact_file}, null destination_table configured."
             )
+
+        # Don't deploy deprecated tables once their deletion date has passed to allow for them to be manually deleted.
+        if (
+            metadata.deprecated
+            and metadata.deletion_date
+            and metadata.deletion_date <= date.today()
+        ):
+            raise SkippedDeployException(
+                f"Skipping deploy for {artifact_file}, deprecated with deletion_date {metadata.deletion_date}."
+            )
     except FileNotFoundError:
         log.warning(f"No metadata found for {artifact_file}.")
 
@@ -104,6 +118,7 @@ def deploy_table(
         query_schema = Schema.from_query_file(
             artifact_file,
             use_cloud_function=use_cloud_function,
+            billing_project=(project_name if not use_cloud_function else None),
             respect_skip=respect_dryrun_skip,
             sql_dir=sql_dir,
             client=client,
@@ -130,6 +145,9 @@ def deploy_table(
     if update_metadata:
         attach_metadata(artifact_file, table)
 
+    if add_managed_label:
+        table.labels = {**table.labels, MANAGED_LABEL: ""}
+
     _create_or_update(client, table, skip_existing)
 
 
@@ -150,6 +168,7 @@ def _create_or_update(
                     "friendly_name",
                     "description",
                     "time_partitioning",
+                    "require_partition_filter",
                     "clustering_fields",
                     "labels",
                 ],

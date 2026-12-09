@@ -1,0 +1,9 @@
+fields:
+- name: uid
+  type: STRING
+  description: Account ID in hexadecimal format.
+- name: credentialId
+  type: STRING
+  description: WebAuthn credential ID in hexadecimal format.
+- name: createdAt
+  type: TIMESTAMP

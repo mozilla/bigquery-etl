@@ -1,8 +1,22 @@
+-- The single source of truth for experiment-specific engagement rows. Each entry adds
+-- '<region>-<slug>-<branch>' rows to the artifact for every branch the ping reports.
+--
+-- newtab_merino_priors_v1 no longer emits experiment rows; re-add them there if Merino needs
+-- per-experiment priors.
+{% set experiments = [] %}
 WITH experiment_configs AS (
   SELECT
     *
   FROM
-    UNNEST([STRUCT('DE' AS region, 'publisher-constraint-in-germany' AS experiment_slug)])
+    UNNEST(
+      ARRAY<STRUCT<region STRING, experiment_slug STRING>>[
+        {% for experiment in experiments %}
+          STRUCT('{{ experiment.region }}' AS region, '{{ experiment.slug }}' AS experiment_slug)
+          {% if not loop.last %},
+          {% endif %}
+        {% endfor %}
+      ]
+    )
 ),
 private_pings AS (
   SELECT
@@ -53,6 +67,7 @@ flattened_newtab_events AS (
   SELECT
     document_id,
     submission_timestamp,
+    EXTRACT(HOUR FROM submission_timestamp) AS event_hour,
     normalized_country_code,
     experiment_slug,
     experiment_branch,
@@ -74,6 +89,25 @@ flattened_newtab_events AS (
     -- Keep only rows with a non-null corpus_item_id
     AND mozfun.map.get_key(unnested_events.extra, 'corpus_item_id') IS NOT NULL
 ),
+hour_propensity_weights AS (
+  SELECT
+    country,
+    `hour`,
+    weight
+  FROM
+    `moz-fx-data-shared-prod.telemetry_derived.newtab_merino_hour_propensity_v1`
+  WHERE
+    snapshot_date >= DATE_SUB(CURRENT_DATE(), INTERVAL 14 DAY)
+    -- The global (country IS NULL) rows describe all-country pooled exposure and are
+    -- deliberately not joinable here.
+    AND country IS NOT NULL
+  QUALIFY
+    snapshot_date = MAX(snapshot_date) OVER ()
+),
+/* Divide out time-of-day bias per event, before aggregating. Unlike position bias, which is a
+   section-grid phenomenon, this applies to every row -- non-section events included. The
+   position weight does not depend on hour, so dividing here and then by the position weight
+   below equals dividing each (key, hour) cell by both, without grouping by hour. */
 raw_grouped_totals AS (
   SELECT
     normalized_country_code,
@@ -84,10 +118,21 @@ raw_grouped_totals AS (
     format,
     section_position,
     SUM(CASE WHEN event_name = 'impression' THEN 1 ELSE 0 END) AS raw_impression_count,
+    -- No global fallback, unlike the position weight: a UTC-hour curve is a local
+    -- diurnal pattern shifted by the region's offset from UTC, so the global curve
+    -- belongs to a different population and could correct the wrong way. A country
+    -- without its own weight is left unadjusted.
+    SUM(
+      IF(event_name = 'impression', 1 / COALESCE(hwt_country.weight, 1.0), 0)
+    ) AS hour_adjusted_raw_impression_count,
     SUM(CASE WHEN event_name = 'click' THEN 1 ELSE 0 END) AS click_count,
     SUM(CASE WHEN event_name = 'report_content_submit' THEN 1 ELSE 0 END) AS report_count
   FROM
-    flattened_newtab_events
+    flattened_newtab_events fe
+  LEFT JOIN
+    hour_propensity_weights hwt_country
+    ON hwt_country.country = fe.normalized_country_code
+    AND hwt_country.hour = fe.event_hour
   GROUP BY
     normalized_country_code,
     experiment_slug,
@@ -122,7 +167,7 @@ section_events AS (
     rw.raw_impression_count,
     -- apply propensity scaling to impressions only
     -- prefer exact-format weights, then fall back to 'any' format weights
-    rw.raw_impression_count / COALESCE(
+    rw.hour_adjusted_raw_impression_count / COALESCE(
       wt_country_exact.weight,
       wt_global_exact.weight,
       wt_country_any.weight,
@@ -164,7 +209,7 @@ non_section_events AS (
     experiment_branch,
     corpus_item_id,
     raw_impression_count,
-    raw_impression_count AS adjusted_impression_count, -- pass through unchanged
+    hour_adjusted_raw_impression_count AS adjusted_impression_count, -- no position adjustment
     report_count,
     click_count
   FROM
@@ -311,5 +356,5 @@ ORDER BY
 LIMIT
   -- This LIMIT was derived from the 5 MB payload size cap in Merino, the observed average
   -- record size of ~113 bytes, and recall measurements. At ~25k rows the JSON blob stays
-  -- under 5 MB while preserving more lower-impression rows after adding DE experiment rows.
+  -- under 5 MB while preserving more lower-impression rows alongside the experiment rows.
   25000;

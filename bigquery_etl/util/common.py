@@ -6,13 +6,14 @@ import logging
 import os
 import random
 import re
+import shutil
 import string
 import sys
 import tempfile
 import warnings
 from functools import cache, wraps
 from pathlib import Path
-from typing import Callable, List, Optional, Set, Tuple
+from typing import Callable, Dict, List, Optional, Set, Tuple
 from uuid import uuid4
 
 import click
@@ -89,24 +90,22 @@ def get_bqetl_project_root() -> Path | None:
     return None
 
 
-def resolve_project_file_path(project_file_path: str | Path) -> Path:
-    """Return the absolute path to the file, either in the current `bqetl` project or the main `bqetl` project."""
-    relative_project_file_path = Path(str(project_file_path).removeprefix("/"))
+def resolve_project_subpath(project_subpath: str | Path) -> Path:
+    """Return the absolute path to the project subpath that exists, either in the current `bqetl` project or the main `bqetl` project."""
+    relative_project_subpath = Path(str(project_subpath).removeprefix("/"))
 
-    bqetl_project_root = get_bqetl_project_root()
-    if bqetl_project_root:
-        absolute_project_file_path = bqetl_project_root / relative_project_file_path
-        if absolute_project_file_path.exists():
-            return absolute_project_file_path
+    if bqetl_project_root := get_bqetl_project_root():
+        absolute_project_subpath = bqetl_project_root / relative_project_subpath
+        if absolute_project_subpath.exists():
+            return absolute_project_subpath
 
     # Fall back to checking the main `bqetl` project if necessary.
-    if (
-        bqetl_project_root != ROOT
-        and (root_project_file_path := ROOT / relative_project_file_path).exists()
-    ):
-        return root_project_file_path
+    if ROOT != bqetl_project_root:
+        root_project_subpath = ROOT / relative_project_subpath
+        if root_project_subpath.exists():
+            return root_project_subpath
 
-    raise FileNotFoundError(f"Project file not found: {project_file_path}")
+    raise FileNotFoundError(f"Project subpath not found: {project_subpath}")
 
 
 def render(
@@ -201,6 +200,57 @@ def render(
 def get_table_dir(output_dir, full_table_id, parts=2):
     """Return the output directory for a given table id."""
     return Path(os.path.join(output_dir, *list(full_table_id.split(".")[-parts:])))
+
+
+def rewrite_sql_tests(
+    source_tests_dir: Path, target_tests_dir: Path, id_map: Dict[str, str]
+) -> None:
+    """Rewrite an ETL/view's SQL tests into the target directory, renaming their source table/view IDs per `id_map`.
+
+    The source/target directories may be the same to rewrite in place, in which case
+    only files referencing a renamed ID are changed.
+    """
+    in_place = source_tests_dir.resolve() == target_tests_dir.resolve()
+    if in_place:
+        # In case the same directory was specified in different ways, just use one variant for accurate path comparisons.
+        target_tests_dir = source_tests_dir
+    else:
+        target_tests_dir.mkdir(parents=True, exist_ok=True)
+        # Copy any subdirectories as is (e.g. fixtures for Python ETL tests).
+        for source_tests_subdir in (
+            d
+            for d in source_tests_dir.iterdir()
+            if d.is_dir() and d.name != "__pycache__"
+        ):
+            shutil.copytree(
+                source_tests_subdir,
+                target_tests_dir / source_tests_subdir.name,
+                dirs_exist_ok=True,
+                ignore=shutil.ignore_patterns("__pycache__"),
+            )
+
+    for source_file in sorted(f for f in source_tests_dir.iterdir() if f.is_file()):
+        target_file = target_tests_dir / source_file.name
+        if source_file.name.startswith("test_") and source_file.suffix == ".yaml":
+            test = yaml.safe_load(source_file.read_text())
+            sources = test.get("sources") or {}
+            if any(source_id in id_map for source_id in sources):
+                test["sources"] = {id_map.get(k, k): v for k, v in sources.items()}
+                target_file.write_text(
+                    yaml.safe_dump(test, sort_keys=False, allow_unicode=True)
+                )
+            elif not in_place:
+                shutil.copy2(source_file, target_file)
+        elif source_file.name.endswith(".schema.yaml"):
+            source_id = source_file.name.removesuffix(".schema.yaml")
+            if target_id := id_map.get(source_id):
+                target_file = target_tests_dir / f"{target_id}.schema.yaml"
+            if target_file != source_file:
+                shutil.copy2(source_file, target_file)
+                if in_place:
+                    source_file.unlink()
+        elif not in_place:
+            shutil.copy2(source_file, target_file)
 
 
 def write_sql(output_dir, full_table_id, basename, sql, skip_existing=False):
@@ -512,13 +562,19 @@ def set_resolved_target_project(project_id: Optional[str]) -> None:
 
 _CLOUD_PLATFORM_SCOPE = "https://www.googleapis.com/auth/cloud-platform"
 
+# Set by the CLI when a target impersonates a service account, and unset by
+# --no-impersonate, so it records whether this invocation wants impersonation.
+# Child processes inherit it, which is how spawned pool workers know to install
+# the `enable_impersonation` wrapper for themselves.
+IMPERSONATE_ENV_VAR = "CLOUDSDK_AUTH_IMPERSONATE_SERVICE_ACCOUNT"
+
 
 def enable_impersonation(target_principal: str) -> None:
     """Impersonate `target_principal` for all google-cloud clients in this process.
 
     `google.auth.default()` (used by every `bigquery.Client()`) ignores the
-    gcloud `CLOUDSDK_AUTH_IMPERSONATE_SERVICE_ACCOUNT` env var, so we wrap it to
-    return impersonated credentials built from the caller's ADC.
+    gcloud `IMPERSONATE_ENV_VAR` env var, so we wrap it to return impersonated
+    credentials built from the caller's ADC.
     """
     current = google.auth.default
     # Unwrap if already wrapped so re-targeting doesn't stack/recurse.
@@ -571,7 +627,7 @@ def exit_if_running_under_coding_agent():
     Coding agents may run otherwise-blocked commands only when both hold:
     the invocation is scoped to an allow-listed non-prod `--target` (managed in
     `bqetl_project.yaml`, see `get_dev_project_allowlist`), and a service account
-    is being impersonated (`CLOUDSDK_AUTH_IMPERSONATE_SERVICE_ACCOUNT` set).
+    is being impersonated (`IMPERSONATE_ENV_VAR` set).
 
     IMPORTANT: these checks are advisory guardrails, NOT the write boundary.
     They only inspect the resolved `--target`, but `deploy` / `query backfill`
@@ -598,7 +654,7 @@ def exit_if_running_under_coding_agent():
             err=True,
         )
         sys.exit(1)
-    if not os.environ.get("CLOUDSDK_AUTH_IMPERSONATE_SERVICE_ACCOUNT"):
+    if not os.environ.get(IMPERSONATE_ENV_VAR):
         click.echo(
             "Coding agents must impersonate the sandbox service account to run "
             "this command (its IAM is what prevents production writes). Set "
@@ -609,12 +665,18 @@ def exit_if_running_under_coding_agent():
         sys.exit(1)
 
 
+# This flag exists so it can be overridden by pytest to allow coding agents to run tests for commands
+# that would otherwise be blocked.  See the `unblock_coding_agents` fixture in the root `conftest.py`.
+_BLOCK_CODING_AGENTS = True
+
+
 def block_coding_agents(function: Callable) -> Callable:
     """Wrap a function so coding agents can only run it against a dev target."""
 
     @wraps(function)
     def wrapper(*args, **kwargs):
-        exit_if_running_under_coding_agent()
+        if _BLOCK_CODING_AGENTS:
+            exit_if_running_under_coding_agent()
         return function(*args, **kwargs)
 
     return wrapper

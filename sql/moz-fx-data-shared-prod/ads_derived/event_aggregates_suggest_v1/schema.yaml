@@ -1,0 +1,27 @@
+fields:
+- name: submission_date
+  type: DATE
+- name: form_factor
+  type: STRING
+- name: country
+  type: STRING
+- name: advertiser
+  type: STRING
+- name: normalized_os
+  type: STRING
+- name: release_channel
+  type: STRING
+- name: position
+  type: INTEGER
+- name: provider
+  type: STRING
+- name: match_type
+  type: STRING
+- name: suggest_data_sharing_enabled
+  type: BOOLEAN
+- name: impression_count
+  type: INTEGER
+- name: click_count
+  type: INTEGER
+- name: query_type
+  type: STRING

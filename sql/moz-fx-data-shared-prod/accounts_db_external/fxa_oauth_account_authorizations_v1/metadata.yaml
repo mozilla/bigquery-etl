@@ -7,11 +7,15 @@ description: >
   See https://mozilla.github.io/ecosystem-platform/reference/database-structure#database-fxa_oauth
 owners:
   - wclouser@mozilla.com
+workgroup_access:
+  - role: roles/bigquery.dataViewer
+    members:
+      - workgroup:fxa/rp-active-accounts-prod
 labels:
   application: accounts_backend
   schedule: daily
 scheduling:
   dag_name: bqetl_accounts_db
   # destination is the whole table, not a single partition,
-  # so don't use date_partition_parameter
-  date_partition_parameter: null
+  # so don't use partition_parameter
+  partition_parameter: null

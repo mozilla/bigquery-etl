@@ -1,96 +1,149 @@
 fields:
-- mode: NULLABLE
-  name: request_id
+- name: request_id
   type: STRING
-- mode: NULLABLE
-  name: submission_timestamp
+  description: !include-field-description
+    file: sql/moz-fx-data-shared-prod/search_terms_derived/dataset_schema.yaml
+    field: request_id
+- name: submission_timestamp
   type: TIMESTAMP
-- mode: NULLABLE
-  name: telemetry_query
+  description: The timestamp at which the impression ping was received by the ingestion pipeline, truncated
+    to second-level granularity.
+- name: telemetry_query
   type: STRING
-- mode: NULLABLE
-  name: advertiser
+  description: The search query string as reported in the legacy quicksuggest impression ping, lowercased
+    and left-trimmed. Always null for Glean-sourced impressions; the sanitized query from Merino logs is
+    joined separately into the `query` field.
+- name: advertiser
   type: STRING
-- mode: NULLABLE
-  name: block_id
+  description: !include-field-description
+    file: sql/moz-fx-data-shared-prod/search_terms_derived/dataset_schema.yaml
+    field: advertiser
+- name: block_id
   type: INTEGER
-- mode: NULLABLE
-  name: context_id
+  description: !include-field-description
+    file: sql/moz-fx-data-shared-prod/search_terms_derived/dataset_schema.yaml
+    field: block_id
+- name: context_id
   type: STRING
-- mode: NULLABLE
-  name: sample_id
+  description: A UUID identifying the user for Contextual Services interaction pings. Used to correlate
+    impression and click events for the same user. Sourced from the quick_suggest.context_id metric.
+- name: sample_id
   type: INTEGER
-- mode: NULLABLE
-  name: is_clicked
+  description: A sample identifier inherited from the source ping, used for query cost optimization by filtering
+    on a subset of data. Always null for impressions processed by this table.
+- name: is_clicked
   type: BOOLEAN
-- mode: NULLABLE
-  name: locale
+  description: !include-field-description
+    file: sql/moz-fx-data-shared-prod/search_terms_derived/dataset_schema.yaml
+    field: is_clicked
+- name: locale
   type: STRING
-- mode: NULLABLE
-  name: country
+  description: The locale of the Firefox application at initialization time (e.g. "en-US", "en-GB"). Set
+    to "und" if the locale cannot be determined. Sourced from the locale client info metric.
+- name: country
   type: STRING
-- mode: NULLABLE
-  name: region
+  description: !include-field-description
+    file: sql/moz-fx-data-shared-prod/search_terms_derived/dataset_schema.yaml
+    field: country
+- name: region
   type: STRING
-- mode: NULLABLE
-  name: normalized_os
+  description: !include-field-description
+    file: sql/moz-fx-data-shared-prod/search_terms_derived/dataset_schema.yaml
+    field: region
+- name: normalized_os
   type: STRING
-- mode: NULLABLE
-  name: normalized_os_version
+  description: The name of the operating system on which the impression occurred (e.g. "Windows", "Mac",
+    "Linux"). Sourced from the os client info metric.
+- name: normalized_os_version
   type: STRING
-- mode: NULLABLE
-  name: normalized_channel
+  description: The user-visible version of the operating system (e.g. "10.0", "25.5.0"). Sourced from the
+    os_version client info metric; set to "Unknown" if version detection fails.
+- name: normalized_channel
   type: STRING
-- mode: NULLABLE
-  name: position
+  description: The normalized Firefox release channel on which the impression occurred (e.g. "release",
+    "beta", "nightly", "esr", "aurora"). Set to "Other" for unrecognized channel values.
+- name: position
   type: INTEGER
-- mode: NULLABLE
-  name: reporting_url
+  description: !include-field-description
+    file: sql/moz-fx-data-shared-prod/search_terms_derived/dataset_schema.yaml
+    field: position
+- name: reporting_url
   type: STRING
-- mode: NULLABLE
-  name: scenario
+  description: The URL used to report this Quick Suggest interaction to Contextual Services. Sourced from
+    the quick_suggest.reporting_url metric.
+- name: scenario
   type: STRING
-- mode: NULLABLE
-  name: version
+  description: The suggest scenario associated with the impression, sourced from legacy quicksuggest impression
+    pings. Always null for Glean-sourced impressions; populated only in legacy telemetry.
+- name: version
   type: STRING
-- mode: NULLABLE
-  name: timestamp
+  description: !include-field-description
+    file: sql/moz-fx-data-shared-prod/search_terms_derived/dataset_schema.yaml
+    field: version
+- name: timestamp
   type: TIMESTAMP
-- mode: NULLABLE
-  name: query
+  description: !include-field-description
+    file: sql/moz-fx-data-shared-prod/search_terms_derived/dataset_schema.yaml
+    field: timestamp
+    append: Truncated to second-level granularity in this table.
+- name: query
   type: STRING
-- mode: NULLABLE
-  name: dma
+  description: !include-field-description
+    file: sql/moz-fx-data-shared-prod/search_terms_derived/dataset_schema.yaml
+    field: query
+- name: dma
   type: STRING
-- mode: NULLABLE
-  name: form_factor
+  description: !include-field-description
+    file: sql/moz-fx-data-shared-prod/search_terms_derived/dataset_schema.yaml
+    field: dma
+    append: Frequently null for non-US or unresolvable locations.
+- name: form_factor
   type: STRING
-- mode: NULLABLE
-  name: browser
+  description: !include-field-description
+    file: sql/moz-fx-data-shared-prod/search_terms_derived/dataset_schema.yaml
+    field: form_factor
+- name: browser
   type: STRING
-- mode: NULLABLE
-  name: os_family
+  description: !include-field-description
+    file: sql/moz-fx-data-shared-prod/search_terms_derived/dataset_schema.yaml
+    field: browser
+- name: os_family
   type: STRING
-- mode: NULLABLE
-  name: session_id
+  description: !include-field-description
+    file: sql/moz-fx-data-shared-prod/search_terms_derived/dataset_schema.yaml
+    field: os_family
+- name: session_id
   type: STRING
-- mode: NULLABLE
-  name: sequence_no
+  description: !include-field-description
+    file: sql/moz-fx-data-shared-prod/search_terms_derived/dataset_schema.yaml
+    field: session_id
+    append: Null for impressions with no matching Merino log row.
+- name: sequence_no
   type: INTEGER
-- mode: NULLABLE
-  name: match_type
+  description: !include-field-description
+    file: sql/moz-fx-data-shared-prod/search_terms_derived/dataset_schema.yaml
+    field: sequence_no
+    append: Null for impressions with no matching Merino log row.
+- name: match_type
   type: STRING
-  description: >-
-    Whether the suggest result was a best/top match or not. Either
-    "best-match" or "firefox-suggest". Only populated for Glean
-    impressions; NULL for legacy impressions.
+  description: !include-field-description
+    file: sql/moz-fx-data-shared-prod/search_terms_derived/dataset_schema.yaml
+    field: match_type
+    append: Only populated for Glean impressions; NULL for legacy impressions.
 - fields:
-  - mode: NULLABLE
-    name: slug
+  - name: slug
     type: STRING
-  - mode: NULLABLE
-    name: branch
+    description: !include-field-description
+      file: sql/moz-fx-data-shared-prod/search_terms_derived/dataset_schema.yaml
+      field: experiments_slug
+  - name: branch
     type: STRING
+    description: !include-field-description
+      file: sql/moz-fx-data-shared-prod/search_terms_derived/dataset_schema.yaml
+      field: experiments_branch
   mode: REPEATED
   name: experiments
   type: RECORD
+  description: !include-field-description
+    file: sql/moz-fx-data-shared-prod/search_terms_derived/dataset_schema.yaml
+    field: experiments

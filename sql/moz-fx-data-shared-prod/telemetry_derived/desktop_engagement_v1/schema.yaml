@@ -1,126 +1,105 @@
 fields:
-- mode: NULLABLE
-  name: submission_date
+- name: submission_date
   type: DATE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: submission_date
-- mode: NULLABLE
-  name: first_seen_date
+- name: first_seen_date
   type: DATE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: first_seen_date
-- mode: NULLABLE
-  name: distribution_id
+- name: distribution_id
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: distribution_id
-- mode: NULLABLE
-  name: locale
+- name: locale
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: locale
-- mode: NULLABLE
-  name: app_version
+- name: app_version
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: app_version
-- mode: NULLABLE
-  name: startup_profile_selection_reason
+- name: startup_profile_selection_reason
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: startup_profile_selection_reason
-- mode: NULLABLE
-  name: attribution_campaign
+- name: attribution_campaign
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: attribution_campaign
-- mode: NULLABLE
-  name: attribution_content
+- name: attribution_content
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: attribution_content
-- mode: NULLABLE
-  name: attribution_dlsource
+- name: attribution_dlsource
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: attribution_dlsource
-- mode: NULLABLE
-  name: attribution_medium
+- name: attribution_medium
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: attribution_medium
-- mode: NULLABLE
-  name: attribution_ua
+- name: attribution_ua
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: attribution_ua
-- mode: NULLABLE
-  name: attribution_experiment
+- name: attribution_experiment
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: attribution_experiment
-- mode: NULLABLE
-  name: attribution_variation
+- name: attribution_variation
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: attribution_variation
-- mode: NULLABLE
-  name: normalized_channel
+- name: normalized_channel
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: normalized_channel
-- mode: NULLABLE
-  name: normalized_os
+- name: normalized_os
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: normalized_os
-- mode: NULLABLE
-  name: normalized_os_version
+- name: normalized_os_version
   type: STRING
   description: !include-field-description
-    file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
+    table: moz-fx-data-shared-prod.telemetry_derived.desktop_engagement_clients_v1
     field: normalized_os_version
-- mode: NULLABLE
-  name: country
+- name: country
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: country
-- mode: NULLABLE
-  name: is_desktop
+- name: is_desktop
   type: BOOLEAN
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: is_desktop
-- mode: NULLABLE
-  name: dau
+- name: dau
   type: INTEGER
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: dau
-- mode: NULLABLE
-  name: wau
+- name: wau
   type: INTEGER
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: wau
-- mode: NULLABLE
-  name: mau
+- name: mau
   type: INTEGER
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml

@@ -3,12 +3,12 @@
 import concurrent.futures
 import copy
 import datetime
-import importlib.util
 import json
 import logging
 import multiprocessing
 import os
 import re
+import runpy
 import string
 import subprocess
 import sys
@@ -22,6 +22,8 @@ from pathlib import Path
 from traceback import print_exc
 from typing import Callable, Iterable, Optional
 
+import attr
+import google.auth
 import rich_click as click
 import sqlparse
 import yaml
@@ -29,12 +31,18 @@ from google.cloud import bigquery
 from google.cloud.exceptions import NotFound
 
 from ..backfill import backfill_options
-from ..backfill.date_range import BackfillDateRange, get_backfill_partition
+from ..backfill.date_range import (
+    BackfillDateRange,
+    apply_backfill_date_partition_offset,
+    get_backfill_partition,
+)
 from ..backfill.utils import (
     QUALIFIED_TABLE_NAME_RE,
     get_effective_retention_days,
+    is_sql_script_etl,
     qualified_table_name_matching,
-    resolve_date_partition_parameter,
+    resolve_backfill_partition_parameter,
+    resolve_scheduling_parameters,
 )
 from ..cli import check
 from ..cli.format import format
@@ -61,12 +69,14 @@ from ..deploy import (
     SkippedExternalDataException,
     deploy_table,
 )
+from ..deprecation.orphaned_tables import EXPIRATION_PERIOD, clean_orphaned_tables
 from ..dryrun import DryRun, get_credentials, get_id_token
 from ..format_sql.format import skip_format
 from ..format_sql.formatter import reformat
 from ..metadata import validate_metadata
 from ..metadata.parse_metadata import (
     DATASET_METADATA_FILE,
+    DEFAULT_DESCRIPTION_IN_METADATA,
     METADATA_FILE,
     BigQueryMetadata,
     ClusteringMetadata,
@@ -77,13 +87,17 @@ from ..metadata.parse_metadata import (
 )
 from ..query_scheduling.dag_collection import DagCollection
 from ..query_scheduling.generate_airflow_dags import get_dags
+from ..query_scheduling.partitioning import get_partition_type
+from ..query_scheduling.task import Task
+from ..query_scheduling.utils import parse_timedelta
 from ..schema import SCHEMA_FILE, Schema
 from ..util import extract_from_query_path
 from ..util.bigquery_id import sql_table_id
+from ..util.bq_query_args import UnsupportedQueryArgumentsError, parse_bq_query_args
 from ..util.common import block_coding_agents, random_str
 from ..util.common import render as render_template
 from ..util.parallel_topological_sorter import ParallelTopologicalSorter
-from ..util.target import prepare_target_files
+from ..util.target import ensure_dataset_exists, prepare_target_files
 from .dryrun import dryrun
 from .generate import generate_all
 
@@ -113,6 +127,11 @@ DEFAULT_CHECKS_FILE_NAME = "checks.sql"
 VIEW_FILE = "view.sql"
 MATERIALIZED_VIEW = "materialized_view.sql"
 GLOBAL_SCHEMA_NAME = "global.yaml"
+# Drive scope lets queries read external tables backed by Google Sheets
+QUERY_SCOPES = [
+    "https://www.googleapis.com/auth/cloud-platform",
+    "https://www.googleapis.com/auth/drive.readonly",
+]
 
 
 @click.group(help="Commands for managing queries.")
@@ -243,7 +262,7 @@ def create(ctx, name, sql_dir, project_id, owner, dag, no_schedule):
         view_metadata_file = view_path / "metadata.yaml"
         view_metadata = Metadata(
             friendly_name=string.capwords(name.replace("_", " ")),
-            description="Please provide a description for the query",
+            description=DEFAULT_DESCRIPTION_IN_METADATA,
             owners=[owner],
             labels={"owner": safe_owner},
         )
@@ -261,7 +280,7 @@ def create(ctx, name, sql_dir, project_id, owner, dag, no_schedule):
     metadata_file = derived_path / "metadata.yaml"
     metadata = Metadata(
         friendly_name=string.capwords(name.replace("_", " ")),
-        description="Please provide a description for the query",
+        description=DEFAULT_DESCRIPTION_IN_METADATA,
         owners=[owner],
         labels={"incremental": True},
         bigquery=BigQueryMetadata(
@@ -482,6 +501,72 @@ def info(ctx, name, sql_dir, project_id):
         click.echo("")
 
 
+@query.command(
+    help="""Expire managed tables whose directory was deleted from the sql dir.
+
+    This is the last step of deleting tables, and runs daily in Airflow, so it
+    shouldn't need to be run manually. To delete a table, start with
+    `./bqetl metadata deprecate`, which shows its downstream lineage and usage.
+    Its files are then removed by `./bqetl metadata delete`, or by the deletion PR
+    that `./bqetl metadata open-deletion-prs` opens once its deletion_date passes.
+
+    Each managed table without a directory gets an expiration --expiration-days
+    from now and an orphaned_on label. If its directory comes back before it expires, both are
+    removed again. Tables that already have an expiration are left alone.
+
+    To keep an orphaned table without its directory, remove its managed label.
+    Clearing the expiration alone doesn't work: the next run sets it again.
+
+    Coding agents can't change tables with this. `--target` doesn't redirect it to
+    a dev project: it always compares --project-id's tables with
+    sql/<project-id>, and the sandbox service account agents must impersonate
+    can't change production tables.
+
+    It must run on the full tree with public, private and generated SQL, as in the
+    private-bigquery-etl image: from a bigquery-etl checkout it would expire every
+    private table. Without --dry-run, it refuses unless the sql dir has the
+    .private-bigquery-etl file that only that tree has. A dry run from a bigquery-etl
+    checkout also lists private tables, and generated ones unless you run
+    `./bqetl generate all` first.
+
+    Examples:
+
+    \b
+    ./bqetl query clean --project-id=moz-fx-data-shared-prod --dry-run
+    """,
+)
+@block_coding_agents
+@sql_dir_option
+@project_id_option(required=True)
+@click.option(
+    "--dry-run",
+    "--dry_run",
+    is_flag=True,
+    help="Only print the tables that would be expired or restored.",
+)
+@click.option(
+    "--expiration-days",
+    type=click.IntRange(min=1),
+    default=EXPIRATION_PERIOD,
+    show_default=True,
+    help="Days until an orphaned table expires.",
+)
+@parallelism_option()
+def clean(sql_dir, project_id, dry_run, expiration_days, parallelism):
+    """Expire managed tables whose directory was deleted."""
+    # project_id_option's required isn't enforced with click 8.3
+    if project_id is None:
+        raise click.UsageError("Missing option '--project-id'.")
+    clean_orphaned_tables(
+        bigquery.Client(project_id),
+        project_id,
+        sql_dir,
+        expiration_days=expiration_days,
+        dry_run=dry_run,
+        parallelism=parallelism,
+    )
+
+
 def _parse_parameter(parameter: str, param_date: str) -> str:
     # TODO: Parse more complex parameters such as macro_ds_add
     param_name, param_type, param_value = parameter.split(":", 2)
@@ -494,8 +579,8 @@ def _parse_parameter(parameter: str, param_date: str) -> str:
 def _backfill_query(
     query_file_path,
     project_id,
-    date_partition_parameter,
-    date_partition_offset,
+    partition_parameter,
+    partition_offset,
     max_rows,
     dry_run,
     scheduling_parameters,
@@ -517,8 +602,8 @@ def _backfill_query(
         if (
             partition := get_backfill_partition(
                 backfill_date,
-                date_partition_parameter,
-                date_partition_offset,
+                partition_parameter,
+                partition_offset,
                 partitioning_type,
             )
         ) is not None:
@@ -533,19 +618,21 @@ def _backfill_query(
         _parse_parameter(param, backfill_date_str) for param in scheduling_parameters
     ]
 
-    # Bind the date partition parameter, unless scheduling_parameters already
+    # Bind the partition parameter, unless scheduling_parameters already
     # supplies it (e.g. a table listing submission_date in `parameters`). bq
     # rejects a parameter bound twice, so skip rather than duplicate.
     scheduling_parameter_names = {
         param.split(":", 1)[0] for param in scheduling_parameters
     }
     if (
-        date_partition_parameter is not None
-        and date_partition_parameter not in scheduling_parameter_names
+        partition_parameter is not None
+        and partition_parameter not in scheduling_parameter_names
     ):
-        offset_param = backfill_date + timedelta(days=date_partition_offset)
+        partition_date = apply_backfill_date_partition_offset(
+            backfill_date, partition_offset
+        )
         query_parameters.append(
-            f"--parameter={date_partition_parameter}:DATE:{offset_param.strftime('%Y-%m-%d')}"
+            f"--parameter={partition_parameter}:DATE:{partition_date.strftime('%Y-%m-%d')}"
         )
 
     arguments = (
@@ -601,11 +688,17 @@ def _backfill_query(
     return True
 
 
+# Directory containing the bigquery_etl package, for script subprocesses.
+_PACKAGE_ROOT = str(Path(__file__).resolve().parents[2])
+
+
 def _backfill_script(
     backfill_date: date,
     entrypoint_command: Callable,
     query_script_date_arg: str,
     query_script_args: Iterable[str],
+    query_file: str,
+    entrypoint_name: str,
 ):
     script_args = [
         f"--{query_script_date_arg}",
@@ -615,13 +708,57 @@ def _backfill_script(
     print(f"Backfilling script for {backfill_date} with {' '.join(script_args)}")
     if isinstance(entrypoint_command, click.Command):
         entrypoint_command(script_args, standalone_mode=False)
-    else:
-        original_argv = sys.argv.copy()
-        try:
-            sys.argv = ["query.py"] + script_args
-            entrypoint_command()
-        finally:
-            sys.argv = original_argv
+        return
+
+    # Plain functions read the process-global sys.argv, which races across
+    # backfill threads, so each date runs in its own interpreter.
+    # stdout streams straight through; stderr is relayed live, keeping the last
+    # line for the error message.
+    sys.stdout.flush()
+    with subprocess.Popen(
+        [
+            sys.executable,
+            "-m",
+            "bigquery_etl.backfill.run_script",
+            query_file,
+            entrypoint_name,
+            str(logging.root.level),
+            *script_args,
+        ],
+        stderr=subprocess.PIPE,
+        text=True,
+        env={
+            **os.environ,
+            "PYTHONUNBUFFERED": "1",
+            # Make this bigquery_etl importable even when it isn't installed
+            # (e.g. run from a checkout, as in CI).
+            "PYTHONPATH": os.pathsep.join(
+                filter(None, [_PACKAGE_ROOT, os.environ.get("PYTHONPATH")])
+            ),
+        },
+    ) as process:
+        last_error_line = ""
+        assert process.stderr is not None
+        for line in process.stderr:
+            sys.stderr.write(line)
+            if line.strip():
+                last_error_line = line.strip()
+    if process.returncode != 0:
+        raise RuntimeError(
+            f"Query script exited with code {process.returncode} for "
+            f"{backfill_date}: {last_error_line}"
+        )
+
+
+def _validate_scheduling_overrides(ctx, param, scheduling_overrides):
+    """Reject scheduling overrides that aren't supported scheduling keys, rather than silently ignoring them."""
+    if unsupported_overrides := set(json.loads(scheduling_overrides)) - set(
+        attr.fields_dict(Task)
+    ):
+        raise click.BadParameter(
+            f"Unsupported scheduling overrides: {', '.join(sorted(unsupported_overrides))}"
+        )
+    return scheduling_overrides
 
 
 @query.command(
@@ -716,9 +853,12 @@ def _backfill_script(
     required=False,
     type=str,
     default="{}",
+    callback=_validate_scheduling_overrides,
     help=(
         "Pass overrides as a JSON string for scheduling sections: "
-        "parameters and/or date_partition_parameter as needed."
+        "parameters and/or partition_parameter as needed. A "
+        "partition_parameter override has no effect on tables that set "
+        "backfill_partition_parameter; override that instead."
     ),
 )
 @backfill_options.override_retention()
@@ -854,7 +994,7 @@ def backfill(
         click.echo("Over-riding retention limit - ensure data exists in source tables")
 
     depends_on_past = metadata.scheduling.get("depends_on_past", False)
-    # If date_partition_parameter isn't set it's assumed to be submission_date:
+    # If partition_parameter isn't set it's assumed to be submission_date:
     # https://github.com/mozilla/telemetry-airflow/blob/dbc2782fa23a34ae8268e7788f9621089ac71def/utils/gcp.py#L194C48-L194C48
 
     partitioning_type = None
@@ -888,12 +1028,15 @@ def backfill(
                 "e.g. --query-script-arg '--dry-run'"
             )
 
-        # attempt to import the query script using the file path
-        query_spec = importlib.util.spec_from_file_location("query", str(query_file))
-        query_module = importlib.util.module_from_spec(query_spec)
-        query_spec.loader.exec_module(query_module)
-        entrypoint_command = query_module.__getattribute__(query_script_entrypoint)
+        # load the query script without running its __main__ block
+        entrypoint_command = runpy.run_path(str(query_file)).get(
+            query_script_entrypoint
+        )
 
+        if entrypoint_command is None:
+            raise click.ClickException(
+                f"Script entrypoint `{query_script_entrypoint}` not found in {query_file}."
+            )
         if not isinstance(entrypoint_command, Callable):
             raise click.ClickException(
                 f"Script entrypoint `{query_script_entrypoint}` must be a function or a Click CLI command."
@@ -904,14 +1047,20 @@ def backfill(
             entrypoint_command=entrypoint_command,
             query_script_date_arg=query_script_date_arg,
             query_script_args=query_script_arg,
+            query_file=str(query_file),
+            entrypoint_name=query_script_entrypoint,
         )
     else:
         # adding copy logic for cleaner handling of overrides
         scheduling_metadata = metadata.scheduling.copy()
         scheduling_metadata.update(json.loads(scheduling_overrides))
-        date_partition_parameter = resolve_date_partition_parameter(scheduling_metadata)
-        scheduling_parameters = scheduling_metadata.get("parameters", [])
-        date_partition_offset = scheduling_metadata.get("date_partition_offset", 0)
+        partition_parameter = resolve_backfill_partition_parameter(
+            scheduling_metadata,
+            get_partition_type(metadata),
+            is_sql_script_etl(query_file_path.parent),
+        )
+        scheduling_parameters = resolve_scheduling_parameters(scheduling_metadata)
+        partition_offset = parse_timedelta(scheduling_metadata.get("partition_offset"))
 
         client = bigquery.Client(project=project_id)
         project, dataset, table = extract_from_query_path(query_file_path)
@@ -929,8 +1078,8 @@ def backfill(
             _backfill_query,
             query_file_path,
             project_id,
-            date_partition_parameter,
-            date_partition_offset,
+            partition_parameter,
+            partition_offset,
             max_rows,
             dry_run,
             scheduling_parameters,
@@ -1234,11 +1383,21 @@ def _run_query(
 
             query_arguments.append("--destination_table={}".format(destination_table))
 
-            # default to WRITE_TRUNCATE so re-runs overwrite existing data.
-            # callers that need different semantics pass --append_table or --noreplace explicitly.
+        # default to WRITE_TRUNCATE so re-runs overwrite existing data, including for
+        # public tables. callers that need different semantics pass --append_table or
+        # --noreplace explicitly.
+        if destination_table is not None and query_file.name != "script.sql":
             if not any(
-                flag in query_arguments
-                for flag in ("--replace", "--append_table", "--noreplace")
+                arg.lower()
+                in (
+                    "--append_table",
+                    "--append_table=true",
+                    "--replace",
+                    "--replace=true",
+                    "--replace=false",
+                    "--noreplace",
+                )
+                for arg in query_arguments
             ):
                 query_arguments.append("--replace")
 
@@ -1281,14 +1440,7 @@ def _run_query(
             # when running the query
             query_arguments.append(f"--dataset_id={dataset_id}")
 
-        # write rendered query to a temporary file;
-        # query string cannot be passed directly to bq as SQL comments will be interpreted as CLI arguments
-        with tempfile.NamedTemporaryFile(mode="w+") as query_stream:
-            query_stream.write(query_text)
-            query_stream.seek(0)
-
-            # run the query as shell command so that passed parameters can be used as is
-            subprocess.check_call(["bq"] + query_arguments, stdin=query_stream)
+        _execute_query(query_text, query_arguments)
 
         # If the entire table was overwritten then redeploy the table schema to add back field descriptions.
         schema_file = query_file.parent / SCHEMA_FILE
@@ -1333,6 +1485,58 @@ def _run_query(
                         f"Failed to redeploy schema for `{schema_destination_table}` table: {e}",
                         err=True,
                     )
+
+
+def _execute_query(query_text: str, query_arguments: list):
+    """Run the query with the BigQuery client, or with bq if the arguments aren't supported."""
+    parsed = None
+    try:
+        parsed = parse_bq_query_args(query_arguments)
+    except UnsupportedQueryArgumentsError as e:
+        logging.info("Running query with bq (%s): %s", e, query_arguments)
+    except Exception as e:
+        logging.warning(
+            "Error parsing query arguments, running query with bq (%s): %s",
+            e,
+            query_arguments,
+        )
+
+    if parsed is None:
+        # write rendered query to a temporary file;
+        # query string cannot be passed directly to bq as SQL comments will be interpreted as CLI arguments
+        with tempfile.NamedTemporaryFile(mode="w+") as query_stream:
+            query_stream.write(query_text)
+            query_stream.seek(0)
+
+            # run the query as shell command so that passed parameters can be used as is
+            subprocess.check_call(["bq"] + query_arguments, stdin=query_stream)
+        return
+
+    project, job_config = parsed
+    credentials, default_project = google.auth.default(scopes=QUERY_SCOPES)
+    client = bigquery.Client(
+        project=project or default_project, credentials=credentials
+    )
+    logging.info(
+        "Running query with BigQuery client in %s: %s",
+        client.project,
+        job_config.to_api_repr(),
+    )
+    job = client.query(query_text, job_config=job_config)
+
+    if job_config.dry_run:
+        click.echo(
+            "Query successfully validated. Running this query would process "
+            f"an estimated {job.total_bytes_processed:,} bytes."
+        )
+        return
+
+    click.echo(f"Running query job {job.project}:{job.location}.{job.job_id}...")
+    job.result()
+    click.echo(
+        f"Query job {job.project}:{job.location}.{job.job_id} is done. "
+        f"It processed {job.total_bytes_processed:,} bytes."
+    )
 
 
 def create_query_session(
@@ -1648,8 +1852,8 @@ def validate(
         name = "*.*"
 
     query_files = paths_matching_name_pattern(name, sql_dir, project_id)
+    table_dirs = []
     dataset_dirs = set()
-    errors = []
     for query in query_files:
         click.echo(f"Validating metadata for {query}")
         if not skip_format_sql:
@@ -1666,10 +1870,7 @@ def validate(
                 billing_project=billing_project,
             )
 
-        try:
-            validate_metadata.validate(query.parent)
-        except validate_metadata.MetadataValidationError as e:
-            errors.append(str(e))
+        table_dirs.append(query.parent)
         dataset_dirs.add(query.parent.parent)
 
     if no_dryrun:
@@ -1686,11 +1887,7 @@ def validate(
             ):
                 dataset_dirs.add(dataset_path)
 
-    for dataset_dir in dataset_dirs:
-        try:
-            validate_metadata.validate_datasets(dataset_dir)
-        except validate_metadata.MetadataValidationError as e:
-            errors.append(str(e))
+    errors = validate_metadata.validate_directories(table_dirs, dataset_dirs)
 
     if len(errors) > 0:
         click.echo(
@@ -2559,13 +2756,14 @@ def _update_query_schema(
     id_token=None,
     use_dataset_schema=False,
     use_global_schema=False,
+    billing_project=None,
 ):
     """
     Update the schema of a specific query file.
 
     Return True if the schema changed, False if it is unchanged.
     """
-    if respect_dryrun_skip and str(query_file) in DryRun.skipped_files():
+    if respect_dryrun_skip and DryRun.is_skipped(query_file):
         click.echo(f"{query_file} dry runs are skipped. Cannot update schemas.")
         return
 
@@ -2651,6 +2849,7 @@ def _update_query_schema(
             query_file_path,
             content=sql_content,
             use_cloud_function=use_cloud_function,
+            billing_project=billing_project,
             respect_skip=respect_dryrun_skip,
             sql_dir=sql_dir,
             credentials=credentials,
@@ -2684,7 +2883,7 @@ def _update_query_schema(
             metadata.set_bigquery_partitioning(
                 field=table.time_partitioning.field,
                 partition_type=table.time_partitioning.type_.lower(),
-                required=table.time_partitioning.require_partition_filter,
+                required=table.require_partition_filter,
                 expiration_days=(
                     table.time_partitioning.expiration_ms / 86400000.0
                     if table.time_partitioning.expiration_ms
@@ -2731,6 +2930,7 @@ def _update_query_schema(
         table_name,
         partitioned_by=partitioned_by,
         use_cloud_function=use_cloud_function,
+        billing_project=billing_project,
         respect_skip=respect_dryrun_skip,
         credentials=credentials,
         id_token=id_token,
@@ -2770,9 +2970,13 @@ def _update_query_schema(
 
     Coding agents may only run this against an allow-listed dev `--target` while impersonating a sandbox service account.
 
+    With --target, the schema is deployed to the target project instead.
+
     Examples:
 
     ./bqetl query schema deploy telemetry_derived.clients_daily_v6
+
+    ./bqetl --target dev query schema deploy telemetry_derived.clients_daily_v6
     """,
 )
 @block_coding_agents
@@ -2813,6 +3017,13 @@ def _update_query_schema(
         + "Must be fully qualified (project.dataset.table)."
     ),
 )
+@click.option(
+    "--add-managed-label",
+    "--add_managed_label",
+    is_flag=True,
+    default=False,
+    help='Add a label "managed" to tables for lifecycle management',
+)
 @parallelism_option()
 @click.pass_context
 def deploy(
@@ -2826,6 +3037,7 @@ def deploy(
     skip_existing,
     skip_external_data,
     destination_table,
+    add_managed_label,
     parallelism,
 ):
     """CLI command for deploying destination table schemas."""
@@ -2835,6 +3047,13 @@ def deploy(
             "and check that the project is set correctly."
         )
         sys.exit(1)
+
+    target = ctx.obj.get("target") if ctx.obj else None
+
+    if target and destination_table:
+        raise click.UsageError(
+            "--destination-table and --target are mutually exclusive."
+        )
 
     query_files = []
     metadata_files = []
@@ -2866,6 +3085,9 @@ def deploy(
             )
         if not query_files and not metadata_files:
             raise click.ClickException(f"No queries matching `{name}` were found.")
+        artifact_dir = ctx.obj["TMP_DIR"]
+    else:
+        artifact_dir = sql_dir
 
     credentials = get_credentials()
     id_token = get_id_token(credentials=credentials)
@@ -2882,6 +3104,52 @@ def deploy(
         )
     ]
 
+    artifact_files = [
+        artifact_file
+        for artifact_file in query_files + metadata_files_without_query_file
+        if str(artifact_file) not in skip_schema_deploy()
+    ]
+
+    # with --target, deploy copies of the artifacts in the target project
+    # instead of the production tables they were defined for
+    if target:
+        # artifacts already defined in the target project are deployed as they are
+        source_files = [
+            artifact_file
+            for artifact_file in artifact_files
+            if extract_from_query_path(artifact_file)[0] != target.project_id
+        ]
+        artifact_files = [
+            artifact_file
+            for artifact_file in artifact_files
+            if artifact_file not in source_files
+        ] + prepare_target_files(
+            source_files,
+            artifact_dir,
+            target.project_id,
+            target,
+            defer_to_target=False,
+            isolated=False,
+            auto_deploy=False,
+        )
+
+        client = bigquery.Client(project=target.project_id, credentials=credentials)
+        for dataset_ref in sorted(
+            {
+                ".".join(extract_from_query_path(artifact_file)[:2])
+                for artifact_file in artifact_files
+            }
+        ):
+            ensure_dataset_exists(
+                client,
+                dataset_ref,
+                expiration_hours=target.expire_after_hours,
+                grant_dryrun_access=target.grant_dryrun_access,
+            )
+
+        # the dry run cloud function doesn't have access to the target project
+        use_cloud_function = False
+
     _deploy = partial(
         deploy_table,
         destination_table=destination_table,
@@ -2893,14 +3161,14 @@ def deploy(
         sql_dir=sql_dir,
         credentials=credentials,
         id_token=id_token,
+        add_managed_label=add_managed_label,
     )
 
     failed_deploys, skipped_deploys, external_deploys = [], [], []
     with concurrent.futures.ThreadPoolExecutor(max_workers=parallelism) as executor:
         future_to_query = {
             executor.submit(_deploy, artifact_file): artifact_file
-            for artifact_file in query_files + metadata_files_without_query_file
-            if str(artifact_file) not in skip_schema_deploy()
+            for artifact_file in artifact_files
         }
         for future in futures.as_completed(future_to_query):
             artifact_file = future_to_query[future]

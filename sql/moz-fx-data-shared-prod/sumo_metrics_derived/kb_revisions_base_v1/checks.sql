@@ -55,7 +55,7 @@ SELECT
     (SELECT COUNT(*) FROM unmapped) > 0,
     ERROR(
       FORMAT(
-        'Unmapped KB product paths — add to normalize_product UDF: %t',
+        'Unmapped KB product paths - add to normalize_product UDF: %t',
         ARRAY(SELECT AS STRUCT products, revisions FROM unmapped ORDER BY revisions DESC)
       )
     ),
@@ -88,7 +88,12 @@ WITH thunderbird_excluded AS (
       'Thunderbird',
       'Thunderbird Android'
     )
-    AND d.products NOT IN (
+    -- Kitsune does not keep the tag order in `products` stable, so compare the
+    -- tags as a set: sort the path segments, and keep this list in sorted form.
+    AND '/' || ARRAY_TO_STRING(
+      ARRAY(SELECT s FROM UNNEST(SPLIT(d.products, '/')) AS s WHERE s != '' ORDER BY s),
+      '/'
+    ) || '/' NOT IN (
       '/thunderbird/',
       '/thunderbird-android/',
       '/thunderbird/thunderbird-android/',
@@ -103,7 +108,7 @@ SELECT
     (SELECT COUNT(*) FROM thunderbird_excluded) > 0,
     ERROR(
       FORMAT(
-        'New Thunderbird-mapped KB product paths are being excluded from kb_revisions_base_v1 — confirm they are Thunderbird-team content: %t',
+        'New Thunderbird-mapped KB product paths are being excluded from kb_revisions_base_v1 - confirm they are Thunderbird-team content: %t',
         ARRAY(
           SELECT AS STRUCT
             products,

@@ -1,0 +1,37 @@
+fields:
+- name: submission_date
+  type: DATE
+  description: Logical date used by the orchestrator. Also, used for partitioning.
+
+- name: app_name
+  type: STRING
+  description: App name as defined inside Google Play Store.
+
+- name: version_code
+  type: STRING
+  description: Version of the app that was running on the user's device.
+
+- name: start_type
+  type: STRING
+  description: The type of start that was measured. Valid types are HOT, WARM and COLD.
+
+- name: slow_start_rate
+  type: FLOAT
+  description: |-
+    Percentage of distinct users in the aggregation period that had a slow start.
+
+- name: slow_start_rate28d_user_weighted
+  type: FLOAT
+  description: |-
+    Rolling average value of slowStartRate in the last 28 days. The daily values
+    are weighted by the count of distinct users for the day.
+
+- name: distinct_users
+  type: FLOAT
+  description: |-
+    Count of distinct users in the aggregation period that were used as the
+    normalization value for the slowStartRate metric. A user is counted in this
+    metric if their app was launched on the device. Care must be taken not to
+    aggregate this count further, as it may result in users being counted
+    multiple times. The value is rounded to the nearest multiple of 10, 100,
+    1,000, or 1,000,000, depending on the magnitude of the value.

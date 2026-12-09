@@ -1,15 +1,15 @@
 fields:
 - name: submission_date
   type: DATE
-  mode: NULLABLE
   description: The date when the telemetry ping is received on the server side.
 - name: hashed_addon_id
   type: STRING
-  mode: NULLABLE
   description: Hashed Addon id (`TO_HEX(SHA256(addon_id))`).
 - name: total_downloads
   type: INTEGER
-  mode: NULLABLE
+  description: !include-field-description
+    file: sql/moz-fx-data-shared-prod/addons_derived/firefox_desktop_stats_installs_combined_v1/schema.yaml
+    field: total_downloads
 - name: downloads_per_source
   type: RECORD
   mode: REPEATED
@@ -17,11 +17,9 @@ fields:
   fields:
   - name: key
     type: STRING
-    mode: NULLABLE
     description: Source name.
   - name: value
     type: INTEGER
-    mode: NULLABLE
     description: Number of downloads attributed to the source.
 - name: downloads_per_content
   type: RECORD
@@ -30,11 +28,9 @@ fields:
   fields:
   - name: key
     type: STRING
-    mode: NULLABLE
     description: Content name.
   - name: value
     type: INTEGER
-    mode: NULLABLE
     description: Number of downloads attributed to the content.
 - name: downloads_per_medium
   type: RECORD
@@ -43,11 +39,9 @@ fields:
   fields:
   - name: key
     type: STRING
-    mode: NULLABLE
     description: Medium name.
   - name: value
     type: INTEGER
-    mode: NULLABLE
     description: Number of downloads attributed to the medium.
 - name: downloads_per_campaign
   type: RECORD
@@ -56,13 +50,10 @@ fields:
   fields:
   - name: key
     type: STRING
-    mode: NULLABLE
     description: Campaign name.
   - name: value
     type: INTEGER
-    mode: NULLABLE
     description: Number of downloads attributed to the campaign.
 - name: app
   type: STRING
-  mode: NULLABLE
   description: For now always "Desktop".

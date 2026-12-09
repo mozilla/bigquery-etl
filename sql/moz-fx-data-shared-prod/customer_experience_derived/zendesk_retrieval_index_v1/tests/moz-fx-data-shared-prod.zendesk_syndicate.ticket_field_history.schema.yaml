@@ -1,0 +1,9 @@
+fields:
+- name: ticket_id
+  type: INT64
+- name: field_name
+  type: STRING
+- name: value
+  type: STRING
+- name: updated
+  type: TIMESTAMP

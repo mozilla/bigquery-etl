@@ -1,0 +1,22 @@
+fields:
+- name: id
+  type: INTEGER
+  description: Primary key.
+- name: org_id
+  type: INTEGER
+  description: Redash organization ID. There is only one organization.
+- name: data_source_id
+  type: INTEGER
+  description: ID of the data source the query ran against, see `data_sources_v1`.
+- name: query_hash
+  type: STRING
+  description: Hash of the query text, used to match rows in `queries_v1`.
+- name: query
+  type: STRING
+  description: SQL text that was run, with parameters applied.
+- name: runtime
+  type: FLOAT
+  description: Query runtime in seconds.
+- name: retrieved_at
+  type: TIMESTAMP
+  description: Time the result was retrieved.

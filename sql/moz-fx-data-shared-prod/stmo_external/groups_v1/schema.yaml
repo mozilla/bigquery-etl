@@ -1,0 +1,20 @@
+fields:
+- name: id
+  type: INTEGER
+  description: Primary key.
+- name: org_id
+  type: INTEGER
+  description: Redash organization ID. There is only one organization.
+- name: type
+  type: STRING
+  description: Group type, `builtin` or `regular`.
+- name: name
+  type: STRING
+  description: Group name.
+- name: permissions
+  type: STRING
+  mode: REPEATED
+  description: Permissions granted to group members.
+- name: created_at
+  type: TIMESTAMP
+  description: Time the row was created.

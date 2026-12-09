@@ -1,39 +1,39 @@
 fields:
-- mode: NULLABLE
-  name: submission_date
+- name: submission_date
   type: DATE
-  description: Date of the impression event.
-- mode: NULLABLE
-  name: country
+  description: !include-field-description
+    file: sql/moz-fx-data-shared-prod/search_terms_derived/dataset_schema.yaml
+    field: submission_date
+- name: country
   type: STRING
-  description: Two-letter ISO country code.
-- mode: NULLABLE
-  name: form_factor
+  description: !include-field-description
+    file: sql/moz-fx-data-shared-prod/search_terms_derived/dataset_schema.yaml
+    field: country
+- name: form_factor
   type: STRING
-  description: >-
-    Form factor of the client device (e.g. "desktop", "phone").
-    Sourced from Merino logs.
-- mode: NULLABLE
-  name: advertiser
+  description: !include-field-description
+    file: sql/moz-fx-data-shared-prod/search_terms_derived/dataset_schema.yaml
+    field: form_factor
+    append: 'Sourced from Merino logs; e.g. "desktop", "phone".'
+- name: advertiser
   type: STRING
-  description: Advertiser name associated with the suggest result.
-- mode: NULLABLE
-  name: partial
+  description: !include-field-description
+    file: sql/moz-fx-data-shared-prod/search_terms_derived/dataset_schema.yaml
+    field: advertiser
+- name: partial
   type: STRING
-  description: >-
-    Normalized search query partial typed by the user at the time of the
-    impression, lowercased and trimmed. Sourced from Merino logs; rows
-    without a Merino match are excluded.
-- mode: NULLABLE
-  name: impression_count
+  description: !include-field-description
+    file: sql/moz-fx-data-shared-prod/search_terms_derived/dataset_schema.yaml
+    field: partial
+    append: Lowercased and trimmed. Sourced from Merino logs; rows without a Merino match are excluded.
+- name: impression_count
   type: INTEGER
   description: >-
     Number of (session_id, advertiser) pairs that produced an impression
     for this (country, form_factor, advertiser, partial) combination on this
     date—each session contributes at most one impression per advertiser,
     attributed to the deepest typed partial.
-- mode: NULLABLE
-  name: click_count
+- name: click_count
   type: INTEGER
   description: >-
     Number of clicks for this (country, form_factor, advertiser, partial)

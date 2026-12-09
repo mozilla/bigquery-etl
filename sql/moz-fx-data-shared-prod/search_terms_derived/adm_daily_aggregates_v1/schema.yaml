@@ -1,17 +1,24 @@
 fields:
-- mode: NULLABLE
-  name: submission_date
+- name: submission_date
   type: DATE
-  description: Date of the tile ID export
-- mode: NULLABLE
-  name: query
+  description: Date of the tile ID export.
+- name: query
   type: STRING
-- mode: NULLABLE
-  name: block_id
+  description: !include-field-description
+    file: sql/moz-fx-data-shared-prod/search_terms_derived/dataset_schema.yaml
+    field: query
+- name: block_id
   type: INTEGER
-- mode: NULLABLE
-  name: impressions
+  description: !include-field-description
+    file: sql/moz-fx-data-shared-prod/search_terms_derived/dataset_schema.yaml
+    field: block_id
+- name: impressions
   type: INTEGER
-- mode: NULLABLE
-  name: clicks
+  description: !include-field-description
+    file: sql/moz-fx-data-shared-prod/search_terms_derived/dataset_schema.yaml
+    field: impressions
+- name: clicks
   type: INTEGER
+  description: !include-field-description
+    file: sql/moz-fx-data-shared-prod/search_terms_derived/dataset_schema.yaml
+    field: clicks

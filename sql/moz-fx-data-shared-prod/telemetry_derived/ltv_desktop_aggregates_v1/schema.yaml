@@ -1,116 +1,93 @@
 fields:
-- mode: NULLABLE
-  name: submission_date
+- name: submission_date
   type: DATE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: submission_date
-- mode: NULLABLE
-  name: app_version
+- name: app_version
   type: INTEGER
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: app_version
-- mode: NULLABLE
-  name: country
+- name: country
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: country
-- mode: NULLABLE
-  name: normalized_os
+- name: normalized_os
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: normalized_os
-- mode: NULLABLE
-  name: channel
+- name: channel
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: channel
-- mode: NULLABLE
-  name: locale
+- name: locale
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: locale
-- mode: NULLABLE
-  name: profile_creation_month
+- name: profile_creation_month
   type: DATE
   description: The first calendar day of the month in which the client profiles were created, used to group clients by profile age cohort.
-- mode: NULLABLE
-  name: default_search_engine
+- name: default_search_engine
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: default_search_engine
-- mode: NULLABLE
-  name: is_default_browser
+- name: is_default_browser
   type: BOOLEAN
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: is_default_browser
-- mode: NULLABLE
-  name: is_sap_monetizable
+- name: is_sap_monetizable
   type: BOOLEAN
   description: True if the client's search access point (SAP) is one that generates ad revenue for Mozilla.
-- mode: NULLABLE
-  name: has_adblocker_addon
+- name: has_adblocker_addon
   type: BOOLEAN
   description: True if the client has at least one ad-blocking extension installed.
-- mode: NULLABLE
-  name: policies_is_enterprise
+- name: policies_is_enterprise
   type: BOOLEAN
   description: True if the client is identified as an enterprise user based on policy signals.
-- mode: NULLABLE
-  name: stories_enabled
+- name: stories_enabled
   type: BOOLEAN
   description: True if the Pocket stories (Recommended by Pocket) section is enabled on the New Tab page.
-- mode: NULLABLE
-  name: sponsored_stories_enabled
+- name: sponsored_stories_enabled
   type: BOOLEAN
   description: True if sponsored Pocket stories are enabled on the New Tab page.
-- mode: NULLABLE
-  name: topsites_enabled
+- name: topsites_enabled
   type: BOOLEAN
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: topsites_enabled
-- mode: NULLABLE
-  name: sponsored_topsites_enabled
+- name: sponsored_topsites_enabled
   type: BOOLEAN
   description: True if sponsored Top Sites tiles are enabled on the New Tab page.
-- mode: NULLABLE
-  name: topic_preferences_set
+- name: topic_preferences_set
   type: BOOLEAN
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: topic_preferences_set
-- mode: NULLABLE
-  name: client_count
+- name: client_count
   type: INTEGER
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: client_count
-- mode: NULLABLE
-  name: clients_with_newtab_and_search_activity
+- name: clients_with_newtab_and_search_activity
   type: INTEGER
   description: Count of clients that had both New Tab page activity and search activity on this submission date.
-- mode: NULLABLE
-  name: clients_with_ad_engagement
+- name: clients_with_ad_engagement
   type: INTEGER
   description: Count of clients that clicked on at least one ad (search ad, sponsored topsite tile, or sponsored Pocket story) on this submission date.
-- mode: NULLABLE
-  name: clients_with_search_ad_engagement
+- name: clients_with_search_ad_engagement
   type: INTEGER
   description: Count of clients that clicked on at least one ad on a Search Engine Result Page (SERP) on this submission date.
-- mode: NULLABLE
-  name: clients_with_newtab_ad_engagement
+- name: clients_with_newtab_ad_engagement
   type: INTEGER
   description: Count of clients that clicked on at least one sponsored New Tab tile or sponsored Pocket story on this submission date.
-- mode: NULLABLE
-  name: subsession_hours_sum_total
+- name: subsession_hours_sum_total
   type: FLOAT
   description: Total sum of active subsession hours across all clients in this cohort for the submission date.
 - mode: REPEATED
@@ -118,8 +95,7 @@ fields:
   type: FLOAT
   description: Histogram of per-client subsession hours sums across cohort members, as approximate quantile boundaries (100 values from
     APPROX_QUANTILES(..., 99)).
-- mode: NULLABLE
-  name: sessions_started_on_this_day_total
+- name: sessions_started_on_this_day_total
   type: INTEGER
   description: Total number of browser sessions started across all clients in this cohort on the submission date.
 - mode: REPEATED
@@ -147,8 +123,7 @@ fields:
   type: INTEGER
   description: Histogram of total URI counts per client across cohort members, as approximate quantile boundaries (100 values from
     APPROX_QUANTILES(..., 99)).
-- mode: NULLABLE
-  name: organic_sum
+- name: organic_sum
   type: INTEGER
   description: Total count of organic (non-tagged) search access point visits across all clients in this cohort.
 - mode: REPEATED
@@ -156,8 +131,7 @@ fields:
   type: INTEGER
   description: Histogram of per-client organic search access point counts across cohort members, as approximate quantile boundaries (100 values from
     APPROX_QUANTILES(..., 99)).
-- mode: NULLABLE
-  name: tagged_sap_sum
+- name: tagged_sap_sum
   type: INTEGER
   description: Total count of tagged search access point (SAP) searches that include a partner code, across all clients in this cohort.
 - mode: REPEATED
@@ -165,8 +139,7 @@ fields:
   type: INTEGER
   description: Histogram of per-client tagged SAP search counts across cohort members, as approximate quantile boundaries (100 values from
     APPROX_QUANTILES(..., 99)).
-- mode: NULLABLE
-  name: tagged_follow_on_sum
+- name: tagged_follow_on_sum
   type: INTEGER
   description: Total count of follow-on searches (searches that follow a tagged SAP search) across all clients in this cohort.
 - mode: REPEATED
@@ -174,8 +147,7 @@ fields:
   type: INTEGER
   description: Histogram of per-client tagged follow-on search counts across cohort members, as approximate quantile boundaries (100 values from
     APPROX_QUANTILES(..., 99)).
-- mode: NULLABLE
-  name: sap_sum
+- name: sap_sum
   type: INTEGER
   description: Total count of all search access point (SAP) searches, including both tagged and untagged, across all clients in this cohort.
 - mode: REPEATED
@@ -183,8 +155,7 @@ fields:
   type: INTEGER
   description: Histogram of per-client SAP search counts across cohort members, as approximate quantile boundaries (100 values from
     APPROX_QUANTILES(..., 99)).
-- mode: NULLABLE
-  name: ad_click_sum
+- name: ad_click_sum
   type: INTEGER
   description: Total count of ad clicks on Search Engine Result Pages across all clients in this cohort.
 - mode: REPEATED
@@ -192,8 +163,7 @@ fields:
   type: INTEGER
   description: Histogram of per-client SERP ad click counts across cohort members, as approximate quantile boundaries (100 values from
     APPROX_QUANTILES(..., 99)).
-- mode: NULLABLE
-  name: ad_click_organic_sum
+- name: ad_click_organic_sum
   type: INTEGER
   description: Total count of ad clicks originating from organic (untagged) searches across all clients in this cohort.
 - mode: REPEATED
@@ -201,8 +171,7 @@ fields:
   type: INTEGER
   description: Histogram of per-client organic ad click counts across cohort members, as approximate quantile boundaries (100 values from
     APPROX_QUANTILES(..., 99)).
-- mode: NULLABLE
-  name: search_with_ads_sum
+- name: search_with_ads_sum
   type: INTEGER
   description: Total count of Search Engine Result Pages (SERPs) containing ads that were loaded by clients in this cohort.
 - mode: REPEATED
@@ -210,8 +179,7 @@ fields:
   type: INTEGER
   description: Histogram of per-client SERP with ads counts across cohort members, as approximate quantile boundaries (100 values from
     APPROX_QUANTILES(..., 99)).
-- mode: NULLABLE
-  name: newtab_visit_count_sum
+- name: newtab_visit_count_sum
   type: INTEGER
   description: Total count of New Tab page visits across all clients in this cohort on the submission date.
 - mode: REPEATED
@@ -219,8 +187,7 @@ fields:
   type: INTEGER
   description: Histogram of per-client New Tab visit counts across cohort members, as approximate quantile boundaries (100 values from
     APPROX_QUANTILES(..., 99)).
-- mode: NULLABLE
-  name: visits_with_non_search_engagement_sum
+- name: visits_with_non_search_engagement_sum
   type: INTEGER
   description: Total count of New Tab visits where the user engaged with content (non-search) across all clients in this cohort.
 - mode: REPEATED
@@ -228,8 +195,7 @@ fields:
   type: INTEGER
   description: Histogram of per-client non-search-engagement New Tab visit counts across cohort members, as approximate quantile boundaries (100 values from
     APPROX_QUANTILES(..., 99)).
-- mode: NULLABLE
-  name: organic_topsite_tile_clicks_sum
+- name: organic_topsite_tile_clicks_sum
   type: INTEGER
   description: Total count of clicks on organic (non-sponsored) Top Sites tiles across all clients in this cohort.
 - mode: REPEATED
@@ -237,8 +203,7 @@ fields:
   type: INTEGER
   description: Histogram of per-client organic topsite tile click counts across cohort members, as approximate quantile boundaries (100 values from
     APPROX_QUANTILES(..., 99)).
-- mode: NULLABLE
-  name: sponsored_topsite_tile_clicks_sum
+- name: sponsored_topsite_tile_clicks_sum
   type: INTEGER
   description: Total count of clicks on sponsored Top Sites tiles across all clients in this cohort.
 - mode: REPEATED
@@ -246,8 +211,7 @@ fields:
   type: INTEGER
   description: Histogram of per-client sponsored topsite tile click counts across cohort members, as approximate quantile boundaries (100 values from
     APPROX_QUANTILES(..., 99)).
-- mode: NULLABLE
-  name: organic_topsite_tile_impressions_sum
+- name: organic_topsite_tile_impressions_sum
   type: INTEGER
   description: Total count of impressions of organic (non-sponsored) Top Sites tiles across all clients in this cohort.
 - mode: REPEATED
@@ -255,8 +219,7 @@ fields:
   type: INTEGER
   description: Histogram of per-client organic topsite tile impression counts across cohort members, as approximate quantile boundaries (100 values from
     APPROX_QUANTILES(..., 99)).
-- mode: NULLABLE
-  name: sponsored_topsite_tile_impressions_sum
+- name: sponsored_topsite_tile_impressions_sum
   type: INTEGER
   description: Total count of impressions of sponsored Top Sites tiles across all clients in this cohort.
 - mode: REPEATED
@@ -264,8 +227,7 @@ fields:
   type: INTEGER
   description: Histogram of per-client sponsored topsite tile impression counts across cohort members, as approximate quantile boundaries (100 values from
     APPROX_QUANTILES(..., 99)).
-- mode: NULLABLE
-  name: organic_topsite_tile_dismissals_sum
+- name: organic_topsite_tile_dismissals_sum
   type: INTEGER
   description: Total count of dismissals of organic (non-sponsored) Top Sites tiles across all clients in this cohort.
 - mode: REPEATED
@@ -273,8 +235,7 @@ fields:
   type: INTEGER
   description: Histogram of per-client organic topsite tile dismissal counts across cohort members, as approximate quantile boundaries (100 values from
     APPROX_QUANTILES(..., 99)).
-- mode: NULLABLE
-  name: sponsored_topsite_tile_dismissals_sum
+- name: sponsored_topsite_tile_dismissals_sum
   type: INTEGER
   description: Total count of dismissals of sponsored Top Sites tiles across all clients in this cohort.
 - mode: REPEATED
@@ -282,8 +243,7 @@ fields:
   type: INTEGER
   description: Histogram of per-client sponsored topsite tile dismissal counts across cohort members, as approximate quantile boundaries (100 values from
     APPROX_QUANTILES(..., 99)).
-- mode: NULLABLE
-  name: organic_stories_impressions_sum
+- name: organic_stories_impressions_sum
   type: INTEGER
   description: Total count of impressions of organic (non-sponsored) Pocket story tiles across all clients in this cohort.
 - mode: REPEATED
@@ -291,8 +251,7 @@ fields:
   type: INTEGER
   description: Histogram of per-client organic Pocket story impression counts across cohort members, as approximate quantile boundaries (100 values from
     APPROX_QUANTILES(..., 99)).
-- mode: NULLABLE
-  name: sponsored_stories_impressions_sum
+- name: sponsored_stories_impressions_sum
   type: INTEGER
   description: Total count of impressions of sponsored Pocket story tiles across all clients in this cohort.
 - mode: REPEATED
@@ -300,8 +259,7 @@ fields:
   type: INTEGER
   description: Histogram of per-client sponsored Pocket story impression counts across cohort members, as approximate quantile boundaries (100 values from
     APPROX_QUANTILES(..., 99)).
-- mode: NULLABLE
-  name: organic_stories_clicks_sum
+- name: organic_stories_clicks_sum
   type: INTEGER
   description: Total count of clicks on organic (non-sponsored) Pocket story tiles across all clients in this cohort.
 - mode: REPEATED
@@ -309,8 +267,7 @@ fields:
   type: INTEGER
   description: Histogram of per-client organic Pocket story click counts across cohort members, as approximate quantile boundaries (100 values from
     APPROX_QUANTILES(..., 99)).
-- mode: NULLABLE
-  name: sponsored_stories_clicks_sum
+- name: sponsored_stories_clicks_sum
   type: INTEGER
   description: Total count of clicks on sponsored Pocket story tiles across all clients in this cohort.
 - mode: REPEATED
@@ -318,8 +275,7 @@ fields:
   type: INTEGER
   description: Histogram of per-client sponsored Pocket story click counts across cohort members, as approximate quantile boundaries (100 values from
     APPROX_QUANTILES(..., 99)).
-- mode: NULLABLE
-  name: organic_stories_dismissals_sum
+- name: organic_stories_dismissals_sum
   type: INTEGER
   description: Total count of dismissals of organic (non-sponsored) Pocket story tiles across all clients in this cohort.
 - mode: REPEATED
@@ -327,8 +283,7 @@ fields:
   type: INTEGER
   description: Histogram of per-client organic Pocket story dismissal counts across cohort members, as approximate quantile boundaries (100 values from
     APPROX_QUANTILES(..., 99)).
-- mode: NULLABLE
-  name: sponsored_stories_dismissals_sum
+- name: sponsored_stories_dismissals_sum
   type: INTEGER
   description: Total count of dismissals of sponsored Pocket story tiles across all clients in this cohort.
 - mode: REPEATED

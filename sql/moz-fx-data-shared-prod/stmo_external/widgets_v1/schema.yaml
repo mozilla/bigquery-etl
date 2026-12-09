@@ -1,0 +1,25 @@
+fields:
+- name: id
+  type: INTEGER
+  description: Primary key.
+- name: updated_at
+  type: TIMESTAMP
+  description: Time the row was last updated.
+- name: created_at
+  type: TIMESTAMP
+  description: Time the row was created.
+- name: visualization_id
+  type: INTEGER
+  description: ID of the visualization shown in the widget, see `visualizations_v1`. Null for text widgets.
+- name: text
+  type: STRING
+  description: Markdown text of a text widget.
+- name: width
+  type: INTEGER
+  description: Widget width.
+- name: options
+  type: JSON
+  description: JSON widget options, including its position on the dashboard.
+- name: dashboard_id
+  type: INTEGER
+  description: ID of the dashboard the widget belongs to, see `dashboards_v1`.

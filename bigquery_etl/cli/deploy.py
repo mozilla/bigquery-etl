@@ -3,7 +3,6 @@
 import logging
 import multiprocessing
 import re
-import shutil
 import sys
 from collections import defaultdict
 from collections.abc import MutableMapping
@@ -39,10 +38,11 @@ from bigquery_etl.deploy import (
 )
 from bigquery_etl.dryrun import get_id_token
 from bigquery_etl.metadata.parse_metadata import Metadata
+from bigquery_etl.metadata.publish_metadata import MANAGED_LABEL
 from bigquery_etl.routine.parse_routine import ROUTINE_FILES, RawRoutine
 from bigquery_etl.schema import SCHEMA_FILE, Schema
 from bigquery_etl.util import extract_from_query_path
-from bigquery_etl.util.common import block_coding_agents, render
+from bigquery_etl.util.common import block_coding_agents, render, rewrite_sql_tests
 from bigquery_etl.util.parallel_topological_sorter import ParallelTopologicalSorter
 from bigquery_etl.util.target import (
     MATERIALIZED_VIEW,
@@ -50,6 +50,7 @@ from bigquery_etl.util.target import (
     QUERY_SCRIPT,
     VIEW_FILE,
     Target,
+    collect_routine_dependencies,
     collect_target_dependencies,
     ensure_dataset_exists,
     prepare_target_files,
@@ -164,6 +165,13 @@ log = logging.getLogger(__name__)
     "Tables with allow_field_addition=true will still be updated.",
 )
 @click.option(
+    "--table-add-managed-label",
+    "--table_add_managed_label",
+    is_flag=True,
+    default=False,
+    help='Add a label "managed" to tables for lifecycle management',
+)
+@click.option(
     "--view-force",
     "--view_force",
     is_flag=True,
@@ -219,7 +227,7 @@ log = logging.getLogger(__name__)
     "--rewrite-tests/--no-rewrite-tests",
     "rewrite_tests",
     default=None,
-    help="For --target deploys, copy and rename SQL tests under tests/sql/ to "
+    help="For --target deploys, copy SQL tests and rename their source IDs to "
     "match the target paths. Defaults to the target's `rewrite_tests` setting "
     "in bqetl_targets.yaml; use this to override per run.",
 )
@@ -230,13 +238,6 @@ log = logging.getLogger(__name__)
     default=None,
     help="Override the target's default table expiration (in hours). Defaults "
     "to the target's `expire_after_hours` setting in bqetl_targets.yaml.",
-)
-@click.option(
-    "--test-dir",
-    "--test_dir",
-    type=click.Path(exists=True, file_okay=False, dir_okay=True, path_type=Path),
-    default=None,
-    help="Test directory for --rewrite-tests (defaults to tests/sql at repo root).",
 )
 @defer_option()
 @isolated_option()
@@ -257,6 +258,7 @@ def deploy(
     table_skip_existing,
     table_skip_external_data,
     table_skip_existing_schemas,
+    table_add_managed_label,
     view_force,
     view_target_project,
     view_add_managed_label,
@@ -267,7 +269,6 @@ def deploy(
     routine_gcs_path,
     rewrite_tests,
     expire_after_hours,
-    test_dir,
     defer_to_target,
     isolated,
 ):
@@ -343,6 +344,22 @@ def deploy(
         include_materialized_views=isolated,
     )
 
+    # routine files being deployed; used both to collect their dependencies for
+    # --isolated and to group routines by source project for publishing below
+    deployed_routine_files: List[Path] = []
+    if routines:
+        deployed_routine_files = [
+            f
+            for f in paths_matching_name_pattern(
+                paths if paths else None,
+                sql_dir,
+                None,
+                list(ROUTINE_FILES),
+                file_regex=ROUTINE_FILE_RE,
+            )
+            if f.name in ROUTINE_FILES
+        ]
+
     # For --isolated, collect dependencies up front so we can feed any
     # discovered UDFs into the routine publish step below (otherwise the
     # schema-resolver dry-run sees a stale or missing target UDF). Stubs for
@@ -352,6 +369,10 @@ def deploy(
     if isolated and target and target.project_id not in project_ids:
         isolated_routine_deps = _collect_isolated_dependencies(
             artifacts, sql_dir, target
+        )
+
+        isolated_routine_deps.extend(
+            collect_routine_dependencies(set(deployed_routine_files))
         )
 
     # publish routines first since tables/views may depend on them
@@ -377,16 +398,8 @@ def deploy(
         # logic stays correct — refs to unpublished UDFs need to be qualified
         # with the *source* project they belong to.
         routines_by_source: Dict[str, Set[Path]] = defaultdict(set)
-        if routines:
-            for f in paths_matching_name_pattern(
-                paths if paths else None,
-                sql_dir,
-                None,
-                list(ROUTINE_FILES),
-                file_regex=ROUTINE_FILE_RE,
-            ):
-                if f.name in ROUTINE_FILES:
-                    routines_by_source[f.parent.parent.parent.name].add(f)
+        for f in deployed_routine_files:
+            routines_by_source[f.parent.parent.parent.name].add(f)
         for p in isolated_routine_deps:
             routines_by_source[p.parent.parent.parent.name].add(p)
 
@@ -436,10 +449,7 @@ def deploy(
         )
 
         if rewrite_tests:
-            _rewrite_tests_for_target(
-                source_to_target_paths,
-                test_dir or ConfigLoader.project_dir / "tests" / "sql",
-            )
+            _rewrite_tests_for_target(source_to_target_paths)
 
         client = bigquery.Client(project=target.project_id)
         seen_datasets: set = set()
@@ -493,6 +503,7 @@ def deploy(
         "table_skip_existing": table_skip_existing,
         "table_skip_external_data": table_skip_external_data,
         "table_skip_existing_schemas": table_skip_existing_schemas,
+        "table_add_managed_label": table_add_managed_label,
         # View options
         "view_force": view_force,
         "view_target_project": view_target_project,
@@ -504,59 +515,34 @@ def deploy(
     _report_results(results)
 
 
-def _rewrite_tests_for_target(
-    source_to_target_paths: Dict[Path, Path],
-    test_dir: Path,
-) -> None:
-    """Copy and rename SQL tests so they target the deployed artifacts.
+def _rewrite_tests_for_target(source_to_target_paths: Dict[Path, Path]) -> None:
+    """Copy SQL tests to the deployed artifacts, renaming source IDs to target IDs.
 
-    For each (source, target) artifact pair, copies
-    `tests/sql/<src_project>/<src_dataset>/<src_table>/` into
-    `tests/sql/<tgt_project>/<tgt_dataset>/<tgt_table>/`, then renames any
-    fixture files in the new tree whose basenames encode a source identity
-    (e.g. `proj.dataset.table.yaml` for input fixtures, or
-    `proj.dataset.table.expected.yaml` for the artifact's own expected
-    output) to the corresponding target identity. Renaming covers both
-    the deployed artifact's own fixtures and input fixtures whose stems
-    match any other deployed artifact.
+    For each (source, target) artifact pair, copies `<source_dir>/tests/` into
+    `<target_dir>/tests/`, renaming any test source IDs and source schema files
+    that match a deployed artifact to the corresponding target ID.
     """
-    if not test_dir.exists():
-        return
 
-    # Build a lookup keyed by every form of source identity that fixture
-    # filenames can use: full `<proj>.<ds>.<tbl>` and short `<ds>.<tbl>`.
-    # Maps to the equivalent target identity in full form.
+    def _source_identity(source_path: Path) -> Tuple[str, str, str]:
+        # Queries that read a stubbed table (e.g. stable tables) are rewritten to the stub,
+        # so the test sources for that table must be renamed too.
+        return read_source_identity_from_manifest(
+            source_path
+        ) or extract_from_query_path(source_path)
+
+    # Map each fully qualified source identity to its target identity.
     src_to_tgt_id: Dict[str, str] = {}
     for source_path, target_path in source_to_target_paths.items():
-        src = extract_from_query_path(source_path)
+        src = _source_identity(source_path)
         tgt = extract_from_query_path(target_path)
         src_to_tgt_id[".".join(src)] = ".".join(tgt)
-        src_to_tgt_id[f"{src[1]}.{src[2]}"] = ".".join(tgt)
 
     for source_path, target_path in source_to_target_paths.items():
-        src = extract_from_query_path(source_path)
-        tgt = extract_from_query_path(target_path)
-        src_test_dir = test_dir.joinpath(*src)
-        if not src_test_dir.exists():
-            continue
-        tgt_test_dir = test_dir.joinpath(*tgt)
-        shutil.copytree(src_test_dir, tgt_test_dir, dirs_exist_ok=True)
-
-        for test_file in tgt_test_dir.rglob("*"):
-            if not test_file.is_file():
-                continue
-            suffix = test_file.suffix
-            stem = test_file.name[: -len(suffix)] if suffix else test_file.name
-            schema_part = ""
-            if stem.endswith(".schema"):
-                stem = stem[: -len(".schema")]
-                schema_part = ".schema"
-            tgt_id = src_to_tgt_id.get(stem)
-            if tgt_id is None:
-                continue
-            new_path = test_file.parent / f"{tgt_id}{schema_part}{suffix}"
-            if not new_path.exists():
-                test_file.rename(new_path)
+        source_tests_dir = source_path.parent / "tests"
+        if source_path != target_path and source_tests_dir.is_dir():
+            rewrite_sql_tests(
+                source_tests_dir, target_path.parent / "tests", src_to_tgt_id
+            )
 
 
 def _strip_materialized_view(target_file: Path) -> Path:
@@ -1195,6 +1181,7 @@ def _update_table_schema(file_path: Path, options: dict):
             tmp_dataset="tmp",  # Default dataset for temporary tables during schema updates
             tmp_tables={},
             use_cloud_function=options["use_cloud_function"],
+            billing_project=(project_id if not options["use_cloud_function"] else None),
             respect_dryrun_skip=options["respect_dryrun_skip"],
             is_init=False,
             credentials=options["credentials"],
@@ -1257,17 +1244,21 @@ def _deploy_table_artifact(file_path: Path, options: dict):
         if not options["table_force"] and str(file_path).endswith(".sql"):
             client = bigquery.Client(credentials=options["credentials"])
             try:
+                table_name = file_path.parent.name
+                dataset_name = file_path.parent.parent.name
+                project_name = file_path.parent.parent.parent.name
                 query_schema = Schema.from_query_file(
                     file_path,
                     use_cloud_function=options["use_cloud_function"],
+                    billing_project=(
+                        project_name if not options["use_cloud_function"] else None
+                    ),
                     respect_skip=options["respect_dryrun_skip"],
                     sql_dir=options["sql_dir"],
                     client=client,
                     id_token=options["id_token"],
                 )
                 if not existing_schema.equal(query_schema):
-                    dataset_name = file_path.parent.parent.name
-                    table_name = file_path.parent.name
                     raise FailedDeployException(
                         f"Query {file_path} does not match schema in {schema_path}. "
                         f"Run `./bqetl query schema update {dataset_name}.{table_name}`"
@@ -1289,6 +1280,7 @@ def _deploy_table_artifact(file_path: Path, options: dict):
         credentials=options["credentials"],
         id_token=options["id_token"],
         isolated=options.get("isolated", False),
+        add_managed_label=options.get("table_add_managed_label", False),
     )
 
 
@@ -1299,7 +1291,7 @@ def _deploy_view_artifact(file_path: Path, options: dict):
 
     # Add managed label if requested
     if options.get("view_add_managed_label", False):
-        view.labels["managed"] = ""
+        view.labels[MANAGED_LABEL] = ""
 
     if options["dry_run"]:
         if not view.is_valid():

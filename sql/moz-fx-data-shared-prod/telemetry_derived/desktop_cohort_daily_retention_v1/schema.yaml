@@ -1,217 +1,184 @@
 fields:
-- mode: NULLABLE
-  name: first_seen_date
+- name: first_seen_date
   type: DATE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: first_seen_date
-- mode: NULLABLE
-  name: submission_date
+- name: submission_date
   type: DATE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: submission_date
-- mode: NULLABLE
-  name: app_version
+- name: app_version
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: app_version
-- mode: NULLABLE
-  name: architecture
+- name: architecture
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: architecture
-- mode: NULLABLE
-  name: attribution_campaign
+- name: attribution_campaign
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: attribution_campaign
-- mode: NULLABLE
-  name: attribution_content
+- name: attribution_content
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: attribution_content
-- mode: NULLABLE
-  name: attribution_experiment
+- name: attribution_experiment
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: attribution_experiment
-- mode: NULLABLE
-  name: attribution_medium
+- name: attribution_medium
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: attribution_medium
-- mode: NULLABLE
-  name: attribution_source
+- name: attribution_source
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: attribution_source
-- mode: NULLABLE
-  name: attribution_ua
+- name: attribution_ua
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: attribution_ua
-- mode: NULLABLE
-  name: partner_distribution_version
+- name: partner_distribution_version
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: partner_distribution_version
-- mode: NULLABLE
-  name: partner_distributor
+- name: partner_distributor
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: partner_distributor
-- mode: NULLABLE
-  name: partner_distributor_channel
+- name: partner_distributor_channel
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: partner_distributor_channel
-- mode: NULLABLE
-  name: partner_id
+- name: partner_id
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: partner_id
-- mode: NULLABLE
-  name: platform_version
+- name: platform_version
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: platform_version
-- mode: NULLABLE
-  name: city
+- name: city
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: city
-- mode: NULLABLE
-  name: subdivision1
+- name: subdivision1
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: subdivision1
-- mode: NULLABLE
-  name: country
+- name: country
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: country
-- mode: NULLABLE
-  name: db_version
+- name: db_version
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: db_version
-- mode: NULLABLE
-  name: distribution_id
+- name: distribution_id
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: distribution_id
-- mode: NULLABLE
-  name: locale
+- name: locale
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: locale
-- mode: NULLABLE
-  name: normalized_app_name
+- name: normalized_app_name
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: normalized_app_name
-- mode: NULLABLE
-  name: normalized_channel
+- name: normalized_channel
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: normalized_channel
-- mode: NULLABLE
-  name: normalized_os
+- name: normalized_os
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: normalized_os
-- mode: NULLABLE
-  name: normalized_os_version
+- name: normalized_os_version
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: normalized_os_version
-- mode: NULLABLE
-  name: startup_profile_selection_reason
+- name: startup_profile_selection_reason
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: startup_profile_selection_reason
-- mode: NULLABLE
-  name: vendor
+- name: vendor
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: vendor
-- mode: NULLABLE
-  name: os_version_major
+- name: os_version_major
   type: INTEGER
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: os_version_major
-- mode: NULLABLE
-  name: os_version_minor
+- name: os_version_minor
   type: INTEGER
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: os_version_minor
-- mode: NULLABLE
-  name: num_clients_in_cohort
+- name: num_clients_in_cohort
   type: INTEGER
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: num_clients_in_cohort
-- mode: NULLABLE
-  name: num_clients_active_on_day
+- name: num_clients_active_on_day
   type: INTEGER
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: num_clients_active_on_day
-- mode: NULLABLE
-  name: num_clients_dau_on_day
-  type: INTEGER
-  description: Count of cohort clients who qualified as DAU (visited at least 1 URI and had an interaction) on the submission_date.
-- mode: NULLABLE
-  name: num_clients_active_atleastonce_in_last_7_days
+- name: num_clients_active_atleastonce_in_last_7_days
   type: INTEGER
   description: Count of cohort clients who were active at least once during the 7 days ending on submission_date.
-- mode: NULLABLE
-  name: num_clients_active_atleastonce_in_last_28_days
+- name: num_clients_active_atleastonce_in_last_28_days
   type: INTEGER
   description: Count of cohort clients who were active at least once during the 28 days ending on submission_date.
-- mode: NULLABLE
-  name: num_clients_repeat_first_month_users
+- name: num_clients_repeat_first_month_users
   type: INTEGER
   description: Count of cohort clients who were active at least once during the 27-day window after first_seen_date and are measured on day 27 of their
     cohort, qualifying as repeat first-month users.
-- mode: NULLABLE
-  name: num_clients_dau_active_atleastonce_in_last_7_days
+- name: num_clients_dau_active_atleastonce_in_last_7_days
   type: INTEGER
   description: Count of cohort clients who qualified as DAU (URI visit + interaction) at least once in the 7 days ending on submission_date.
-- mode: NULLABLE
-  name: num_clients_dau_active_atleastonce_in_last_28_days
+- name: num_clients_dau_active_atleastonce_in_last_28_days
   type: INTEGER
   description: Count of cohort clients who qualified as DAU (URI visit + interaction) at least once in the 28 days ending on submission_date.
-- mode: NULLABLE
-  name: num_clients_dau_repeat_first_month_users
+- name: num_clients_dau_repeat_first_month_users
   type: INTEGER
   description: Count of cohort clients who qualified as DAU at least once during the 27-day window after first_seen_date and are measured on day 27,
     qualifying as DAU-based repeat first-month users.
+# Keep num_clients_dau_on_day last: it must match the deployed table's field order.
+# `backfill initiate` deploys the backfill staging table from this file, and the swap
+# copies partitions into production by column position. Positions 32-38 are all
+# INTEGER, so a reorder here would not fail loudly - it could land seven metrics in
+# the wrong columns. Do not re-sort to group the num_clients_dau_* fields. See DENG-11590.
+- name: num_clients_dau_on_day
+  type: INTEGER
+  description: Count of cohort clients who qualified as DAU (visited at least 1 URI and had an interaction) on the submission_date.

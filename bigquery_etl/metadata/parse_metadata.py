@@ -17,6 +17,7 @@ from bigquery_etl.query_scheduling.utils import is_email, is_email_or_github_ide
 
 METADATA_FILE = "metadata.yaml"
 DATASET_METADATA_FILE = "dataset_metadata.yaml"
+DEFAULT_DESCRIPTION_IN_METADATA = "Please provide a description for the query"
 DEFAULT_WORKGROUP_ACCESS = [
     dict(
         role="roles/bigquery.dataViewer",
@@ -187,8 +188,8 @@ class MonitoringMetadata:
         MonitoringMetricMetadata(blocking=True)
     )
     # Bigeye workspace ID this table is registered in. When unset, monitoring
-    # commands fall back to the --workspace CLI flag default. Must be one of
-    # `monitoring.bigeye_workspace_ids` in bqetl_project.yaml.
+    # commands fall back to the default workspace. Must be one of
+    # `monitoring.bigeye_workspaces` in bqetl_project.yaml.
     workspace: Optional[int] = attr.ib(None)
 
 
@@ -220,14 +221,21 @@ class ExternalSharingMetadata:
 
     @subscribers.validator
     def validate_subscribers(self, attribute, value):
-        """Check that each subscriber is a group: email identity."""
+        """Check that each subscriber is a group: email or workgroup: identity."""
         for subscriber in value:
-            if not subscriber.startswith("group:") or not is_email(
+            is_group = subscriber.startswith("group:") and is_email(
                 subscriber[len("group:") :]
-            ):
+            )
+            # workgroups are `<namespace>/<group>` (e.g.
+            # workgroup:braze/data-viewers); fail fast here instead of at
+            # `terraform apply` in cloudops-infra
+            is_workgroup = bool(
+                re.fullmatch(r"workgroup:[a-z0-9-]+/[a-z0-9-]+", subscriber)
+            )
+            if not (is_group or is_workgroup):
                 raise ValueError(
-                    f"Invalid external_sharing subscriber {subscriber!r}: "
-                    "must be a 'group:<email>' identity."
+                    f"Invalid external_sharing subscriber {subscriber!r}: must be "
+                    "a 'group:<email>' or 'workgroup:<name>' identity."
                 )
 
     @listing_id.validator
@@ -242,6 +250,44 @@ class ExternalSharingMetadata:
             raise ValueError(
                 f"Invalid external_sharing {attribute.name} {value!r}: must "
                 "contain only letters, numbers and underscores."
+            )
+
+
+@attr.s(auto_attribs=True)
+class ExternalDataSubscriptionMetadata:
+    """Metadata to configure subscribing to data an external partner shares with us.
+
+    This is the inbound counterpart of `ExternalSharingMetadata`: instead of
+    Mozilla sharing a dataset out, a partner shares a BigQuery Sharing
+    (Analytics Hub) listing with us. Subscribing to it links a read-only dataset
+    into our project. Provisioned from this config by Terraform in cloudops-infra.
+    """
+
+    # Source project (id or number), exchange and listing identifying the
+    # partner's listing to subscribe to. Read access to the linked dataset is
+    # granted via the dataset's own `workgroup_access` (not configured here).
+    source_project: str
+    data_exchange_id: str = attr.ib()
+    listing_id: str = attr.ib()
+    # Linked (destination) dataset properties; sensible defaults when unset.
+    # Location is intentionally not configurable here: it is fixed by
+    # cloudops-infra to a region with GCPv2 networking allocated.
+    friendly_name: Optional[str] = attr.ib(None)
+    description: Optional[str] = attr.ib(None)
+    labels: Optional[Dict] = attr.ib(None)
+
+    @data_exchange_id.validator
+    @listing_id.validator
+    def validate_resource_id(self, attribute, value):
+        """Check resource IDs contain only letters, numbers and underscores.
+
+        BigQuery Sharing restricts exchange/listing IDs to this set; validating
+        here fails fast instead of at `terraform apply` in cloudops-infra.
+        """
+        if not re.fullmatch(r"[A-Za-z0-9_]+", value):
+            raise ValueError(
+                f"Invalid external_data_subscription {attribute.name} {value!r}: "
+                "must contain only letters, numbers and underscores."
             )
 
 
@@ -268,6 +314,7 @@ class Metadata:
     deletion_date: Optional[date] = attr.ib(None)
     monitoring: Optional[MonitoringMetadata] = attr.ib(None)
     require_column_descriptions: Optional[bool] = attr.ib(None)
+    deprecated_app: Optional[bool] = attr.ib(None)
 
     @owners.validator
     def validate_owners(self, attribute, value):
@@ -346,6 +393,7 @@ class Metadata:
         deletion_date = None
         monitoring = None
         require_column_descriptions = None
+        deprecated_app = None
 
         with open(metadata_file, "r") as yaml_stream:
             try:
@@ -356,7 +404,7 @@ class Metadata:
                 )
                 description = metadata.get(
                     "description",
-                    "Please provide a description for the query",
+                    DEFAULT_DESCRIPTION_IN_METADATA,
                 )
 
                 if "labels" in metadata:
@@ -373,6 +421,14 @@ class Metadata:
 
                 if "scheduling" in metadata:
                     scheduling = metadata["scheduling"]
+                    if "date_partition_parameter" in scheduling:
+                        raise ValueError(
+                            "`date_partition_parameter` is no longer supported, use `partition_parameter` instead."
+                        )
+                    if "date_partition_offset" in scheduling:
+                        raise ValueError(
+                            "`date_partition_offset` is no longer supported, use `partition_offset` instead."
+                        )
                     if "dag_name" in scheduling and cls.is_valid_label(
                         scheduling["dag_name"]
                     ):
@@ -415,6 +471,8 @@ class Metadata:
                     deprecated = metadata["deprecated"]
                 if "deletion_date" in metadata:
                     deletion_date = metadata["deletion_date"]
+                if "deprecated_app" in metadata:
+                    deprecated_app = metadata["deprecated_app"]
 
                 if "monitoring" in metadata:
                     converter = cattrs.BaseConverter()
@@ -448,6 +506,7 @@ class Metadata:
                     deletion_date,
                     monitoring,
                     require_column_descriptions,
+                    deprecated_app,
                 )
             except yaml.YAMLError as e:
                 raise e
@@ -562,6 +621,26 @@ def _structure_external_sharing(value):
     return cattrs.BaseConverter().structure(value, ExternalSharingMetadata)
 
 
+def _structure_external_data_subscription(value):
+    """Structure a raw dict into ExternalDataSubscriptionMetadata for attrs.
+
+    Rejects unrecognized keys so a typo is a hard error rather than silently
+    dropped and then missing from the resources Terraform provisions.
+    """
+    if value is None or isinstance(value, ExternalDataSubscriptionMetadata):
+        return value
+    if isinstance(value, dict):
+        unknown = set(value) - {
+            field.name for field in attr.fields(ExternalDataSubscriptionMetadata)
+        }
+        if unknown:
+            raise ValueError(
+                "Unknown external_data_subscription key(s): "
+                + ", ".join(sorted(unknown))
+            )
+    return cattrs.BaseConverter().structure(value, ExternalDataSubscriptionMetadata)
+
+
 @attr.s(auto_attribs=True)
 class DatasetMetadata:
     """
@@ -584,6 +663,12 @@ class DatasetMetadata:
     # datasets. Provisioned from this config by Terraform in cloudops-infra.
     external_sharing: Optional[ExternalSharingMetadata] = attr.ib(
         None, converter=_structure_external_sharing
+    )
+    # Subscription to data an external partner shares with us via BigQuery
+    # Sharing; only valid on `_external` datasets. Provisioned from this config
+    # by Terraform in cloudops-infra.
+    external_data_subscription: Optional[ExternalDataSubscriptionMetadata] = attr.ib(
+        None, converter=_structure_external_data_subscription
     )
 
     def __attrs_post_init__(self):

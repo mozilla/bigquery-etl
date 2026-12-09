@@ -1,0 +1,25 @@
+fields:
+- name: id
+  type: INTEGER
+  description: Primary key.
+- name: org_id
+  type: INTEGER
+  description: Redash organization ID. There is only one organization.
+- name: name
+  type: STRING
+  description: Display name.
+- name: type
+  type: STRING
+  description: Data source type, such as `bigquery` or `pg`.
+- name: queue_name
+  type: STRING
+  description: Worker queue used for ad hoc executions.
+- name: scheduled_queue_name
+  type: STRING
+  description: Worker queue used for scheduled executions.
+- name: created_at
+  type: TIMESTAMP
+  description: Time the row was created.
+- name: description
+  type: STRING
+  description: Description entered by the user.

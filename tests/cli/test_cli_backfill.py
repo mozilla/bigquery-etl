@@ -8,7 +8,7 @@ import pytest
 import yaml
 from click.testing import CliRunner
 from click.utils import strip_ansi
-from google.api_core.exceptions import NotFound
+from google.api_core.exceptions import BadRequest, NotFound
 
 from bigquery_etl.backfill.parse import (
     BACKFILL_FILE,
@@ -26,15 +26,19 @@ from bigquery_etl.backfill.utils import (
     get_backfill_staging_qualified_table_name,
     get_entries_from_qualified_table_name,
     get_qualified_table_name_to_entries_map_by_project,
+    get_scheduled_backfills,
     qualified_table_name_matching,
     query_supports_reinitialize,
+    validate_table_metadata,
 )
+from bigquery_etl.backfill.validate import validate_shredder_mitigation_partition_field
 from bigquery_etl.cli.backfill import (
     _copy_backfill_staging_to_prod,
     _initialize_previous_partition,
     _initiate_backfill,
     _reinitialize_into_staging,
     _resolve_backfill_table,
+    _staging_client_project,
     complete,
     create,
     info,
@@ -344,7 +348,7 @@ class TestBackfill:
         """--reinitialize-table is persisted and allows the depends_on_past null-partition combo."""
         metadata = TABLE_METADATA_CONF.copy()
         metadata["scheduling"] = {
-            "date_partition_parameter": None,
+            "partition_parameter": None,
             "depends_on_past": True,
         }
         with open(os.path.join(QUERY_DIR, "metadata.yaml"), "w") as f:
@@ -374,7 +378,7 @@ class TestBackfill:
         """--reinitialize-sampling-batch-size is persisted on the entry."""
         metadata = TABLE_METADATA_CONF.copy()
         metadata["scheduling"] = {
-            "date_partition_parameter": None,
+            "partition_parameter": None,
             "depends_on_past": True,
         }
         with open(os.path.join(QUERY_DIR, "metadata.yaml"), "w") as f:
@@ -402,7 +406,7 @@ class TestBackfill:
         on the depends_on_past null-partition combo without reinitializing."""
         metadata = TABLE_METADATA_CONF.copy()
         metadata["scheduling"] = {
-            "date_partition_parameter": None,
+            "partition_parameter": None,
             "depends_on_past": True,
         }
         with open(os.path.join(QUERY_DIR, "metadata.yaml"), "w") as f:
@@ -438,7 +442,7 @@ class TestBackfill:
         rejects the depends_on_past null-partition combo."""
         metadata = TABLE_METADATA_CONF.copy()
         metadata["scheduling"] = {
-            "date_partition_parameter": None,
+            "partition_parameter": None,
             "depends_on_past": True,
         }
         with open(os.path.join(QUERY_DIR, "metadata.yaml"), "w") as f:
@@ -456,6 +460,369 @@ class TestBackfill:
         assert (
             "depends on past and null partition parameter are not supported"
             in result.output
+        )
+
+    def test_create_backfill_backfill_partition_parameter(self, runner):
+        """backfill_partition_parameter makes a null-partition_parameter table
+        backfill per partition, so the depends_on_past null-partition guard doesn't apply.
+        """
+        metadata = TABLE_METADATA_CONF.copy()
+        metadata["scheduling"] = {
+            "partition_parameter": None,
+            "backfill_partition_parameter": "submission_date",
+            "parameters": [self.HOURLY_DATE_PARAMETER],
+            "depends_on_past": True,
+        }
+        metadata["bigquery"] = {
+            "time_partitioning": {"type": "day", "field": "submission_hour"}
+        }
+        with open(os.path.join(QUERY_DIR, "metadata.yaml"), "w") as f:
+            f.write(yaml.dump(metadata))
+
+        result = runner.invoke(
+            create,
+            [
+                "moz-fx-data-shared-prod.test.test_query_v1",
+                "--start_date=2021-03-01",
+            ],
+        )
+
+        assert result.exit_code == 0, result.output
+
+    @pytest.mark.parametrize(
+        "scheduling,bigquery",
+        [
+            # partition_parameter already selects the partition
+            (
+                {"backfill_partition_parameter": "submission_date"},
+                {"time_partitioning": {"type": "day", "field": "submission_date"}},
+            ),
+            # unpartitioned table has no partition to select
+            (
+                {
+                    "partition_parameter": None,
+                    "backfill_partition_parameter": "submission_date",
+                    "parameters": ["submission_date:DATE:{{ds}}"],
+                },
+                None,
+            ),
+            # no scheduling parameter to replace
+            (
+                {
+                    "partition_parameter": None,
+                    "backfill_partition_parameter": "submission_date",
+                },
+                {"time_partitioning": {"type": "day", "field": "submission_date"}},
+            ),
+            # names a parameter that isn't the templated one
+            (
+                {
+                    "partition_parameter": None,
+                    "backfill_partition_parameter": "day",
+                    "parameters": ["submission_date:DATE:{{ds}}"],
+                },
+                {"time_partitioning": {"type": "day", "field": "submission_date"}},
+            ),
+            # names a parameter that isn't a DATE
+            (
+                {
+                    "partition_parameter": None,
+                    "backfill_partition_parameter": "submission_date",
+                    "parameters": ["submission_date:STRING:{{ds}}"],
+                },
+                {"time_partitioning": {"type": "day", "field": "submission_date"}},
+            ),
+            # a partition offset already targets a specific partition
+            (
+                {
+                    "partition_parameter": None,
+                    "backfill_partition_parameter": "submission_date",
+                    "partition_offset": "-27d",
+                    "parameters": ["submission_date:DATE:{{ds}}"],
+                },
+                {"time_partitioning": {"type": "day", "field": "submission_date"}},
+            ),
+        ],
+    )
+    def test_create_backfill_backfill_partition_parameter_invalid(
+        self, runner, scheduling, bigquery
+    ):
+        metadata = TABLE_METADATA_CONF.copy()
+        metadata["scheduling"] = scheduling
+        if bigquery:
+            metadata["bigquery"] = bigquery
+        with open(os.path.join(QUERY_DIR, "metadata.yaml"), "w") as f:
+            f.write(yaml.dump(metadata))
+
+        result = runner.invoke(
+            create,
+            [
+                "moz-fx-data-shared-prod.test.test_query_v1",
+                "--start_date=2021-03-01",
+            ],
+        )
+
+        assert result.exit_code == 1
+        assert "backfill_partition_parameter is set" in result.output
+
+    HOURLY_DESTINATION_TABLE = (
+        "test_query_v1${{ (execution_date - macros.timedelta(hours=1))"
+        ".strftime('%Y%m%d') }}"
+    )
+    HOURLY_DATE_PARAMETER = (
+        "submission_date:DATE:{{ (execution_date - macros.timedelta(hours=1))"
+        ".strftime('%Y-%m-%d') }}"
+    )
+
+    @pytest.mark.parametrize(
+        "scheduling",
+        [
+            # hourly run rewriting a daily partition
+            {
+                "destination_table": HOURLY_DESTINATION_TABLE,
+                "parameters": [HOURLY_DATE_PARAMETER],
+            },
+            # templated date parameter alone
+            {"parameters": [HOURLY_DATE_PARAMETER]},
+            # templated destination alone, e.g. a monthly table writing the
+            # previous month's partition with a {{ds}} parameter
+            {
+                "destination_table": "test_query_v1${{ (execution_date + "
+                "macros.dateutil.relativedelta.relativedelta(months=-1, day=1))"
+                ".strftime('%Y%m') }}",
+                "parameters": ["submission_date:DATE:{{ds}}"],
+            },
+        ],
+    )
+    def test_create_backfill_templated_partition_without_backfill_partition_parameter_fails(
+        self, runner, scheduling
+    ):
+        """A null partition_parameter table that picks its partition through Airflow
+        templates is rejected at create unless it sets backfill_partition_parameter,
+        instead of failing later in initiate."""
+        metadata = TABLE_METADATA_CONF.copy()
+        metadata["scheduling"] = {"partition_parameter": None, **scheduling}
+        metadata["bigquery"] = {
+            "time_partitioning": {"type": "day", "field": "submission_date"}
+        }
+        with open(os.path.join(QUERY_DIR, "metadata.yaml"), "w") as f:
+            f.write(yaml.dump(metadata))
+
+        result = runner.invoke(
+            create,
+            [
+                "moz-fx-data-shared-prod.test.test_query_v1",
+                "--start_date=2021-03-01",
+            ],
+        )
+
+        assert result.exit_code == 1
+        assert "targets its partition through a templated" in result.output
+        assert "backfill_partition_parameter" in result.output
+
+    @pytest.mark.parametrize(
+        "scheduling,bigquery",
+        [
+            # {{ds}} is substituted by backfills
+            (
+                {
+                    "partition_parameter": None,
+                    "parameters": ["submission_date:DATE:{{ds}}"],
+                },
+                {"time_partitioning": {"type": "day", "field": "submission_date"}},
+            ),
+            # templated parameters that aren't DATE don't pick the partition
+            (
+                {
+                    "partition_parameter": None,
+                    "parameters": ["run_id:STRING:{{run_id}}"],
+                },
+                {"time_partitioning": {"type": "day", "field": "submission_date"}},
+            ),
+            # unpartitioned tables are written whole
+            (
+                {
+                    "partition_parameter": None,
+                    "parameters": [HOURLY_DATE_PARAMETER],
+                },
+                None,
+            ),
+        ],
+    )
+    def test_create_backfill_untemplated_partition_passes(
+        self, runner, scheduling, bigquery
+    ):
+        metadata = TABLE_METADATA_CONF.copy()
+        metadata["scheduling"] = scheduling
+        if bigquery:
+            metadata["bigquery"] = bigquery
+        with open(os.path.join(QUERY_DIR, "metadata.yaml"), "w") as f:
+            f.write(yaml.dump(metadata))
+
+        result = runner.invoke(
+            create,
+            [
+                "moz-fx-data-shared-prod.test.test_query_v1",
+                "--start_date=2021-03-01",
+            ],
+        )
+
+        assert "targets its partition through a templated" not in result.output
+
+    def test_create_backfill_backfill_partition_parameter_other_templated_date_fails(
+        self, runner
+    ):
+        """backfill_partition_parameter only covers the parameter it names, so
+        another templated DATE parameter is still rejected."""
+        metadata = TABLE_METADATA_CONF.copy()
+        metadata["scheduling"] = {
+            "partition_parameter": None,
+            "backfill_partition_parameter": "submission_date",
+            "destination_table": self.HOURLY_DESTINATION_TABLE,
+            "parameters": [
+                self.HOURLY_DATE_PARAMETER,
+                "end_date:DATE:{{ macros.ds_add(ds, 1) }}",
+            ],
+        }
+        metadata["bigquery"] = {
+            "time_partitioning": {"type": "day", "field": "submission_date"}
+        }
+        with open(os.path.join(QUERY_DIR, "metadata.yaml"), "w") as f:
+            f.write(yaml.dump(metadata))
+
+        result = runner.invoke(
+            create,
+            [
+                "moz-fx-data-shared-prod.test.test_query_v1",
+                "--start_date=2021-03-01",
+            ],
+        )
+
+        assert result.exit_code == 1
+        assert "has a templated DATE parameter other than the one" in result.output
+
+    def test_validate_table_metadata_templated_partition_with_reinitialize_passes(
+        self,
+    ):
+        """reinitialize_table rebuilds the table from its is_init() query without
+        binding scheduling parameters, so templated partition targets don't matter."""
+        metadata = TABLE_METADATA_CONF.copy()
+        metadata["scheduling"] = {
+            "partition_parameter": None,
+            "destination_table": self.HOURLY_DESTINATION_TABLE,
+            "parameters": [self.HOURLY_DATE_PARAMETER],
+        }
+        metadata["bigquery"] = {
+            "time_partitioning": {"type": "day", "field": "submission_date"}
+        }
+        with open(os.path.join(QUERY_DIR, "metadata.yaml"), "w") as f:
+            f.write(yaml.dump(metadata))
+
+        table = "moz-fx-data-shared-prod.test.test_query_v1"
+        assert validate_table_metadata("sql", table, False)
+        assert not validate_table_metadata("sql", table, False, reinitialize_table=True)
+
+    def _write_shredder_table(self, scheduling, partition_field, field_type):
+        metadata = TABLE_METADATA_CONF.copy()
+        metadata["labels"] = {"shredder_mitigation": True}
+        metadata["scheduling"] = scheduling
+        metadata["bigquery"] = {
+            "time_partitioning": {"type": "day", "field": partition_field}
+        }
+        with open(os.path.join(QUERY_DIR, "metadata.yaml"), "w") as f:
+            f.write(yaml.dump(metadata))
+        with open(os.path.join(QUERY_DIR, "schema.yaml"), "w") as f:
+            f.write(
+                yaml.dump(
+                    {
+                        "fields": [
+                            {"name": partition_field, "type": field_type},
+                            {"name": "metric", "type": "INTEGER"},
+                        ]
+                    }
+                )
+            )
+
+    @pytest.mark.parametrize(
+        "scheduling,partition_field,field_type",
+        [
+            # hourly table in a daily partition, like ads_derived.ad_metrics
+            (
+                {
+                    "partition_parameter": None,
+                    "backfill_partition_parameter": "submission_date",
+                    "parameters": ["submission_date:DATE:{{ds}}"],
+                },
+                "submission_hour",
+                "TIMESTAMP",
+            ),
+            # TIMESTAMP partition field named like the date parameter
+            ({}, "submission_date", "TIMESTAMP"),
+            # DATE partition field named differently from the date parameter
+            ({}, "date", "DATE"),
+        ],
+    )
+    def test_create_backfill_shredder_mitigation_unsupported_partition_field(
+        self, runner, scheduling, partition_field, field_type
+    ):
+        """The generated shredder mitigation query filters on the partition field, which
+        the backfill doesn't bind unless it's a DATE column named like the date
+        parameter, so create rejects other tables instead of failing in initiate."""
+        self._write_shredder_table(scheduling, partition_field, field_type)
+
+        result = runner.invoke(
+            create,
+            [
+                "moz-fx-data-shared-prod.test.test_query_v1",
+                "--start_date=2021-03-01",
+                "--shredder_mitigation",
+            ],
+        )
+
+        assert result.exit_code != 0
+        assert "Shredder mitigation isn't supported yet" in str(result.exception)
+        assert not Path(QUERY_DIR, BACKFILL_FILE).exists()
+
+    def test_create_backfill_shredder_mitigation_date_partition_field(self, runner):
+        self._write_shredder_table({}, "submission_date", "DATE")
+
+        result = runner.invoke(
+            create,
+            [
+                "moz-fx-data-shared-prod.test.test_query_v1",
+                "--start_date=2021-03-01",
+                "--shredder_mitigation",
+            ],
+        )
+
+        assert result.exit_code == 0, result.output
+
+    @pytest.mark.parametrize(
+        "status,shredder_mitigation",
+        [
+            (BackfillStatus.COMPLETE, True),
+            (BackfillStatus.INITIATE, False),
+        ],
+    )
+    def test_validate_shredder_mitigation_partition_field_skipped(
+        self, status, shredder_mitigation
+    ):
+        """Only active shredder mitigation entries are checked, so existing entries
+        don't fail validation."""
+        self._write_shredder_table({}, "submission_hour", "TIMESTAMP")
+        entry = Backfill(
+            entry_date=date(2021, 5, 3),
+            start_date=date(2021, 1, 3),
+            end_date=date(2021, 1, 4),
+            excluded_dates=[],
+            reason=VALID_REASON,
+            watchers=[VALID_WATCHER],
+            status=status,
+            shredder_mitigation=shredder_mitigation,
+        )
+
+        validate_shredder_mitigation_partition_field(
+            entry, Path(QUERY_DIR, BACKFILL_FILE)
         )
 
     def test_create_backfill_with_exsting_entry(self, runner):
@@ -826,7 +1193,7 @@ class TestBackfill:
         """Validation should fail if partition param is null on a table with depends on past."""
         metadata = TABLE_METADATA_CONF.copy()
         metadata["scheduling"] = {
-            "date_partition_parameter": None,
+            "partition_parameter": None,
             "depends_on_past": True,
         }
         with open(
@@ -858,7 +1225,7 @@ class TestBackfill:
         entry sets reinitialize_table and the query uses is_init()."""
         metadata = TABLE_METADATA_CONF.copy()
         metadata["scheduling"] = {
-            "date_partition_parameter": None,
+            "partition_parameter": None,
             "depends_on_past": True,
         }
         with open(
@@ -890,7 +1257,7 @@ class TestBackfill:
         """reinitialize_table doesn't bypass the check if the query has no is_init()."""
         metadata = TABLE_METADATA_CONF.copy()
         metadata["scheduling"] = {
-            "date_partition_parameter": None,
+            "partition_parameter": None,
             "depends_on_past": True,
         }
         with open(
@@ -925,7 +1292,7 @@ class TestBackfill:
         """
         metadata = TABLE_METADATA_CONF.copy()
         metadata["scheduling"] = {
-            "date_partition_parameter": None,
+            "partition_parameter": None,
             "depends_on_past": True,
         }
         with open(
@@ -961,7 +1328,7 @@ class TestBackfill:
         """A completed override entry must still pass re-validation, not just Initiate ones."""
         metadata = TABLE_METADATA_CONF.copy()
         metadata["scheduling"] = {
-            "date_partition_parameter": None,
+            "partition_parameter": None,
             "depends_on_past": True,
         }
         with open(
@@ -995,7 +1362,7 @@ class TestBackfill:
         """A stale Complete override must not let a new override-less Initiate entry pass."""
         metadata = TABLE_METADATA_CONF.copy()
         metadata["scheduling"] = {
-            "date_partition_parameter": None,
+            "partition_parameter": None,
             "depends_on_past": True,
         }
         with open(
@@ -1042,7 +1409,7 @@ class TestBackfill:
         one, validation fails even though the metadata guard itself is bypassed."""
         metadata = TABLE_METADATA_CONF.copy()
         metadata["scheduling"] = {
-            "date_partition_parameter": None,
+            "partition_parameter": None,
             "depends_on_past": True,
         }
         with open(
@@ -1074,7 +1441,7 @@ class TestBackfill:
         both must fail rather than silently letting the override win."""
         metadata = TABLE_METADATA_CONF.copy()
         metadata["scheduling"] = {
-            "date_partition_parameter": None,
+            "partition_parameter": None,
             "depends_on_past": True,
         }
         with open(
@@ -1111,7 +1478,7 @@ class TestBackfill:
         acts on), not whichever entry happens to be newest by entry date."""
         metadata = TABLE_METADATA_CONF.copy()
         metadata["scheduling"] = {
-            "date_partition_parameter": None,
+            "partition_parameter": None,
             "depends_on_past": True,
         }
         with open(
@@ -2036,14 +2403,14 @@ class TestBackfill:
         assert delete_table.call_count == 1
 
     @patch("google.cloud.bigquery.Client")
-    @patch("subprocess.check_call")
+    @patch("bigquery_etl.cli.query._execute_query")
     @patch("bigquery_etl.cli.backfill.deploy_table")
     @patch("bigquery_etl.cli.backfill.Schema.from_query_file")
     def test_initiate_partitioned_backfill(
         self,
         mock_from_query_file,
         mock_deploy_table,
-        check_call,
+        execute_query,
         mock_client,
         runner,
     ):
@@ -2113,26 +2480,83 @@ class TestBackfill:
             for day in range(3, 9)
         ]
 
-        # this is inspecting calls to the underlying subprocess.check_call(["bq]"...)
-        assert check_call.call_count == 12  # 6 for dry run, 6 for backfill
-        for call in check_call.call_args_list:
+        # this is inspecting calls to the underlying _execute_query(query_text, query_arguments)
+        assert execute_query.call_count == 12  # 6 for dry run, 6 for backfill
+        for call in execute_query.call_args_list:
             submission_date_params = [
-                arg for arg in call.args[0] if "--parameter=submission_date" in arg
+                arg for arg in call.args[1] if "--parameter=submission_date" in arg
             ]
             assert len(submission_date_params) == 1
             assert submission_date_params[0] in expected_submission_date_params
-            assert f"--project_id={DEFAULT_BILLING_PROJECT}" in call.args[0]
+            assert f"--project_id={DEFAULT_BILLING_PROJECT}" in call.args[1]
             destination_table_params = [
-                arg for arg in call.args[0] if "--destination_table" in arg
+                arg for arg in call.args[1] if "--destination_table" in arg
             ]
             assert destination_table_params[0] in expected_destination_table_params
 
     @patch("google.cloud.bigquery.Client")
-    @patch("subprocess.check_call")
+    @patch("bigquery_etl.cli.query._execute_query")
+    @patch("bigquery_etl.cli.backfill.deploy_table")
+    @patch("bigquery_etl.cli.backfill.Schema.from_query_file")
+    def test_initiate_partitioned_backfill_query_error(
+        self,
+        mock_from_query_file,
+        mock_deploy_table,
+        execute_query,
+        mock_client,
+        runner,
+    ):
+        """BigQuery client errors are reported like bq errors."""
+        execute_query.side_effect = BadRequest("Syntax error")
+        mock_client().get_table.side_effect = [
+            NotFound("staging backup not found"),
+            None,
+            None,
+        ]
+
+        with open(
+            "sql/moz-fx-data-shared-prod/test/test_query_v1/schema.yaml", "w"
+        ) as f:
+            f.write(yaml.dump({"fields": [{"name": "f0_", "type": "INTEGER"}]}))
+        with open(
+            "sql/moz-fx-data-shared-prod/test/test_query_v1/metadata.yaml", "w"
+        ) as f:
+            f.write(yaml.dump(PARTITIONED_TABLE_METADATA))
+        with open("sql/moz-fx-data-shared-prod/test/dataset_metadata.yaml", "w") as f:
+            f.write(yaml.dump(DATASET_METADATA_CONF_EMPTY_WORKGROUP))
+
+        backfill_file = Path(QUERY_DIR) / BACKFILL_FILE
+        backfill_file.write_text("""
+        2021-05-03:
+          start_date: 2021-01-03
+          end_date: 2021-01-08
+          reason: test_reason
+          watchers:
+          - test@example.org
+          status: Initiate
+          override_retention_limit: True""")
+
+        result = runner.invoke(
+            initiate,
+            ["moz-fx-data-shared-prod.test.test_query_v1", "--parallelism=0"],
+        )
+
+        assert result.exit_code == 1
+        assert isinstance(result.exception, ValueError)
+        assert "Backfill initiate resulted in error" in str(result.exception)
+        assert isinstance(result.exception.__cause__, BadRequest)
+
+    @patch("google.cloud.bigquery.Client")
+    @patch("bigquery_etl.cli.query._execute_query")
     @patch("bigquery_etl.cli.backfill.deploy_table")
     @patch("bigquery_etl.cli.backfill.Schema.from_query_file")
     def test_initiate_partitioned_backfill_without_schema_should_pass(
-        self, mock_from_query_file, mock_deploy_table, check_call, mock_client, runner
+        self,
+        mock_from_query_file,
+        mock_deploy_table,
+        execute_query,
+        mock_client,
+        runner,
     ):
         backfill_staging_table_name = (
             "moz-fx-data-shared-prod.backfills_staging_derived.test__test_query_v1"
@@ -2193,26 +2617,31 @@ class TestBackfill:
             for day in range(3, 9)
         ]
 
-        # this is inspecting calls to the underlying subprocess.check_call(["bq]"...)
-        assert check_call.call_count == 12  # 6 for dry run, 6 for backfill
-        for call in check_call.call_args_list:
+        # this is inspecting calls to the underlying _execute_query(query_text, query_arguments)
+        assert execute_query.call_count == 12  # 6 for dry run, 6 for backfill
+        for call in execute_query.call_args_list:
             submission_date_params = [
-                arg for arg in call.args[0] if "--parameter=submission_date" in arg
+                arg for arg in call.args[1] if "--parameter=submission_date" in arg
             ]
             assert len(submission_date_params) == 1
             assert submission_date_params[0] in expected_submission_date_params
-            assert f"--project_id={DEFAULT_BILLING_PROJECT}" in call.args[0]
+            assert f"--project_id={DEFAULT_BILLING_PROJECT}" in call.args[1]
             destination_table_params = [
-                arg for arg in call.args[0] if "--destination_table" in arg
+                arg for arg in call.args[1] if "--destination_table" in arg
             ]
             assert destination_table_params[0] in expected_destination_table_params
 
     @patch("google.cloud.bigquery.Client")
-    @patch("subprocess.check_call")
+    @patch("bigquery_etl.cli.query._execute_query")
     @patch("bigquery_etl.cli.backfill.deploy_table")
     @patch("bigquery_etl.cli.backfill.Schema.from_query_file")
     def test_initiate_partitioned_backfill_with_valid_billing_project_from_entry(
-        self, mock_from_query_file, mock_deploy_table, check_call, mock_client, runner
+        self,
+        mock_from_query_file,
+        mock_deploy_table,
+        execute_query,
+        mock_client,
+        runner,
     ):
         backfill_staging_table_name = (
             "moz-fx-data-shared-prod.backfills_staging_derived.test__test_query_v1"
@@ -2278,17 +2707,17 @@ class TestBackfill:
             for day in range(3, 9)
         ]
 
-        # this is inspecting calls to the underlying subprocess.check_call(["bq]"...)
-        assert check_call.call_count == 12  # 6 for dry run, 6 for backfill
-        for call in check_call.call_args_list:
+        # this is inspecting calls to the underlying _execute_query(query_text, query_arguments)
+        assert execute_query.call_count == 12  # 6 for dry run, 6 for backfill
+        for call in execute_query.call_args_list:
             submission_date_params = [
-                arg for arg in call.args[0] if "--parameter=submission_date" in arg
+                arg for arg in call.args[1] if "--parameter=submission_date" in arg
             ]
             assert len(submission_date_params) == 1
             assert submission_date_params[0] in expected_submission_date_params
-            assert f"--project_id={VALID_BILLING_PROJECT}" in call.args[0]
+            assert f"--project_id={VALID_BILLING_PROJECT}" in call.args[1]
             destination_table_params = [
-                arg for arg in call.args[0] if "--destination_table" in arg
+                arg for arg in call.args[1] if "--destination_table" in arg
             ]
             assert destination_table_params[0] in expected_destination_table_params
 
@@ -2427,6 +2856,260 @@ class TestBackfill:
         assert result.exit_code == 1
         assert "Failed to copy permissions" in str(result.exception)
         assert result.exception.__cause__ is permissions_error
+        mock_client().delete_table.assert_called_with(staging_table, not_found_ok=True)
+
+    @patch("bigquery_etl.cli.backfill.copy_permissions_to_staging_table")
+    @patch("bigquery_etl.cli.backfill.query_backfill")
+    @patch("bigquery_etl.backfill.utils._should_initiate")
+    @patch("bigquery_etl.cli.backfill.deploy_table")
+    @patch("bigquery_etl.cli.backfill.is_authenticated", return_value=True)
+    @patch("google.cloud.bigquery.Client")
+    def test_initiate_python_script_copies_permissions_on_failure(
+        self,
+        mock_client,
+        mock_is_authenticated,
+        mock_deploy_table,
+        mock_should_initiate,
+        mock_query_backfill,
+        mock_copy_perms,
+        runner,
+    ):
+        """A failed python-script backfill should still copy prod permissions to the staging table so it stays manageable."""
+        prod_table = "moz-fx-data-shared-prod.test.test_query_v1"
+        staging_table = get_backfill_staging_qualified_table_name(
+            prod_table, date(2026, 1, 1)
+        )
+
+        mock_should_initiate.return_value = True
+        mock_deploy_table.side_effect = SkippedDeployException()
+        mock_client().get_table.return_value = MagicMock()
+        backfill_error = RuntimeError("script execution failed")
+        mock_query_backfill.side_effect = backfill_error
+
+        sql_file = Path(QUERY_DIR) / "query.sql"
+        sql_file.rename(sql_file.with_suffix(".py"))
+
+        backfill_entry = Backfill(
+            entry_date=date(2026, 1, 1),
+            start_date=date(2026, 1, 1),
+            end_date=date(2026, 1, 1),
+            excluded_dates=[],
+            reason=VALID_REASON,
+            watchers=[VALID_WATCHER],
+            status=DEFAULT_STATUS,
+            query_script_entrypoint="main",
+            query_script_date_arg="date",
+        )
+        (Path(QUERY_DIR) / BACKFILL_FILE).write_text(backfill_entry.to_yaml())
+
+        result = runner.invoke(
+            initiate,
+            [
+                prod_table,
+                "--copy-table-permissions",
+                "--parallelism=0",
+            ],
+        )
+
+        # the original backfill failure is propagated
+        assert result.exit_code == 1
+        assert isinstance(result.exception, RuntimeError)
+        assert "script execution failed" in str(result.exception)
+        # prod permissions were copied so the staging table stays manageable
+        mock_copy_perms.assert_called_once_with(
+            mock_client(), prod_table, staging_table
+        )
+
+    @patch("bigquery_etl.cli.backfill.copy_permissions_to_staging_table")
+    @patch("bigquery_etl.cli.backfill.query_backfill")
+    @patch("bigquery_etl.backfill.utils._should_initiate")
+    @patch("bigquery_etl.cli.backfill.deploy_table")
+    @patch("bigquery_etl.cli.backfill.is_authenticated", return_value=True)
+    @patch("google.cloud.bigquery.Client")
+    def test_initiate_python_script_deletes_staging_on_permission_copy_failure(
+        self,
+        mock_client,
+        mock_is_authenticated,
+        mock_deploy_table,
+        mock_should_initiate,
+        mock_query_backfill,
+        mock_copy_perms,
+        runner,
+    ):
+        """If permission copying fails after a python-script backfill failure, the staging table is deleted and the original failure is still raised."""
+        prod_table = "moz-fx-data-shared-prod.test.test_query_v1"
+        staging_table = get_backfill_staging_qualified_table_name(
+            prod_table, date(2026, 1, 1)
+        )
+
+        mock_should_initiate.return_value = True
+        mock_deploy_table.side_effect = SkippedDeployException()
+        mock_client().get_table.return_value = MagicMock()
+        backfill_error = RuntimeError("script execution failed")
+        mock_query_backfill.side_effect = backfill_error
+        mock_copy_perms.side_effect = Exception("IAM policy denied")
+
+        sql_file = Path(QUERY_DIR) / "query.sql"
+        sql_file.rename(sql_file.with_suffix(".py"))
+
+        backfill_entry = Backfill(
+            entry_date=date(2026, 1, 1),
+            start_date=date(2026, 1, 1),
+            end_date=date(2026, 1, 1),
+            excluded_dates=[],
+            reason=VALID_REASON,
+            watchers=[VALID_WATCHER],
+            status=DEFAULT_STATUS,
+            query_script_entrypoint="main",
+            query_script_date_arg="date",
+        )
+        (Path(QUERY_DIR) / BACKFILL_FILE).write_text(backfill_entry.to_yaml())
+
+        result = runner.invoke(
+            initiate,
+            [
+                prod_table,
+                "--copy-table-permissions",
+                "--parallelism=0",
+            ],
+        )
+
+        # the original backfill failure is still raised
+        assert result.exit_code == 1
+        assert isinstance(result.exception, RuntimeError)
+        assert "script execution failed" in str(result.exception)
+        # the staging table is deleted because copying its permissions failed
+        mock_client().delete_table.assert_called_with(staging_table, not_found_ok=True)
+
+    @patch("bigquery_etl.cli.backfill.copy_permissions_to_staging_table")
+    @patch("bigquery_etl.cli.backfill.query_backfill")
+    @patch("bigquery_etl.backfill.utils._should_initiate")
+    @patch("bigquery_etl.cli.backfill.deploy_table")
+    @patch("bigquery_etl.cli.backfill.is_authenticated", return_value=True)
+    @patch("google.cloud.bigquery.Client")
+    def test_initiate_python_script_skips_permission_copy_when_staging_missing(
+        self,
+        mock_client,
+        mock_is_authenticated,
+        mock_deploy_table,
+        mock_should_initiate,
+        mock_query_backfill,
+        mock_copy_perms,
+        runner,
+    ):
+        """If a python-script backfill fails before creating its staging table, there are no permissions to copy."""
+        prod_table = "moz-fx-data-shared-prod.test.test_query_v1"
+        staging_table = get_backfill_staging_qualified_table_name(
+            prod_table, date(2026, 1, 1)
+        )
+
+        def get_table(name, *args, **kwargs):
+            if name == staging_table:
+                raise NotFound("staging table not found")
+            if name == prod_table:
+                return MagicMock()
+            raise AssertionError(f"unexpected get_table call: {name}")
+
+        mock_should_initiate.return_value = True
+        mock_deploy_table.side_effect = SkippedDeployException()
+        mock_client().get_table.side_effect = get_table
+        backfill_error = RuntimeError("script execution failed")
+        mock_query_backfill.side_effect = backfill_error
+
+        sql_file = Path(QUERY_DIR) / "query.sql"
+        sql_file.rename(sql_file.with_suffix(".py"))
+
+        backfill_entry = Backfill(
+            entry_date=date(2026, 1, 1),
+            start_date=date(2026, 1, 1),
+            end_date=date(2026, 1, 1),
+            excluded_dates=[],
+            reason=VALID_REASON,
+            watchers=[VALID_WATCHER],
+            status=DEFAULT_STATUS,
+            query_script_entrypoint="main",
+            query_script_date_arg="date",
+        )
+        (Path(QUERY_DIR) / BACKFILL_FILE).write_text(backfill_entry.to_yaml())
+
+        result = runner.invoke(
+            initiate,
+            [
+                prod_table,
+                "--copy-table-permissions",
+                "--parallelism=0",
+            ],
+        )
+
+        # the original backfill failure is propagated unobscured
+        assert result.exit_code == 1
+        assert isinstance(result.exception, RuntimeError)
+        assert "script execution failed" in str(result.exception)
+        # no staging table exists, so no permissions copy and no delete are attempted
+        mock_copy_perms.assert_not_called()
+        mock_client().delete_table.assert_not_called()
+
+    @patch("bigquery_etl.cli.backfill.copy_permissions_to_staging_table")
+    @patch("bigquery_etl.cli.backfill.query_backfill")
+    @patch("bigquery_etl.backfill.utils._should_initiate")
+    @patch("bigquery_etl.cli.backfill.deploy_table")
+    @patch("bigquery_etl.cli.backfill.is_authenticated", return_value=True)
+    @patch("google.cloud.bigquery.Client")
+    def test_initiate_python_script_permission_copy_failure_raises_once(
+        self,
+        mock_client,
+        mock_is_authenticated,
+        mock_deploy_table,
+        mock_should_initiate,
+        mock_query_backfill,
+        mock_copy_perms,
+        runner,
+    ):
+        """When only the permissions copy fails, it raises directly and isn't retried against the deleted staging table."""
+        prod_table = "moz-fx-data-shared-prod.test.test_query_v1"
+        staging_table = get_backfill_staging_qualified_table_name(
+            prod_table, date(2026, 1, 1)
+        )
+
+        mock_should_initiate.return_value = True
+        mock_deploy_table.side_effect = SkippedDeployException()
+        mock_client().get_table.return_value = MagicMock()
+        permissions_error = Exception("IAM policy denied")
+        mock_copy_perms.side_effect = permissions_error
+
+        sql_file = Path(QUERY_DIR) / "query.sql"
+        sql_file.rename(sql_file.with_suffix(".py"))
+
+        backfill_entry = Backfill(
+            entry_date=date(2026, 1, 1),
+            start_date=date(2026, 1, 1),
+            end_date=date(2026, 1, 1),
+            excluded_dates=[],
+            reason=VALID_REASON,
+            watchers=[VALID_WATCHER],
+            status=DEFAULT_STATUS,
+            query_script_entrypoint="main",
+            query_script_date_arg="date",
+        )
+        (Path(QUERY_DIR) / BACKFILL_FILE).write_text(backfill_entry.to_yaml())
+
+        result = runner.invoke(
+            initiate,
+            [
+                prod_table,
+                "--copy-table-permissions",
+                "--parallelism=0",
+            ],
+        )
+
+        # the permissions error surfaces since the backfill itself succeeded
+        assert result.exit_code == 1
+        assert "Failed to copy permissions" in str(result.exception)
+        assert result.exception.__cause__ is permissions_error
+        # copying is attempted once, not retried against the table cleanup just deleted
+        mock_copy_perms.assert_called_once_with(
+            mock_client(), prod_table, staging_table
+        )
         mock_client().delete_table.assert_called_with(staging_table, not_found_ok=True)
 
     @patch("google.cloud.bigquery.Client")
@@ -2722,7 +3405,7 @@ class TestBackfill:
         prod_table_name = "moz-fx-data-shared-prod.test.test_query_v1"
         metadata = TABLE_METADATA_CONF.copy()
         metadata["scheduling"] = {
-            "date_partition_parameter": None,
+            "partition_parameter": None,
             "depends_on_past": True,
         }
         (Path(QUERY_DIR) / "metadata.yaml").write_text(yaml.dump(metadata))
@@ -2773,17 +3456,17 @@ class TestBackfill:
         Unlike a normal depends_on_past backfill, it must SKIP the staging ref-rewrite and the
         previous-partition seed: the custom query reads its own prod partition (`* REPLACE`), so
         repointing that read at the empty staging table would copy empty partitions over prod,
-        and _initialize_previous_partition would raise on the null date_partition_parameter.
+        and _initialize_previous_partition would raise on the null partition_parameter.
         Uses real time_partitioning metadata and does not mock _initialize_previous_partition,
         so a regression that re-enables the block surfaces here instead of being hidden.
         """
         prod_table_name = "moz-fx-data-shared-prod.test.test_query_v1"
         metadata = TABLE_METADATA_CONF.copy()
         metadata["scheduling"] = {
-            "date_partition_parameter": None,
+            "partition_parameter": None,
             "depends_on_past": True,
         }
-        # Real first_seen-style partitioning; a null date_partition_parameter
+        # Real first_seen-style partitioning; a null partition_parameter
         # means the previous-partition seed cannot resolve a partition id.
         metadata["bigquery"] = {
             "time_partitioning": {"type": "day", "field": "first_seen_date"}
@@ -2827,13 +3510,13 @@ class TestBackfill:
         assert mock_context.invoke.call_args.kwargs["custom_query_path"] == Path(
             custom_query_path
         )
-        # date_partition_parameter is null, so backfill would truncate the whole
+        # partition_parameter is null, so backfill would truncate the whole
         # staging table each run, leaving only the last date. The override binds
         # submission_date so each run writes its own staging$YYYYMMDD partition.
         scheduling_overrides = json.loads(
             mock_context.invoke.call_args.kwargs["scheduling_overrides"]
         )
-        assert scheduling_overrides["date_partition_parameter"] == "submission_date"
+        assert scheduling_overrides["partition_parameter"] == "submission_date"
 
     @patch("bigquery_etl.cli.backfill.is_authenticated", return_value=True)
     @patch("google.cloud.bigquery.Client")
@@ -2864,7 +3547,7 @@ class TestBackfill:
         )
         metadata = TABLE_METADATA_CONF.copy()
         metadata["scheduling"] = {
-            "date_partition_parameter": None,
+            "partition_parameter": None,
             "depends_on_past": True,
         }
         metadata["bigquery"] = {
@@ -2920,7 +3603,7 @@ class TestBackfill:
         prod_table_name = "moz-fx-data-shared-prod.test.test_query_v1"
         metadata = TABLE_METADATA_CONF.copy()
         metadata["scheduling"] = {
-            "date_partition_parameter": None,
+            "partition_parameter": None,
             "depends_on_past": True,
         }
         (Path(QUERY_DIR) / "metadata.yaml").write_text(yaml.dump(metadata))
@@ -3353,7 +4036,7 @@ class TestBackfill:
         """Partition offset should be used to copy the correct partition."""
         metadata = TABLE_METADATA_CONF_DEPENDS_ON_PAST.copy()
         metadata["bigquery"] = {"time_partitioning": {"type": "day"}}
-        metadata["scheduling"] = {"date_partition_offset": -7, "depends_on_past": True}
+        metadata["scheduling"] = {"partition_offset": "-7d", "depends_on_past": True}
         with open(METADATA_FILE, "w") as f:
             f.write(yaml.dump(metadata))
 
@@ -3534,10 +4217,10 @@ class TestBackfill:
         self, mock_copy_table
     ):
         """An override_depends_on_past_null_partition backfill ran per-partition against a table whose
-        date_partition_parameter is null. The partition must be resolved from the
+        partition_parameter is null. The partition must be resolved from the
         partitioning field so each partition copies individually, rather than returning a
         null partition (which raises) or copying the whole table."""
-        # Like clients_first_seen_v3: depends_on_past, null date_partition_parameter,
+        # Like clients_first_seen_v3: depends_on_past, null partition_parameter,
         # day-partitioned on first_seen_date.
         metadata_conf = {
             "friendly_name": "test",
@@ -3545,7 +4228,7 @@ class TestBackfill:
             "owners": ["test@example.org"],
             "scheduling": {
                 "depends_on_past": True,
-                "date_partition_parameter": None,
+                "partition_parameter": None,
             },
             "bigquery": {
                 "time_partitioning": {
@@ -3602,7 +4285,7 @@ class TestBackfill:
             "owners": ["test@example.org"],
             "scheduling": {
                 "depends_on_past": True,
-                "date_partition_parameter": None,
+                "partition_parameter": None,
             },
             "bigquery": {
                 "time_partitioning": {
@@ -3655,7 +4338,7 @@ class TestBackfill:
             "owners": ["test@example.org"],
             "scheduling": {
                 "depends_on_past": True,
-                "date_partition_parameter": None,
+                "partition_parameter": None,
             },
             "bigquery": {
                 "time_partitioning": {
@@ -3697,10 +4380,65 @@ class TestBackfill:
         assert copied_partitions == ["202101", "202102", "202103"]
 
     @patch("bigquery_etl.cli.backfill._copy_table")
+    def test_copy_backfill_staging_to_prod_backfill_partition_parameter(
+        self, mock_copy_table
+    ):
+        """A table with a null partition_parameter that sets
+        backfill_partition_parameter (e.g. hourly runs into a daily partition) copies
+        each backfilled partition individually instead of raising on a null partition.
+        """
+        metadata_conf = {
+            "friendly_name": "test",
+            "description": "test",
+            "owners": ["test@example.org"],
+            "scheduling": {
+                "partition_parameter": None,
+                "backfill_partition_parameter": "submission_date",
+            },
+            "bigquery": {
+                "time_partitioning": {
+                    "type": "day",
+                    "field": "submission_hour",
+                }
+            },
+        }
+        with open(METADATA_FILE, "w") as f:
+            f.write(yaml.dump(metadata_conf))
+
+        metadata = Metadata.from_file(METADATA_FILE)
+
+        backfill_entry = Backfill(
+            entry_date=date(2021, 5, 3),
+            start_date=date(2021, 1, 3),
+            end_date=date(2021, 1, 4),
+            excluded_dates=[],
+            reason=VALID_REASON,
+            watchers=[VALID_WATCHER],
+            status=BackfillStatus.COMPLETE,
+        )
+
+        _copy_backfill_staging_to_prod(
+            backfill_staging_table="moz-fx-data-shared-prod.staging.table",
+            qualified_table_name="moz-fx-data-shared-prod.dataset.table",
+            client=None,
+            entry=backfill_entry,
+            table_metadata=metadata,
+        )
+
+        assert [call.args for call in mock_copy_table.call_args_list] == [
+            (
+                f"moz-fx-data-shared-prod.staging.table${partition}",
+                f"moz-fx-data-shared-prod.dataset.table${partition}",
+                None,
+            )
+            for partition in ("20210103", "20210104")
+        ]
+
+    @patch("bigquery_etl.cli.backfill._copy_table")
     def test_copy_backfill_staging_to_prod_null_partition_param_without_override_raises(
         self, mock_copy_table
     ):
-        """Without the override, a partitioned table with a null date_partition_parameter
+        """Without the override, a partitioned table with a null partition_parameter
         cannot resolve a per-partition target: get_backfill_partition returns None and
         complete raises. This is the pre-existing gap that override_depends_on_past_null_partition closes.
         """
@@ -3710,7 +4448,7 @@ class TestBackfill:
             "owners": ["test@example.org"],
             "scheduling": {
                 "depends_on_past": True,
-                "date_partition_parameter": None,
+                "partition_parameter": None,
             },
             "bigquery": {
                 "time_partitioning": {
@@ -3978,7 +4716,7 @@ class TestBackfillTargetSupport:
         )
 
     def test_staging_name_without_destination_project_should_default_to_prod(self):
-        """get_backfill_staging_qualified_table_name without a destination should default to the prod backfill project."""
+        """get_backfill_staging_qualified_table_name without a destination should default to the prod staging project."""
         name = get_backfill_staging_qualified_table_name(
             self.PROD_TABLE, date(2021, 5, 3)
         )
@@ -4072,3 +4810,241 @@ class TestBackfillTargetSupport:
             # the staging existence check used the target project, not prod
             checked_staging = mock_table_exists.call_args_list[0].args[1]
             assert checked_staging.startswith("sandbox.backfills_staging_derived.")
+
+
+class TestBackfillNonSharedProdProject:
+    """Backfills for queries outside moz-fx-data-shared-prod.
+
+    Staging and backup tables stay in the staging project no matter which project
+    the query is in, so everything lives in one place.
+    """
+
+    EXPERIMENTS_TABLE = "moz-fx-data-experiments.monitoring.analysis_results_v1"
+
+    def _write_backfill_entry(self, project, status="Complete"):
+        table_dir = f"sql/{project}/monitoring/analysis_results_v1"
+        os.makedirs(table_dir)
+        with open(f"{table_dir}/query.sql", "w") as f:
+            f.write("SELECT 1")
+        with open(f"{table_dir}/metadata.yaml", "w") as f:
+            f.write(yaml.dump(TABLE_METADATA_CONF))
+        with open(f"{table_dir}/{BACKFILL_FILE}", "w") as f:
+            f.write(
+                "2021-05-03:\n"
+                "  start_date: 2021-01-03\n"
+                "  end_date: 2021-01-03\n"
+                "  reason: test_reason\n"
+                "  watchers:\n"
+                "  - test@example.org\n"
+                f"  status: {status}\n"
+            )
+
+    def test_staging_name_for_non_shared_prod_table_should_use_staging_project(self):
+        """Staging tables for a non-shared-prod query still live in the staging project."""
+        name = get_backfill_staging_qualified_table_name(
+            self.EXPERIMENTS_TABLE, date(2021, 5, 3)
+        )
+        assert name == (
+            f"{BACKFILL_DESTINATION_PROJECT}.{BACKFILL_DESTINATION_DATASET}."
+            "moz_fx_data_experiments__monitoring__analysis_results_v1_2021_05_03"
+        )
+
+    def test_backup_name_for_non_shared_prod_table_should_use_staging_project(self):
+        """Backup tables for a non-shared-prod query still live in the staging project."""
+        name = get_backfill_backup_table_name(self.EXPERIMENTS_TABLE, date(2021, 5, 3))
+        assert name == (
+            f"{BACKFILL_DESTINATION_PROJECT}.{BACKFILL_DESTINATION_DATASET}."
+            "moz_fx_data_experiments__monitoring__analysis_results_v1_backup_2021_05_03"
+        )
+
+    def test_staging_name_for_shared_prod_table_should_not_be_prefixed(self):
+        """Tables in the staging project keep their existing unprefixed names."""
+        name = get_backfill_staging_qualified_table_name(
+            "moz-fx-data-shared-prod.test_derived.test_table_v1", date(2021, 5, 3)
+        )
+        assert name == (
+            f"{BACKFILL_DESTINATION_PROJECT}.{BACKFILL_DESTINATION_DATASET}."
+            "test_derived__test_table_v1_2021_05_03"
+        )
+
+    def test_backup_name_for_shared_prod_table_should_not_be_prefixed(self):
+        """Backups in the staging project keep their existing unprefixed names."""
+        name = get_backfill_backup_table_name(
+            "moz-fx-data-shared-prod.test_derived.test_table_v1", date(2021, 5, 3)
+        )
+        assert name == (
+            f"{BACKFILL_DESTINATION_PROJECT}.{BACKFILL_DESTINATION_DATASET}."
+            "test_derived__test_table_v1_backup_2021_05_03"
+        )
+
+    def test_staging_names_for_same_table_in_different_projects_should_differ(self):
+        """The prefix is what keeps same-named tables from colliding in one dataset."""
+        shared_prod = get_backfill_staging_qualified_table_name(
+            "moz-fx-data-shared-prod.monitoring.analysis_results_v1", date(2021, 5, 3)
+        )
+        experiments = get_backfill_staging_qualified_table_name(
+            "moz-fx-data-experiments.monitoring.analysis_results_v1", date(2021, 5, 3)
+        )
+        assert shared_prod != experiments
+
+    def test_staging_client_project_without_target_should_be_staging_project(self):
+        """Without a target the client runs in the staging project, not the query's project."""
+        assert _staging_client_project(None) == BACKFILL_DESTINATION_PROJECT
+
+    def test_staging_client_project_with_target_should_be_target_project(self):
+        """A target redirects the client to the target project."""
+        target = Target(name="dev", project_id="sandbox")
+        assert _staging_client_project(target) == "sandbox"
+
+    @patch("bigquery_etl.backfill.utils._table_exists")
+    @patch("google.cloud.bigquery.Client", autospec=True)
+    def test_get_scheduled_backfills_should_use_staging_project_for_client(
+        self, mock_client, mock_table_exists
+    ):
+        """The staging existence check runs in the staging project, not the query's project."""
+        with CliRunner().isolated_filesystem():
+            self._write_backfill_entry("moz-fx-data-experiments")
+
+            # staging exists, backup does not -> eligible to complete
+            mock_table_exists.side_effect = [True, False]
+
+            result = get_scheduled_backfills(
+                "sql",
+                "moz-fx-data-experiments",
+                self.EXPERIMENTS_TABLE,
+                status=BackfillStatus.COMPLETE.value,
+            )
+
+            assert self.EXPERIMENTS_TABLE in result
+            assert (
+                mock_client.call_args.kwargs["project"] == BACKFILL_DESTINATION_PROJECT
+            )
+            checked_staging = mock_table_exists.call_args_list[0].args[1]
+            assert checked_staging.startswith(
+                f"{BACKFILL_DESTINATION_PROJECT}.{BACKFILL_DESTINATION_DATASET}."
+            )
+
+    @patch("bigquery_etl.backfill.utils._table_exists")
+    @patch("google.cloud.bigquery.Client", autospec=True)
+    def test_get_scheduled_backfills_without_project_should_scan_all_projects(
+        self, mock_client, mock_table_exists
+    ):
+        """project=None scans every project so non-shared-prod entries are picked up."""
+        with CliRunner().isolated_filesystem():
+            self._write_backfill_entry("moz-fx-data-experiments", status="Initiate")
+            self._write_backfill_entry("moz-fx-data-shared-prod", status="Initiate")
+
+            # no staging table exists yet -> both entries are eligible to initiate
+            mock_table_exists.return_value = False
+
+            result = get_scheduled_backfills(
+                "sql",
+                None,
+                status=BackfillStatus.INITIATE.value,
+            )
+
+            assert set(result) == {
+                self.EXPERIMENTS_TABLE,
+                "moz-fx-data-shared-prod.monitoring.analysis_results_v1",
+            }
+
+    @patch("bigquery_etl.backfill.utils._table_exists")
+    @patch("google.cloud.bigquery.Client", autospec=True)
+    def test_get_scheduled_backfills_with_project_should_restrict_scan(
+        self, mock_client, mock_table_exists
+    ):
+        """Passing a project restricts the scan to that project."""
+        with CliRunner().isolated_filesystem():
+            self._write_backfill_entry("moz-fx-data-experiments", status="Initiate")
+            self._write_backfill_entry("moz-fx-data-shared-prod", status="Initiate")
+
+            mock_table_exists.return_value = False
+
+            result = get_scheduled_backfills(
+                "sql",
+                "moz-fx-data-experiments",
+                status=BackfillStatus.INITIATE.value,
+            )
+
+            assert set(result) == {self.EXPERIMENTS_TABLE}
+
+    @patch("bigquery_etl.backfill.utils._table_exists")
+    @patch("google.cloud.bigquery.Client", autospec=True)
+    def test_scheduled_json_should_include_staging_and_backup_tables(
+        self, mock_client, mock_table_exists
+    ):
+        """The JSON output carries the table names so consumers don't rebuild them."""
+        runner = CliRunner()
+        with runner.isolated_filesystem():
+            self._write_backfill_entry("moz-fx-data-experiments", status="Initiate")
+            self._write_backfill_entry("moz-fx-data-shared-prod", status="Initiate")
+
+            mock_table_exists.return_value = False
+
+            result = runner.invoke(
+                scheduled,
+                ["--status=Initiate", "--json_path=out.json"],
+            )
+
+            assert result.exit_code == 0
+
+            entries = {
+                e["qualified_table_name"]: e
+                for e in json.loads(Path("out.json").read_text())
+            }
+
+            staging_prefix = (
+                f"{BACKFILL_DESTINATION_PROJECT}.{BACKFILL_DESTINATION_DATASET}."
+            )
+
+            experiments = entries[self.EXPERIMENTS_TABLE]
+            assert experiments["staging_table"] == (
+                f"{staging_prefix}moz_fx_data_experiments__monitoring"
+                "__analysis_results_v1_2021_05_03"
+            )
+            assert experiments["backup_table"] == (
+                f"{staging_prefix}moz_fx_data_experiments__monitoring"
+                "__analysis_results_v1_backup_2021_05_03"
+            )
+
+            shared_prod = entries[
+                "moz-fx-data-shared-prod.monitoring.analysis_results_v1"
+            ]
+            assert shared_prod["staging_table"] == (
+                f"{staging_prefix}monitoring__analysis_results_v1_2021_05_03"
+            )
+            assert shared_prod["backup_table"] == (
+                f"{staging_prefix}monitoring__analysis_results_v1_backup_2021_05_03"
+            )
+
+    def test_info_without_project_should_scan_all_projects(self):
+        """info with no project lists entries from every project."""
+        runner = CliRunner()
+        with runner.isolated_filesystem():
+            self._write_backfill_entry("moz-fx-data-experiments")
+            self._write_backfill_entry("moz-fx-data-shared-prod")
+
+            result = runner.invoke(info, [])
+
+            assert result.exit_code == 0
+            assert self.EXPERIMENTS_TABLE in result.output
+            assert "moz-fx-data-shared-prod.monitoring.analysis_results_v1" in (
+                result.output
+            )
+            assert "total of 2 backfill(s)" in result.output
+
+    def test_info_with_project_should_restrict_to_that_project(self):
+        """info with a project only lists that project's entries."""
+        runner = CliRunner()
+        with runner.isolated_filesystem():
+            self._write_backfill_entry("moz-fx-data-experiments")
+            self._write_backfill_entry("moz-fx-data-shared-prod")
+
+            result = runner.invoke(info, ["--project-id=moz-fx-data-experiments"])
+
+            assert result.exit_code == 0
+            assert self.EXPERIMENTS_TABLE in result.output
+            assert "moz-fx-data-shared-prod.monitoring.analysis_results_v1" not in (
+                result.output
+            )
+            assert "total of 1 backfill(s)" in result.output

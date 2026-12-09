@@ -1,0 +1,12 @@
+friendly_name: Desktop KPI Population
+description: |-
+  Classifies a row of firefox_desktop_derived.baseline_active_users_aggregates_v3 into a
+  population class (human, disposable_automation, test_service, ...) and a treatment
+  (count or exclude) for the Firefox Desktop active users KPI.
+
+  The aggregate holds facts about profiles (launch reason, last active age, profile group,
+  automation service, build published). This function holds the decision about which
+  combinations of facts count. A change to this function applies to all dates when the KPI
+  view is read, with no backfill.
+
+  Returns rule_id and definition_version for audit. Raise definition_version on every change.

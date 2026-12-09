@@ -1,0 +1,38 @@
+friendly_name: Baseline Active Users Aggregates
+description: |-
+  Builds active_users_aggregates using the baseline ping.
+
+  Same dimensions and counts as v2, plus five fact columns about each profile
+  (launch_reason, last_active_age, profile_group_prior_profiles, automation_service,
+  build_published). udf.desktop_kpi_population uses these facts to decide which rows
+  count toward the KPI; see the view firefox_desktop.kpi_active_users_aggregates.
+
+  The initial backfill must be a managed backfill with shredder_mitigation, against v2,
+  so that totals over v2's dimensions stay equal to v2. Dates older than the retention
+  of baseline_active_users_v1 are copied from v2 with NULL facts.
+owners:
+- kwindau@mozilla.com
+- phlee@mozilla.com
+labels:
+  level: bronze
+  incremental: true
+  table_type: aggregate
+  dag: bqetl_analytics_aggregations
+  owner1: kwindau
+  owner2: ago
+  shredder_mitigation: true
+scheduling:
+  dag_name: bqetl_analytics_aggregations
+bigquery:
+  time_partitioning:
+    type: day
+    field: submission_date
+    require_partition_filter: true
+    expiration_days: null
+  range_partitioning: null
+  clustering:
+    fields:
+    - app_name
+    - channel
+    - country
+require_column_descriptions: true

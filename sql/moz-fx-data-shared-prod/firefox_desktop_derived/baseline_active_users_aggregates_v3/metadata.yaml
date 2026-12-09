@@ -16,7 +16,6 @@ description: |-
 owners:
 - phlee@mozilla.com
 labels:
-  level: bronze
   incremental: true
   table_type: aggregate
   dag: bqetl_analytics_aggregations

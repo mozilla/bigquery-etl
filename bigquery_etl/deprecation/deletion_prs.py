@@ -392,6 +392,10 @@ class DeletionPrs:
         self._git(["checkout", "-q", "-f", "--detach", f"origin/{BASE_BRANCH}"])
         pr = self._find_open_pr(batch.branch)
         action = plan_action(pr, batch)
+        other = find_other_references(batch.artifacts, self.reference_repos)
+        # PR bodies only get counts, so every run logs the paths, even when the PR
+        # is up to date
+        self._echo_other_references(other)
         if pr is not None:
             self._fetch(batch.branch)
             # e.g. main edited a file in an artifact directory since the PR was built
@@ -410,9 +414,6 @@ class DeletionPrs:
 
         # computed on main, before the files are deleted
         references = find_references(batch.artifacts)
-        other = find_other_references(batch.artifacts, self.reference_repos)
-        # the PR only gets counts, so the paths go to the job's log
-        self._echo_other_references(other)
         body = pr_body(batch, references, self.root, other)
         teams = get_review_teams(batch.artifacts)
 

@@ -454,17 +454,18 @@ def find_other_references(
 ) -> dict[Path, dict[str, list[Path]]] | None:
     """Return, per other repo, the files that mention each artifact.
 
-    Kept apart from find_references, e.g. because private repos' paths mustn't
-    appear in public PRs. Like find_references, an artifact's own directory is left
-    out, in case another repo has a copy of it, e.g. a public checkout searched
-    from the merged tree. KEPT_REFERENCES are left out too, since they mustn't be
-    edited and the PR doesn't touch other repos anyway. Returns None if git fails.
+    Similar to find_references, but searches other repos. For example, it finds
+    private-bigquery-etl references from bigquery-etl, which callers keep out of
+    bigquery-etl's public PRs.
+
+    One key difference from find_references: every match is kept, even inside a
+    deleted artifact's directory, because the PR only deletes files in the current
+    repo, so a match in another repo is still there afterwards.
+
+    KEPT_REFERENCES are left out, since they mustn't be edited.
+
+    Returns None if git fails.
     """
-    own_dirs = {}
-    for artifact in artifacts:
-        if (own_root := git_root(artifact.path.parents[2])) is None:
-            return None
-        own_dirs[artifact.id] = artifact.path.resolve().relative_to(own_root.resolve())
     references: dict[Path, dict[str, list[Path]]] = {}
     for root in repo_roots:
         references[root] = {}
@@ -472,10 +473,7 @@ def find_other_references(
             if (files := _grep_references(root, artifact)) is None:
                 return None
             references[root][artifact.id] = [
-                f
-                for f in files
-                if f not in KEPT_REFERENCES
-                and not f.is_relative_to(own_dirs[artifact.id])
+                f for f in files if f not in KEPT_REFERENCES
             ]
     return references
 

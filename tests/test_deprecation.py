@@ -599,20 +599,32 @@ class TestFindReferences:
         # a kept reference, e.g. when that repo is bigquery-etl itself
         (private / "bigquery_etl" / "shredder").mkdir(parents=True)
         (private / "bigquery_etl" / "shredder" / "config.py").write_text("d.past_v1")
-        # that repo's own copy of the artifact, e.g. a view naming itself
-        copy = private / "sql" / PROJECT / "d" / "past_v1"
-        copy.mkdir(parents=True)
-        (copy / "view.sql").write_text(f"CREATE VIEW `{PROJECT}.d.past_v1`")
+        # files at the deleted artifacts' paths in that repo, e.g. private files of
+        # the same tables, aren't deleted, so they still count
+        for name, sql in [
+            ("past_v1", f"CREATE VIEW `{PROJECT}.d.past_v1`"),
+            ("no_date_v1", "SELECT * FROM d.past_v1"),
+        ]:
+            (private / "sql" / PROJECT / "d" / name).mkdir(parents=True)
+            (private / "sql" / PROJECT / "d" / name / "query.sql").write_text(sql)
         subprocess.run(["git", "init", "-q"], cwd=private, check=True)
         commit(private, when=None)
         echoed = []
 
         # the current repo is left out, with a note
         roots = reference_repo_roots([private, repo], repo, echoed.append)
-        references = find_other_references([artifact(repo, "past_v1")], roots)
+        deleted = [artifact(repo, "past_v1"), artifact(repo, "no_date_v1")]
+        references = find_other_references(deleted, roots)
 
         assert references == {
-            private: {f"{PROJECT}.d.past_v1": [Path("sql") / "query.sql"]}
+            private: {
+                f"{PROJECT}.d.past_v1": [
+                    Path("sql") / PROJECT / "d" / "no_date_v1" / "query.sql",
+                    Path("sql") / PROJECT / "d" / "past_v1" / "query.sql",
+                    Path("sql") / "query.sql",
+                ],
+                f"{PROJECT}.d.no_date_v1": [],
+            }
         }
         assert "the current repo is always searched" in echoed[0]
 

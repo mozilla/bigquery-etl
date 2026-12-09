@@ -218,6 +218,22 @@ def repo(tmp_path):
     return work
 
 
+@pytest.fixture
+def private(tmp_path_factory):
+    """A private repo whose sql/secret.sql reads d.b_v1."""
+    private = tmp_path_factory.mktemp("repos") / "private"
+    (private / "sql").mkdir(parents=True)
+    (private / "sql" / "secret.sql").write_text("SELECT * FROM d.b_v1")
+    git(private.parent, "init", "-q", str(private))
+    git(private, "add", ".")
+    git(
+        private,
+        *["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false"],
+        *["commit", "-q", "-m", "x"],
+    )
+    return private
+
+
 @pytest.fixture(autouse=True)
 def managed():
     with patch("bigquery_etl.deprecation.managed_projects", return_value=[PROJECT]):
@@ -269,25 +285,7 @@ class TestOpenPrs:
         assert git(repo, "rev-parse", "--abbrev-ref", "HEAD") == "feature\n"
         assert (repo / "sql" / PROJECT / "d" / "a_v1").exists()
 
-    def test_other_repos_paths_go_to_the_log_not_the_pr(self, repo, tmp_path_factory):
-        private = tmp_path_factory.mktemp("repos") / "private"
-        (private / "sql").mkdir(parents=True)
-        (private / "sql" / "secret.sql").write_text("SELECT * FROM d.b_v1")
-        git(private.parent, "init", "-q", str(private))
-        git(private, "add", ".")
-        git(
-            private,
-            "-c",
-            "user.name=t",
-            "-c",
-            "user.email=t@t",
-            "-c",
-            "commit.gpgsign=false",
-            "commit",
-            "-q",
-            "-m",
-            "x",
-        )
+    def test_other_repos_paths_go_to_the_log_not_the_pr(self, repo, private):
         gh = FakeGitHub()
 
         ok, output = run(repo, gh, reference_repos=[private])
@@ -312,15 +310,17 @@ class TestOpenPrs:
         (create,) = gh.commands("pr", "create")
         assert "bqetl-auto/delete-deprecated/b" in create
 
-    def test_unchanged_pr_is_left_alone(self, repo):
+    def test_unchanged_pr_is_left_alone(self, repo, private):
         run(repo, FakeGitHub())  # pushes both branches
         before = git(repo, "ls-remote", "origin")
         gh = FakeGitHub([open_pr(7, "a", "a_v1", "b_v1"), open_pr(8, "b", "kpi_v1")])
 
-        ok, output = run(repo, gh)
+        ok, output = run(repo, gh, reference_repos=[private])
 
         assert ok, output
         assert "#7 is up to date" in output and "#8 is up to date" in output
+        # the body says other repos' paths are in the log, so every run logs them
+        assert f"private/sql/secret.sql references {PROJECT}.d.b_v1" in output
         assert not gh.commands("pr", "edit")
         assert git(repo, "ls-remote", "origin") == before
 

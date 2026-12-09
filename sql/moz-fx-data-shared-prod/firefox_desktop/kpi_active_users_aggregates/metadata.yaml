@@ -10,4 +10,3 @@ description: |-
   Excluded series: WHERE treatment = 'exclude', grouped by population_class.
 owners:
 - phlee@mozilla.com
-- kwindau@mozilla.com

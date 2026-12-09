@@ -11,15 +11,13 @@ description: |-
   so that totals over v2's dimensions stay equal to v2. Dates older than the retention
   of baseline_active_users_v1 are copied from v2 with NULL facts.
 owners:
-- kwindau@mozilla.com
 - phlee@mozilla.com
 labels:
   level: bronze
   incremental: true
   table_type: aggregate
   dag: bqetl_analytics_aggregations
-  owner1: kwindau
-  owner2: ago
+  owner1: phlee
   shredder_mitigation: true
 scheduling:
   dag_name: bqetl_analytics_aggregations

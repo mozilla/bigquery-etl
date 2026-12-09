@@ -1,0 +1,11 @@
+# Only the columns that profile_group_prior_profiles_v1 reads.
+fields:
+- name: client_id
+  type: STRING
+  mode: NULLABLE
+- name: first_seen_date
+  type: DATE
+  mode: NULLABLE
+- name: legacy_telemetry_profile_group_id
+  type: STRING
+  mode: NULLABLE

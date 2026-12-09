@@ -253,7 +253,9 @@ CLIENT_ASSOCIATION_MOBILE_APPS = {
 }
 
 # telemetry.core client IDs (legacy core pings, e.g. Firefox iOS before 28) are deleted
-# through LEGACY_MOBILE_SOURCES, not DESKTOP_SRC. DESKTOP_SRC is kept from the old entries.
+# through the apps' deletion requests' legacy_ids_client_id, not DESKTOP_SRC. That's
+# LEGACY_MOBILE_SOURCES plus Focus and Klar, which LEGACY_MOBILE_SOURCES doesn't include.
+# DESKTOP_SRC is kept from the old entries.
 MOBILE_SEARCH_SRCS = (
     DESKTOP_SRC,
     DeleteSource(table="fenix.deletion_request", field=GLEAN_CLIENT_ID),
@@ -264,6 +266,12 @@ MOBILE_SEARCH_SRCS = (
     DeleteSource(table="klar_ios.deletion_request", field=GLEAN_CLIENT_ID),
     *FOCUS_ADDITIONAL_DELETIONS,
     *LEGACY_MOBILE_SOURCES,
+    *(
+        DeleteSource(
+            table=f"{app}.deletion_request", field="metrics.uuid.legacy_ids_client_id"
+        )
+        for app in ("focus_android", "focus_ios", "klar_android", "klar_ios")
+    ),
 )
 
 DELETE_TARGETS: DeleteIndex = {

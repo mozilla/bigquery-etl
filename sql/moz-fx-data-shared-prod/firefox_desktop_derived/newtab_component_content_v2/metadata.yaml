@@ -30,5 +30,4 @@ bigquery:
       - sample_id
       - client_id
       - newtab_visit_id
-    expiration_days: 775
   range_partitioning: null

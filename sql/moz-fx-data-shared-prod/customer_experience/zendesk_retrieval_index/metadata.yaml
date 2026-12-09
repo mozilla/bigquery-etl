@@ -24,10 +24,12 @@ owners:
 - lvargas@mozilla.com
 - mozilla/customer_experience
 labels:
+  authorized: true
   owner1: lvargas
 workgroup_access:
 - role: roles/bigquery.dataViewer
   members:
+  - workgroup:dataplatform/cx-voc-report
   - workgroup:mozilla-confidential/data-viewers
 references:
   view.sql:

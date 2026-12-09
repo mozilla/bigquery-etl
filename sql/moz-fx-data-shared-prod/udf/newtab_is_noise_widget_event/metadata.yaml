@@ -12,6 +12,7 @@ owners: []
 workgroup_access:
 - role: roles/bigquery.dataViewer
   members:
+  - workgroup:dataplatform/cx-voc-report
   - workgroup:dataplatform/pm-insights
   - workgroup:mozilla-confidential/data-viewers
   - workgroup:remote-settings/telescope

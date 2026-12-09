@@ -806,6 +806,15 @@ DELETE_TARGETS: DeleteIndex = {
         table="accounts_cirrus_stable.enrollment_status_v1",
         field=NIMBUS_USER_ID,
     ): FXA_UNHASHED_SRC,
+    # braze, ALIAS_NAME is the FxA uid
+    DeleteTarget(
+        table="braze_external.changed_fxa_services_sync_v1",
+        field="ALIAS_NAME",
+    ): FXA_UNHASHED_SRC,
+    DeleteTarget(
+        table="braze_external.changed_fxa_services_events_sync_v1",
+        field="ALIAS_NAME",
+    ): FXA_UNHASHED_SRC,
 }
 
 # Tables with a client id that are intentionally not shredded, keyed by

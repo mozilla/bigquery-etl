@@ -1,26 +1,36 @@
 friendly_name: Newtab Component-level Content Table
 description: |-
-  Contains information about content interactions, both organic and sponsored,
-  from the newtab ping. Each record represents a specific content position during a specific visit.
+  Contains information about newtab content interactions, both organic and sponsored.
+  Each record represents a row of content (`row_number`) in a specific layout during a specific visit.
+  Position-level fields such as `position`, `format` and `is_sponsored` are not included.
 
   Each row comes from one of two tables:
-  - `newtab_component_content_v1` is used when any of the following is true:
-    the date is before 2026-12-01, `section_position` is null, or the Firefox
-    version is below 157. `row_number` is calculated from the position, tile size
-    and window width.
-  - `newtab_component_content_v2` (built from `newtab_visits_daily`) is used for all other
-    rows: those on or after 2026-12-01 where `section_position` is not null and the
-    Firefox version is 157 or higher. `row_number` is the `section_position`, and
-    `newtab_window_inner_width` is null.
+  - `newtab_component_content_v1` is used for data for which
+    inventory is not included in the telemetry.
+    This corresponds to any of the following is true:
+      - the date is before 2026-12-01 (this is to ensure backward compatibility with older content forecasts)
+      - `section_position` is null
+      - the Firefox version is below 157.
+    The `row_number` is calculated from the position, tile size and window width.
+  - `newtab_component_content_v2` (built from `newtab_visits_daily`) is used for
+    data that has firefox version 157 and has a layout with sections.
+    `row_number` is the `section_position`, and `newtab_window_inner_width` is null.
+
+  Known limitation: the Firefox version used to choose a table comes from each table's own
+  `app_version`. v1 has one row per version in a visit, while v2 keeps one version per visit.
+  For visits where the version changed during the visit (for example after an update), a few
+  section rows can be included from both tables or from neither. In the first week of December
+  2026 this affected 92 of 44.8 million position-level rows (roughly 0.0002%) in a 1% sample.
 
   `inventory_count` is the number of ad inventory spaces. For rows from v2 it is the number of
   impressions in an ad eligible position. For rows from v1 it is calculated with the logic from
   `ads_derived.forecast_content_daily_inputs_v3`: each visit row with a content impression is one
   space of inventory (or the number of sponsored impressions when there is more than one), scaled
   by the share of inventory in visits with sponsored impressions that was sponsored for that day,
-  country, row and layout, and rounded to a whole number for each visit row. For v1 it is
-  attributed to the first position in the row.
-  The count columns are capped at 1 per visit in v1 but are raw counts in v2.
+  country, row and layout, and rounded to a whole number for each visit row.
+  In v1 each position is counted at most once per visit, so the count columns are sums of 0/1
+  values per position. In v2 they are raw counts. `app_version` is the lowest version in the
+  visit for v1 rows.
 
   Updated in [PR 9717](https://github.com/mozilla/bigquery-etl/pull/9717/changes) to
   use determine_tiles_per_row_v2 to determine number of rows in the layout.

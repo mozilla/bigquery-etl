@@ -82,96 +82,60 @@ v1_with_row_number AS (
   FROM
     add_tiles_per_row
 ),
--- v1 inventory, using the logic from ads_derived.forecast_content_daily_inputs_v3
--- first aggregate to the visit + layout + row level
-v1_visit_rows AS (
+-- aggregate v1 to the visit + layout + row level
+v1_rows AS (
   SELECT
     submission_date,
+    sample_id,
     country,
+    -- a visit can have more than one version if it was updated during the visit
+    MIN(app_version) AS app_version,
+    client_id,
     newtab_visit_id,
+    ANY_VALUE(newtab_window_inner_width) AS newtab_window_inner_width,
+    ANY_VALUE(experiments) AS experiments,
     layout_type,
     num_tiles_per_row,
     row_number,
-    MIN(position) AS first_position,
-    -- small cards can be above the fold while ads are still partially below
-    -- so filter out small card impressions to avoid double-counting
-    SUM(IF(format != "small-card", impression_count, 0)) AS content_impressions,
+    SUM(impression_count) AS impression_count,
     SUM(IF(is_sponsored, impression_count, 0)) AS sponsored_content_impressions,
+    -- small cards can be above the fold while ads are still partially below
+    -- so filter out small card impressions to avoid double-counting inventory
+    SUM(IF(format != "small-card", impression_count, 0)) AS content_impressions,
+    SUM(clicks_count) AS clicks_count,
+    SUM(dismiss_count) AS dismiss_count,
+    SUM(thumbs_up_count) AS thumbs_up_count,
+    SUM(thumbs_down_count) AS thumbs_down_count,
   FROM
     v1_with_row_number
-  WHERE
-    row_number IS NOT NULL
   GROUP BY
     submission_date,
+    sample_id,
     country,
+    client_id,
     newtab_visit_id,
     layout_type,
     num_tiles_per_row,
     row_number
-  HAVING
-    content_impressions > 0
-    OR sponsored_content_impressions > 0
 ),
+-- v1 inventory, using the logic from ads_derived.forecast_content_daily_inputs_v3
 -- a visit row with any content impression is one space of inventory because in general there is
 -- one ad per row. When there is more than one sponsored impression, add them all as inventory
-v1_visit_rows_raw_inventory AS (
+v1_raw_inventory AS (
   SELECT
     *,
-    IF(sponsored_content_impressions > 1, sponsored_content_impressions, 1) AS raw_inventory,
+    IF(
+      content_impressions > 0
+      OR sponsored_content_impressions > 0,
+      IF(sponsored_content_impressions > 1, sponsored_content_impressions, 1),
+      0
+    ) AS raw_inventory,
     SUM(sponsored_content_impressions) OVER (PARTITION BY newtab_visit_id) > 0 AS any_sponsored,
   FROM
-    v1_visit_rows
+    v1_rows
 ),
 -- the inventory_placement_factor is the share of the inventory in visits with any sponsored
 -- impressions that was sponsored, for the day, country, row and layout
-v1_visit_rows_inventory AS (
-  SELECT
-    *,
-    CAST(
-      ROUND(
-        raw_inventory * SAFE_DIVIDE(
-          SUM(sponsored_content_impressions) OVER row_and_layout,
-          SUM(IF(any_sponsored, raw_inventory, 0)) OVER row_and_layout
-        )
-      ) AS INT64
-    ) AS inventory,
-  FROM
-    v1_visit_rows_raw_inventory
-  WINDOW
-    row_and_layout AS (
-      PARTITION BY
-        submission_date,
-        country,
-        row_number,
-        num_tiles_per_row,
-        layout_type
-    )
-),
--- add the inventory to the first position of each visit row so that it sums correctly
-v1_with_inventory AS (
-  SELECT
-    v1_with_row_number.*,
-    -- inventory is null when there are no sponsored impressions for the row and layout
-    COALESCE(
-      IF(
-        v1_with_row_number.position = v1_visit_rows_inventory.first_position,
-        v1_visit_rows_inventory.inventory,
-        0
-      ),
-      0
-    ) AS inventory_count,
-  FROM
-    v1_with_row_number
-  LEFT JOIN
-    v1_visit_rows_inventory
-    ON v1_with_row_number.submission_date = v1_visit_rows_inventory.submission_date
-    AND v1_with_row_number.country IS NOT DISTINCT FROM v1_visit_rows_inventory.country
-    AND v1_with_row_number.newtab_visit_id = v1_visit_rows_inventory.newtab_visit_id
-    AND v1_with_row_number.layout_type = v1_visit_rows_inventory.layout_type
-    AND v1_with_row_number.num_tiles_per_row IS NOT DISTINCT FROM v1_visit_rows_inventory.num_tiles_per_row
-    AND v1_with_row_number.row_number = v1_visit_rows_inventory.row_number
-),
--- sum the counts over the dimensions that are shared with the v2 data
 v1_content AS (
   SELECT
     submission_date,
@@ -181,41 +145,39 @@ v1_content AS (
     client_id,
     newtab_visit_id,
     newtab_window_inner_width,
-    section_position,
-    is_section_followed,
-    ANY_VALUE(experiments) AS experiments,
-    position,
-    is_sponsored,
-    format,
-    SUM(impression_count) AS impression_count,
-    SUM(clicks_count) AS clicks_count,
-    SUM(dismiss_count) AS dismiss_count,
-    SUM(thumbs_up_count) AS thumbs_up_count,
-    SUM(thumbs_down_count) AS thumbs_down_count,
+    experiments,
     layout_type,
     num_tiles_per_row,
-    tile_size,
     row_number,
-    SUM(inventory_count) AS inventory_count,
+    impression_count,
+    sponsored_content_impressions,
+    clicks_count,
+    dismiss_count,
+    thumbs_up_count,
+    thumbs_down_count,
+    -- inventory is null when there are no sponsored impressions for the row and layout
+    COALESCE(
+      CAST(
+        ROUND(
+          raw_inventory * SAFE_DIVIDE(
+            SUM(sponsored_content_impressions) OVER row_and_layout,
+            SUM(IF(any_sponsored, raw_inventory, 0)) OVER row_and_layout
+          )
+        ) AS INT64
+      ),
+      0
+    ) AS inventory_count,
   FROM
-    v1_with_inventory
-  GROUP BY
-    submission_date,
-    sample_id,
-    country,
-    app_version,
-    client_id,
-    newtab_visit_id,
-    newtab_window_inner_width,
-    section_position,
-    is_section_followed,
-    position,
-    is_sponsored,
-    format,
-    layout_type,
-    num_tiles_per_row,
-    tile_size,
-    row_number
+    v1_raw_inventory
+  WINDOW
+    row_and_layout AS (
+      PARTITION BY
+        submission_date,
+        country,
+        row_number,
+        num_tiles_per_row,
+        layout_type
+    )
 ),
 -- v2 data: built from newtab_visits_daily, which has card_column and no row_number
 v2_with_layout AS (
@@ -242,28 +204,38 @@ v2_with_tiles_per_row AS (
   FROM
     v2_with_layout
 ),
+-- v2 uses the section number in place of row number
 v2_content AS (
   SELECT
-    *,
-    CASE
-    -- for non-sections, all have a size of 1
-      WHEN layout_type != 'SECTION_GRID'
-        THEN 1
-      WHEN format IN ("spoc", "rectangle", "medium-card")
-        THEN 1
-    -- it takes two small-card to fill a medium-card spot
-      WHEN format = 'small-card'
-        THEN 0.5
-    -- large cards fill two spots
-      WHEN format = 'large-card'
-        THEN 2
-    -- billboard fills the entire row
-      WHEN format = 'billboard'
-        THEN num_tiles_per_row
-      ELSE NULL
-    END AS tile_size,
+    submission_date,
+    sample_id,
+    country,
+    app_version,
+    client_id,
+    newtab_visit_id,
+    ANY_VALUE(experiments) AS experiments,
+    layout_type,
+    num_tiles_per_row,
+    section_position AS row_number,
+    SUM(impression_count) AS impression_count,
+    SUM(IF(is_sponsored, impression_count, 0)) AS sponsored_content_impressions,
+    SUM(clicks_count) AS clicks_count,
+    SUM(dismiss_count) AS dismiss_count,
+    SUM(thumbs_up_count) AS thumbs_up_count,
+    SUM(thumbs_down_count) AS thumbs_down_count,
+    SUM(inventory_count) AS inventory_count,
   FROM
     v2_with_tiles_per_row
+  GROUP BY
+    submission_date,
+    sample_id,
+    country,
+    app_version,
+    client_id,
+    newtab_visit_id,
+    layout_type,
+    num_tiles_per_row,
+    section_position
 )
 SELECT
   submission_date,
@@ -273,21 +245,16 @@ SELECT
   client_id,
   newtab_visit_id,
   newtab_window_inner_width,
-  section_position,
-  is_section_followed,
   experiments,
-  position,
-  is_sponsored,
-  format,
+  layout_type,
+  num_tiles_per_row,
+  row_number,
   impression_count,
+  sponsored_content_impressions,
   clicks_count,
   dismiss_count,
   thumbs_up_count,
   thumbs_down_count,
-  layout_type,
-  num_tiles_per_row,
-  tile_size,
-  row_number,
   inventory_count,
 FROM
   v1_content
@@ -300,22 +267,16 @@ SELECT
   client_id,
   newtab_visit_id,
   CAST(NULL AS INT64) AS newtab_window_inner_width,
-  section_position,
-  is_section_followed,
   experiments,
-  position,
-  is_sponsored,
-  format,
+  layout_type,
+  num_tiles_per_row,
+  row_number,
   impression_count,
+  sponsored_content_impressions,
   clicks_count,
   dismiss_count,
   thumbs_up_count,
   thumbs_down_count,
-  layout_type,
-  num_tiles_per_row,
-  tile_size,
-  -- v2 uses the section number in place of row number
-  section_position AS row_number,
   inventory_count,
 FROM
   v2_content

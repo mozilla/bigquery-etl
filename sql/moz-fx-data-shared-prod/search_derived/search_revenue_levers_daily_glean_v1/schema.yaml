@@ -4,54 +4,69 @@ fields:
   description: The date of the measures.
 - name: partner
   type: STRING
-  description: The search partner the row is for, Google, Bing or DuckDuckGo. For desktop it is the
-    normalized engine the searches went to.
+  description: The search partner the row is for, Google, Bing or DuckDuckGo. For
+    desktop it is the normalized engine the searches went to.
+- name: partner_code
+  type: STRING
+  description: The partner code the desktop searches carried, as in search_aggregates_glean,
+    such as firefox-b-d or MOZI. Glean's sentinel values are kept as they are. no_code
+    means the search reported no partner code or an empty one, and other and none
+    are values Glean reports in place of a code. They are not mapped to NULL or merged.
+    Always NULL on mobile, because mobile_search_aggregates has no partner code. search_with_ads,
+    ad_click, ad_click_organic and search_with_ads_organic come from Glean counters
+    that carry no partner code of their own, and search_aggregates_glean puts each
+    on one partner_code per client, engine and source. They are correct summed across
+    partner_code but not meaningful for a single code.
 - name: device
   type: STRING
   description: desktop or mobile.
 - name: normalized_os
   type: STRING
-  description: The normalized operating system of the client. Windows, Mac, Linux or Other on
-    desktop, and Android, iOS or Other on mobile.
+  description: The normalized operating system of the client. Windows, Mac, Linux
+    or Other on desktop, and Android, iOS or Other on mobile.
 - name: source
   type: STRING
-  description: The search access point or source the measures are for, as reported upstream. On
-    desktop the SAP counts use access points such as urlbar, searchbar and contextmenu, while some
-    other measures use other labels such as unknown or tabhistory, so the values are not one
-    clean list of access points. Mobile uses its own labels. It has not been mapped to the access
-    points of the new Google codes. Ratios between measures within one value, such as ad clicks per
-    SAP, are not meaningful, because the measures are not necessarily attributed to the same search.
+  description: The search access point or source the measures are for, as reported
+    upstream. On desktop the SAP counts use access points such as urlbar, searchbar
+    and contextmenu, while some other measures use other labels such as unknown or
+    tabhistory, so the values are not one clean list of access points. Mobile uses
+    its own labels. It has not been mapped to the access points of the new Google
+    codes. Ratios between measures within one value, such as ad clicks per SAP, are
+    not meaningful, because the measures are not necessarily attributed to the same
+    search.
 - name: country
   type: STRING
-  description: The country of the clients behind the row. Google rows only cover the countries Google
-    is eligible for, and Google's eligible-country list changes on 2023-12-01.
+  description: The country of the clients behind the row. Google rows only cover the
+    countries Google is eligible for, and Google's eligible-country list changes on
+    2023-12-01.
 - name: sap
   type: INTEGER
   description: Search access point events. On desktop it is sap_kpi from search_aggregates_glean,
-    which leaves out client table rows with a sap_exclusion_reason, the cap the legacy table applies.
-    Only Firefox 138 and later send the event on desktop.
+    which leaves out client table rows with a sap_exclusion_reason, the cap the legacy
+    table applies. Only Firefox 138 and later send the event on desktop.
 - name: tagged_sap
   type: INTEGER
   description: Tagged searches, excluding follow-on searches. On desktop it is the
-    browser.search.content counter in search_aggregates_glean, the series that reconciles to the
-    legacy table.
+    browser.search.content counter in search_aggregates_glean, the series that reconciles
+    to the legacy table.
 - name: tagged_follow_on
   type: INTEGER
-  description: Tagged follow-on searches. On desktop it is the browser.search.content counter in
-    search_aggregates_glean.
+  description: Tagged follow-on searches. On desktop it is the browser.search.content
+    counter in search_aggregates_glean.
 - name: search_with_ads
   type: INTEGER
-  description: Tagged searches whose results page had ads. On desktop it is the
-    browser.search.withads counter, which counts when an ad was served, not when it was visible.
-    search_with_ads_serp is the visible-ad equivalent.
+  description: Tagged searches whose results page had ads. On desktop it is the browser.search.withads
+    counter, which counts when an ad was served, not when it was visible. search_with_ads_serp
+    is the visible-ad equivalent.
 - name: ad_click
   type: INTEGER
-  description: Ad clicks on tagged searches. On desktop it is the browser.search.adclicks counter,
-    the series that reconciles to the legacy table. ad_click_serp is the SERP-derived equivalent.
+  description: Ad clicks on tagged searches. On desktop it is the browser.search.adclicks
+    counter, the series that reconciles to the legacy table. ad_click_serp is the
+    SERP-derived equivalent.
 - name: organic
   type: INTEGER
-  description: Organic, meaning non-partner, in-content searches. On desktop it does not reconcile
-    exactly with the legacy table.
+  description: Organic, meaning non-partner, in-content searches. On desktop it does
+    not reconcile exactly with the legacy table.
 - name: ad_click_organic
   type: INTEGER
   description: Ad clicks on organic searches.
@@ -60,22 +75,24 @@ fields:
   description: Organic searches whose results page had ads. Always 0 on mobile.
 - name: monetizable_sap
   type: INTEGER
-  description: SAP events eligible to earn revenue. On desktop it is decided by the row's
-    partner_code. Bing is eligible on MOZI and MOZR, and DuckDuckGo on ffab and ftsa. Google is
-    eligible on a RoW code outside the excluded territories, on a US code in the US only, and on a
-    Mint code with the mint-001 distribution. Any other code, including no_code and any
-    new Google code, is not eligible until its rule is settled. The definition is awaiting
-    sign-off. Always 0 on mobile.
+  description: SAP events eligible to earn revenue. On desktop it is decided by the
+    row's partner_code. Bing is eligible on MOZI and MOZR, and DuckDuckGo on ffab
+    and ftsa. Google is eligible on a RoW code outside the excluded territories, on
+    a US code in the US only, and on a Mint code with the mint-001 distribution. Any
+    other code, including no_code and any new Google code, is not eligible until its
+    rule is settled. The definition is awaiting sign-off. Always 0 on mobile.
 - name: search_with_ads_serp
   type: INTEGER
-  description: Tagged searches whose results page showed at least one visible ad, from SERP
-    events. It runs below search_with_ads, which counts served ads. Desktop only, null on mobile.
+  description: Tagged searches whose results page showed at least one visible ad,
+    from SERP events. It runs below search_with_ads, which counts served ads. Desktop
+    only, null on mobile.
 - name: ad_click_serp
   type: INTEGER
-  description: Ad clicks on tagged searches from SERP events. It steps up at Firefox 157, when the
-    fix for bug 2069054 landed, and the counter series in ad_click does not. Desktop only, null on
-    mobile.
+  description: Ad clicks on tagged searches from SERP events. It steps up at Firefox
+    157, when the fix for bug 2069054 landed, and the counter series in ad_click does
+    not. Desktop only, null on mobile.
 - name: channel
   type: STRING
-  description: Always NULL. Kept so that consumers of search_revenue_levers_daily_v1 that read the
-    column, such as the Looker explore that builds its category from it, keep working.
+  description: Always NULL. Kept so that consumers of search_revenue_levers_daily_v1
+    that read the column, such as the Looker explore that builds its category from
+    it, keep working.

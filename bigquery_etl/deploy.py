@@ -168,6 +168,7 @@ def _create_or_update(
                     "friendly_name",
                     "description",
                     "time_partitioning",
+                    "require_partition_filter",
                     "clustering_fields",
                     "labels",
                 ],

@@ -252,6 +252,8 @@ dry_run:
   - sql/moz-fx-data-marketing-prod/ga_derived/downloads_with_attribution_v1/query.sql
   - sql/moz-fx-data-marketing-prod/ga_derived/downloads_with_attribution_v2/query.sql
   - sql/moz-fx-data-shared-prod/google_play_store/reviews/view.sql
+  - sql/moz-fx-data-shared-prod/google_play_store/reviews_with_versions/view.sql
+  - sql/moz-fx-data-shared-prod/customer_experience/google_play_store_reviews_retrieval_index/view.sql
   - sql/moz-fx-data-shared-prod/google_search_console_derived/search_impressions_by_page_v1/query.sql
   - sql/moz-fx-data-shared-prod/google_search_console_derived/search_impressions_by_page_v2/query.sql
   - sql/moz-fx-data-shared-prod/google_search_console_derived/search_impressions_by_site_v1/query.sql
@@ -399,6 +401,9 @@ view:
     - sql/moz-fx-data-shared-prod/activity_stream/tile_id_types/view.sql
     - sql/moz-fx-data-shared-prod/pocket/pocket_reach_mau/view.sql
     - sql/moz-fx-data-shared-prod/telemetry/buildhub2/view.sql
+    - sql/moz-fx-data-integration-tests/*/moz_fx_data_shared_prod__google_play_store__reviews/view.sql
+    - sql/moz-fx-data-integration-tests/*/moz_fx_data_shared_prod__google_play_store__reviews_with_versions/view.sql
+    - sql/moz-fx-data-integration-tests/*/moz_fx_data_shared_prod__customer_experience__google_play_store_reviews_retrieval_index/view.sql
     # Dataset glam-fenix-dev:glam_etl was not found
     # TODO: this should be removed if views are to be automatically deployed
     - sql/glam-fenix-dev/glam_etl/**/view.sql

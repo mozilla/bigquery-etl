@@ -7,8 +7,7 @@ WITH raw_content_info AS (
   FROM
     `moz-fx-data-shared-prod.firefox_desktop_derived.newtab_component_content_v1`
   WHERE
-    submission_date >= '2024-01-01'  -- earliest date in the table
-    AND submission_date < '2026-12-01'  -- v2 is used starting on this date
+    submission_date < '2026-12-01'  -- v2 is used starting on this date
 ),
 -- the purpose of the following CTEs is to apply the necessary UDFs to get rownumber
 content_and_visit_info AS (

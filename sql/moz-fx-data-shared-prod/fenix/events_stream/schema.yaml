@@ -1788,11 +1788,11 @@ fields:
         * Authentication provider in the store when the failure was recorded. One
         of "unknown", "fxa", "gpi".
 
-        * Authentication provider in the store when the action was recorded. One of
-        "unknown", "fxa", "gpi".
-
         * Authentication provider in the store when the error happened. One of "unknown",
-        "fxa", "gpi".'
+        "fxa", "gpi".
+
+        * Authentication provider in the store when the action was recorded. One of
+        "unknown", "fxa", "gpi".'
     - name: auth_type
       type: STRING
       description: 'How the account was authenticated: `pairing` (pairing code was

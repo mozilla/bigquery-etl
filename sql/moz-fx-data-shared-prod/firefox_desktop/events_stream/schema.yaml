@@ -1696,10 +1696,10 @@ fields:
 
         * HTTP status from the search back-end, or 0 if no response arrived.
 
-        * The HTTP status of the error response a service refused the run with, e.g.
-        401, 429, 500. Set only for a run that got one.
+        * HTTP status code from the failed request. Omitted when no response was received.
 
-        * HTTP status code from the failed request. Omitted when no response was received.'
+        * The HTTP status of the error response a service refused the run with, e.g.
+        401, 429, 500. Set only for a run that got one.'
     - name: httpStatus
       type: INTEGER
       description: HTTP status returned by the Guardian enrollment endpoint, or 0
@@ -3621,12 +3621,12 @@ fields:
       type: STRING
       description: 'Depending on the type of event:
 
-        * The nsresult or HRESULT as an unsigned hexadecimal string, e.g. 0x800705b4.
-        Absent for the other code types, whose payload is a free-form message.
-
         * Code of the error that ended the request. Possible values are blocked, auth,
         service, budget, rate_limit, capacity, network, generation, policy, unsupported,
-        unclear, and install. Omitted when the error has no code.'
+        unclear, and install. Omitted when the error has no code.
+
+        * The nsresult or HRESULT as an unsigned hexadecimal string, e.g. 0x800705b4.
+        Absent for the other code types, whose payload is a free-form message.'
     - name: code_type
       type: STRING
       description: 'What kind of code the failure carries: "none", "nsresult", "hresult",
@@ -5286,13 +5286,13 @@ fields:
 
         * Name of the shadowed HTML property that was accessed.
 
+        * Name of the error that ended the request, such as WidgetGeneratorError,
+        AbortError, or TypeError.
+
         * The `name` of the system (chrome privileged) alert that Firefox was launched
         to complete.
 
         * Error name (e.g. TypeError, SyntaxError, or a custom Error name)
-
-        * Name of the error that ended the request, such as WidgetGeneratorError,
-        AbortError, or TypeError.
 
         * name result
 

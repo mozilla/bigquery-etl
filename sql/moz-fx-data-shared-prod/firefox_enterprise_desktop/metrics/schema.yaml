@@ -11942,12 +11942,12 @@ fields:
         was a storage access granted, ''StorageAccessAPI'' = the storage access was
         granted by the storage access API, ''OpenerAfterUserInteraction'' = the storage
         access was granted due to the heuristic ''OpenerAfterUserInteraction'', ''Opener''
-        = the storage access was granted due to the heuristic ''Opener'', ''Redirect''
+        = retired with the window.open heuristic, no longer recorded, ''Redirect''
         = the storage access was granted due to the heuristic ''Redirect'', ''RedirectTracker''
-        = the storage access was granted due to the heuristic ''RedirectTracker''.)
-        Note, StorageGranted is used as a baseline measurement, which should be the
-        sum of all other measurements. We also duplicate all data reported into a
-        corresponding *_CT label where the grant is given to a known classified tracker.
+        = retired with the tracker redirect heuristic, no longer recorded.) Note,
+        StorageGranted is used as a baseline measurement, which should be the sum
+        of all other measurements. We also duplicate all data reported into a corresponding
+        *_CT label where the grant is given to a known classified tracker.
 
         This metric was generated to correspond to the Legacy Telemetry categorical
         histogram STORAGE_ACCESS_GRANTED_COUNT.

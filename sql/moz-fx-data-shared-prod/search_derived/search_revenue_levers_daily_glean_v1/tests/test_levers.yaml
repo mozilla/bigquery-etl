@@ -454,7 +454,8 @@ parameters:
     value: '2026-09-21'
 
 expect:
-  # Expected output of search_revenue_levers_daily_glean_v1 for 2026-09-21 (13 rows). A NULL column is omitted, which includes channel (always NULL).
+  # Expected output of search_revenue_levers_daily_glean_v1 for 2026-09-21 (22 rows). A NULL column is omitted, which includes channel (always NULL).
+  # Desktop rows are split by partner_code as well as source, so every fixture code has its own row. Mobile rows have no partner code (NULL, so omitted).
   # Rows are split by source (the access point): Google US on Windows has a urlbar row and a contextmenu row,
   # and Bing US on Windows has a urlbar row and a searchbar row.
   # Desktop: Google US urlbar sums three fixture rows; Google RU (not eligible) and the Bing Acer distribution row are left out.
@@ -468,28 +469,48 @@ expect:
   # and in Google DE on Linux linux-firefoxmnt-o-re (mint-001) and linux-firefox-us-x are both not monetizable (0 of 4).
   - submission_date: '2026-09-21'
     partner: Google
-    device: desktop
-    normalized_os: Linux
-    source: urlbar
-    country: DE
-    sap: 4
-    tagged_sap: 0
-    tagged_follow_on: 0
-    search_with_ads: 0
-    ad_click: 0
-    organic: 0
-    ad_click_organic: 0
-    search_with_ads_organic: 0
-    monetizable_sap: 0
-    search_with_ads_serp: 0
-    ad_click_serp: 0
-  - submission_date: '2026-09-21'
-    partner: Google
+    partner_code: firefox-b-d
     device: desktop
     normalized_os: Windows
     source: urlbar
-    country: TR
-    sap: 8
+    country: US
+    sap: 10
+    tagged_sap: 8
+    tagged_follow_on: 2
+    search_with_ads: 4
+    ad_click: 3
+    organic: 5
+    ad_click_organic: 1
+    search_with_ads_organic: 2
+    monetizable_sap: 10
+    search_with_ads_serp: 3
+    ad_click_serp: 2
+  - submission_date: '2026-09-21'
+    partner: Google
+    partner_code: firefox-b-1-d
+    device: desktop
+    normalized_os: Windows
+    source: urlbar
+    country: US
+    sap: 5
+    tagged_sap: 1
+    tagged_follow_on: 1
+    search_with_ads: 1
+    ad_click: 1
+    organic: 1
+    ad_click_organic: 1
+    search_with_ads_organic: 1
+    monetizable_sap: 5
+    search_with_ads_serp: 1
+    ad_click_serp: 1
+  - submission_date: '2026-09-21'
+    partner: Google
+    partner_code: no_code
+    device: desktop
+    normalized_os: Windows
+    source: urlbar
+    country: US
+    sap: 3
     tagged_sap: 0
     tagged_follow_on: 0
     search_with_ads: 0
@@ -502,6 +523,7 @@ expect:
     ad_click_serp: 0
   - submission_date: '2026-09-21'
     partner: Google
+    partner_code: windows-firefox-o-re
     device: desktop
     normalized_os: Windows
     source: contextmenu
@@ -518,7 +540,134 @@ expect:
     search_with_ads_serp: 0
     ad_click_serp: 0
   - submission_date: '2026-09-21'
+    partner: Google
+    partner_code: firefox-b-1-d
+    device: desktop
+    normalized_os: Mac
+    source: urlbar
+    country: DE
+    sap: 7
+    tagged_sap: 6
+    tagged_follow_on: 1
+    search_with_ads: 2
+    ad_click: 2
+    organic: 3
+    ad_click_organic: 1
+    search_with_ads_organic: 1
+    monetizable_sap: 0
+    search_with_ads_serp: 1
+    ad_click_serp: 1
+  - submission_date: '2026-09-21'
+    partner: Google
+    partner_code: firefox-b-lm
+    device: desktop
+    normalized_os: Mac
+    source: urlbar
+    country: DE
+    sap: 2
+    tagged_sap: 0
+    tagged_follow_on: 0
+    search_with_ads: 0
+    ad_click: 0
+    organic: 0
+    ad_click_organic: 0
+    search_with_ads_organic: 0
+    monetizable_sap: 2
+    search_with_ads_serp: 0
+    ad_click_serp: 0
+  - submission_date: '2026-09-21'
+    partner: Google
+    partner_code: firefox-b-d
+    device: desktop
+    normalized_os: Windows
+    source: urlbar
+    country: TR
+    sap: 8
+    tagged_sap: 0
+    tagged_follow_on: 0
+    search_with_ads: 0
+    ad_click: 0
+    organic: 0
+    ad_click_organic: 0
+    search_with_ads_organic: 0
+    monetizable_sap: 0
+    search_with_ads_serp: 0
+    ad_click_serp: 0
+  - submission_date: '2026-09-21'
     partner: Bing
+    partner_code: MOZI
+    device: desktop
+    normalized_os: Windows
+    source: urlbar
+    country: US
+    sap: 4
+    tagged_sap: 3
+    tagged_follow_on: 1
+    search_with_ads: 1
+    ad_click: 1
+    organic: 2
+    ad_click_organic: 0
+    search_with_ads_organic: 0
+    monetizable_sap: 4
+    search_with_ads_serp: 1
+    ad_click_serp: 0
+  - submission_date: '2026-09-21'
+    partner: DuckDuckGo
+    partner_code: ffab
+    device: desktop
+    normalized_os: Linux
+    source: urlbar
+    country: FR
+    sap: 6
+    tagged_sap: 5
+    tagged_follow_on: 0
+    search_with_ads: 2
+    ad_click: 1
+    organic: 4
+    ad_click_organic: 1
+    search_with_ads_organic: 1
+    monetizable_sap: 6
+    search_with_ads_serp: 1
+    ad_click_serp: 1
+  - submission_date: '2026-09-21'
+    partner: Google
+    partner_code: linux-firefoxmnt-o-re
+    device: desktop
+    normalized_os: Linux
+    source: urlbar
+    country: DE
+    sap: 1
+    tagged_sap: 0
+    tagged_follow_on: 0
+    search_with_ads: 0
+    ad_click: 0
+    organic: 0
+    ad_click_organic: 0
+    search_with_ads_organic: 0
+    monetizable_sap: 0
+    search_with_ads_serp: 0
+    ad_click_serp: 0
+  - submission_date: '2026-09-21'
+    partner: Google
+    partner_code: linux-firefox-us-x
+    device: desktop
+    normalized_os: Linux
+    source: urlbar
+    country: DE
+    sap: 3
+    tagged_sap: 0
+    tagged_follow_on: 0
+    search_with_ads: 0
+    ad_click: 0
+    organic: 0
+    ad_click_organic: 0
+    search_with_ads_organic: 0
+    monetizable_sap: 0
+    search_with_ads_serp: 0
+    ad_click_serp: 0
+  - submission_date: '2026-09-21'
+    partner: Bing
+    partner_code: MOZR
     device: desktop
     normalized_os: Windows
     source: searchbar
@@ -532,6 +681,96 @@ expect:
     ad_click_organic: 0
     search_with_ads_organic: 0
     monetizable_sap: 2
+    search_with_ads_serp: 0
+    ad_click_serp: 0
+  - submission_date: '2026-09-21'
+    partner: Bing
+    partner_code: no_code
+    device: desktop
+    normalized_os: Windows
+    source: urlbar
+    country: US
+    sap: 3
+    tagged_sap: 0
+    tagged_follow_on: 0
+    search_with_ads: 0
+    ad_click: 0
+    organic: 0
+    ad_click_organic: 0
+    search_with_ads_organic: 0
+    monetizable_sap: 0
+    search_with_ads_serp: 0
+    ad_click_serp: 0
+  - submission_date: '2026-09-21'
+    partner: DuckDuckGo
+    partner_code: ftsa
+    device: desktop
+    normalized_os: Linux
+    source: urlbar
+    country: FR
+    sap: 3
+    tagged_sap: 0
+    tagged_follow_on: 0
+    search_with_ads: 0
+    ad_click: 0
+    organic: 0
+    ad_click_organic: 0
+    search_with_ads_organic: 0
+    monetizable_sap: 3
+    search_with_ads_serp: 0
+    ad_click_serp: 0
+  - submission_date: '2026-09-21'
+    partner: DuckDuckGo
+    partner_code: no_code
+    device: desktop
+    normalized_os: Linux
+    source: urlbar
+    country: FR
+    sap: 5
+    tagged_sap: 0
+    tagged_follow_on: 0
+    search_with_ads: 0
+    ad_click: 0
+    organic: 0
+    ad_click_organic: 0
+    search_with_ads_organic: 0
+    monetizable_sap: 0
+    search_with_ads_serp: 0
+    ad_click_serp: 0
+  - submission_date: '2026-09-21'
+    partner: DuckDuckGo
+    partner_code: lm
+    device: desktop
+    normalized_os: Linux
+    source: urlbar
+    country: FR
+    sap: 2
+    tagged_sap: 0
+    tagged_follow_on: 0
+    search_with_ads: 0
+    ad_click: 0
+    organic: 0
+    ad_click_organic: 0
+    search_with_ads_organic: 0
+    monetizable_sap: 0
+    search_with_ads_serp: 0
+    ad_click_serp: 0
+  - submission_date: '2026-09-21'
+    partner: DuckDuckGo
+    partner_code: xyz
+    device: desktop
+    normalized_os: Linux
+    source: urlbar
+    country: FR
+    sap: 1
+    tagged_sap: 0
+    tagged_follow_on: 0
+    search_with_ads: 0
+    ad_click: 0
+    organic: 0
+    ad_click_organic: 0
+    search_with_ads_organic: 0
+    monetizable_sap: 0
     search_with_ads_serp: 0
     ad_click_serp: 0
   - submission_date: '2026-09-21'
@@ -565,23 +804,6 @@ expect:
     search_with_ads_organic: 0
     monetizable_sap: 0
   - submission_date: '2026-09-21'
-    partner: Bing
-    device: desktop
-    normalized_os: Windows
-    source: urlbar
-    country: US
-    sap: 7
-    tagged_sap: 3
-    tagged_follow_on: 1
-    search_with_ads: 1
-    ad_click: 1
-    organic: 2
-    ad_click_organic: 0
-    search_with_ads_organic: 0
-    monetizable_sap: 4
-    search_with_ads_serp: 1
-    ad_click_serp: 0
-  - submission_date: '2026-09-21'
     partner: Google
     device: mobile
     normalized_os: iOS
@@ -598,23 +820,6 @@ expect:
     monetizable_sap: 0
   - submission_date: '2026-09-21'
     partner: DuckDuckGo
-    device: desktop
-    normalized_os: Linux
-    source: urlbar
-    country: FR
-    sap: 17
-    tagged_sap: 5
-    tagged_follow_on: 0
-    search_with_ads: 2
-    ad_click: 1
-    organic: 4
-    ad_click_organic: 1
-    search_with_ads_organic: 1
-    monetizable_sap: 9
-    search_with_ads_serp: 1
-    ad_click_serp: 1
-  - submission_date: '2026-09-21'
-    partner: DuckDuckGo
     device: mobile
     normalized_os: Android
     source: action
@@ -628,40 +833,6 @@ expect:
     ad_click_organic: 1
     search_with_ads_organic: 0
     monetizable_sap: 0
-  - submission_date: '2026-09-21'
-    partner: Google
-    device: desktop
-    normalized_os: Mac
-    source: urlbar
-    country: DE
-    sap: 9
-    tagged_sap: 6
-    tagged_follow_on: 1
-    search_with_ads: 2
-    ad_click: 2
-    organic: 3
-    ad_click_organic: 1
-    search_with_ads_organic: 1
-    monetizable_sap: 2
-    search_with_ads_serp: 1
-    ad_click_serp: 1
-  - submission_date: '2026-09-21'
-    partner: Google
-    device: desktop
-    normalized_os: Windows
-    source: urlbar
-    country: US
-    sap: 18
-    tagged_sap: 9
-    tagged_follow_on: 3
-    search_with_ads: 5
-    ad_click: 4
-    organic: 6
-    ad_click_organic: 2
-    search_with_ads_organic: 3
-    monetizable_sap: 15
-    search_with_ads_serp: 4
-    ad_click_serp: 3
   - submission_date: '2026-09-21'
     partner: Google
     device: mobile

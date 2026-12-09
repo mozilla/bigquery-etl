@@ -1,7 +1,8 @@
 ---
 friendly_name: Search Revenue Levers Daily Glean
 description: |-
-  Daily search measures per partner, device, operating system, search access point and country:
+  Daily search measures per partner, partner code, device, operating system, search access point
+  and country:
   SAP, tagged and follow-on searches, searches with ads, ad clicks and their organic equivalents,
   and the SAP eligible to earn revenue.
 
@@ -32,6 +33,12 @@ description: |-
     more than 2% of Google desktop SAP in the eligible countries, and when the monetizable share of
     Google desktop SAP falls below 90%. A failing check requires desktop SAP for all three partners.
     Mobile is always 0.
+  * Desktop rows are also split by `partner_code`, with Glean's sentinels `no_code`, `other` and
+    `none` kept as they are. Mobile has no partner code, so it is NULL there. Summing across
+    `partner_code` gives the same totals as before it was added. `search_with_ads`, `ad_click`,
+    `ad_click_organic` and `search_with_ads_organic` are correct summed across `partner_code` but
+    not for a single code, because the Glean counters behind them carry no partner code of their own.
+    When joining to `search_revenue_levers_dau_glean_v1`, sum across `partner_code` first.
   * Bing and DuckDuckGo desktop include custom engines installed by extensions, such as
     `Bing (New Tab Search)`, which the legacy table left as `other`. Their overall SAP therefore runs
     above the legacy table's, while the SAP that carries a partner code, and so `monetizable_sap`, is at

@@ -49,7 +49,6 @@ clients AS (
       DAY
     ) AS last_active_age_days,
     first_day.startup_profile_selection_reason_first AS first_day_launch_reason,
-    profile_groups.client_id IS NOT NULL AS has_profile_group_row,
     profile_groups.prior_profiles,
     published_builds.app_build IS NOT NULL AS is_published_build,
   FROM

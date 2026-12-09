@@ -1,5 +1,6 @@
 -- One row per content position per newtab visit, built from the already-aggregated
 -- content_position_components array in newtab_visits_daily.
+-- Only Firefox version 157 and later is included.
 SELECT
   submission_date,
   sample_id,
@@ -28,3 +29,4 @@ FROM
   UNNEST(content_position_components) AS component
 WHERE
   submission_date = @submission_date
+  AND app_version >= 157

@@ -8,6 +8,8 @@ description: |-
     `inventory_count` counts impressions that were in an ad eligible position
     (`is_ad_eligible_position`). Positions are identified by `section_position` rather than
     a computed row number.
+
+    Only Firefox version 157 and later (`app_version >= 157`) is included.
 owners:
   - jsnyder@mozilla.com
 labels:

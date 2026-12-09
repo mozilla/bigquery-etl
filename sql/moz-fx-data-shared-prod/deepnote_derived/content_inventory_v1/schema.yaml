@@ -1,0 +1,138 @@
+fields:
+- name: snapshot_date
+  type: DATE
+  description: Date of the workspace snapshot.
+- name: workspace_id
+  type: STRING
+  description: Deepnote workspace ID.
+- name: workspace_name
+  type: STRING
+  description: Deepnote workspace name.
+- name: project_id
+  type: STRING
+  description: Deepnote project ID.
+- name: project_name
+  type: STRING
+  description: Project name (latest snapshot it appeared in).
+- name: project_type
+  type: STRING
+  description: standard, notebook or agent.
+- name: created_at
+  type: TIMESTAMP
+  description: Time the project was created.
+- name: project_url
+  type: STRING
+  description: Link to the project.
+- name: notebooks
+  type: INTEGER
+  description: Notebooks (excluding the init notebook).
+- name: streamlit_apps
+  type: INTEGER
+  description: Streamlit apps served by the project.
+- name: is_scheduled
+  type: BOOLEAN
+  description: Whether a notebook in the project has a schedule.
+- name: machine_type_id
+  type: STRING
+  description: Machine type ID of the project, e.g. lake.
+- name: machine_type_name
+  type: STRING
+  description: Machine type name, e.g. "CPU (Basic)".
+- name: machine_vcpus
+  type: FLOAT
+  description: vCPUs of the project machine.
+- name: machine_memory_gib
+  type: FLOAT
+  description: Memory of the project machine in GiB.
+- name: machine_gpu_count
+  type: INTEGER
+  description: GPUs of the project machine.
+- name: machine_idle_shutdown_seconds
+  type: INTEGER
+  description: Idle time after which the project machine shuts down.
+- name: last_viewed_date
+  type: DATE
+  description: Last date with a view.
+- name: last_edited_date
+  type: DATE
+  description: Last date with an edit.
+- name: last_executed_date
+  type: DATE
+  description: Last date with an execution.
+- name: last_activity_date
+  type: DATE
+  description: Last date with any activity.
+- name: last_ui_activity_date
+  type: DATE
+  description: Last date with activity in the Deepnote UI.
+- name: views_7d
+  type: INTEGER
+  description: Views in the last 7 days.
+- name: views_28d
+  type: INTEGER
+  description: Views in the last 28 days.
+- name: ui_views_28d
+  type: INTEGER
+  description: UI views in the last 28 days.
+- name: ui_events_28d
+  type: INTEGER
+  description: UI activity in the last 28 days.
+- name: edits_28d
+  type: INTEGER
+  description: Edits in the last 28 days.
+- name: executions_28d
+  type: INTEGER
+  description: Executions in the last 28 days.
+- name: hardware_starts_28d
+  type: INTEGER
+  description: Machine starts in the last 28 days.
+- name: distinct_users_28d
+  type: INTEGER
+  description: Distinct users who viewed, edited or executed the project, started its machine or exported from it in the last 28 days.
+- name: runs_28d
+  type: INTEGER
+  description: Scheduled/API runs in the last 28 days.
+- name: failed_runs_28d
+  type: INTEGER
+  description: Failed runs in the last 28 days.
+- name: last_run_at
+  type: TIMESTAMP
+  description: Time of the last run.
+- name: last_run_status
+  type: STRING
+  description: Status of the last run.
+- name: p50_run_seconds_28d
+  type: INTEGER
+  description: Median run duration in the last 28 days.
+- name: max_run_seconds_28d
+  type: INTEGER
+  description: Maximum run duration in the last 28 days.
+- name: query_jobs_28d
+  type: INTEGER
+  description: Attributed BigQuery jobs in the last 28 days.
+- name: failed_query_jobs_28d
+  type: INTEGER
+  description: Failed attributed jobs in the last 28 days.
+- name: tib_billed_28d
+  type: FLOAT
+  description: Attributed TiB billed in the last 28 days.
+- name: slot_hours_28d
+  type: FLOAT
+  description: Attributed slot hours in the last 28 days.
+- name: max_query_seconds_28d
+  type: FLOAT
+  description: Longest attributed job in the last 28 days.
+- name: usage_status
+  type: STRING
+  description: >-
+    unused_28d if the project had no UI activity, executions or scheduled/API runs in the last 28 days
+    (API/MCP reads and edits alone don't count), otherwise active.
+- name: is_broken
+  type: BOOLEAN
+  description: Whether the last scheduled/API run failed.
+- name: has_private_outputs
+  type: BOOLEAN
+  description: Whether the project has private outputs (run-based columns then undercount).
+- name: private_outputs_enabled_at
+  type: TIMESTAMP
+  description: When private outputs were turned on.

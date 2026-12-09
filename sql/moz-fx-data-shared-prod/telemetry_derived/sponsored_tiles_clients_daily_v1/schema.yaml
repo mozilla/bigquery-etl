@@ -1,88 +1,71 @@
 fields:
-- mode: NULLABLE
-  name: submission_date
+- name: submission_date
   type: DATE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: submission_date
-- mode: NULLABLE
-  name: device
+- name: device
   type: STRING
   description: The device category, either 'desktop' (for Firefox Desktop) or 'mobile' (for all other applications).
-- mode: NULLABLE
-  name: client_id
+- name: client_id
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: client_id
 - fields:
-  - mode: NULLABLE
-    name: version
+  - name: version
     type: STRING
     description: !include-field-description
       file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
       field: version
-  - mode: NULLABLE
-    name: major_version
+  - name: major_version
     type: NUMERIC
     description: !include-field-description
       file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
       field: major_version
-  - mode: NULLABLE
-    name: minor_version
+  - name: minor_version
     type: NUMERIC
-  - mode: NULLABLE
-    name: patch_revision
+  - name: patch_revision
     type: NUMERIC
-  - mode: NULLABLE
-    name: is_major_release
+  - name: is_major_release
     type: BOOLEAN
-  mode: NULLABLE
   name: browser_version_info
   type: RECORD
-- mode: NULLABLE
-  name: country
+- name: country
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: country
-- mode: NULLABLE
-  name: locale
+- name: locale
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: locale
-- mode: NULLABLE
-  name: normalized_channel
+- name: normalized_channel
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: normalized_channel
-- mode: NULLABLE
-  name: normalized_os
+- name: normalized_os
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: normalized_os
-- mode: NULLABLE
-  name: is_new_profile
+- name: is_new_profile
   type: BOOLEAN
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: is_new_profile
-- mode: NULLABLE
-  name: sample_id
+- name: sample_id
   type: INTEGER
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: sample_id
 - fields:
-  - mode: NULLABLE
-    name: key
+  - name: key
     type: STRING
     description: The experiment slug identifying the experiment the client was enrolled in.
-  - mode: NULLABLE
-    name: value
+  - name: value
     type: STRING
   mode: REPEATED
   name: experiments
@@ -90,27 +73,22 @@ fields:
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: experiments
-- mode: NULLABLE
-  name: sponsored_tiles_click_count
+- name: sponsored_tiles_click_count
   type: INTEGER
   description: Number of times the client clicked on a sponsored topsite tile on the new tab page on this
     submission date.
-- mode: NULLABLE
-  name: sponsored_tiles_impression_count
+- name: sponsored_tiles_impression_count
   type: INTEGER
   description: Number of sponsored topsite tile impressions recorded for the client on this submission date.
-- mode: NULLABLE
-  name: sponsored_tiles_dismissal_count
+- name: sponsored_tiles_dismissal_count
   type: INTEGER
   description: Number of times the client dismissed (blocked) a sponsored topsite tile on this submission
     date.
-- mode: NULLABLE
-  name: sponsored_tiles_disable_count
+- name: sponsored_tiles_disable_count
   type: INTEGER
   description: Number of times the client toggled off sponsored topsite tiles via the topsites pref changed
     event on this submission date.
-- mode: NULLABLE
-  name: profile_group_id
+- name: profile_group_id
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml

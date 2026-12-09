@@ -1,0 +1,73 @@
+fields:
+- !include-field
+  table: moz-fx-data-shared-prod.customer_experience_derived.google_play_store_reviews_retrieval_index_v1
+  field: review_id
+- name: Package_Name
+  type: STRING
+  mode: NULLABLE
+  description: Package name of the Google Play app the review is for.
+- name: App_Version_Code
+  type: INTEGER
+  mode: NULLABLE
+  description: Version code of the app installed by the reviewer.
+- name: App_Version_Name
+  type: STRING
+  mode: NULLABLE
+  description: Version name of the app installed by the reviewer.
+- name: Reviewer_Language
+  type: STRING
+  mode: NULLABLE
+  description: Language of the reviewer, as reported by Google Play.
+- name: Device
+  type: STRING
+  mode: NULLABLE
+  description: Device of the reviewer, as reported by Google Play.
+- name: Review_Submit_Date_and_Time
+  type: TIMESTAMP
+  mode: NULLABLE
+  description: Date and time when the review was submitted.
+- name: Review_Last_Update_Date_and_Time
+  type: TIMESTAMP
+  mode: NULLABLE
+  description: Date and time when the review was last updated.
+- name: Star_Rating
+  type: INTEGER
+  mode: NULLABLE
+  description: Star rating given by the reviewer.
+- name: Review_Title
+  type: STRING
+  mode: NULLABLE
+  description: Title of the review.
+- name: Review_Text
+  type: STRING
+  mode: NULLABLE
+  description: Text of the review.
+- name: Developer_Reply_Date_and_Time
+  type: TIMESTAMP
+  mode: NULLABLE
+  description: Date and time of the developer reply to the review.
+- name: Developer_Reply_Text
+  type: STRING
+  mode: NULLABLE
+  description: Text of the developer reply to the review.
+- !include-field
+  table: moz-fx-data-shared-prod.customer_experience_derived.google_play_store_reviews_retrieval_index_v1
+  field: review_summary_llm
+- !include-field
+  table: moz-fx-data-shared-prod.customer_experience_derived.google_play_store_reviews_retrieval_index_v1
+  field: review_category_llm
+- !include-field
+  table: moz-fx-data-shared-prod.customer_experience_derived.google_play_store_reviews_retrieval_index_v1
+  field: review_language_llm
+- !include-field
+  table: moz-fx-data-shared-prod.customer_experience_derived.google_play_store_reviews_retrieval_index_v1
+  field: review_entities_llm
+- !include-field
+  table: moz-fx-data-shared-prod.customer_experience_derived.google_play_store_reviews_retrieval_index_v1
+  field: review_topics_llm
+- !include-field
+  table: moz-fx-data-shared-prod.customer_experience_derived.google_play_store_reviews_retrieval_index_v1
+  field: review_sentiment_score
+- !include-field
+  table: moz-fx-data-shared-prod.customer_experience_derived.google_play_store_reviews_retrieval_index_v1
+  field: embedding

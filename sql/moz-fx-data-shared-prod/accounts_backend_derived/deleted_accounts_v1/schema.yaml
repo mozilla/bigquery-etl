@@ -1,0 +1,13 @@
+fields:
+- name: submission_timestamp
+  type: TIMESTAMP
+  description: Time the account was deleted, from deletedAt in the accounts database mirror
+- name: user_id
+  type: STRING
+  description: Hex SHA-256 of the account uid
+- name: hmac_user_id
+  type: STRING
+  description: Hex HMAC-SHA-256 of the account uid
+- name: user_id_unhashed
+  type: STRING
+  description: Account uid in hexadecimal format

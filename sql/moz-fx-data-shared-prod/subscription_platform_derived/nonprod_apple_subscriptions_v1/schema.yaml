@@ -1,126 +1,105 @@
 fields:
-- mode: NULLABLE
-  name: customer_id
+- name: customer_id
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/subscription_platform_derived/subscription_platform_derived.yaml
     field: customer_id
-- mode: NULLABLE
-  name: subscription_id
+- name: subscription_id
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/subscription_platform_derived/subscription_platform_derived.yaml
     field: subscription_id
-- mode: NULLABLE
-  name: original_subscription_id
+- name: original_subscription_id
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/subscription_platform_derived/subscription_platform_derived.yaml
     field: original_subscription_id
-- mode: NULLABLE
-  name: plan_id
+- name: plan_id
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/subscription_platform_derived/subscription_platform_derived.yaml
     field: plan_id
-- mode: NULLABLE
-  name: status
+- name: status
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/subscription_platform_derived/subscription_platform_derived.yaml
     field: status
-- mode: NULLABLE
-  name: event_timestamp
+- name: event_timestamp
   type: TIMESTAMP
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/subscription_platform_derived/subscription_platform_derived.yaml
     field: event_timestamp
-- mode: NULLABLE
-  name: subscription_start_date
+- name: subscription_start_date
   type: TIMESTAMP
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/subscription_platform_derived/subscription_platform_derived.yaml
     field: subscription_start_date
-- mode: NULLABLE
-  name: created
+- name: created
   type: TIMESTAMP
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/subscription_platform_derived/subscription_platform_derived.yaml
     field: created
-- mode: NULLABLE
-  name: trial_start
+- name: trial_start
   type: TIMESTAMP
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/subscription_platform_derived/subscription_platform_derived.yaml
     field: trial_start
-- mode: NULLABLE
-  name: trial_end
+- name: trial_end
   type: TIMESTAMP
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/subscription_platform_derived/subscription_platform_derived.yaml
     field: trial_end
-- mode: NULLABLE
-  name: cancel_at_period_end
+- name: cancel_at_period_end
   type: BOOLEAN
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/subscription_platform_derived/subscription_platform_derived.yaml
     field: cancel_at_period_end
-- mode: NULLABLE
-  name: ended_at
+- name: ended_at
   type: TIMESTAMP
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/subscription_platform_derived/subscription_platform_derived.yaml
     field: ended_at
-- mode: NULLABLE
-  name: ended_reason
+- name: ended_reason
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/subscription_platform_derived/subscription_platform_derived.yaml
     field: ended_reason
-- mode: NULLABLE
-  name: fxa_uid
+- name: fxa_uid
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/subscription_platform_derived/subscription_platform_derived.yaml
     field: fxa_uid
-- mode: NULLABLE
-  name: provider
+- name: provider
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/subscription_platform_derived/subscription_platform_derived.yaml
     field: provider
-- mode: NULLABLE
-  name: plan_interval
+- name: plan_interval
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/subscription_platform_derived/subscription_platform_derived.yaml
     field: plan_interval
-- mode: NULLABLE
-  name: plan_interval_count
+- name: plan_interval_count
   type: INTEGER
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/subscription_platform_derived/subscription_platform_derived.yaml
     field: plan_interval_count
-- mode: NULLABLE
-  name: plan_interval_timezone
+- name: plan_interval_timezone
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/subscription_platform_derived/subscription_platform_derived.yaml
     field: plan_interval_timezone
-- mode: NULLABLE
-  name: product_id
+- name: product_id
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/subscription_platform_derived/subscription_platform_derived.yaml
     field: product_id
-- mode: NULLABLE
-  name: in_billing_grace_period
+- name: in_billing_grace_period
   type: BOOLEAN
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/subscription_platform_derived/subscription_platform_derived.yaml
     field: in_billing_grace_period
-- mode: NULLABLE
-  name: billing_grace_period
+- name: billing_grace_period
   type: INTERVAL
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/subscription_platform_derived/subscription_platform_derived.yaml

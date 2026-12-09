@@ -1,0 +1,26 @@
+fields:
+- name: submission_date
+  type: DATE
+  description: The date the client sent the pings that matched a fleet rule.
+- name: client_id
+  type: STRING
+  description: The legacy telemetry client ID.
+- name: glean_client_ids
+  type: STRING
+  mode: REPEATED
+  description: Glean client IDs that sent a baseline ping with this legacy client ID on the same day.
+- name: fleet
+  type: STRING
+  description: The confirmed fleet the client matched. See the fleet list in this table's metadata.
+- name: app_version
+  type: STRING
+  description: The highest Firefox version reported on the day (legacy pings, else Glean, else the first-seen version in clients_first_seen_v3).
+- name: os_version
+  type: STRING
+  description: The OS version. Legacy pings give the full Linux kernel release; Glean and clients_first_seen_v3 give the normalized version (for example 6.8).
+- name: isp_name
+  type: STRING
+  description: The ISP name from IP geolocation.
+- name: country
+  type: STRING
+  description: The country code from IP geolocation.

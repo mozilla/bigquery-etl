@@ -43,6 +43,8 @@ workgroup_access:
   members:
   # https://mozilla-hub.atlassian.net/browse/DENG-12077
   - workgroup:dataplatform/cx-voc-report
+  # https://mozilla-hub.atlassian.net/browse/DENG-12058
+  - workgroup:dataplatform/pm-insights
 monitoring:
   enabled: true
   partition_column: creation_date

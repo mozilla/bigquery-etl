@@ -1,7 +1,13 @@
 CREATE OR REPLACE VIEW
   `moz-fx-data-shared-prod.firefox_desktop.newtab_component_content`
 AS
-WITH raw_content_info AS (
+-- One row for each day, country, layout and row_number.
+-- Rows come from v1 or v2: v1 is used for dates before 2026-12-01, for cards that are not in a
+-- section and for Firefox versions below 157. v2 is used for all other rows.
+-- The v1 CTEs follow ads_derived.forecast_content_daily_inputs_v3. Where a CTE has a
+-- corresponding CTE in that table, the comment above it names it.
+-- v1_raw_content_info corresponds to raw_content_telemetry (without the visit filters)
+WITH v1_raw_content_info AS (
   SELECT
     *
   FROM
@@ -12,20 +18,23 @@ WITH raw_content_info AS (
     AND (submission_date < '2026-12-01' OR section_position IS NULL OR app_version < 157)
 ),
 -- the purpose of the following CTEs is to apply the necessary UDFs to get rownumber
-content_and_visit_info AS (
+-- forecast_content_daily_inputs_v3 takes layout_type and tiles_per_row from newtab_visits_daily
+-- (its visit_info CTE). Here they are calculated from the v1 data
+v1_content_and_visit_info AS (
   SELECT
-    raw_content_info.*,
+    v1_raw_content_info.*,
     mozfun.newtab.determine_grid_layout_v1(
       section_position IS NOT NULL,
       app_version,
       experiments
     ) AS layout_type,
   FROM
-    raw_content_info
+    v1_raw_content_info
 ),
-add_tiles_per_row AS (
+-- tile_size corresponds to tile_size in raw_content_telemetry in forecast_content_daily_inputs_v3
+v1_add_tiles_per_row AS (
   SELECT
-    content_and_visit_info.*,
+    v1_content_and_visit_info.*,
     mozfun.newtab.determine_tiles_per_row_v2(
       layout_type,
       newtab_window_inner_width
@@ -49,12 +58,13 @@ add_tiles_per_row AS (
       ELSE NULL
     END AS tile_size
   FROM
-    content_and_visit_info
+    v1_content_and_visit_info
 ),
 -- v1 data: row_number is computed from position, tile size and window width
+-- corresponds to component_telemetry_with_rownum in forecast_content_daily_inputs_v3
 v1_with_row_number AS (
   SELECT
-    add_tiles_per_row.*,
+    v1_add_tiles_per_row.*,
     -- COALESCE with 0 because first element will return NULL due to range filter in partition
     -- Will always be position 0
     COALESCE(
@@ -80,20 +90,15 @@ v1_with_row_number AS (
       0
     ) AS row_number
   FROM
-    add_tiles_per_row
+    v1_add_tiles_per_row
 ),
--- aggregate v1 to the visit + layout + row level
+-- aggregate v1 to the visit + layout + row level, which is needed for the visit-level inventory
+-- corresponds to telemetry_by_row_and_layout_visit in forecast_content_daily_inputs_v3
 v1_rows AS (
   SELECT
     submission_date,
-    sample_id,
     country,
-    -- a visit can have more than one version if it was updated during the visit
-    MIN(app_version) AS app_version,
-    client_id,
     newtab_visit_id,
-    ANY_VALUE(newtab_window_inner_width) AS newtab_window_inner_width,
-    ANY_VALUE(experiments) AS experiments,
     layout_type,
     num_tiles_per_row,
     row_number,
@@ -110,18 +115,17 @@ v1_rows AS (
     v1_with_row_number
   GROUP BY
     submission_date,
-    sample_id,
     country,
-    client_id,
     newtab_visit_id,
     layout_type,
     num_tiles_per_row,
     row_number
 ),
--- v1 inventory, using the logic from ads_derived.forecast_content_daily_inputs_v3
--- a visit row with any content impression is one space of inventory because in general there is
--- one ad per row. When there is more than one sponsored impression, add them all as inventory
-v1_raw_inventory AS (
+-- a visit row with any content impression is one space of inventory because in general there
+-- is one ad per row. When there is more than one sponsored impression, add them all as inventory
+-- raw_inventory corresponds to raw_inventory in telemetry_by_row_and_layout and any_sponsored
+-- to visit_has_sponsored in forecast_content_daily_inputs_v3
+v1_visit_inventory AS (
   SELECT
     *,
     IF(
@@ -134,50 +138,54 @@ v1_raw_inventory AS (
   FROM
     v1_rows
 ),
--- the inventory_placement_factor is the share of the inventory in visits with any sponsored
--- impressions that was sponsored, for the day, country, row and layout
-v1_content AS (
+-- aggregate across visits to the day + country + layout + row level
+-- corresponds to telemetry_by_row_and_layout in forecast_content_daily_inputs_v3
+v1_by_row_and_layout AS (
   SELECT
     submission_date,
-    sample_id,
     country,
-    app_version,
-    client_id,
-    newtab_visit_id,
-    newtab_window_inner_width,
-    experiments,
     layout_type,
     num_tiles_per_row,
     row_number,
-    impression_count,
-    sponsored_content_impressions,
-    clicks_count,
-    dismiss_count,
-    thumbs_up_count,
-    thumbs_down_count,
-    -- inventory is null when there are no sponsored impressions for the row and layout
+    SUM(impression_count) AS impression_count,
+    SUM(sponsored_content_impressions) AS sponsored_content_impressions,
+    SUM(clicks_count) AS clicks_count,
+    SUM(dismiss_count) AS dismiss_count,
+    SUM(thumbs_up_count) AS thumbs_up_count,
+    SUM(thumbs_down_count) AS thumbs_down_count,
+    SUM(raw_inventory) AS raw_inventory,
+    -- inventory in visits with any sponsored impressions, the denominator of the
+    -- inventory_placement_factor
+    SUM(IF(any_sponsored, raw_inventory, 0)) AS inventory_when_sponsored,
+  FROM
+    v1_visit_inventory
+  GROUP BY
+    submission_date,
+    country,
+    layout_type,
+    num_tiles_per_row,
+    row_number
+),
+-- inventory_placement_factor = sponsored impressions / inventory in visits with any sponsored
+-- impressions. inventory = raw_inventory * factor
+-- corresponds to telemetry_by_row_and_layout_w_inventory in forecast_content_daily_inputs_v3
+v1_content AS (
+  SELECT
+    * EXCEPT (raw_inventory, inventory_when_sponsored),
+    -- the factor is undefined, and inventory is 0, when there is no inventory in visits with
+    -- sponsored impressions. CAST rounds to the nearest whole number
+    -- the rounding is done once for each day, country, layout and row, as in the ads_derived table
     COALESCE(
       CAST(
-        ROUND(
-          raw_inventory * SAFE_DIVIDE(
-            SUM(sponsored_content_impressions) OVER row_and_layout,
-            SUM(IF(any_sponsored, raw_inventory, 0)) OVER row_and_layout
-          )
-        ) AS INT64
+        SAFE_DIVIDE(
+          sponsored_content_impressions,
+          inventory_when_sponsored
+        ) * raw_inventory AS INT64
       ),
       0
     ) AS inventory_count,
   FROM
-    v1_raw_inventory
-  WINDOW
-    row_and_layout AS (
-      PARTITION BY
-        submission_date,
-        country,
-        row_number,
-        num_tiles_per_row,
-        layout_type
-    )
+    v1_by_row_and_layout
 ),
 -- v2 data: built from newtab_visits_daily, which has card_column and no row_number
 v2_with_layout AS (
@@ -205,15 +213,11 @@ v2_with_tiles_per_row AS (
     v2_with_layout
 ),
 -- v2 uses the section number in place of row number
+-- aggregate across visits to the day + country + layout + row level
 v2_content AS (
   SELECT
     submission_date,
-    sample_id,
     country,
-    app_version,
-    client_id,
-    newtab_visit_id,
-    ANY_VALUE(experiments) AS experiments,
     layout_type,
     num_tiles_per_row,
     section_position AS row_number,
@@ -228,55 +232,64 @@ v2_content AS (
     v2_with_tiles_per_row
   GROUP BY
     submission_date,
-    sample_id,
     country,
-    app_version,
-    client_id,
-    newtab_visit_id,
     layout_type,
     num_tiles_per_row,
     section_position
+),
+-- v1 and v2 can both have rows for the same day, country, layout and row, so sum them to
+-- make sure there is one row for each combination of dimensions
+combined AS (
+  SELECT
+    submission_date,
+    country,
+    layout_type,
+    num_tiles_per_row,
+    row_number,
+    impression_count,
+    sponsored_content_impressions,
+    clicks_count,
+    dismiss_count,
+    thumbs_up_count,
+    thumbs_down_count,
+    inventory_count,
+  FROM
+    v1_content
+  UNION ALL
+  SELECT
+    submission_date,
+    country,
+    layout_type,
+    num_tiles_per_row,
+    row_number,
+    impression_count,
+    sponsored_content_impressions,
+    clicks_count,
+    dismiss_count,
+    thumbs_up_count,
+    thumbs_down_count,
+    inventory_count,
+  FROM
+    v2_content
 )
 SELECT
   submission_date,
-  sample_id,
   country,
-  app_version,
-  client_id,
-  newtab_visit_id,
-  newtab_window_inner_width,
-  experiments,
   layout_type,
   num_tiles_per_row,
   row_number,
-  impression_count,
-  sponsored_content_impressions,
-  clicks_count,
-  dismiss_count,
-  thumbs_up_count,
-  thumbs_down_count,
-  inventory_count,
+  SUM(impression_count) AS impression_count,
+  SUM(sponsored_content_impressions) AS sponsored_content_impressions,
+  SUM(clicks_count) AS clicks_count,
+  SUM(dismiss_count) AS dismiss_count,
+  SUM(thumbs_up_count) AS thumbs_up_count,
+  SUM(thumbs_down_count) AS thumbs_down_count,
+  SUM(inventory_count) AS inventory_count,
 FROM
-  v1_content
-UNION ALL
-SELECT
+  combined
+GROUP BY
   submission_date,
-  sample_id,
   country,
-  app_version,
-  client_id,
-  newtab_visit_id,
-  CAST(NULL AS INT64) AS newtab_window_inner_width,
-  experiments,
   layout_type,
   num_tiles_per_row,
-  row_number,
-  impression_count,
-  sponsored_content_impressions,
-  clicks_count,
-  dismiss_count,
-  thumbs_up_count,
-  thumbs_down_count,
-  inventory_count,
-FROM
-  v2_content
+  row_number

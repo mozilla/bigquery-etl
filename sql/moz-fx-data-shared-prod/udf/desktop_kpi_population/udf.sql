@@ -24,7 +24,10 @@ RETURNS STRUCT<
 > AS (
   CASE
     -- R0b: rows copied from v2 for dates older than the client-level table's retention.
-    -- They have no facts. TODO: set the cutoff to the first date of the v3 rebuild.
+    -- They have no facts. TODO: set the cutoff to the first date of the v3 rebuild. Choose
+    -- it at least 35 days after the oldest partition of profile_group_prior_profiles_v1
+    -- when the backfill starts, plus the expected backfill duration, because the group
+    -- rows for the first rebuilt dates expire first.
     WHEN (
         launch_reason IS NULL
         OR last_active_age IS NULL

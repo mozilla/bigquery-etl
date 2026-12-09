@@ -32,13 +32,17 @@ from bigquery_etl.datahub.lineage import (
 )
 from bigquery_etl.deprecation import (
     KEPT_REFERENCES_NOTE,
+    NO_REFERENCE_REPOS_NOTE,
     DeprecatedArtifact,
     IncludeDownstream,
     delete_artifact,
     downstream_candidates,
+    find_other_references,
     find_references,
+    git_root,
     pick,
     preselect,
+    reference_repo_roots,
     selection_summary,
     split_references,
     tracked_files,
@@ -473,6 +477,17 @@ def deprecate(
         click.echo(f"Updated {metadata_file} with deprecation.")
 
 
+reference_repo_option = click.option(
+    "--reference-repo",
+    "reference_repos",
+    multiple=True,
+    type=click.Path(exists=True, file_okay=False),
+    help="Also warn about references in this git repo, e.g. a private-bigquery-etl "
+    "checkout whose SQL can read public tables. It's searched as checked out, so "
+    "keep it up to date. The current repo is always searched. Can be repeated.",
+)
+
+
 @metadata.command(help="""
     Delete the directories of deprecated tables or views, including their tests.
     BigQuery objects are not deleted.
@@ -498,8 +513,21 @@ def deprecate(
     is_flag=True,
     help="Also delete deprecated tables whose deletion_date hasn't passed.",
 )
-def delete(name: str, sql_dir: str, project_id: str, force: bool) -> None:
+@reference_repo_option
+def delete(
+    name: str,
+    sql_dir: str,
+    project_id: str,
+    force: bool,
+    reference_repos: tuple[str, ...],
+) -> None:
     """Delete the files of deprecated tables or views."""
+    # checked before anything is deleted
+    other_roots = reference_repo_roots(
+        [Path(r) for r in reference_repos],
+        git_root(Path(sql_dir)),
+        lambda message: click.echo(message, err=True),
+    )
     metadata_files = _matching_metadata_files(name, sql_dir, project_id)
     if not metadata_files:
         raise click.ClickException(_no_match_message(name))
@@ -563,23 +591,49 @@ def delete(name: str, sql_dir: str, project_id: str, force: bool) -> None:
         click.secho(
             "Warning: could not search git for references.", fg="yellow", err=True
         )
-        return
-    to_fix, kept = split_references(references)
-    for artifact_id, files in to_fix.items():
-        if files:
-            click.secho(
-                f"Warning: files still reference {artifact_id}:",
-                fg="yellow",
-                bold=True,
-                err=True,
-            )
+    else:
+        to_fix, kept = split_references(references)
+        for artifact_id, files in to_fix.items():
+            if files:
+                click.secho(
+                    f"Warning: files still reference {artifact_id}:",
+                    fg="yellow",
+                    bold=True,
+                    err=True,
+                )
+                for f in files:
+                    click.echo(f"  {f}", err=True)
+        for artifact_id, files in kept.items():
             for f in files:
-                click.echo(f"  {f}", err=True)
-    for artifact_id, files in kept.items():
-        for f in files:
-            click.echo(
-                f"Note: {f} references {artifact_id}; {KEPT_REFERENCES_NOTE}.", err=True
-            )
+                click.echo(
+                    f"Note: {f} references {artifact_id}; {KEPT_REFERENCES_NOTE}.",
+                    err=True,
+                )
+    _warn_other_references(find_other_references(artifacts, other_roots))
+    if not other_roots:
+        click.echo(NO_REFERENCE_REPOS_NOTE, err=True)
+
+
+def _warn_other_references(other: dict[Path, dict[str, list[Path]]] | None) -> None:
+    """Print the files in other repos that reference the deleted artifacts."""
+    if other is None:
+        click.secho(
+            "Warning: could not search other repos for references.",
+            fg="yellow",
+            err=True,
+        )
+        return
+    for root, refs in other.items():
+        for artifact_id, files in refs.items():
+            if files:
+                click.secho(
+                    f"Warning: files in {root.name} still reference {artifact_id}:",
+                    fg="yellow",
+                    bold=True,
+                    err=True,
+                )
+                for f in files:
+                    click.echo(f"  {root.name}/{f}", err=True)
 
 
 @metadata.command(
@@ -620,13 +674,15 @@ def delete(name: str, sql_dir: str, project_id: str, force: bool) -> None:
     help="Only handle the batch of PRs for this owner (first listed owner). "
     "Can be repeated. Doesn't touch other owners' PRs.",
 )
+@reference_repo_option
 def open_deletion_prs(
     sql_dir: str,
     dry_run: bool,
     owners: tuple[str, ...],
+    reference_repos: tuple[str, ...],
 ) -> None:
     """Open PRs that delete managed, past-due deprecated artifacts."""
-    prs = DeletionPrs(sql_dir, owners)
+    prs = DeletionPrs(sql_dir, owners, [Path(r) for r in reference_repos])
     if dry_run:
         prs.dry_run(date.today())
     elif not prs.run(date.today()):

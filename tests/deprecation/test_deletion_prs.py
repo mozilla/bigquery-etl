@@ -123,7 +123,10 @@ class TestPrBody:
         shredder = Path("bigquery_etl/shredder/config.py")
         references = {f"{PROJECT}.d.t_v1": [Path("sql/x/view.sql"), shredder]}
 
-        body = pr_body(batch, references, tmp_path)
+        private = tmp_path / "private-bigquery-etl"
+        other = {private: {f"{PROJECT}.d.t_v1": [Path("sql/secret_v1/query.sql")]}}
+
+        body = pr_body(batch, references, tmp_path, other)
         to_fix, kept = body.split("Don't edit these")
 
         assert f"| `{PROJECT}.d.t_v1` | 2026-01-01 | `sql/{PROJECT}/d/t_v1` |" in body
@@ -132,7 +135,19 @@ class TestPrBody:
         # shredder still needs its config until the table expires
         assert str(shredder) not in to_fix
         assert f"- `{shredder}` references `{PROJECT}.d.t_v1`" in kept
+        # the PR may be public, so other repos only get a count
+        assert "secret_v1" not in body
+        assert (
+            f"Files in private-bigquery-etl referencing `{PROJECT}.d.t_v1`: 1" in body
+        )
+        assert "--reference-repo <checkout>` to see them" in body
         assert body_marker(body) == marker("t_v1")
+
+    def test_body_says_when_other_repos_werent_searched(self, tmp_path):
+        add_artifact(tmp_path, "t_v1")
+        batch = Batch("a@mozilla.com", [artifact(tmp_path, "t_v1")])
+
+        assert "Other repos weren't searched" in pr_body(batch, {}, tmp_path, {})
 
 
 class FakeGitHub:
@@ -203,6 +218,22 @@ def repo(tmp_path):
     return work
 
 
+@pytest.fixture
+def private(tmp_path_factory):
+    """A private repo whose sql/secret.sql reads d.b_v1."""
+    private = tmp_path_factory.mktemp("repos") / "private"
+    (private / "sql").mkdir(parents=True)
+    (private / "sql" / "secret.sql").write_text("SELECT * FROM d.b_v1")
+    git(private.parent, "init", "-q", str(private))
+    git(private, "add", ".")
+    git(
+        private,
+        *["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false"],
+        *["commit", "-q", "-m", "x"],
+    )
+    return private
+
+
 @pytest.fixture(autouse=True)
 def managed():
     with patch("bigquery_etl.deprecation.managed_projects", return_value=[PROJECT]):
@@ -254,6 +285,16 @@ class TestOpenPrs:
         assert git(repo, "rev-parse", "--abbrev-ref", "HEAD") == "feature\n"
         assert (repo / "sql" / PROJECT / "d" / "a_v1").exists()
 
+    def test_other_repos_paths_go_to_the_log_not_the_pr(self, repo, private):
+        gh = FakeGitHub()
+
+        ok, output = run(repo, gh, reference_repos=[private])
+
+        assert ok, output
+        assert f"private/sql/secret.sql references {PROJECT}.d.b_v1" in output
+        assert "secret.sql" not in gh.bodies[0]
+        assert f"Files in private referencing `{PROJECT}.d.b_v1`: 1" in gh.bodies[0]
+
     def test_updates_changed_pr(self, repo):
         git(repo, "push", "-q", "origin", "main:bqetl-auto/delete-deprecated/a")
         # the batch gained b_v1 since this PR was opened
@@ -269,15 +310,17 @@ class TestOpenPrs:
         (create,) = gh.commands("pr", "create")
         assert "bqetl-auto/delete-deprecated/b" in create
 
-    def test_unchanged_pr_is_left_alone(self, repo):
+    def test_unchanged_pr_is_left_alone(self, repo, private):
         run(repo, FakeGitHub())  # pushes both branches
         before = git(repo, "ls-remote", "origin")
         gh = FakeGitHub([open_pr(7, "a", "a_v1", "b_v1"), open_pr(8, "b", "kpi_v1")])
 
-        ok, output = run(repo, gh)
+        ok, output = run(repo, gh, reference_repos=[private])
 
         assert ok, output
         assert "#7 is up to date" in output and "#8 is up to date" in output
+        # the body says other repos' paths are in the log, so every run logs them
+        assert f"private/sql/secret.sql references {PROJECT}.d.b_v1" in output
         assert not gh.commands("pr", "edit")
         assert git(repo, "ls-remote", "origin") == before
 

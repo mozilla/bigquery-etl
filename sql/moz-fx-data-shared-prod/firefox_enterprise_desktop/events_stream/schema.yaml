@@ -3189,8 +3189,14 @@ fields:
         or unlocked
     - name: card_state
       type: STRING
-      description: 'The card the open came from: "choose" for the first open, "complete"
-        for a later open from the finished card.'
+      description: 'Depending on the type of event:
+
+        * The card the open came from: "choose" for the first open, "complete" for
+        a later open from the finished card.
+
+        * The card the open came from: "choose" for the first open, "complete" for
+        a later open from the finished card, or "notification" for the infobar, which
+        has no chat_id.'
     - name: category
       type: STRING
       description: 'Depending on the type of event:
@@ -3532,11 +3538,11 @@ fields:
       type: STRING
       description: 'Depending on the type of event:
 
-        * Current provider id.
-
         * The window density the user has chosen, one of "automatic", "standard",
         "standard_and_touch_for_tablet_mode", "compact" or "touch". "automatic" is
-        only possible when the Nova redesign is enabled.'
+        only possible when the Nova redesign is enabled.
+
+        * Current provider id.'
     - name: current_intent
       type: STRING
       description: 'The current intent action: chat, search, navigate, or empty string'
@@ -4533,7 +4539,11 @@ fields:
       description: passport issue date year field result
     - name: item
       type: STRING
-      description: Which entry was clicked, e.g., settings.
+      description: 'Depending on the type of event:
+
+        * The menu item picked. One of share_feedback or about.
+
+        * Which entry was clicked, e.g., settings.'
     - name: judge_model
       type: STRING
       description: Model used as the judge to evaluate the conversation
@@ -5351,11 +5361,11 @@ fields:
       type: STRING
       description: 'Depending on the type of event:
 
-        * Previous provider id.
-
         * The value `current` had before this event. Only recorded when the event
         was caused by the user changing the setting, so it is absent on the startup
-        event and when only `effective` changed.'
+        event and when only `effective` changed.
+
+        * Previous provider id.'
     - name: previous_engine_id
       type: STRING
       description: The id of the previous default engine.

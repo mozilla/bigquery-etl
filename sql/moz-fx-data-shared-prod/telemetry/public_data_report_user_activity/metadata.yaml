@@ -3,10 +3,8 @@ description: |-
   data.firefox.com's user activity figures, one row per week and country name, plus Worldwide:
   legacy weeks from telemetry_derived.public_data_report_user_activity_v1 before the boundary,
   and Glean weeks from telemetry_derived.public_data_report_user_activity_glean_v1 from it.
-  source says which. The new user activity export will read it.
-
-  The boundary is set to 2026-10-05 for testing, so the view has Glean weeks data.firefox.com
-  doesn't publish; it moves to 2027-02-01, the week the site switches.
+  The boundary is a date set in the view's SQL; source says which side a week comes from. The
+  new user activity export will read it.
 
   On Glean weeks, avg_hours_usage_daily, intensity, new_profile_rate, latest_version_ratio and
   has_addon_ratio are NULL, and top_addons is empty. Figures are unsuppressed: MAU counts every

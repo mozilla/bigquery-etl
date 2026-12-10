@@ -1,12 +1,11 @@
 -- data.firefox.com's user activity figures: legacy weeks before the boundary, Glean weeks from it.
--- The boundary is 2026-10-05 for testing, and moves to 2027-02-01, the week the site switches.
 CREATE OR REPLACE VIEW
   `moz-fx-data-shared-prod.telemetry.public_data_report_user_activity`
 AS
 -- the first week read from the Glean table; changing it moves or rolls back the switch
 WITH boundary AS (
   SELECT
-    DATE '2026-10-05' AS first_glean_week
+    DATE '2026-11-30' AS first_glean_week
 )
 SELECT
   legacy.submission_date,

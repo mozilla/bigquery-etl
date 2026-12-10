@@ -1,6 +1,6 @@
 # public_data_report_user_activity
 
-The weekly user activity figures data.firefox.com's new user activity pages will read: legacy weeks from `telemetry_derived.public_data_report_user_activity_v1` before the boundary, and Glean weeks from `telemetry_derived.public_data_report_user_activity_glean_v1` from it. The boundary is set to 2026-10-05 for testing, so the view has Glean weeks the site doesn't publish; it moves to 2027-02-01, the week the site switches.
+The weekly user activity figures data.firefox.com's new user activity pages will read: legacy weeks from `telemetry_derived.public_data_report_user_activity_v1` before the boundary, and Glean weeks from `telemetry_derived.public_data_report_user_activity_glean_v1` from it.
 
 ## Grain
 

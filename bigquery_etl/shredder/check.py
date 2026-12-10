@@ -65,10 +65,9 @@ USER_FACING_PROJECT = "mozdata"
 LEGACY_MOBILE_SOURCE_KEYS = {
     (source.project, source.table, source.field) for source in LEGACY_MOBILE_SOURCES
 }
-FIX_INSTRUCTIONS = (
-    "Add a `DELETE_TARGETS` entry in `bigquery_etl/shredder/config.py` with the "
-    "listed sources, or add the table to `NOT_SHREDDED` there with the reason it "
-    "doesn't need to be shredded."
+CONFIG_LINK = (
+    "[`config.py`](https://github.com/mozilla/bigquery-etl/blob/main/"
+    "bigquery_etl/shredder/config.py)"
 )
 
 
@@ -481,7 +480,9 @@ def check_tables(
                         kind=FindingKind.NOT_SHREDDED,
                         table=table,
                         message="Reads from tables with deletion requests, but has no "
-                        "shredder config.",
+                        f"shredder config. Add a `DELETE_TARGETS` entry in {CONFIG_LINK} "
+                        "with these sources, or add the table to `NOT_SHREDDED` with "
+                        "the reason it doesn't need to be shredded:",
                         missing_sources=sources,
                     )
                 )
@@ -493,12 +494,22 @@ def check_tables(
             if _source_key(source) not in configured_sources[table]
         ]
         if missing:
+            if table in delete_target_tables:
+                message = (
+                    f"Add these sources of the tables it reads from to its "
+                    f"`DELETE_TARGETS` entry in {CONFIG_LINK}:"
+                )
+            else:
+                message = (
+                    "Glean auto-discovery doesn't cover these sources of the tables "
+                    f"it reads from. Add a `DELETE_TARGETS` entry in {CONFIG_LINK} "
+                    "with every source the table needs, including these:"
+                )
             result.findings.append(
                 Finding(
                     kind=FindingKind.MISSING_SOURCES,
                     table=table,
-                    message="The shredder config doesn't include every deletion "
-                    "source of the tables it reads from.",
+                    message=message,
                     missing_sources=missing,
                 )
             )
@@ -518,10 +529,13 @@ def check_tables(
                     Finding(
                         kind=FindingKind.UNCOVERED_ID_COLUMN,
                         table=table,
-                        message="Glean auto-discovery shreds this table on "
-                        f"{', '.join(sorted(configured_fields[table]))}, not on "
-                        f"{', '.join(uncovered)}. Add a `DELETE_TARGETS` entry if "
-                        "those ids need to be deleted too.",
+                        message=", ".join(f"`{column}`" for column in uncovered)
+                        + ". Glean auto-discovery only deletes rows matching "
+                        + ", ".join(
+                            f"`{field}`" for field in sorted(configured_fields[table])
+                        )
+                        + ". If these ids need to be deleted too, add a "
+                        f"`DELETE_TARGETS` entry in {CONFIG_LINK} for them.",
                     )
                 )
 
@@ -554,8 +568,6 @@ def format_markdown(result: CheckResult) -> str:
             lines.append(f"- {finding.kind.value.capitalize()}: {finding.message}")
             for source in finding.missing_sources:
                 lines.append(f"  - {_format_source(source)}")
-        if any(finding.missing_sources for finding in by_table[table]):
-            lines += ["", FIX_INSTRUCTIONS]
         upstream = result.upstream_stable_tables.get(table)
         if upstream:
             lines += [

@@ -895,6 +895,7 @@ sensitivity:
           top_sites: [workgroup:contextual-services/data-viewers]
           serp_categorization: [workgroup:revenue/cat2]
           user_characteristics: [workgroup:user-characteristics/data-viewers]
+          broken_site_report: [workgroup:webcompat/data-viewers, workgroup:webcompat/dashboard-service]
       firefox_desktop_stable: *firefox_desktop
 
       org_mozilla_firefox_live: &glean_client
@@ -905,6 +906,7 @@ sensitivity:
           topsites_impression: [workgroup:contextual-services/data-viewers]
           client_deduplication: []
           user_characteristics: [workgroup:user-characteristics/data-viewers]
+          broken_site_report: [workgroup:webcompat/data-viewers, workgroup:webcompat/dashboard-service]
       org_mozilla_firefox_stable: *glean_client
       org_mozilla_firefox_beta_live: *glean_client
       org_mozilla_firefox_beta_stable: *glean_client
@@ -920,6 +922,7 @@ sensitivity:
         tables:
           fx_accounts: [workgroup:client-association/data-viewers]
           topsites_impression: [workgroup:contextual-services/data-viewers]
+          broken_site_report: [workgroup:webcompat/data-viewers, workgroup:webcompat/dashboard-service]
       org_mozilla_ios_firefox_stable: *ios_client
       org_mozilla_ios_firefoxbeta_live: *ios_client
       org_mozilla_ios_firefoxbeta_stable: *ios_client

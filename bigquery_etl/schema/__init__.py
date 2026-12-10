@@ -244,24 +244,28 @@ class Schema:
     ):
         """Traverses two schemas for validation and optionally updates the first schema."""
         nodes = {n["name"]: n for n in columns}
-        # In some cases the `mode` attribute is omitted for nullable fields, but since this method relies on
-        # looping over the attributes of `other_nodes` we fill in `mode` for those to ensure it's processed.
         other_nodes = {
-            n["name"]: n if "mode" in n else {"mode": "NULLABLE", **n}
+            n["name"]: n
             for n in other_columns
             if exclude is None or n["name"] not in exclude
         }
 
         for node_name, other_node in other_nodes.items():
             field_path = other_node["name"] + (
-                ".[]" if other_node["mode"] == "REPEATED" else ""
+                ".[]" if other_node.get("mode") == "REPEATED" else ""
             )
             dtype = other_node["type"]
 
             if node_name in nodes:
                 # node exists in schema, update attributes where necessary
                 node = nodes[node_name]
-                for node_attr_key, other_node_attr_value in other_node.items():
+                # Traverse the `mode` attribute even if it's omitted from the other node.
+                other_node_attrs = (
+                    other_node
+                    if "mode" in other_node
+                    else {"mode": "NULLABLE", **other_node}
+                )
+                for node_attr_key, other_node_attr_value in other_node_attrs.items():
                     if attributes and node_attr_key not in attributes:
                         continue
 
@@ -354,11 +358,29 @@ class Schema:
                             f"Field {prefix}.{field_path} is missing in schema"
                         )
 
+    @property
+    def schema_without_nullable_modes(self) -> Dict[str, Any]:
+        """Return the schema, omitting any `mode` attributes that have the default "NULLABLE" value."""
+
+        def omit_nullable_modes(fields: List[Dict[str, Any]]):
+            return [
+                {
+                    k: omit_nullable_modes(v) if k == "fields" else v
+                    for k, v in field.items()
+                    if not (k == "mode" and v == "NULLABLE")
+                }
+                for field in fields
+            ]
+
+        if "fields" not in self.schema:
+            return self.schema
+        return {**self.schema, "fields": omit_nullable_modes(self.schema["fields"])}
+
     def to_yaml_file(self, yaml_path: Path):
         """Write schema to the YAML file path."""
         with open(yaml_path, "w") as out:
             yaml.dump(
-                self.schema,
+                self.schema_without_nullable_modes,
                 out,
                 Dumper=SchemaDumper,
                 default_flow_style=False,
@@ -368,7 +390,10 @@ class Schema:
     def to_yaml(self):
         """Return the schema data as YAML."""
         return yaml.dump(
-            self.schema, Dumper=SchemaDumper, default_flow_style=False, sort_keys=False
+            self.schema_without_nullable_modes,
+            Dumper=SchemaDumper,
+            default_flow_style=False,
+            sort_keys=False,
         )
 
     def to_json_file(self, json_path: Path):

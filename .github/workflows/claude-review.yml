@@ -16,7 +16,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
-    uses: mozilla/mozdata-actions/.github/workflows/claude-review.yml@9e038a4444d3535725d0b7349b268cfb8fe0af39 # v0.2.0
+    uses: mozilla/mozdata-actions/.github/workflows/claude-review.yml@c32d610b9ed893b2884de18a336e8afb64a5c919 # v0.2.1
     secrets:
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
     with:

@@ -60,6 +60,7 @@ WITH desktop_search AS (
     normalized_os,
     source,
     normalized_engine AS partner,
+    partner_code,
     'desktop' AS device,
     SUM(sap_kpi) AS sap,
     SUM(counter_searches_tagged_non_follow_on_sum) AS tagged_sap,
@@ -118,6 +119,7 @@ WITH desktop_search AS (
     normalized_os,
     source,
     partner,
+    partner_code,
     device
 ),
 -- Mobile search measures, as in search_revenue_levers_daily_v1 with the OS and source columns added.
@@ -130,6 +132,8 @@ mobile_search AS (
     os AS normalized_os,
     source,
     normalized_engine AS partner,
+    -- mobile_search_aggregates has no partner code.
+    CAST(NULL AS STRING) AS partner_code,
     'mobile' AS device,
     SUM(sap) AS sap,
     SUM(tagged_sap) AS tagged_sap,
@@ -175,6 +179,7 @@ combined_search_data AS (
 SELECT
   submission_date,
   partner,
+  partner_code,
   device,
   normalized_os,
   source,

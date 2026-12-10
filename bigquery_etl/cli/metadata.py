@@ -4,7 +4,6 @@ import csv
 import io
 import json
 import os
-import re
 import sys
 from datetime import date, datetime
 from fnmatch import fnmatchcase
@@ -32,23 +31,30 @@ from bigquery_etl.datahub.lineage import (
     get_downstream_lineage as get_downstream_lineage_from_datahub,
 )
 from bigquery_etl.deprecation import (
+    KEPT_REFERENCES_NOTE,
+    NO_REFERENCE_REPOS_NOTE,
     DeprecatedArtifact,
     IncludeDownstream,
     delete_artifact,
     downstream_candidates,
+    find_other_references,
     find_references,
+    git_root,
     pick,
     preselect,
+    reference_repo_roots,
     selection_summary,
+    split_references,
     tracked_files,
 )
+from bigquery_etl.deprecation.deletion_prs import DeletionPrs
 from bigquery_etl.metadata.parse_metadata import (
     DATASET_METADATA_FILE,
     DatasetMetadata,
     Metadata,
     WorkgroupAccessMetadata,
 )
-from bigquery_etl.metadata.publish_metadata import publish_metadata
+from bigquery_etl.metadata.publish_metadata import is_stable_skipped, publish_metadata
 from bigquery_etl.metadata.validate_metadata import (
     MetadataValidationError,
     validate_default_table_workgroup_access,
@@ -292,17 +298,11 @@ def publish(
         name, sql_dir, project_id=project_id, files=["metadata.yaml"]
     )
 
-    # https://mozilla-hub.atlassian.net/browse/SVCSE-4108
     if skip_stable_datasets:
         table_metadata_files = [
             metadata_file
             for metadata_file in table_metadata_files
-            if re.fullmatch(
-                r".+/moz-fx-data-shared-prod/[a-z0-9_]+_stable/[a-z0-9_]+/metadata.yaml$",
-                str(metadata_file),
-                flags=re.IGNORECASE,
-            )
-            is None
+            if not is_stable_skipped(metadata_file)
         ]
 
     if parallelism > 1:
@@ -477,9 +477,20 @@ def deprecate(
         click.echo(f"Updated {metadata_file} with deprecation.")
 
 
+reference_repo_option = click.option(
+    "--reference-repo",
+    "reference_repos",
+    multiple=True,
+    type=click.Path(exists=True, file_okay=False),
+    help="Also warn about references in this git repo, e.g. a private-bigquery-etl "
+    "checkout whose SQL can read public tables. It's searched as checked out, so "
+    "keep it up to date. The current repo is always searched. Can be repeated.",
+)
+
+
 @metadata.command(help="""
-    Delete the directories of deprecated tables or views, and their tests/sql
-    directories. BigQuery objects are not deleted.
+    Delete the directories of deprecated tables or views, including their tests.
+    BigQuery objects are not deleted.
 
     NAME must match the whole dataset.table, and may use wildcards. Tables whose
     deletion_date hasn't passed need --force. If any match isn't deprecated, isn't
@@ -502,8 +513,21 @@ def deprecate(
     is_flag=True,
     help="Also delete deprecated tables whose deletion_date hasn't passed.",
 )
-def delete(name: str, sql_dir: str, project_id: str, force: bool) -> None:
+@reference_repo_option
+def delete(
+    name: str,
+    sql_dir: str,
+    project_id: str,
+    force: bool,
+    reference_repos: tuple[str, ...],
+) -> None:
     """Delete the files of deprecated tables or views."""
+    # checked before anything is deleted
+    other_roots = reference_repo_roots(
+        [Path(r) for r in reference_repos],
+        git_root(Path(sql_dir)),
+        lambda message: click.echo(message, err=True),
+    )
     metadata_files = _matching_metadata_files(name, sql_dir, project_id)
     if not metadata_files:
         raise click.ClickException(_no_match_message(name))
@@ -547,7 +571,7 @@ def delete(name: str, sql_dir: str, project_id: str, force: bool) -> None:
 
     for i, artifact in enumerate(artifacts):
         try:
-            deleted = delete_artifact(artifact)
+            delete_artifact(artifact)
         except OSError as e:
             message = [
                 f"Failed while deleting {artifact.id}, so some of its files may be "
@@ -560,25 +584,109 @@ def delete(name: str, sql_dir: str, project_id: str, force: bool) -> None:
                 "and `git restore <path>` to bring files back."
             )
             raise click.ClickException("\n".join(message))
-        for path in deleted:
-            click.echo(f"Deleted {path}")
+        click.echo(f"Deleted {artifact.path}")
 
     references = find_references(artifacts)
     if references is None:
         click.secho(
             "Warning: could not search git for references.", fg="yellow", err=True
         )
-        return
-    for artifact_id, files in references.items():
-        if files:
-            click.secho(
-                f"Warning: files still reference {artifact_id}:",
-                fg="yellow",
-                bold=True,
-                err=True,
-            )
+    else:
+        to_fix, kept = split_references(references)
+        for artifact_id, files in to_fix.items():
+            if files:
+                click.secho(
+                    f"Warning: files still reference {artifact_id}:",
+                    fg="yellow",
+                    bold=True,
+                    err=True,
+                )
+                for f in files:
+                    click.echo(f"  {f}", err=True)
+        for artifact_id, files in kept.items():
             for f in files:
-                click.echo(f"  {f}", err=True)
+                click.echo(
+                    f"Note: {f} references {artifact_id}; {KEPT_REFERENCES_NOTE}.",
+                    err=True,
+                )
+    _warn_other_references(find_other_references(artifacts, other_roots))
+    if not other_roots:
+        click.echo(NO_REFERENCE_REPOS_NOTE, err=True)
+
+
+def _warn_other_references(other: dict[Path, dict[str, list[Path]]] | None) -> None:
+    """Print the files in other repos that reference the deleted artifacts."""
+    if other is None:
+        click.secho(
+            "Warning: could not search other repos for references.",
+            fg="yellow",
+            err=True,
+        )
+        return
+    for root, refs in other.items():
+        for artifact_id, files in refs.items():
+            if files:
+                click.secho(
+                    f"Warning: files in {root.name} still reference {artifact_id}:",
+                    fg="yellow",
+                    bold=True,
+                    err=True,
+                )
+                for f in files:
+                    click.echo(f"  {root.name}/{f}", err=True)
+
+
+@metadata.command(
+    "open-deletion-prs",
+    help="""
+    Open one PR per owner (uses first owner if there are multiple) that deletes
+    their managed, deprecated tables and views whose deletion_date has passed.
+    Reviews are requested from team owners, or mozilla/dataplatform-wg if there
+    are none, and GitHub adds CODEOWNERS. Email owners are listed in the PR.
+
+    Open PRs are updated when their artifacts change or they conflict with main,
+    and closed when none of their artifacts are due any more. A PR closed without
+    merging is opened again on the next run, unless the artifacts' metadata moves
+    their deletion_date or removes deprecated.
+
+    PRs are opened in the GitHub repo of the `origin` remote, from its main
+    branch. With --dry-run (the default), only prints the batches, as found in
+    the current checkout rather than on origin/main.
+
+    Examples:
+
+    \b
+     ./bqetl metadata open-deletion-prs
+     ./bqetl metadata open-deletion-prs --owner jdoe@mozilla.com
+     ./bqetl metadata open-deletion-prs --no-dry-run --owner jdoe@mozilla.com
+    """,
+)
+@sql_dir_option
+@click.option(
+    "--dry-run/--no-dry-run",
+    default=True,
+    help="Only print the batches, without git or GitHub changes. On by default.",
+)
+@click.option(
+    "--owner",
+    "owners",
+    multiple=True,
+    help="Only handle the batch of PRs for this owner (first listed owner). "
+    "Can be repeated. Doesn't touch other owners' PRs.",
+)
+@reference_repo_option
+def open_deletion_prs(
+    sql_dir: str,
+    dry_run: bool,
+    owners: tuple[str, ...],
+    reference_repos: tuple[str, ...],
+) -> None:
+    """Open PRs that delete managed, past-due deprecated artifacts."""
+    prs = DeletionPrs(sql_dir, owners, [Path(r) for r in reference_repos])
+    if dry_run:
+        prs.dry_run(date.today())
+    elif not prs.run(date.today()):
+        raise click.ClickException("Some PRs could not be opened, updated or closed.")
 
 
 def _matching_metadata_files(name: str, sql_dir: str, project_id: str) -> list[Path]:

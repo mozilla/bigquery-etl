@@ -1,0 +1,24 @@
+fields:
+- name: submission_timestamp
+  type: TIMESTAMP
+- name: sample_id
+  type: INTEGER
+- name: client_info
+  type: RECORD
+  fields:
+  - name: client_id
+    type: STRING
+- name: metrics
+  type: RECORD
+  fields:
+  - name: string
+    type: RECORD
+    fields:
+    - name: search_engine_default_provider_id
+      type: STRING
+    - name: search_engine_default_display_name
+      type: STRING
+    - name: search_engine_private_display_name
+      type: STRING
+    - name: region_home_region
+      type: STRING

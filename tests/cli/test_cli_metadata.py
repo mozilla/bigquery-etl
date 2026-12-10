@@ -17,6 +17,7 @@ from bigquery_etl.cli.metadata import (
     delete,
     deprecate,
     get_downstream_lineage,
+    open_deletion_prs,
     publish,
     update,
 )
@@ -493,8 +494,9 @@ class TestMetadata:
                     f.write(yaml.safe_dump(schema))
 
             if with_unittests:
-                unittest_path = os.path.join("tests", self.test_path, "test_query_v1")
-                os.makedirs(unittest_path, exist_ok=True)
+                unittest_path = Path(self.test_path) / "tests"
+                unittest_path.mkdir(exist_ok=True)
+                (unittest_path / "test_query_v1.yaml").write_text("")
 
             if with_bigeye_metrics:
                 bigeye_metrics = {
@@ -836,9 +838,8 @@ class TestMetadata:
 
     def write_generated_tree(self, with_tests_dir=True, with_test_case=True):
         """Create the absolute layout CI builds under /tmp/workspace/private-generated-sql:
-        <root>/sql/<project>/<dataset>/<table> and, optionally,
-        <root>/tests/sql/<project>/<dataset>/<table>, with or without the
-        test_query_v1 child that makes the folder count as a unit test.
+        <root>/sql/<project>/<dataset>/<table> and, optionally, a `tests` folder in it,
+        with or without the test_query_v1.yaml file that counts as a unit test.
         """
         root = Path.cwd() / "private-generated-sql"
         table_dir = (
@@ -883,15 +884,15 @@ class TestMetadata:
         (table_dir / "query.sql").write_text("SELECT column_1 FROM test_table")
 
         if with_tests_dir:
-            tests_dir = root / "tests" / Path(*table_dir.parts[-4:])
-            os.makedirs(tests_dir / "test_query_v1" if with_test_case else tests_dir)
+            tests_dir = table_dir / "tests"
+            tests_dir.mkdir()
+            if with_test_case:
+                (tests_dir / "test_query_v1.yaml").write_text("")
 
         return table_dir
 
-    def test_level_gold_absolute_sql_dir_finds_tests_next_to_sql(self, runner, capfd):
-        """Absolute query_dir: os.path.join("tests", query_dir) drops "tests", so the
-        tests folder is resolved from the sql dir root instead.
-        """
+    def test_level_gold_absolute_sql_dir_finds_tests(self, runner, capfd):
+        """Absolute query_dir with a test in its tests folder."""
         with runner.isolated_filesystem():
             table_dir = self.write_generated_tree(with_tests_dir=True)
 
@@ -902,8 +903,8 @@ class TestMetadata:
             assert "Metadata level gold achieved!" in capfd.readouterr().out
 
     def test_level_gold_absolute_sql_dir_without_tests(self, runner, capfd):
-        """Same absolute layout without a tests/sql folder: unittests are still
-        reported as missing.
+        """Same absolute layout without a tests folder: unittests are reported as
+        missing.
         """
         with runner.isolated_filesystem():
             table_dir = self.write_generated_tree(with_tests_dir=False)
@@ -917,8 +918,8 @@ class TestMetadata:
     def test_level_gold_absolute_sql_dir_tests_dir_without_test_case(
         self, runner, capfd
     ):
-        """The tests folder exists next to the sql dir but holds no test_ entry:
-        unittests are reported as missing.
+        """The tests folder exists but holds no test_*.yaml file: unittests are
+        reported as missing.
         """
         with runner.isolated_filesystem():
             table_dir = self.write_generated_tree(
@@ -1156,12 +1157,14 @@ class TestMetadata:
             shutil.copytree(str(TEST_DIR), str(tmpdirname), dirs_exist_ok=True)
             name = [
                 str(tmpdirname)
-                + "/sql/moz-fx-data-shared-prod/telemetry_derived/clients_daily_v6/"
+                + "/data/test_sql/moz-fx-data-shared-prod/telemetry_derived/clients_daily_v6/"
             ]
-            runner.invoke(update, name, "--sql_dir=" + str(tmpdirname) + "/sql")
+            runner.invoke(
+                update, name, "--sql_dir=" + str(tmpdirname) + "/data/test_sql"
+            )
             with open(
                 tmpdirname
-                + "/sql/moz-fx-data-shared-prod/telemetry_derived/clients_daily_v6/metadata.yaml",
+                + "/data/test_sql/moz-fx-data-shared-prod/telemetry_derived/clients_daily_v6/metadata.yaml",
                 "r",
             ) as stream:
                 metadata = yaml.safe_load(stream)
@@ -1177,19 +1180,21 @@ class TestMetadata:
             shutil.copytree(str(TEST_DIR), str(tmpdirname), dirs_exist_ok=True)
             name = [
                 str(tmpdirname)
-                + "/sql/moz-fx-data-shared-prod/telemetry_derived/clients_daily_scalar_aggregates_v1/"
+                + "/data/test_sql/moz-fx-data-shared-prod/telemetry_derived/clients_daily_scalar_aggregates_v1/"
             ]
-            runner.invoke(update, name, "--sql_dir=" + str(tmpdirname) + "/sql")
+            runner.invoke(
+                update, name, "--sql_dir=" + str(tmpdirname) + "/data/test_sql"
+            )
             with open(
                 tmpdirname
-                + "/sql/moz-fx-data-shared-prod/telemetry_derived/clients_daily_scalar_aggregates_v1/metadata.yaml",
+                + "/data/test_sql/moz-fx-data-shared-prod/telemetry_derived/clients_daily_scalar_aggregates_v1/metadata.yaml",
                 "r",
             ) as stream:
                 metadata = yaml.safe_load(stream)
 
             with open(
                 tmpdirname
-                + "/sql/moz-fx-data-shared-prod/telemetry_derived/dataset_metadata.yaml",
+                + "/data/test_sql/moz-fx-data-shared-prod/telemetry_derived/dataset_metadata.yaml",
                 "r",
             ) as stream:
                 dataset_metadata = yaml.safe_load(stream)
@@ -1231,12 +1236,16 @@ class TestMetadata:
             shutil.copytree(str(TEST_DIR), str(tmpdirname), dirs_exist_ok=True)
             name = (
                 str(tmpdirname)
-                + "/sql/moz-fx-data-shared-prod/telemetry_derived/clients_daily_scalar_aggregates_v1/"
+                + "/data/test_sql/moz-fx-data-shared-prod/telemetry_derived/clients_daily_scalar_aggregates_v1/"
             )
 
             runner.invoke(
                 publish,
-                [name, "--parallelism=0", "--sql_dir=" + str(tmpdirname) + "/sql"],
+                [
+                    name,
+                    "--parallelism=0",
+                    "--sql_dir=" + str(tmpdirname) + "/data/test_sql",
+                ],
                 catch_exceptions=False,
             )
 
@@ -1283,16 +1292,20 @@ class TestMetadata:
             shutil.copytree(str(TEST_DIR), str(tmpdirname), dirs_exist_ok=True)
             name = [
                 str(tmpdirname)
-                + "/sql/moz-fx-data-shared-prod/telemetry_derived/clients_daily_scalar_aggregates_v2/"
+                + "/data/test_sql/moz-fx-data-shared-prod/telemetry_derived/clients_daily_scalar_aggregates_v2/"
             ]
-            runner.invoke(publish, name, "--sql_dir=" + str(tmpdirname) + "/sql")
+            runner.invoke(
+                publish, name, "--sql_dir=" + str(tmpdirname) + "/data/test_sql"
+            )
 
         assert mock_bigquery_client().update_table.call_count == 0
 
     @patch("bigquery_etl.cli.metadata._publish_metadata")
     def test_metadata_publish_skip_ingestion_true(self, mock_publish, runner):
         with tempfile.TemporaryDirectory() as tmpdirname:
-            shutil.copytree(str(TEST_DIR / "sql"), f"{tmpdirname}", dirs_exist_ok=True)
+            shutil.copytree(
+                str(TEST_DIR / "data" / "test_sql"), f"{tmpdirname}", dirs_exist_ok=True
+            )
 
             def invoke_command(project_id, table_id):
                 runner.invoke(
@@ -1336,7 +1349,9 @@ class TestMetadata:
     @patch("bigquery_etl.cli.metadata._publish_metadata")
     def test_metadata_publish_skip_ingestion_false(self, mock_publish, runner):
         with tempfile.TemporaryDirectory() as tmpdirname:
-            shutil.copytree(str(TEST_DIR / "sql"), f"{tmpdirname}", dirs_exist_ok=True)
+            shutil.copytree(
+                str(TEST_DIR / "data" / "test_sql"), f"{tmpdirname}", dirs_exist_ok=True
+            )
 
             def invoke_command(project_id, table_id):
                 runner.invoke(
@@ -1379,7 +1394,9 @@ class TestMetadata:
         )
 
         with tempfile.TemporaryDirectory() as tmpdirname:
-            shutil.copytree(str(TEST_DIR / "sql"), tmpdirname, dirs_exist_ok=True)
+            shutil.copytree(
+                str(TEST_DIR / "data" / "test_sql"), tmpdirname, dirs_exist_ok=True
+            )
             runner.invoke(
                 publish,
                 [
@@ -1413,11 +1430,14 @@ class TestMetadata:
             )
             result = runner.invoke(
                 deprecate,
-                [qualified_table_name, "--sql_dir=" + str(tmpdirname) + "/sql"],
+                [
+                    qualified_table_name,
+                    "--sql_dir=" + str(tmpdirname) + "/data/test_sql",
+                ],
             )
             with open(
                 tmpdirname
-                + "/sql/moz-fx-data-shared-prod/telemetry_derived/clients_daily_v6/metadata.yaml",
+                + "/data/test_sql/moz-fx-data-shared-prod/telemetry_derived/clients_daily_v6/metadata.yaml",
                 "r",
             ) as stream:
                 metadata = yaml.safe_load(stream)
@@ -1440,12 +1460,12 @@ class TestMetadata:
                 [
                     qualified_table_name,
                     "--deletion_date=2024-03-02",
-                    "--sql_dir=" + str(tmpdirname) + "/sql",
+                    "--sql_dir=" + str(tmpdirname) + "/data/test_sql",
                 ],
             )
             with open(
                 tmpdirname
-                + "/sql/moz-fx-data-shared-prod/telemetry_derived/clients_daily_v6/metadata.yaml",
+                + "/data/test_sql/moz-fx-data-shared-prod/telemetry_derived/clients_daily_v6/metadata.yaml",
                 "r",
             ) as stream:
                 metadata = yaml.safe_load(stream)
@@ -1466,12 +1486,12 @@ class TestMetadata:
                 [
                     qualified_table_name,
                     "--deletion_date=2024-02",
-                    "--sql_dir=" + str(tmpdirname) + "/sql",
+                    "--sql_dir=" + str(tmpdirname) + "/data/test_sql",
                 ],
             )
             with open(
                 tmpdirname
-                + "/sql/moz-fx-data-shared-prod/telemetry_derived/clients_daily_v6/metadata.yaml",
+                + "/data/test_sql/moz-fx-data-shared-prod/telemetry_derived/clients_daily_v6/metadata.yaml",
                 "r",
             ) as stream:
                 metadata = yaml.safe_load(stream)
@@ -1491,7 +1511,7 @@ class TestMetadata:
                 [
                     qualified_table_name,
                     "--deletion_date=2024-03-02",
-                    "--sql_dir=" + str(tmpdirname) + "/sql",
+                    "--sql_dir=" + str(tmpdirname) + "/data/test_sql",
                 ],
             )
 
@@ -1830,8 +1850,7 @@ class TestMetadata:
         }
         schema = """
             fields:
-              - mode: NULLABLE
-                name: column_1
+              - name: column_1
                 type: DATE
             """
 
@@ -2563,9 +2582,12 @@ class TestMetadataDelete:
         (tmp_path / "sql" / self.PROJECT / "d" / "live_v1" / "query.sql").write_text(
             "SELECT * FROM d.past_v1"
         )
-        mirror = tmp_path / "tests" / "sql" / self.PROJECT / "d" / "past_v1"
-        mirror.mkdir(parents=True)
-        (mirror / "expect.yaml").write_text("[]")
+        tests_dir = tmp_path / "sql" / self.PROJECT / "d" / "past_v1" / "tests"
+        tests_dir.mkdir()
+        (tests_dir / "test_x.yaml").write_text("expect: []")
+        shredder = tmp_path / "bigquery_etl" / "shredder"
+        shredder.mkdir(parents=True)
+        (shredder / "config.py").write_text('table="d.past_v1"')
         subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
         subprocess.run(["git", "add", "."], cwd=tmp_path, check=True)
         return tmp_path
@@ -2579,14 +2601,32 @@ class TestMetadataDelete:
     def table(self, repo, name):
         return repo / "sql" / self.PROJECT / "d" / name
 
-    def test_deletes_past_due_artifact_and_tests_mirror(self, repo):
+    def test_warns_about_references_in_other_repos(self, repo, tmp_path_factory):
+        private = tmp_path_factory.mktemp("repos") / "private"
+        (private / "sql").mkdir(parents=True)
+        (private / "sql" / "query.sql").write_text("SELECT * FROM d.past_v1")
+        subprocess.run(["git", "init", "-q"], cwd=private, check=True)
+        subprocess.run(["git", "add", "."], cwd=private, check=True)
+
+        result = self.invoke(repo, "d.past_v1", f"--reference-repo={private}")
+
+        assert result.exit_code == 0, result.output
+        assert "private/sql/query.sql" in result.stderr
+        assert "weren't searched for references" not in result.stderr
+
+    def test_deletes_past_due_artifact(self, repo):
         result = self.invoke(repo, "d.past_v1")
 
         assert result.exit_code == 0, result.output
         assert not self.table(repo, "past_v1").exists()
-        assert not (repo / "tests" / "sql" / self.PROJECT / "d" / "past_v1").exists()
-        assert "files still reference" in result.stderr
-        assert f"sql/{self.PROJECT}/d/live_v1/query.sql" in result.stderr
+        warning, note = result.stderr.split("Note: ")
+        assert "files still reference" in warning
+        assert f"sql/{self.PROJECT}/d/live_v1/query.sql" in warning
+        # shredder still needs its config until the table expires
+        assert note.startswith("bigquery_etl/shredder/config.py references")
+        assert "shredder still processes" in note
+        # private SQL wasn't searched, and the output says so
+        assert "weren't searched for references" in result.stderr
 
     def test_future_deletion_date_needs_force(self, repo):
         result = self.invoke(repo, "d.future_v1")
@@ -2672,7 +2712,6 @@ class TestMetadataDelete:
 
         assert result.exit_code == 0, result.output
         assert not self.table(repo, "past_v1").exists()
-        assert not (repo / "tests" / "sql" / self.PROJECT / "d" / "past_v1").exists()
 
     @pytest.mark.parametrize("name", ["d.past_v1", "past_v1"])
     def test_name_must_match_whole_dataset_and_table(self, repo, name):
@@ -2691,3 +2730,49 @@ class TestMetadataDelete:
             assert result.exit_code == 0, result.output
             assert not self.table(repo, "past_v1").exists()
         assert other.exists()
+
+
+class TestOpenDeletionPrs:
+    @pytest.fixture
+    def repo(self, tmp_path):
+        path = tmp_path / "sql" / "moz-fx-data-shared-prod" / "d" / "past_v1"
+        path.mkdir(parents=True)
+        (path / "metadata.yaml").write_text(
+            yaml.dump(
+                {
+                    "friendly_name": "x",
+                    "owners": ["a@mozilla.com"],
+                    "deprecated": True,
+                    "deletion_date": date(2020, 1, 1),
+                }
+            )
+        )
+        subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+        subprocess.run(["git", "add", "."], cwd=tmp_path, check=True)
+        return tmp_path
+
+    def test_dry_run_is_the_default_and_only_prints(self, repo):
+        with patch("bigquery_etl.deprecation.deletion_prs.DeletionPrs.run") as run:
+            result = CliRunner().invoke(
+                open_deletion_prs, [f"--sql-dir={repo / 'sql'}"]
+            )
+
+        assert result.exit_code == 0, result.output
+        assert not run.called
+        assert "owned by a@mozilla.com" in result.output
+        assert "bqetl-auto/delete-deprecated/a" in result.output
+        assert "moz-fx-data-shared-prod.d.past_v1" in result.output
+        assert "weren't searched for references" in result.output
+
+    def test_no_dry_run_fails_when_a_batch_fails(self, repo):
+        with patch("bigquery_etl.cli.metadata.DeletionPrs") as prs:
+            prs.return_value.run.return_value = False
+            result = CliRunner().invoke(
+                open_deletion_prs,
+                [f"--sql-dir={repo / 'sql'}", "--no-dry-run", "--owner=a@mozilla.com"]
+                + [f"--reference-repo={repo}"],
+            )
+
+        assert result.exit_code != 0
+        assert "could not be opened, updated or closed" in result.output
+        assert prs.call_args.args[1:] == (("a@mozilla.com",), [repo])

@@ -48,7 +48,7 @@ The [Creating derived datasets tutorial](https://mozilla.github.io/bigquery-etl/
 1. Open a PR with the changes, and get it reviewed and merged
    * Permissions on the table are removed so it can no longer be queried. ETL still runs so data is populated and downstream artifacts are not affected.
 1. The table stops being deployed on its `deletion_date`. From the next day, it's reported in the `#dataops-alerts` Slack channel until it's removed
-1. Run `./bqetl metadata delete <dataset>.<table>_<version>` to delete the table's directory and its `tests/sql` directory
+1. Run `./bqetl metadata delete <dataset>.<table>_<version>` to delete the table's directory, including its tests
    * The table itself is not deleted from BigQuery
    * Use `--force` if the `deletion_date` hasn't passed yet
    * The command lists other files that still reference the table. Update them in the same PR

@@ -1,46 +1,34 @@
 fields:
-- mode: NULLABLE
-  name: submission_date
+- name: submission_date
   type: DATE
   description: The date when the telemetry ping is received on the server side.
-- mode: NULLABLE
-  name: sample_id
+- name: sample_id
   type: INTEGER
   description: A number, 0-99, that samples by client_id and allows filtering data
     for analysis. It is a pipeline-generated artifact that should match between pings.
-- mode: NULLABLE
-  name: client_id
+- name: client_id
   type: STRING
   description: A unique identifier (UUID) for the client.
-- mode: NULLABLE
-  name: activations_count
+- name: activations_count
   type: INTEGER
   description: 1 if `fenix.new_profile_activation` reported this client as activated on the submission date,
     0 otherwise; sum across rows to count activations over a period.
-- mode: NULLABLE
-  name: active_day_count
+- name: active_day_count
   type: INTEGER
   description: 1 if this client sent a baseline ping on the submission date, 0 otherwise; sum across rows
     to count active days over a period.
-- mode: NULLABLE
-  name: searches
+- name: searches
   type: INTEGER
-- mode: NULLABLE
-  name: searches_with_ads
+- name: searches_with_ads
   type: INTEGER
-- mode: NULLABLE
-  name: ad_clicks
+- name: ad_clicks
   type: INTEGER
 - fields:
-  - mode: NULLABLE
-    name: sent_baseline_ping
+  - name: sent_baseline_ping
     type: BOOLEAN
-  - mode: NULLABLE
-    name: sent_metrics_search_data
+  - name: sent_metrics_search_data
     type: BOOLEAN
-  - mode: NULLABLE
-    name: activated_on_this_day
+  - name: activated_on_this_day
     type: BOOLEAN
-  mode: NULLABLE
   name: metadata
   type: RECORD

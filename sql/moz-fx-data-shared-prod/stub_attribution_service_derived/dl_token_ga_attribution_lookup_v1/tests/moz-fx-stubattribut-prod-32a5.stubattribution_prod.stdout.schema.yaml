@@ -1,0 +1,21 @@
+fields:
+- name: jsonPayload
+  type: RECORD
+  fields:
+  - name: fields
+    type: RECORD
+    fields:
+    - name: log_type
+      type: STRING
+    - name: visit_id
+      type: STRING
+    - name: client_id_ga4
+      type: STRING
+    - name: dltoken
+      type: STRING
+    - name: session_id
+      type: STRING
+  - name: timestamp
+    type: FLOAT
+- name: timestamp
+  type: TIMESTAMP

@@ -361,6 +361,7 @@ events AS (
     `moz-fx-data-shared-prod.fenix.events_stream`
   WHERE
     DATE(submission_timestamp) = @submission_date
+    AND client_id IS NOT NULL
     AND event_category = 'awesomebar'
     AND event_name IN (
       'sponsored_suggestion_clicked',
@@ -376,6 +377,7 @@ events AS (
     `moz-fx-data-shared-prod.firefox_ios.events_stream`
   WHERE
     DATE(submission_timestamp) = @submission_date
+    AND client_id IS NOT NULL
     AND event_category = 'awesomebar'
     AND event_name = 'search_result_tap'
 ),

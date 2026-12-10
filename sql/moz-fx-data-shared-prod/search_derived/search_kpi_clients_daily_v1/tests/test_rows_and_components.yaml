@@ -262,7 +262,16 @@ sources:
     # beats 'unavailable'. android-b has no SAP and no clicks: dropped. focus-a is another app:
     # dropped. ios-a is labeled Fennec, as Firefox iOS is in this table. android-nightly is
     # Nightly (app_name Firefox Preview): kept. ios-legacy is a core-ping row (before 28):
-    # dropped. android-deleted and ios-deleted have sent a deletion request: dropped.
+    # dropped. android-deleted and ios-deleted have sent a deletion request: dropped. A row with
+    # no client ID: dropped.
+    - submission_date: "2026-10-28"
+      sample_id: 12
+      normalized_app_name: Fennec
+      os: iOS
+      search_count: 1
+      country: US
+      channel: release
+      app_version: "145.0"
     - submission_date: "2026-10-28"
       client_id: android-a
       sample_id: 11

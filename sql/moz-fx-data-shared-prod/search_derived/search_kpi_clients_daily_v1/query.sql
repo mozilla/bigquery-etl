@@ -131,6 +131,7 @@ mobile_events AS (
     `moz-fx-data-shared-prod.fenix.events_stream`
   WHERE
     DATE(submission_timestamp) = @submission_date
+    AND client_id IS NOT NULL
     AND event_category = 'awesomebar'
     AND event_name IN (
       'sponsored_suggestion_clicked',
@@ -147,6 +148,7 @@ mobile_events AS (
     `moz-fx-data-shared-prod.firefox_ios.events_stream`
   WHERE
     DATE(submission_timestamp) = @submission_date
+    AND client_id IS NOT NULL
     AND event_category = 'awesomebar'
     AND event_name = 'search_result_tap'
 ),
@@ -331,6 +333,8 @@ mobile_search AS (
     `moz-fx-data-shared-prod.search_derived.mobile_search_clients_daily_v2`
   WHERE
     submission_date = @submission_date
+    -- A row with no client ID isn't a client, and would fail the not_null check.
+    AND client_id IS NOT NULL
     AND (
       (normalized_app_name = 'Fenix' AND os = 'Android')
       -- Firefox iOS is labeled Fennec in this table. Glean only: versions before 28 are

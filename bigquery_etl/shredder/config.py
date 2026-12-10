@@ -443,6 +443,22 @@ DELETE_TARGETS: DeleteIndex = {
         table="ltv_derived.firefox_ios_new_profile_ltv_v1",
         field=(CLIENT_ID),
     ): (DeleteSource(table="firefox_ios.deletion_request", field=GLEAN_CLIENT_ID)),
+    # addons_derived: per-client add-on inventories with 775-day retention.
+    # client_id is the Glean id; rows also carry legacy_telemetry_client_id, so
+    # delete on either id regardless of which telemetry system sent the request.
+    DeleteTarget(
+        table="addons_derived.firefox_desktop_addons_by_client_v1",
+        field=(CLIENT_ID, "legacy_telemetry_client_id"),
+    ): (DESKTOP_GLEAN_SRC, DESKTOP_SRC),
+    # client_id is the legacy telemetry id (built from telemetry.main)
+    client_id_target(
+        table="addons_derived.firefox_desktop_addons_by_client_legacy_source_v1"
+    ): DESKTOP_SRC,
+    # client_id is the Glean id from the Fenix metrics pings (all channels)
+    DeleteTarget(
+        table="addons_derived.fenix_addons_by_client_v1",
+        field=(CLIENT_ID),
+    ): (DeleteSource(table="fenix.deletion_request", field=GLEAN_CLIENT_ID)),
     DeleteTarget(
         table="telemetry_derived.fx_accounts_active_daily_clients_v1",
         field=(CLIENT_ID),

@@ -51,13 +51,6 @@ fields:
   new_description: Mobile MAU for the week, counting clients active in the 28 days ending the week's
     Monday. Fenix, Firefox iOS, Focus Android and Focus iOS on legacy weeks, plus Fenix MozillaOnline on
     Glean weeks. 0 if a country has no mobile clients.
-- !include-field
-  table: moz-fx-data-shared-prod.telemetry_derived.public_data_report_user_activity_glean_v1
-  field: dau
-  new_description: The average daily active users over the 28 days ending the week's Monday, the same days
-    as mau, for the same apps as mau_desktop and mau_mobile together. Each app is averaged over its days
-    with data in any country, so a day without clients in one country counts as 0 there, and a day with
-    no data for an app is left out. The apps' averages are added and rounded to a whole number.
 - name: source
   type: STRING
   mode: NULLABLE

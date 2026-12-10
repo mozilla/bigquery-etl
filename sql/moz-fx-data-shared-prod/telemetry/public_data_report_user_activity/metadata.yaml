@@ -9,8 +9,8 @@ description: |-
   doesn't publish; it moves to 2027-02-01, the week the site switches.
 
   On Glean weeks, avg_hours_usage_daily, intensity, new_profile_rate, latest_version_ratio and
-  has_addon_ratio are NULL, and top_addons is empty. Figures are unsuppressed: MAU and DAU count
-  every client, and the other figures come from the 1% sample; the export may apply small-count
+  has_addon_ratio are NULL, and top_addons is empty. Figures are unsuppressed: MAU counts every
+  client, and the other figures come from the 1% sample; the export may apply small-count
   suppression.
 owners:
 - kbammarito@mozilla.com

@@ -21,7 +21,6 @@ SELECT
   legacy.top_locales,
   legacy.mau_desktop,
   legacy.mau_mobile,
-  legacy.dau,
   'legacy' AS source
 FROM
   `moz-fx-data-shared-prod.telemetry_derived.public_data_report_user_activity_v1` AS legacy
@@ -44,7 +43,6 @@ SELECT
   glean.top_locales,
   glean.mau_desktop,
   glean.mau_mobile,
-  glean.dau,
   'glean' AS source
 FROM
   `moz-fx-data-shared-prod.telemetry_derived.public_data_report_user_activity_glean_v1` AS glean

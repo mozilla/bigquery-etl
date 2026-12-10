@@ -2,14 +2,13 @@ fields:
 - name: review_id
   type: STRING
   mode: NULLABLE
-  description: Review id from `Review_Link` (`reviewid=`), taken from the latest version of the review with a link
-    in each run's 7-day window. Identifies the review. NULL when no version had a link, e.g. reviews with a star
-    rating and no text.
-- name: review_id_generated
+  description: Review id extracted from `Review_Link` (`reviewid=`). Identifies the review. NULL when the review
+    has no link, e.g. reviews with a star rating and no text.
+- name: hash_id
   type: STRING
   mode: NULLABLE
   description: SHA-256 hash, in hexadecimal, of `Package_Name`, `Review_Submit_Millis_Since_Epoch`, `Device` and
-    `Reviewer_Language` of the latest stored version. Identifies the review when it has no `review_id`.
+    `Reviewer_Language` of the latest version received. Identifies the review when it has no `review_id`.
 - name: Review_Submit_Date_and_Time
   type: TIMESTAMP
   mode: NULLABLE
@@ -17,23 +16,21 @@ fields:
 - name: Review_Last_Update_Date_and_Time
   type: TIMESTAMP
   mode: NULLABLE
-  description: Date and time when the review was last updated. With `review_id_generated` and
-    `Developer_Reply_Date_and_Time`, identifies the stored version of the review in
-    `google_play_store.reviews_with_versions`.
+  description: Date and time when the review was last updated, of the latest stored version.
 - name: Developer_Reply_Date_and_Time
   type: TIMESTAMP
   mode: NULLABLE
-  description: Date and time of the developer reply to the review. With `review_id_generated` and
-    `Review_Last_Update_Date_and_Time`, identifies the stored version of the review in
-    `google_play_store.reviews_with_versions`.
+  description: Date and time of the developer reply to the review, of the latest stored version.
 - name: Review_Title
   type: STRING
   mode: NULLABLE
-  description: Title of the review, as sent to the LLM.
+  description: Title of the review. With `review_id`, as first sent to the LLM; without `review_id`, of the latest
+    stored version.
 - name: Review_Text
   type: STRING
   mode: NULLABLE
-  description: Text of the review, as sent to the LLM.
+  description: Text of the review. With `review_id`, as first sent to the LLM; without `review_id`, of the latest
+    stored version.
 - name: review_summary_llm
   type: STRING
   mode: NULLABLE
@@ -67,6 +64,44 @@ fields:
   type: FLOAT
   mode: REPEATED
   description: Vector embedding of the concatenated Review_Title and Review_Text. The metadata informs on the LLM used.
+- name: Package_Name
+  type: STRING
+  mode: NULLABLE
+  description: Package name of the Google Play app the review is for, of the latest stored version.
+- name: App_Version_Code
+  type: INTEGER
+  mode: NULLABLE
+  description: Version code of the app installed by the reviewer, of the latest stored version.
+- name: App_Version_Name
+  type: STRING
+  mode: NULLABLE
+  description: Version name of the app installed by the reviewer, of the latest stored version.
+- name: Reviewer_Language
+  type: STRING
+  mode: NULLABLE
+  description: Language of the reviewer, as reported by Google Play, of the latest stored version.
+- name: Device
+  type: STRING
+  mode: NULLABLE
+  description: Device of the reviewer, as reported by Google Play, of the latest stored version.
+- name: Review_Submit_Millis_Since_Epoch
+  type: INTEGER
+  mode: NULLABLE
+  description: Submit time of the review in milliseconds since the epoch, as first stored; not updated. Input of
+    `hash_id`.
+- name: Star_Rating
+  type: INTEGER
+  mode: NULLABLE
+  description: Star rating given by the reviewer, of the latest stored version.
+- name: Developer_Reply_Text
+  type: STRING
+  mode: NULLABLE
+  description: Text of the developer reply to the review, of the latest stored version.
+- name: Review_Link
+  type: STRING
+  mode: NULLABLE
+  description: Link to the review in the Google Play Console, of the latest stored version. `review_id` is
+    extracted from it (`reviewid=`).
 - name: metadata
   type: RECORD
   mode: NULLABLE
@@ -95,7 +130,7 @@ fields:
   - name: analysis_timestamp
     type: TIMESTAMP
     mode: NULLABLE
-    description: Timestamp when this row was produced by the data pipeline, calculated at runtime.
+    description: Timestamp when this row was last inserted or updated by the data pipeline, calculated at runtime.
   - name: embedding_succeeded
     type: BOOLEAN
     mode: NULLABLE
@@ -104,7 +139,10 @@ fields:
     type: STRING
     mode: REPEATED
     description: Diagnostic tags for any quality check that failed on this row. Empty array when every check passes.
-      Possible tags - `no_text` (empty title and text; the LLM and embedding are not run), `embedding_missing`,
+      Possible tags - `Error <status>:<response>` (the LLM call returned an error),
+      `A row with matching hash_id was discarded due to missing review_id` (an incoming row without
+      `review_id` with the same `hash_id` was discarded), `no_text` (empty title and text, or no `review_id`;
+      the LLM and embedding are not run), `embedding_missing`,
       `review_summary_llm_missing`, `review_category_llm_missing`, `review_category_llm_not_allowed`,
       `review_language_llm_missing`, `review_sentiment_score_missing`, `review_sentiment_score_out_of_range`,
       `review_entities_llm_missing`, `review_entities_llm_over_limit`, `review_entities_llm_has_empty_elements`,

@@ -2,7 +2,7 @@ import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import ANY, patch
 
 import click
 import pytest
@@ -14,6 +14,7 @@ from google.cloud import bigquery
 from bigquery_etl.cli.query import clean
 from bigquery_etl.deprecation.orphaned_tables import (
     MERGED_TREE_MARKER,
+    MIN_TABLE_AGE,
     ORPHANED_LABEL,
     clean_orphaned_tables,
 )
@@ -54,8 +55,11 @@ class FakeClient:
         if table_id in self.dropped:
             raise NotFound(table_id)
         table = bigquery.Table(table_id)
-        table.expires = self.tables[table_id].table.expires
-        table.labels = dict(self.tables[table_id].table.labels)
+        stored = self.tables[table_id].table
+        table.expires = stored.expires
+        table.labels = dict(stored.labels)
+        if "creationTime" in stored._properties:
+            table._properties["creationTime"] = stored._properties["creationTime"]
         return table
 
     def update_table(self, table, fields):
@@ -65,11 +69,14 @@ class FakeClient:
         self.updates.append(table)
 
 
-def managed(name, expires=None, dataset="d", **labels):
+def managed(name, expires=None, dataset="d", created=None, **labels):
     """Return a managed table <dataset>.<name>, as the fake client stores it."""
     table = bigquery.Table(f"{PROJECT}.{dataset}.{name}")
     table.expires = expires
     table.labels = {"managed": "", **labels}
+    if created:
+        # Table.created is read-only, and comes from the API in milliseconds
+        table._properties["creationTime"] = str(int(created.timestamp() * 1000))
     return SimpleNamespace(table_id=f"{PROJECT}.{dataset}.{name}", table=table)
 
 
@@ -89,8 +96,11 @@ def run(client, sql_dir, echoed=None, **kwargs):
     return "\n".join(echoed)
 
 
-def summary(skipped=0, earlier=0):
-    return f"Skipped {skipped} that are already set to expire, and {earlier} expiring from earlier runs."
+def summary(skipped=0, new=0, earlier=0):
+    return (
+        f"Skipped {skipped} that are already set to expire, {new} newer than the "
+        f"{MIN_TABLE_AGE}-day min age, and {earlier} expiring from earlier runs."
+    )
 
 
 def updates(client):
@@ -128,38 +138,59 @@ def test_expires_orphans_and_leaves_tables_with_a_directory(sql_dir):
     assert output.endswith(f"Expired 1 tables and restored 0. {summary()}")
 
 
+ALREADY_EXPIRING = "which is already set to expire on"
+TOO_NEW = f"which is under the {MIN_TABLE_AGE}-day minimum age"
+MIN_AGE = timedelta(days=MIN_TABLE_AGE)
+
+
 @pytest.mark.parametrize(
-    "table, expected, skipped_line, counts",
+    "table, expected, skip_message, counts",
     [
         # tables that already expire are going away anyway
-        (managed("gone_v1", NOW + timedelta(days=90)), {}, True, summary(skipped=1)),
+        (
+            managed("gone_v1", NOW + timedelta(days=90)),
+            {},
+            ALREADY_EXPIRING,
+            summary(skipped=1),
+        ),
         # this job set the expiration on an earlier run
         (
             managed("gone_v1", NOW + timedelta(days=20), orphaned_on="2026-11-27"),
             {},
-            False,
+            None,
             summary(earlier=1),
         ),
-        # orphaned before, but someone removed the expiration
+        # orphaned before, but someone removed the expiration; the date it was
+        # first found orphaned is kept
         (
             managed("gone_v1", orphaned_on="2026-11-27"),
             {"gone_v1": "2026-11-27"},
-            False,
+            None,
+            summary(),
+        ),
+        # e.g. deployed from a newer image than this run's sql tree
+        (managed("gone_v1", created=NOW - MIN_AGE / 2), {}, TOO_NEW, summary(new=1)),
+        (
+            managed("gone_v1", created=NOW - MIN_AGE * 2),
+            {"gone_v1": ANY},
+            None,
             summary(),
         ),
     ],
 )
-def test_only_tables_without_an_expiration_are_expired(
-    sql_dir, table, expected, skipped_line, counts
-):
+def test_which_orphans_are_expired(sql_dir, table, expected, skip_message, counts):
     client = FakeClient(table)
 
     output = run(client, sql_dir)
 
-    # the date it was first found orphaned is kept
     assert {t: label for t, (_, label) in updates(client).items()} == expected
-    skipped = f"Skipped {PROJECT}.d.gone_v1, which is already set to expire on "
-    assert (skipped in output) == skipped_line
+    skipped = [line for line in output.splitlines() if line.startswith("Skipped ")]
+    if skip_message:
+        (line,) = skipped
+        assert line.startswith(f"Skipped {PROJECT}.d.gone_v1, ")
+        assert skip_message in line
+    else:
+        assert not skipped
     assert output.endswith(counts)
 
 

@@ -474,9 +474,10 @@ FROM
   new_types;
 
 #warn
--- The query excludes a clicked type with no map row, without failing, when it's in a family
--- that never counts (action_, autofill_, intervention_, tip_, restrict_keyword_) or clicked
--- only on pre-release channels. This lists them so each gets a row, in case one should count.
+-- The query excludes a clicked type with no map row, without failing, when it's NULL, in a
+-- family that never counts (action_, autofill_, intervention_, tip_, restrict_keyword_), clicked
+-- only on pre-release channels, or clicked by fewer than 10 clients. This lists them so each
+-- gets a row, in case one should count.
 WITH component_map AS (
   SELECT
     result_type
@@ -487,7 +488,7 @@ WITH component_map AS (
 ),
 unmapped_clicks AS (
   SELECT DISTINCT
-    r.result_type
+    COALESCE(r.result_type, 'NULL') AS result_type
   FROM
     `moz-fx-data-shared-prod.search_derived.urlbar_clients_daily_v1` AS u
   CROSS JOIN

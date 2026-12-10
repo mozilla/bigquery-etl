@@ -2601,6 +2601,19 @@ class TestMetadataDelete:
     def table(self, repo, name):
         return repo / "sql" / self.PROJECT / "d" / name
 
+    def test_warns_about_references_in_other_repos(self, repo, tmp_path_factory):
+        private = tmp_path_factory.mktemp("repos") / "private"
+        (private / "sql").mkdir(parents=True)
+        (private / "sql" / "query.sql").write_text("SELECT * FROM d.past_v1")
+        subprocess.run(["git", "init", "-q"], cwd=private, check=True)
+        subprocess.run(["git", "add", "."], cwd=private, check=True)
+
+        result = self.invoke(repo, "d.past_v1", f"--reference-repo={private}")
+
+        assert result.exit_code == 0, result.output
+        assert "private/sql/query.sql" in result.stderr
+        assert "weren't searched for references" not in result.stderr
+
     def test_deletes_past_due_artifact(self, repo):
         result = self.invoke(repo, "d.past_v1")
 
@@ -2612,6 +2625,8 @@ class TestMetadataDelete:
         # shredder still needs its config until the table expires
         assert note.startswith("bigquery_etl/shredder/config.py references")
         assert "shredder still processes" in note
+        # private SQL wasn't searched, and the output says so
+        assert "weren't searched for references" in result.stderr
 
     def test_future_deletion_date_needs_force(self, repo):
         result = self.invoke(repo, "d.future_v1")
@@ -2747,15 +2762,17 @@ class TestOpenDeletionPrs:
         assert "owned by a@mozilla.com" in result.output
         assert "bqetl-auto/delete-deprecated/a" in result.output
         assert "moz-fx-data-shared-prod.d.past_v1" in result.output
+        assert "weren't searched for references" in result.output
 
     def test_no_dry_run_fails_when_a_batch_fails(self, repo):
         with patch("bigquery_etl.cli.metadata.DeletionPrs") as prs:
             prs.return_value.run.return_value = False
             result = CliRunner().invoke(
                 open_deletion_prs,
-                [f"--sql-dir={repo / 'sql'}", "--no-dry-run", "--owner=a@mozilla.com"],
+                [f"--sql-dir={repo / 'sql'}", "--no-dry-run", "--owner=a@mozilla.com"]
+                + [f"--reference-repo={repo}"],
             )
 
         assert result.exit_code != 0
         assert "could not be opened, updated or closed" in result.output
-        assert prs.call_args.args[1:] == (("a@mozilla.com",),)
+        assert prs.call_args.args[1:] == (("a@mozilla.com",), [repo])

@@ -4,12 +4,12 @@ description: |-
   (embeddings and semantic features) to support grounded question answering over app store reviews.
 
   Grain: one row per review, holding the latest version of the review. `review_id` is NULL for
-  reviews with no id in any of their links seen so far, e.g. reviews with a star rating and no text.
+  reviews without a link, e.g. reviews with a star rating and no text.
 
-  Review fields come from `google_play_store.reviews_with_versions`, joined on the generated review
-  id (`review_id_generated`, not exposed), `Review_Last_Update_Date_and_Time` and
-  `Developer_Reply_Date_and_Time`. `review_id`, LLM fields and `embedding` come from
-  `customer_experience_derived.google_play_store_reviews_retrieval_index_v1`.
+  All fields come from `customer_experience_derived.google_play_store_reviews_retrieval_index_v1`.
+  Review fields are those of the latest stored version, except the submit date, which is never
+  updated, and `Review_Title` and `Review_Text` of reviews with `review_id`, which stay as first
+  analysed by the LLM.
 
   LLM generated fields:
   - review_summary_llm
@@ -22,8 +22,8 @@ description: |-
 
   Usage
   - Rows without an embedding are included. Filter `WHERE embedding IS NOT NULL` for vector search.
-  - Reviews with an empty title and text have no LLM fields and no embedding. Use them through
-    their review fields, e.g. `Star_Rating`.
+  - Reviews without text or without `review_id` have no LLM fields and no embedding. Use them
+    through their review fields, e.g. `Star_Rating`.
 owners:
 - lvargas@mozilla.com
 - mozilla/customer_experience

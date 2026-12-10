@@ -44,7 +44,7 @@ fields:
   field: mau_desktop
   new_description: Desktop MAU for the week, counting clients active in the 28 days ending the week's
     Monday. Firefox Desktop on legacy weeks; Firefox Desktop and Firefox Desktop MozillaOnline on Glean
-    weeks. 0 if a country has no Desktop clients.
+    weeks. 0 on Glean weeks if a country has no Desktop clients; legacy weeks have no row for such a country.
 - !include-field
   table: moz-fx-data-shared-prod.telemetry_derived.public_data_report_user_activity_glean_v1
   field: mau_mobile

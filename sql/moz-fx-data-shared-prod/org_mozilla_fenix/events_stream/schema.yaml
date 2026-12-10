@@ -1630,10 +1630,6 @@ fields:
         * "save" when the card is saved or updated, "save_new" when an existing card
         is saved as a new payment method, "not_now" (new_card) or "no_thanks" (existing_card)
         when the Dismiss button is ...'
-    - name: action_name
-      type: STRING
-      description: The name of the action of the message that was performed, as determined
-        by the app, e.g. `primary_button`.
     - name: action_source
       type: STRING
       description: 'Which UI surface the action originated from. "tab_row": The action

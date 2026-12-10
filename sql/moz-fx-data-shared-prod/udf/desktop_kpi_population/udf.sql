@@ -70,8 +70,9 @@ RETURNS STRUCT<
       AND last_active_age IN ('0', '1')
       AND build_published = 'no'
       THEN ('disposable_automation', 'exclude', 'R3', 1)
-    -- R0: everything else.
-    ELSE ('human', 'count', 'R0', 1)
+    -- R0: everything else. 'unclassified', not 'human': these rows matched no other rule, which
+    -- leaves room for later classes, such as AI agents, that may count.
+    ELSE ('unclassified', 'count', 'R0', 1)
   END
 );
 
@@ -181,7 +182,7 @@ SELECT
   ),
   -- Established profiles are counted.
   mozfun.assert.equals(
-    'human',
+    'unclassified',
     udf.desktop_kpi_population(
       '2026-11-30',
       'Linux',

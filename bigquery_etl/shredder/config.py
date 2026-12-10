@@ -657,6 +657,15 @@ DELETE_TARGETS: DeleteIndex = {
         table="firefox_desktop_stable.fx_accounts_client_info_v1",
         field=MOZ_ACCOUNT_ID,
     ): FXA_UNHASHED_SRC,
+    # Braze tables built from fx_accounts_client_info_v1, ALIAS_NAME is the FxA uid
+    DeleteTarget(
+        table="braze_derived.fxa_default_browser_first_set_v1",
+        field="uid",
+    ): FXA_UNHASHED_SRC,
+    DeleteTarget(
+        table="braze_external.changed_fxa_default_browser_events_sync_v1",
+        field="ALIAS_NAME",
+    ): FXA_UNHASHED_SRC,
     # client association pings - mobile
     **{
         DeleteTarget(

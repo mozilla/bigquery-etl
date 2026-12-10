@@ -334,6 +334,9 @@ DELETE_TARGETS: DeleteIndex = {
         table="google_ads_derived.glean_conversion_event_categorization_v1"
     ): DESKTOP_GLEAN_SRC,
     client_id_target(
+        table="google_ads_derived.fenix_conversion_event_categorization_v1"
+    ): DeleteSource(table="fenix.deletion_request", field=GLEAN_CLIENT_ID),
+    client_id_target(
         table="firefox_desktop_derived.desktop_engagement_clients_v1"
     ): DESKTOP_GLEAN_SRC,
     client_id_target(

@@ -5,6 +5,14 @@ fields:
 - name: question_id
   type: INTEGER
   description: Unique identifier for the support question in Kitsune (SUMO).
+- name: question_creator
+  type: STRING
+  mode: NULLABLE
+  description: Kitsune (SUMO) username of the user who created the support question.
+- name: answer_creator
+  type: STRING
+  mode: NULLABLE
+  description: Kitsune (SUMO) username of the user who created the answer; NULL when no answer exists.
 - name: answer_id
   type: INTEGER
   description: Unique identifier for the answer associated with the question; NULL when no answer exists.
@@ -63,6 +71,23 @@ fields:
 - name: num_unhelpful_votes
   type: INTEGER
   description: Number of unhelpful votes the answer has received from Kitsune users.
+- name: page_views
+  type: INTEGER
+  mode: NULLABLE
+  description: Number of page views the support question has received on Kitsune (SUMO).
+- name: is_solved
+  type: BOOLEAN
+  mode: NULLABLE
+  description: Whether the support question has been marked as solved on Kitsune (SUMO).
+- name: is_locked
+  type: BOOLEAN
+  mode: NULLABLE
+  description: Whether the support question thread is locked on Kitsune (SUMO). The query
+    filters to unlocked questions (`is_locked = FALSE`), so this is effectively always FALSE.
+- name: num_votes
+  type: INTEGER
+  mode: NULLABLE
+  description: Number of votes (e.g. "me too" / interest votes) the support question has received on Kitsune (SUMO).
 - name: question_summary_llm
   type: STRING
   description: AI-generated summary of the support question, limited to a maximum of 8 words.

@@ -555,18 +555,23 @@ THEN
     AND '{{ discarded_tag }}' NOT IN UNNEST(IFNULL(metadata.failure_reasons, []));
 
 -- Duplicate check: a review_id is stored only once. When it fails, the transaction is rolled back.
-  ASSERT NOT EXISTS (
+  ASSERT (
     SELECT
-      review_id
+      COUNT(*)
     FROM
-      `moz-fx-data-shared-prod.customer_experience_derived.google_play_store_reviews_retrieval_index_v1`
-    WHERE
-      review_id IS NOT NULL
-    GROUP BY
-      review_id
-    HAVING
-      COUNT(*) > 1
-  )
+      (
+        SELECT
+          review_id
+        FROM
+          `moz-fx-data-shared-prod.customer_experience_derived.google_play_store_reviews_retrieval_index_v1`
+        WHERE
+          review_id IS NOT NULL
+        GROUP BY
+          review_id
+        HAVING
+          COUNT(*) > 1
+      )
+  ) = 0
   AS
     'Error: possible duplicate. A review_id would be ingested more than once in google_play_store_reviews_retrieval_index_v1.';
 

@@ -20,7 +20,7 @@ One row per week and country name, plus a `Worldwide` row per week. `submission_
 - On Glean weeks, five of the six legacy-only figures are `NULL`, and `top_addons` is empty.
 - MAU steps at the boundary: Glean weeks count Desktop clients from Glean, and add MozillaOnline to Desktop and mobile, where legacy weeks count Desktop from legacy telemetry and leave MozillaOnline out.
 - Top languages count different clients on each side: on legacy weeks, shares of all clients seen in the week, leaving out any client with 24 or more subsession hours that day as an outlier, with a missing locale ranked like any other; on Glean weeks, full locales among weekly active clients with a locale.
-- A client with no country is under `'??'` on Glean weeks. On legacy weeks it counts only in `Worldwide`, since the legacy table has no row for a missing country.
+- A client with no country appears under each of the four names `static.country_names_v1` gives its `'??'` code, `n/a`, `UNKNOWN`, `None` and `(not set)`, with the same figures on each row, on both legacy and Glean weeks.
 
 ## Sources
 

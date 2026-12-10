@@ -16,7 +16,8 @@ description: |-
   in both.
 
   KPI definition changes apply forward only. A change to kpi_component_map_v1 takes effect
-  from the changed rows' effective_from date, and days before it keep the old definition.
+  from the changed rows' effective_from date, which is set to the first day not yet built,
+  and days before it keep the old definition.
   Every row carries definition_version, so the break is visible: compare days across a
   version change with care. Don't rerun old days to apply a new definition.
 

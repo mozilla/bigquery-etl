@@ -39,6 +39,19 @@ fields:
   new_description: Firefox Desktop's top five locales and their shares, counted on the week's Sunday in the
     1% sample. On legacy weeks, shares of all clients seen in the week, where a missing locale can rank; on
     Glean weeks, full locales among weekly active clients with a locale.
+  new_fields:
+  - name: locale
+    type: STRING
+    description: !include-field-description
+      file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
+      field: top_locales_locale
+  - name: ratio
+    type: FLOAT64
+    description: !include-field-description
+      file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
+      field: top_locales_ratio
+      append: On legacy weeks, the share of all clients seen in the week; on Glean weeks, the share of weekly
+        active clients with a locale.
 - !include-field
   table: moz-fx-data-shared-prod.telemetry_derived.public_data_report_user_activity_glean_v1
   field: mau_desktop

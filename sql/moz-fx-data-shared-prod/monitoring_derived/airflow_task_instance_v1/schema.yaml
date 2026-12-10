@@ -40,7 +40,7 @@ fields:
   type: INTEGER
 - description:
   name: next_kwargs
-  type: STRING
+  type: JSON
 - description:
   name: next_method
   type: STRING

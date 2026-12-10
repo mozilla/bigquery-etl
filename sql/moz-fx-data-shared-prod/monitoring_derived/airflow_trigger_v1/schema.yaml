@@ -10,7 +10,7 @@ fields:
   type: TIMESTAMP
 - description:
   name: kwargs
-  type: STRING
+  type: JSON
 - description:
   name: classpath
   type: STRING

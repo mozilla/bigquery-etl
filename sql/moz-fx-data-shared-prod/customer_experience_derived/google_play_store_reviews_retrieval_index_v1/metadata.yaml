@@ -3,30 +3,26 @@ description: |-
   AI-enriched retrieval table derived from Google Play Store reviews of Mozilla apps, containing
   embeddings and semantic features to support grounded question answering over app store reviews.
 
-  Every day the script looks at the last week of Google Play reviews and takes the newest version
-  of each one. A review is recognised by its Play Store ID, or by a generated hash id of its app, device,
-  language and submit time when it has no ID.
+  Grain: one row per review, holding its latest version. A review is identified by `review_id`,
+  extracted from the review link, or by `hash_id` (a hash of app, submit time, device and language)
+  when there is no link, normally for star-only reviews.
 
-  A new review is added; a stored review is updated to its newest version. The LLM reads a review
-  only once: when it is first stored with text, or when a stored review without text gets text. A
-  review with an ID is matched on its ID; a review without one is matched on its hash.
+  Every day the script reads the review versions ingested in the 7 days up to `@submission_date`
+  from `google_play_store.reviews`, keeps the newest version of each review and merges it:
+  - With `review_id`: updates the stored row with the same `review_id`; otherwise replaces a stored
+    row without `review_id` with the same `hash_id`; otherwise inserts it.
+  - Without `review_id`: discarded when a stored row with `review_id` has the same `hash_id`;
+    otherwise updates the stored row without `review_id` with the same `hash_id`; otherwise inserts it.
+  Stored rows are updated only when the incoming version is newer; submit dates are never updated.
+  Rows with `review_id` are never deleted. README.md lists the fields updated in each case.
 
-  Grain: one row per review, holding its latest version. A review is identified by `review_id`, or
-  by `review_id_generated` when there is no `review_id`.
+  The LLM and embedding run once per review, when a row with `review_id` and text is inserted.
+  `Review_Title`, `Review_Text` and the LLM fields of rows with `review_id` stay as first analysed.
+  Rows without text or without `review_id` have no LLM fields and are tagged `no_text` in
+  `metadata.failure_reasons`.
 
-  Only the fields the LLM needs, `review_id`, and the fields that identify the stored version
-  (`review_id_generated`, `Review_Last_Update_Date_and_Time`, `Developer_Reply_Date_and_Time`), are
-  stored here. All other review fields are joined from `google_play_store.reviews_with_versions` on
-  those three fields in the `customer_experience.google_play_store_reviews_retrieval_index` view.
-
-  Each run reads the review versions ingested in the 7 days up to `@submission_date` from
-  `google_play_store.reviews` and merges the latest version of each review. The LLM and embedding
-  run for new reviews with text, and for stored reviews that had no text and now have text; not
-  when a stored review's text changes. Reviews with an empty title and text are stored without LLM
-  fields and tagged `no_text` in `metadata.failure_reasons`.
-
-  Rows are never deleted. A stored row is updated to the latest version of its review
-  (`review_id`, `review_id_generated` and the version dates).
+  The merge and a duplicate check run in one transaction: when a `review_id` would be stored twice,
+  the run fails and nothing is saved.
 
   LLM generated fields:
   - review_summary_llm
@@ -64,7 +60,7 @@ bigquery:
     expiration_days: null
   clustering:
     fields:
-    - review_id_generated
+    - hash_id
 schema:
   allow_field_addition: true
 workgroup_access:

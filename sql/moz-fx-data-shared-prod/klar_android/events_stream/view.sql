@@ -267,6 +267,7 @@ SELECT
     STRUCT(
       JSON_VALUE(event_extra.acFieldName) AS `acFieldName`,
       JSON_VALUE(event_extra.action) AS `action`,
+      JSON_VALUE(event_extra.action_name) AS `action_name`,
       JSON_VALUE(event_extra.action_performed) AS `action_performed`,
       JSON_VALUE(event_extra.action_source) AS `action_source`,
       JSON_VALUE(event_extra.action_type) AS `action_type`,

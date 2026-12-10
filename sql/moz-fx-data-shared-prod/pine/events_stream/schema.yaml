@@ -2749,12 +2749,12 @@ fields:
       description: 'Depending on the type of event:
 
         * The URI of the module the failing consumer is registered from, e.g. "moz-src:///browser/components/downloads/DownloadsCommon.sys.mjs".
-        "other" for a URI outside moz-src://, resource:// and chrome://, which an
-        entry registered at runtime can pick freely.
+        "other" for a URI outside moz-src://, resource:// and chrome://, or one containing
+        whitespace, which an entry registered at runtime can pick freely.
 
         * The URI of the module the failing consumer is registered from, e.g. "moz-src:///browser/components/downloads/DownloadsCommon.sys.mjs".
-        "other" for a URI outside moz-src://, resource:// and chrome://, or one containing
-        whitespace, which an entry registered at runtime can pick freely.'
+        "other" for a URI outside moz-src://, resource:// and chrome://, which an
+        entry registered at runtime can pick freely.'
     - name: name
       type: STRING
       description: 'Depending on the type of event:

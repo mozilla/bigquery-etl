@@ -1,45 +1,54 @@
 fields:
 - name: review_id
   type: STRING
-  description: Review id from `Review_Link` (`reviewid=`), taken from the latest version
-    of the review with a link in each run's 7-day window. Identifies the review. NULL
-    when no version had a link, e.g. reviews with a star rating and no text.
+  description: Review id extracted from `Review_Link` (`reviewid=`). Identifies the
+    review. NULL when the review has no link, e.g. reviews with a star rating and
+    no text.
 - name: Package_Name
   type: STRING
-  description: Package name of the Google Play app the review is for.
+  description: Package name of the Google Play app the review is for, of the latest
+    stored version.
 - name: App_Version_Code
   type: INTEGER
-  description: Version code of the app installed by the reviewer.
+  description: Version code of the app installed by the reviewer, of the latest stored
+    version.
 - name: App_Version_Name
   type: STRING
-  description: Version name of the app installed by the reviewer.
+  description: Version name of the app installed by the reviewer, of the latest stored
+    version.
 - name: Reviewer_Language
   type: STRING
-  description: Language of the reviewer, as reported by Google Play.
+  description: Language of the reviewer, as reported by Google Play, of the latest
+    stored version.
 - name: Device
   type: STRING
-  description: Device of the reviewer, as reported by Google Play.
+  description: Device of the reviewer, as reported by Google Play, of the latest stored
+    version.
 - name: Review_Submit_Date_and_Time
   type: TIMESTAMP
-  description: Date and time when the review was submitted.
+  description: Date and time when the review was submitted. Partition column (by day).
 - name: Review_Last_Update_Date_and_Time
   type: TIMESTAMP
-  description: Date and time when the review was last updated.
+  description: Date and time when the review was last updated, of the latest stored
+    version.
 - name: Star_Rating
   type: INTEGER
-  description: Star rating given by the reviewer.
+  description: Star rating given by the reviewer, of the latest stored version.
 - name: Review_Title
   type: STRING
-  description: Title of the review.
+  description: Title of the review. With `review_id`, as first sent to the LLM; without
+    `review_id`, of the latest stored version.
 - name: Review_Text
   type: STRING
-  description: Text of the review.
+  description: Text of the review. With `review_id`, as first sent to the LLM; without
+    `review_id`, of the latest stored version.
 - name: Developer_Reply_Date_and_Time
   type: TIMESTAMP
-  description: Date and time of the developer reply to the review.
+  description: Date and time of the developer reply to the review, of the latest stored
+    version.
 - name: Developer_Reply_Text
   type: STRING
-  description: Text of the developer reply to the review.
+  description: Text of the developer reply to the review, of the latest stored version.
 - name: review_summary_llm
   type: STRING
   description: AI-generated summary of the review in english, limited to a maximum

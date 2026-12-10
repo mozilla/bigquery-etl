@@ -475,7 +475,7 @@ fields:
         '
     - name: microsurvey_locale
       type: STRING
-      description: 'The locale as supplied to the messaging system by `Services.locale.appLocaleAsBCP47`.
+      description: 'The locale as supplied to the messaging system by `Services.locale.appLocale`.
 
         '
     - name: microsurvey_os

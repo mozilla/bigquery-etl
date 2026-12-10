@@ -535,7 +535,7 @@ fields:
         '
     - name: messaging_system_locale
       type: STRING
-      description: 'The locale as supplied to the messaging system by `Services.locale.appLocaleAsBCP47`.
+      description: 'The locale as supplied to the messaging system by `Services.locale.appLocale`.
 
         '
     - name: messaging_system_ping_type

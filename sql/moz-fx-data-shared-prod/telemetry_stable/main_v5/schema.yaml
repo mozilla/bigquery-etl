@@ -23220,7 +23220,7 @@ fields:
           - name: value
             type: INTEGER
             description: 'Records when widgets are added, removed or moved in the
-              UI. See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
+              UI. See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html
 
               '
         - name: browser_ui_interaction_all_tabs_panel_entrypoint
@@ -23244,7 +23244,7 @@ fields:
           - name: value
             type: INTEGER
             description: 'Records a count of interactions with items in the app menu.
-              See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
+              See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html
 
               '
         - name: browser_ui_interaction_bookmarks_bar
@@ -23256,7 +23256,7 @@ fields:
           - name: value
             type: INTEGER
             description: 'Records a count of interactions with items in the bookmarks
-              bar. See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
+              bar. See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html
 
               '
         - name: browser_ui_interaction_content_context
@@ -23268,7 +23268,7 @@ fields:
           - name: value
             type: INTEGER
             description: 'Records a count of interactions with items in the content
-              context menu. See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
+              context menu. See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html
 
               '
         - name: browser_ui_interaction_keyboard
@@ -23280,7 +23280,7 @@ fields:
           - name: value
             type: INTEGER
             description: 'Records a count of interactions with keyboard shortcuts.
-              See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
+              See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html
 
               '
         - name: browser_ui_interaction_menu_bar
@@ -23292,7 +23292,7 @@ fields:
           - name: value
             type: INTEGER
             description: 'Records a count of interactions with items in the menu bar.
-              See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
+              See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html
 
               '
         - name: browser_ui_interaction_nav_bar
@@ -23304,7 +23304,7 @@ fields:
           - name: value
             type: INTEGER
             description: 'Records a count of interactions with items in the nav bar.
-              See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
+              See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html
 
               '
         - name: browser_ui_interaction_overflow_menu
@@ -23316,7 +23316,7 @@ fields:
           - name: value
             type: INTEGER
             description: 'Records a count of interactions with items in the overflow
-              menu. See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
+              menu. See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html
 
               '
         - name: browser_ui_interaction_pageaction_panel
@@ -23328,7 +23328,7 @@ fields:
           - name: value
             type: INTEGER
             description: 'Records a count of interactions with page action items in
-              the panel. See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
+              the panel. See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html
 
               '
         - name: browser_ui_interaction_pageaction_urlbar
@@ -23340,7 +23340,7 @@ fields:
           - name: value
             type: INTEGER
             description: 'Records a count of interactions with page action items in
-              the url bar. See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
+              the url bar. See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html
 
               '
         - name: browser_ui_interaction_pinned_overflow_menu
@@ -23352,7 +23352,7 @@ fields:
           - name: value
             type: INTEGER
             description: 'Records a count of interactions with items in the pinned
-              area of the overflow menu. See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
+              area of the overflow menu. See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html
 
               '
         - name: browser_ui_interaction_preferences_pane_containers
@@ -23364,7 +23364,7 @@ fields:
           - name: value
             type: INTEGER
             description: 'Records the items interacted with in the Containers section
-              of preferences. See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
+              of preferences. See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html
 
               '
         - name: browser_ui_interaction_preferences_pane_experimental
@@ -23388,7 +23388,7 @@ fields:
           - name: value
             type: INTEGER
             description: 'Records the items interacted with in the General section
-              of preferences. See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
+              of preferences. See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html
 
               '
         - name: browser_ui_interaction_preferences_pane_home
@@ -23400,7 +23400,7 @@ fields:
           - name: value
             type: INTEGER
             description: 'Records the items interacted with in the Home section of
-              preferences. See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
+              preferences. See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html
 
               '
         - name: browser_ui_interaction_preferences_pane_more_from_mozilla
@@ -23412,7 +23412,7 @@ fields:
           - name: value
             type: INTEGER
             description: 'Records the items interacted with in the More From Mozilla
-              section of preferences. See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
+              section of preferences. See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html
 
               '
         - name: browser_ui_interaction_preferences_pane_privacy
@@ -23424,7 +23424,7 @@ fields:
           - name: value
             type: INTEGER
             description: 'Records the items interacted with in the Privacy section
-              of preferences. See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
+              of preferences. See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html
 
               '
         - name: browser_ui_interaction_preferences_pane_search
@@ -23436,7 +23436,7 @@ fields:
           - name: value
             type: INTEGER
             description: 'Records the items interacted with in the Search section
-              of preferences. See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
+              of preferences. See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html
 
               '
         - name: browser_ui_interaction_preferences_pane_search_results
@@ -23448,7 +23448,7 @@ fields:
           - name: value
             type: INTEGER
             description: 'Records the items interacted with in the Search results
-              section of preferences. See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
+              section of preferences. See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html
 
               '
         - name: browser_ui_interaction_preferences_pane_sync
@@ -23460,7 +23460,7 @@ fields:
           - name: value
             type: INTEGER
             description: 'Records the items interacted with in the Sync section of
-              preferences. See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
+              preferences. See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html
 
               '
         - name: browser_ui_interaction_preferences_pane_unknown
@@ -23484,7 +23484,7 @@ fields:
           - name: value
             type: INTEGER
             description: 'Records a count of interactions with items in the tab bar.
-              See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
+              See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html
 
               '
         - name: browser_ui_interaction_tabs_context
@@ -23496,7 +23496,7 @@ fields:
           - name: value
             type: INTEGER
             description: 'Records a count of interactions with items in the tab context
-              menu. See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
+              menu. See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html
 
               '
         - name: browser_ui_interaction_tabs_context_entrypoint
@@ -23532,7 +23532,7 @@ fields:
             type: STRING
           - name: value
             type: BOOLEAN
-            description: 'The widgets in the toolbars. See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
+            description: 'The widgets in the toolbars. See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html
 
               '
         - name: contextual_services_quicksuggest_block_dynamic_wikipedia

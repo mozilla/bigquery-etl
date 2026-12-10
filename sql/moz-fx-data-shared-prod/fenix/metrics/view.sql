@@ -1445,7 +1445,8 @@ SELECT
       metrics.string.glean_database_load_error,
       metrics.string.preferences_toolbar_tab_strip_shortcut,
       metrics.string.tracking_protection_privacy_report_notification_availability,
-      metrics.string.listen_to_page_tts_engine
+      metrics.string.listen_to_page_tts_engine,
+      metrics.string.preferences_open_links_in_video_sharing
     ) AS `string`,
     STRUCT(
       metrics.string_list.metrics_mozilla_products,
@@ -3844,7 +3845,8 @@ SELECT
       metrics.string.glean_database_load_error,
       metrics.string.preferences_toolbar_tab_strip_shortcut,
       metrics.string.tracking_protection_privacy_report_notification_availability,
-      metrics.string.listen_to_page_tts_engine
+      metrics.string.listen_to_page_tts_engine,
+      metrics.string.preferences_open_links_in_video_sharing
     ) AS `string`,
     STRUCT(
       metrics.string_list.metrics_mozilla_products,
@@ -6263,7 +6265,8 @@ SELECT
       metrics.string.glean_database_load_error,
       metrics.string.preferences_toolbar_tab_strip_shortcut,
       metrics.string.tracking_protection_privacy_report_notification_availability,
-      metrics.string.listen_to_page_tts_engine
+      metrics.string.listen_to_page_tts_engine,
+      metrics.string.preferences_open_links_in_video_sharing
     ) AS `string`,
     STRUCT(
       metrics.string_list.metrics_mozilla_products,

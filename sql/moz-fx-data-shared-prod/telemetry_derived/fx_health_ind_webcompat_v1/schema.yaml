@@ -1,17 +1,14 @@
 fields:
-- mode: NULLABLE
-  name: submission_date
+- name: submission_date
   type: DATE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: submission_date
 - name: country
   type: STRING
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: country
 - name: nbr_unique_clients_etp_disablement
   type: INTEGER
-  mode: NULLABLE
   description: Count of Unique Clients Setting ETP Disablement

@@ -1,0 +1,179 @@
+sources:
+  moz-fx-data-shared-prod.firefox_desktop_stable.metrics_v1:
+    # Firefox 140 is below 156, so glean_addons leaves this ping out.
+    - submission_timestamp: "2026-11-08 12:00:00"
+      sample_id: 1
+      normalized_country_code: AA
+      client_info:
+        client_id: glean-client-a
+        app_display_version: '140.0'
+      metrics:
+        object:
+          addons_active_addons:
+            - id: addon-b
+              name: Addon B
+              isSystem: false
+              foreignInstall: false
+  moz-fx-data-shared-prod.static.country_names_v1:
+    - code: AA
+      name: Country A
+    - code: BB
+      name: Country B
+  moz-fx-data-shared-prod.telemetry.active_users_aggregates:
+    # AA: Desktop plus the four mobile apps, each a different count so a dropped or doubled app changes the sum.
+    - submission_date: 2026-11-02
+      country: AA
+      app_name: Firefox Desktop
+      mau: 70
+      wau: 7
+    - submission_date: 2026-11-02
+      country: AA
+      app_name: Fenix
+      mau: 10
+      wau: 1
+    - submission_date: 2026-11-02
+      country: AA
+      app_name: Firefox iOS
+      mau: 6
+      wau: 1
+    - submission_date: 2026-11-02
+      country: AA
+      app_name: Focus Android
+      mau: 3
+      wau: 1
+    - submission_date: 2026-11-02
+      country: AA
+      app_name: Focus iOS
+      mau: 1
+      wau: 1
+    # Not in the query's app_name list, so left out of mau and both halves.
+    - submission_date: 2026-11-02
+      country: AA
+      app_name: Other App
+      mau: 5
+      wau: 1
+    # BB: mobile apps only, so mau_desktop is 0.
+    - submission_date: 2026-11-02
+      country: BB
+      app_name: Fenix
+      mau: 4
+      wau: 1
+    - submission_date: 2026-11-02
+      country: BB
+      app_name: Focus iOS
+      mau: 2
+      wau: 1
+    # A later date: the query reads only @submission_date, so this row is left out.
+    - submission_date: 2026-11-08
+      country: AA
+      app_name: Firefox Desktop
+      mau: 50
+      wau: 5
+  moz-fx-data-shared-prod.telemetry.buildhub2:
+    # A release build before the week's Sunday, so 140 is the latest version and both clients
+    # are on it.
+    - build:
+        build:
+          date: "2026-06-01 00:00:00"
+        target:
+          channel: release
+          version: '140.0'
+    # A beta build, so latest_releases leaves it out.
+    - build:
+        build:
+          date: "2026-10-01 00:00:00"
+        target:
+          channel: beta
+          version: '145.0'
+  moz-fx-data-shared-prod.telemetry.clients_last_seen:
+    # One client per country on the week's Sunday, seen that day, so each country has a row in
+    # every CTE the final SELECT joins. Firefox 140 is below 156, so the add-ons come from
+    # active_addons.
+    - submission_date: 2026-11-08
+      sample_id: 1
+      client_id: client-a
+      country: AA
+      days_since_seen: 0
+      subsession_hours_sum: 2.0
+      days_seen_bits: 1
+      days_created_profile_bits: 0
+      app_version: '140.0'
+      locale: en-US
+      active_addons:
+        - addon_id: addon-a
+          name: Addon A
+          is_system: false
+          foreign_install: false
+    - submission_date: 2026-11-08
+      sample_id: 1
+      client_id: client-b
+      country: BB
+      days_since_seen: 0
+      subsession_hours_sum: 2.0
+      days_seen_bits: 1
+      days_created_profile_bits: 0
+      app_version: '140.0'
+      locale: en-US
+      active_addons:
+        - addon_id: addon-a
+          name: Addon A
+          is_system: false
+          foreign_install: false
+
+parameters:
+  - name: submission_date
+    type: DATE
+    value: 2026-11-02
+
+expect:
+  # mau is the five apps' sum; mau_mobile is mau minus mau_desktop.
+  - submission_date: 2026-11-02
+    country_name: Country A
+    mau: 90
+    avg_hours_usage_daily: 2.0
+    intensity: 1.0
+    new_profile_rate: 0.0
+    latest_version_ratio: 1.0
+    top_addons:
+      - addon_name: Addon A
+        ratio: 1.0
+    has_addon_ratio: 1.0
+    top_locales:
+      - locale: en-US
+        ratio: 1.0
+    mau_desktop: 70
+    mau_mobile: 20
+  # No Desktop row, so mau_desktop is 0 and mau_mobile is all of mau.
+  - submission_date: 2026-11-02
+    country_name: Country B
+    mau: 6
+    avg_hours_usage_daily: 2.0
+    intensity: 1.0
+    new_profile_rate: 0.0
+    latest_version_ratio: 1.0
+    top_addons:
+      - addon_name: Addon A
+        ratio: 1.0
+    has_addon_ratio: 1.0
+    top_locales:
+      - locale: en-US
+        ratio: 1.0
+    mau_desktop: 0
+    mau_mobile: 6
+  # Both countries added together.
+  - submission_date: 2026-11-02
+    country_name: Worldwide
+    mau: 96
+    avg_hours_usage_daily: 2.0
+    intensity: 1.0
+    new_profile_rate: 0.0
+    latest_version_ratio: 1.0
+    top_addons:
+      - addon_name: Addon A
+        ratio: 1.0
+    has_addon_ratio: 1.0
+    top_locales:
+      - locale: en-US
+        ratio: 1.0
+    mau_desktop: 70
+    mau_mobile: 26

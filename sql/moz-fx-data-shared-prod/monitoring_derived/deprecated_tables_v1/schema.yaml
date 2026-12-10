@@ -13,7 +13,6 @@ fields:
   description: Name of the deprecated table, including the version suffix.
 - name: deletion_date
   type: DATE
-  mode: NULLABLE
   description: Planned deletion date from the table's metadata.yaml, if set.
 - name: owners
   type: STRING

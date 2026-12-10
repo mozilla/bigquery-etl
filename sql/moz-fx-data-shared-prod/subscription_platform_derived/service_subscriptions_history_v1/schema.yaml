@@ -1,34 +1,28 @@
 fields:
 - name: id
   type: STRING
-  mode: NULLABLE
   description: |-
     History record ID.
 - name: valid_from
   type: TIMESTAMP
-  mode: NULLABLE
   description: |-
     Start of the time range this history record is considered valid for (inclusive).
 - name: valid_to
   type: TIMESTAMP
-  mode: NULLABLE
   description: |-
     End of the time range this history record is considered valid for (non-inclusive).
     Open-ended history records will have this set to the max timestamp value (9999-12-31 23:59:59.999999).
 - name: logical_subscriptions_history_id
   type: STRING
-  mode: NULLABLE
   description: |-
     ID of the `logical_subscriptions_history_v1` record this history record was derived from.
 - name: subscription
   type: RECORD
-  mode: NULLABLE
   description: |-
     The service subscription as it ostensibly was during the time range this history record is considered valid for.
   fields: !flatten-lists
   - name: id
     type: STRING
-    mode: NULLABLE
     description: |-
       Service subscription ID.
   - !include-fields
@@ -39,7 +33,6 @@ fields:
     - payment_provider
   - name: logical_subscription_id
     type: STRING
-    mode: NULLABLE
     description: |-
       ID of the associated logical subscription this service subscription was derived from.
   - !include-fields
@@ -55,13 +48,11 @@ fields:
     - mozilla_account_id_sha256
   - name: customer_logical_subscription_number
     type: INTEGER
-    mode: NULLABLE
     description: |-
       Number of the associated logical subscription in the overall sequence of all of the customer's logical subscriptions.
       For example, this should be `1` for their first logical subscription, `2` for their second logical subscription, etc.
   - name: customer_service_subscription_number
     type: INTEGER
-    mode: NULLABLE
     description: |-
       Number of this service subscription in the overall sequence of all of the customer's service subscriptions to this service.
       For example, this should be `1` for their first service subscription to this service, `2` for their second service subscription to this service, etc.
@@ -73,23 +64,19 @@ fields:
     - country_name
   - name: service
     type: RECORD
-    mode: NULLABLE
     description: |-
       The service provided by the subscription, as defined in the `services_v1` ETL.
     fields:
     - name: id
       type: STRING
-      mode: NULLABLE
       description: |-
         Service ID.
     - name: name
       type: STRING
-      mode: NULLABLE
       description: |-
         Service name.
     - name: tier
       type: STRING
-      mode: NULLABLE
       description: |-
         Service tier.
   - name: other_services
@@ -100,17 +87,14 @@ fields:
     fields:
     - name: id
       type: STRING
-      mode: NULLABLE
       description: |-
         Other service ID.
     - name: name
       type: STRING
-      mode: NULLABLE
       description: |-
         Other service name.
     - name: tier
       type: STRING
-      mode: NULLABLE
       description: |-
         Other service tier.
   - !include-fields
@@ -133,7 +117,6 @@ fields:
     - provider_status
   - name: logical_subscription_started_at
     type: TIMESTAMP
-    mode: NULLABLE
     description: |-
       When the associated logical subscription started.
   - !include-fields
@@ -175,7 +158,6 @@ fields:
       This will be null for Google and Apple subscriptions.
   - name: ended_reason
     type: STRING
-    mode: NULLABLE
     description: |-
       Reason why the subscription ended.
       Possible values:
@@ -186,7 +168,6 @@ fields:
         * `Other` - The subscription ended for some other reason, such as unverified Mozilla Accounts being automatically deleted.
   - name: started_reason
     type: STRING
-    mode: NULLABLE
     description: |-
       Reason why the subscription started.
       Possible values:

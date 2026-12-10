@@ -2,6 +2,8 @@ friendly_name: |-
   GLAM Firefox Nightly Extracts
 description: |-
   Holds the data that is surfaced on the GLAM frontend for Firefox Nightly
-  Populated via: https://github.com/mozilla/telemetry-airflow/blob/4050697bd2e283864a9013bd48d439eb66f6d581/utils/glam_subdags/extract.py#L40
+  No longer updated. The legacy telemetry GLAM pipeline was turned off on
+  2026-01-26, so this table holds data up to Firefox 147 (release), 148 (beta)
+  and 149 (nightly). The query was removed when its upstream tables were deleted.
 owners:
 - efilho@mozilla.com

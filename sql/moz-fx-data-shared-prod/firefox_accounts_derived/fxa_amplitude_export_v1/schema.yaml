@@ -1,30 +1,24 @@
 fields:
-- mode: NULLABLE
-  name: submission_date_pacific
+- name: submission_date_pacific
   type: DATE
-- mode: NULLABLE
-  name: user_id
+- name: user_id
   type: STRING
   description: !include-field-description
     field: user_id
     file: bigquery_etl/schema/firefox_accounts_derived.yaml
-- mode: NULLABLE
-  name: insert_id
+- name: insert_id
   type: STRING
-- mode: NULLABLE
-  name: region
+- name: region
   type: STRING
   description: !include-field-description
     field: region
     file: bigquery_etl/schema/firefox_accounts_derived.yaml
-- mode: NULLABLE
-  name: country
+- name: country
   type: STRING
   description: !include-field-description
     field: country
     file: bigquery_etl/schema/firefox_accounts_derived.yaml
-- mode: NULLABLE
-  name: language
+- name: language
   type: STRING
   description: !include-field-description
     field: language
@@ -39,50 +33,39 @@ fields:
   name: fxa_services_used
   type: STRING
 - fields:
-  - mode: NULLABLE
-    name: key
+  - name: key
     type: STRING
-  - mode: NULLABLE
-    name: value
+  - name: value
     type: INTEGER
   mode: REPEATED
   name: os_used_month
   type: RECORD
-- mode: NULLABLE
-  name: sync_device_count
+- name: sync_device_count
   type: INTEGER
-- mode: NULLABLE
-  name: sync_active_devices_day
+- name: sync_active_devices_day
   type: INTEGER
-- mode: NULLABLE
-  name: sync_active_devices_week
+- name: sync_active_devices_week
   type: INTEGER
-- mode: NULLABLE
-  name: sync_active_devices_month
+- name: sync_active_devices_month
   type: INTEGER
-- mode: NULLABLE
-  name: ua_version
+- name: ua_version
   type: STRING
   description: !include-field-description
     field: ua_version
     file: bigquery_etl/schema/firefox_accounts_derived.yaml
-- mode: NULLABLE
-  name: ua_browser
+- name: ua_browser
   type: STRING
   description: !include-field-description
     field: ua_browser
     file: bigquery_etl/schema/firefox_accounts_derived.yaml
-- mode: NULLABLE
-  name: app_version
+- name: app_version
   type: FLOAT
-- mode: NULLABLE
-  name: days_seen_bits
+- name: days_seen_bits
   type: INTEGER
 - mode: REPEATED
   name: rollup_events
   type: STRING
-- mode: NULLABLE
-  name: timestamp
+- name: timestamp
   type: DATETIME
   description: !include-field-description
     field: timestamp

@@ -176,12 +176,11 @@ LEGACY_MOBILE_SOURCES = tuple(
         field="metrics.uuid.legacy_ids_client_id",
     )
     for product in (
+        # These apps send their pre-Glean core ping id in deletion requests
         "org_mozilla_ios_fennec",
         "org_mozilla_ios_firefox",
         "org_mozilla_ios_firefoxbeta",
         "org_mozilla_tv_firefox",
-        "mozilla_lockbox",
-        # Focus and Klar also send their pre-Glean core ping id in deletion requests
         "org_mozilla_focus",
         "org_mozilla_focus_beta",
         "org_mozilla_focus_nightly",
@@ -260,11 +259,8 @@ CLIENT_ASSOCIATION_MOBILE_APPS = {
 }
 
 # telemetry.core client IDs (legacy core pings, e.g. Firefox iOS before 28) are deleted
-# through the apps' deletion requests' legacy_ids_client_id, not DESKTOP_SRC. That's
-# LEGACY_MOBILE_SOURCES plus Focus and Klar, which LEGACY_MOBILE_SOURCES doesn't include.
-# DESKTOP_SRC is kept from the old entries.
+# through the apps' deletion requests' legacy_ids_client_id (LEGACY_MOBILE_SOURCES).
 MOBILE_SEARCH_SRCS = (
-    DESKTOP_SRC,
     DeleteSource(table="fenix.deletion_request", field=GLEAN_CLIENT_ID),
     DeleteSource(table="firefox_ios.deletion_request", field=GLEAN_CLIENT_ID),
     DeleteSource(table="focus_android.deletion_request", field=GLEAN_CLIENT_ID),
@@ -273,12 +269,6 @@ MOBILE_SEARCH_SRCS = (
     DeleteSource(table="klar_ios.deletion_request", field=GLEAN_CLIENT_ID),
     *FOCUS_ADDITIONAL_DELETIONS,
     *LEGACY_MOBILE_SOURCES,
-    *(
-        DeleteSource(
-            table=f"{app}.deletion_request", field="metrics.uuid.legacy_ids_client_id"
-        )
-        for app in ("focus_android", "focus_ios", "klar_android", "klar_ios")
-    ),
 )
 
 DELETE_TARGETS: DeleteIndex = {
@@ -599,9 +589,6 @@ DELETE_TARGETS: DeleteIndex = {
         *FOCUS_ADDITIONAL_DELETIONS,
     ),
     client_id_target(table="telemetry_derived.crashes_daily_v1"): DESKTOP_SRC,
-    client_id_target(
-        table="addons_derived.firefox_desktop_addons_by_client_legacy_source_v1"
-    ): DESKTOP_SRC,
     client_id_target(table="telemetry_derived.addon_aggregates_v2"): DESKTOP_SRC,
     client_id_target(table="telemetry_derived.addons_v2"): DESKTOP_SRC,
     client_id_target(table="telemetry_derived.clients_daily_event_v1"): DESKTOP_SRC,
@@ -623,10 +610,6 @@ DELETE_TARGETS: DeleteIndex = {
     client_id_target(table="telemetry_stable.uninstall_v4"): DESKTOP_SRC,
     # These have the Glean client_id and legacy_telemetry_client_id
     DeleteTarget(
-        table="addons_derived.firefox_desktop_addons_by_client_v1",
-        field=(CLIENT_ID, "legacy_telemetry_client_id"),
-    ): (DESKTOP_GLEAN_SRC, DESKTOP_SRC),
-    DeleteTarget(
         table="telemetry_derived.newtab_clients_daily_v1",
         field=(CLIENT_ID, "legacy_telemetry_client_id"),
     ): (DESKTOP_GLEAN_SRC, DESKTOP_SRC),
@@ -646,14 +629,8 @@ DELETE_TARGETS: DeleteIndex = {
         table="relay_derived.relay_mask_firefox_retention_v1"
     ): DESKTOP_GLEAN_SRC,
     # Fenix client_id only
-    client_id_target(table="addons_derived.fenix_addons_by_client_v1"): DeleteSource(
-        table="fenix.deletion_request", field=GLEAN_CLIENT_ID
-    ),
     client_id_target(
         table="device_manufacturer_partnerships_derived.fenix_distribution_deal_clients_v2"
-    ): DeleteSource(table="fenix.deletion_request", field=GLEAN_CLIENT_ID),
-    client_id_target(
-        table="google_ads_derived.fenix_conversion_event_categorization_v1"
     ): DeleteSource(table="fenix.deletion_request", field=GLEAN_CLIENT_ID),
     # Rows from the ads backend put ad_client_context_id in client_id, and there is
     # no Android deletion stream for that id yet, so only the Fenix rows are covered

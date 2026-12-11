@@ -3,8 +3,7 @@
 For each table with an id column, the deletion sources it should have are derived from
 the stable tables upstream of it, found by parsing the SQL, and compared with the
 sources configured in DELETE_TARGETS or found by Glean auto-discovery. This runs in CI
-against the tables changed in a PR. The daily shredder_targets job is the backstop for
-everything else.
+against the tables changed in a PR.
 """
 
 import filecmp

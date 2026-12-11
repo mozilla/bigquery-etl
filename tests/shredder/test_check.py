@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 from unittest import mock
 
@@ -623,6 +624,24 @@ def test_cli_exit_codes(tmp_path, cli_mocks):
     )
     assert result.exit_code == 2, result.output
     assert "firefox_clients_v1" in output.read_text()
+
+    json_output = tmp_path / "report.json"
+    result = runner.invoke(
+        shredder,
+        [
+            "check",
+            "--sql-dir",
+            str(pr),
+            "--base-sql-dir",
+            str(base),
+            "--json-output",
+            str(json_output),
+        ],
+    )
+    assert result.exit_code == 2, result.output
+    assert result.stdout.startswith("## Shredder config check")
+    findings = json.loads(json_output.read_text())["findings"]
+    assert [finding["kind"] for finding in findings] == ["not shredded"]
 
     result = runner.invoke(
         shredder,

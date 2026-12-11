@@ -65,7 +65,14 @@ def _check_credentials():
     type=click.Path(dir_okay=False),
     help="Write the result to this file instead of stdout.",
 )
-def check(paths, sql_dir, base_sql_dir, as_json, output):
+@click.option(
+    "--json-output",
+    "--json_output",
+    type=click.Path(dir_okay=False),
+    help="Also write the result as JSON to this file, e.g. to keep it as a CI "
+    "artifact alongside the markdown report.",
+)
+def check(paths, sql_dir, base_sql_dir, as_json, output, json_output):
     """Check the shredder config of tables in a sql directory.
 
     Tables with an id column are checked against the deletion sources of the stable
@@ -123,6 +130,8 @@ def check(paths, sql_dir, base_sql_dir, as_json, output):
         Path(output).write_text(report)
     else:
         click.echo(report, nl=False)
+    if json_output:
+        Path(json_output).write_text(format_json(result))
 
     if result.findings:
         click.echo(

@@ -8,8 +8,8 @@ fields:
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: country_name
-    append: The raw code where static.country_names_v1 has no name, such as '??', and 'Worldwide' for all
-      countries.
+    append: A country code with several names in static.country_names_v1 gets a row per name, with the same
+      figures, such as n/a, UNKNOWN, None and (not set) for a missing country; 'Worldwide' for all countries.
 - name: mau
   type: INT64
   description: !include-field-description

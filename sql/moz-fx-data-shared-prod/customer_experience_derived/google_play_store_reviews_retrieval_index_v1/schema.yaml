@@ -102,6 +102,10 @@ fields:
   mode: NULLABLE
   description: Link to the review in the Google Play Console, of the latest stored version. `review_id` is
     extracted from it (`reviewid=`).
+- name: _DATA_DATE
+  type: DATE
+  mode: NULLABLE
+  description: Date when data was ingested in the upstream view, used as the run's submission_date.
 - name: metadata
   type: RECORD
   mode: NULLABLE

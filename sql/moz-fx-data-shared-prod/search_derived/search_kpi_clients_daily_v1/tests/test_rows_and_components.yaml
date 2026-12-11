@@ -262,7 +262,16 @@ sources:
     # beats 'unavailable'. android-b has no SAP and no clicks: dropped. focus-a is another app:
     # dropped. ios-a is labeled Fennec, as Firefox iOS is in this table. android-nightly is
     # Nightly (app_name Firefox Preview): kept. ios-legacy is a core-ping row (before 28):
-    # dropped. android-deleted and ios-deleted have sent a deletion request: dropped.
+    # dropped. android-deleted and ios-deleted have sent a deletion request: dropped. A row with
+    # no client ID: dropped.
+    - submission_date: "2026-10-28"
+      sample_id: 12
+      normalized_app_name: Fennec
+      os: iOS
+      search_count: 1
+      country: US
+      channel: release
+      app_version: "145.0"
     - submission_date: "2026-10-28"
       client_id: android-a
       sample_id: 11
@@ -378,7 +387,8 @@ sources:
   moz-fx-data-shared-prod.search_derived.urlbar_clients_daily_v1:
     # client-a (release): Suggest clicks of every component, plus clicks that don't count
     # (history, unmapped action_*, autofill_* and restrict_keyword_* types, rust_yelp after it
-    # became excluded) and an unmapped type that was only shown, which must not trip the guard.
+    # became excluded, a NULL type, and an unmapped type fewer than 10 clients clicked) and an
+    # unmapped type that was only shown. None of these may trip the guard.
     - submission_date: "2026-10-28"
       client_id: client-a
       profile_group_id: group-a-urlbar
@@ -397,6 +407,8 @@ sources:
         - {window_mode: classic, sap: urlbar, interaction: typed, result_type: restrict_keyword_new_thing, clicks: 1, sessions_shown: 1}
         - {window_mode: classic, sap: urlbar, interaction: typed, result_type: rust_yelp, clicks: 1, sessions_shown: 1}
         - {window_mode: classic, sap: urlbar, interaction: typed, result_type: brand_new_type, clicks: 0, sessions_shown: 1}
+        - {window_mode: classic, sap: urlbar, interaction: typed, result_type: search_elgine, clicks: 1, sessions_shown: 1}
+        - {window_mode: classic, sap: urlbar, interaction: typed, clicks: 1, sessions_shown: 1}
     # client-b (beta): urlbar user whose clicks don't count: history, and an unmapped type that
     # beta clicks can't fail the run on. Kept, with zeros.
     - submission_date: "2026-10-28"

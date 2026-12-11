@@ -79,12 +79,13 @@ dims AS (
   WHERE
     submission_date = @submission_date
 ),
--- A type with no map row is excluded, not failed, when it's in a family that is never search
--- or Suggest (quick actions, autofill, interventions, tips, @-keywords) or when the client is
--- on nightly, aurora (Developer Edition) or beta, where new types turn up first and the clicks
--- are few. Otherwise component is NULL and unmapped_check fails the run: release, esr, Other
--- (mostly release-like builds) and no channel all fail. checks.sql warns on every clicked type
--- with no row, so these still get mapped.
+-- A type with no map row is excluded, not failed, when it's NULL, when it's in a family that
+-- is never search or Suggest (quick actions, autofill, interventions, tips, @-keywords) or when
+-- the client is on nightly, aurora (Developer Edition) or beta, where new types turn up first
+-- and the clicks are few. Otherwise component is NULL and unmapped_check fails the run if at
+-- least 10 clients clicked the type: release, esr, Other (mostly release-like builds) and no
+-- channel all count. checks.sql warns on every clicked type with no row, so these still get
+-- mapped.
 clicked_results AS (
   SELECT
     u.client_id,
@@ -92,7 +93,8 @@ clicked_results AS (
     COALESCE(
       m.component,
       IF(
-        REGEXP_CONTAINS(r.result_type, r'^(action|autofill|intervention|tip|restrict_keyword)_')
+        r.result_type IS NULL
+        OR REGEXP_CONTAINS(r.result_type, r'^(action|autofill|intervention|tip|restrict_keyword)_')
         OR COALESCE(d.normalized_channel, 'release') IN ('nightly', 'aurora', 'beta'),
         'excluded',
         NULL
@@ -129,6 +131,7 @@ mobile_events AS (
     `moz-fx-data-shared-prod.fenix.events_stream`
   WHERE
     DATE(submission_timestamp) = @submission_date
+    AND client_id IS NOT NULL
     AND event_category = 'awesomebar'
     AND event_name IN (
       'sponsored_suggestion_clicked',
@@ -145,6 +148,7 @@ mobile_events AS (
     `moz-fx-data-shared-prod.firefox_ios.events_stream`
   WHERE
     DATE(submission_timestamp) = @submission_date
+    AND client_id IS NOT NULL
     AND event_category = 'awesomebar'
     AND event_name = 'search_result_tap'
 ),
@@ -194,15 +198,17 @@ mobile_clicked_results AS (
     AND m.result_type = e.result_type
 ),
 -- A clicked result type with no map row must fail the run, not fall out of the KPI, unless
--- clicked_results excluded it above.
+-- clicked_results excluded it above or fewer than 10 clients clicked it. Below 10 it's a
+-- corrupted type name (input_fiend, search_elgine) or one stray build, and failing would lose
+-- the whole day; those clicks fall out, and checks.sql warns on them.
 unmapped_check AS (
   SELECT
     IF(
       COUNT(*) > 0,
       ERROR(
         CONCAT(
-          'Result types missing from kpi_component_map_v1: ',
-          STRING_AGG(DISTINCT result_type, ', ')
+          'Result types missing from kpi_component_map_v1, clicked by at least 10 clients: ',
+          STRING_AGG(result_type, ', ' ORDER BY result_type)
         )
       ),
       TRUE
@@ -210,19 +216,30 @@ unmapped_check AS (
   FROM
     (
       SELECT
-        result_type,
-        component
+        COALESCE(result_type, 'NULL') AS result_type
       FROM
-        clicked_results
-      UNION ALL
-      SELECT
-        CONCAT(platform, ':', COALESCE(result_type, 'NULL')) AS result_type,
-        component
-      FROM
-        mobile_clicked_results
+        (
+          SELECT
+            result_type,
+            client_id,
+            component
+          FROM
+            clicked_results
+          UNION ALL
+          SELECT
+            CONCAT(platform, ':', COALESCE(result_type, 'NULL')) AS result_type,
+            client_id,
+            component
+          FROM
+            mobile_clicked_results
+        )
+      WHERE
+        component IS NULL
+      GROUP BY
+        result_type
+      HAVING
+        COUNT(DISTINCT client_id) >= 10
     )
-  WHERE
-    component IS NULL
 ),
 suggest AS (
   SELECT
@@ -316,6 +333,8 @@ mobile_search AS (
     `moz-fx-data-shared-prod.search_derived.mobile_search_clients_daily_v2`
   WHERE
     submission_date = @submission_date
+    -- A row with no client ID isn't a client, and would fail the not_null check.
+    AND client_id IS NOT NULL
     AND (
       (normalized_app_name = 'Fenix' AND os = 'Android')
       -- Firefox iOS is labeled Fennec in this table. Glean only: versions before 28 are

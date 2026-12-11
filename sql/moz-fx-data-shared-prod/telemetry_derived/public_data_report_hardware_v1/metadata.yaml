@@ -6,13 +6,16 @@ description: |-
   The code that loads data into this table and exports it as a json is in
   [firefox-public-data-report-etl repository](https://github.com/mozilla/firefox-public-data-report-etl).
 owners:
-- bewu@mozilla.com
+- kbammarito@mozilla.com
+- akommasani@mozilla.com
 labels:
   incremental: true
-  owner1: bewu
+  table_type: aggregate
+require_column_descriptions: true
 bigquery:
   time_partitioning:
     type: day
     field: 'date_from'
+    # the hardware export reads every week, with no date filter, to write hwsurvey-weekly.json
     require_partition_filter: false
     expiration_days: null

@@ -4,22 +4,32 @@ description: |-
   hardware report at https://data.firefox.com/.  This table contains weekly
   client counts for various hardware configurations.
 
-  CPU speed comes from each client's latest legacy main ping of the week
-  (telemetry_stable.main_v5), and from its latest Glean metrics ping of the week
-  that has one (firefox_desktop_stable.metrics_v1) when the legacy ping has none.
-  Clients with no speed in either are counted as "Other".
+  Each week counts each client once. Before 2027-02-01, every client comes from
+  its latest legacy main ping of the week (telemetry_stable.main_v5). From the
+  week of 2027-02-01, a client whose chosen Firefox Desktop metrics ping of the
+  week (firefox_desktop_stable.metrics_v1) is Firefox 140 or later is counted from
+  that ping instead; every other client stays on legacy.
+
+  For a client counted from legacy, CPU speed comes from its main ping, or from its
+  latest metrics ping of the week that has one when the main ping has none. For a
+  client counted from Glean, CPU vendor and speed come from its metrics ping, or
+  from its legacy main ping where Glean has none, and has_flash is FALSE, since
+  Glean has no Flash source. Clients with no speed in either are counted as "Other".
 
   The code that uses this table is in
   [firefox-public-data-report-etl repository](https://github.com/mozilla/firefox-public-data-report-etl).
 owners:
-- bewu@mozilla.com
+- kbammarito@mozilla.com
+- akommasani@mozilla.com
 labels:
   incremental: true
-  owner1: bewu
   legacy: true
+  table_type: aggregate
+require_column_descriptions: true
 bigquery:
   time_partitioning:
     type: day
     field: 'date_from'
-    require_partition_filter: false
+    # the hardware export reads one week at a time, filtered on date_from
+    require_partition_filter: true
     expiration_days: null

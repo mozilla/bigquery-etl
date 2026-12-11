@@ -9,9 +9,9 @@ from io import BytesIO
 from tempfile import TemporaryFile
 from typing import Optional
 
+import jwt
 import requests
 import rich_click as click
-from authlib.jose import jwt
 from google.cloud import bigquery
 
 from bigquery_etl.util.common import block_coding_agents
@@ -57,11 +57,18 @@ def _get_lines(
     if not all((key_id, issuer_id, private_key, vendor_number)):
         yield from sys.stdin.buffer
     else:
-        expiration_time = int(round(time.time() + (20 * 60)))  # 20 minutes
+        assert private_key is not None
+        issued_at = int(time.time())
         token = jwt.encode(
-            {"alg": "ES256", "kid": key_id, "typ": "JWT"},
-            {"iss": issuer_id, "exp": expiration_time, "aud": "appstoreconnect-v1"},
+            {
+                "iss": issuer_id,
+                "iat": issued_at,
+                "exp": issued_at + 20 * 60,  # rejected if exp - iat is >20m
+                "aud": "appstoreconnect-v1",
+            },
             private_key,
+            algorithm="ES256",
+            headers={"kid": key_id, "alg": "ES256", "typ": "JWT"},
         )
         try:
             response = requests.get(
@@ -74,7 +81,7 @@ def _get_lines(
                     "filter[vendorNumber]": vendor_number,
                     "filter[version]": "1_3",
                 },
-                headers={"Authorization": "Bearer " + token.decode()},
+                headers={"Authorization": "Bearer " + token},
             )
         except requests.RequestException as e:
             raise click.ClickException(str(e))

@@ -1,0 +1,61 @@
+fields:
+- name: submission_date
+  type: DATE
+  description: Date (UTC).
+- name: workspace_id
+  type: STRING
+  description: Deepnote workspace ID.
+- name: query_source
+  type: STRING
+  description: sql_block (attributed via query comment), python_client (code blocks/Streamlit apps) or schema_browser.
+- name: submitted_by
+  type: STRING
+  description: 'From the SQL block query comment: user, scheduling, api or detached.'
+- name: gcp_project_id
+  type: STRING
+  description: GCP project the jobs ran in.
+- name: project_id
+  type: STRING
+  description: Deepnote project ID; for runs, the source project (not the temporary run copy) where it could be resolved.
+- name: project_name
+  type: STRING
+  description: Project name (latest snapshot or audit log), or (deleted project) / (unattributed run copy) / (unknown project).
+- name: notebook_id
+  type: STRING
+  description: Deepnote notebook ID; for runs, the source notebook where it could be resolved.
+- name: notebook_name
+  type: STRING
+  description: Notebook name (latest snapshot it appeared in).
+- name: jobs
+  type: INTEGER
+  description: BigQuery query jobs.
+- name: failed_jobs
+  type: INTEGER
+  description: Jobs that failed.
+- name: cached_jobs
+  type: INTEGER
+  description: Jobs answered from the query cache.
+- name: tib_processed
+  type: FLOAT
+  description: TiB processed.
+- name: tib_billed
+  type: FLOAT
+  description: TiB billed; overstates LIMIT/preview queries on reservations.
+- name: slot_hours
+  type: FLOAT
+  description: Slot hours consumed; the cost driver on reservations.
+- name: cost_usd
+  type: FLOAT
+  description: >-
+    Estimated cost at BigQuery list prices, same formula as monitoring.bigquery_usage
+    (on-demand $6.25/TiB billed, Enterprise $0.06/slot hour, $0.048 for committed
+    reservations, default-pipeline free).
+- name: p50_duration_seconds
+  type: FLOAT
+  description: Median job duration.
+- name: p90_duration_seconds
+  type: FLOAT
+  description: 90th percentile job duration.
+- name: max_duration_seconds
+  type: FLOAT
+  description: Longest job duration.

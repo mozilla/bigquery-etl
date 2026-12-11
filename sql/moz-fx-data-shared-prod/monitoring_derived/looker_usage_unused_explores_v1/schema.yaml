@@ -1,16 +1,11 @@
 fields:
-- mode: NULLABLE
-  name: Model
+- name: Model
   type: STRING
-- mode: NULLABLE
-  name: Explore
+- name: Explore
   type: STRING
-- mode: NULLABLE
-  name: Unused Joins
+- name: Unused Joins
   type: STRING
-- mode: NULLABLE
-  name: Unused Fields
+- name: Unused Fields
   type: STRING
-- mode: NULLABLE
-  name: submission_date
+- name: submission_date
   type: DATE

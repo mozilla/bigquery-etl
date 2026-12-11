@@ -1,23 +1,16 @@
 fields:
-- mode: NULLABLE
-  name: submission_date
+- name: submission_date
   type: DATE
-- mode: NULLABLE
-  name: document_namespace
+- name: document_namespace
   type: STRING
-- mode: NULLABLE
-  name: document_type
+- name: document_type
   type: STRING
-- mode: NULLABLE
-  name: document_version
+- name: document_version
   type: STRING
-- mode: NULLABLE
-  name: path
+- name: path
   type: STRING
-- mode: NULLABLE
-  name: path_count
+- name: path_count
   type: INTEGER
 - name: total_row_count
   type: INTEGER
-  mode: NULLABLE
   description: Number of rows in the table

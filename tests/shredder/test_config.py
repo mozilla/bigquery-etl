@@ -11,9 +11,13 @@ from bigquery_etl.shredder.config import (
     CLIENT_ID,
     DELETE_TARGETS,
     GLEAN_CLIENT_ID,
+    NOT_SHREDDED,
     DeleteSource,
     DeleteTarget,
+    GleanTableInfo,
     _list_tables,
+    build_glean_targets,
+    field_paths,
     find_glean_targets,
 )
 
@@ -254,6 +258,12 @@ def test_glean_targets(mock_requests):
                     field=("client_info.client_id",) * 2,
                     project="moz-fx-data-shared-prod",
                 ),
+                # migration_v1 is only skipped for the channels in NOT_SHREDDED
+                DeleteTarget(
+                    table="org_mozilla_focus_stable.migration_v1",
+                    field=("client_info.client_id",) * 2,
+                    project="moz-fx-data-shared-prod",
+                ),
                 DeleteTarget(
                     table="org_mozilla_focus_derived.clients_daily_v1",
                     field=("client_id",) * 2,
@@ -279,6 +289,12 @@ def test_glean_targets(mock_requests):
             for target in [
                 DeleteTarget(
                     table="org_mozilla_focus_beta_stable.metrics_v1",
+                    field=("client_info.client_id",) * 2,
+                    project="moz-fx-data-shared-prod",
+                ),
+                # migration_v1 is only skipped for the channels in NOT_SHREDDED
+                DeleteTarget(
+                    table="org_mozilla_focus_beta_stable.migration_v1",
                     field=("client_info.client_id",) * 2,
                     project="moz-fx-data-shared-prod",
                 ),
@@ -357,6 +373,336 @@ def test_glean_targets(mock_requests):
             ]
         },
     }
+
+
+class AppUsageReportingClient(FakeClient):
+    """FakeClient with usage_profile_id tables in app-level and channel derived datasets.
+
+    org_mozilla_firefox_beta has no usage_deletion_request ping, and the
+    focus_android.usage_deletion_request view only exists if has_app_view is set.
+    """
+
+    def __init__(self, has_app_view=True):
+        self.has_app_view = has_app_view
+
+    def list_tables(self, dataset_ref):
+        tables = super().list_tables(dataset_ref)
+        if dataset_ref.dataset_id == "org_mozilla_firefox_beta_stable":
+            tables = [
+                table
+                for table in tables
+                if table.table_id != "usage_deletion_request_v1"
+            ]
+        if dataset_ref.dataset_id in {
+            "fenix_derived",
+            "focus_android_derived",
+            "org_mozilla_firefox_beta_derived",
+        }:
+            tables.append(
+                bigquery.table.TableListItem(
+                    {
+                        "tableReference": bigquery.TableReference(
+                            dataset_ref, "usage_reporting_clients_daily_v1"
+                        ).to_api_repr(),
+                    }
+                )
+            )
+        return tables
+
+    def get_table(self, table_ref):
+        if not self.has_app_view and str(table_ref).endswith(
+            "focus_android.usage_deletion_request"
+        ):
+            raise NotFound(str(table_ref))
+        return super().get_table(table_ref)
+
+
+def usage_reporting_derived_targets(client):
+    with ThreadPool(1) as pool:
+        targets = find_glean_targets(pool, client)
+    return {
+        target.table: set(sources)
+        for target, sources in targets.items()
+        if target.table.endswith("_derived.usage_reporting_clients_daily_v1")
+    }
+
+
+def usage_deletion_request_source(table):
+    return DeleteSource(table=table, field="metrics.uuid.usage_profile_id")
+
+
+@mock.patch("bigquery_etl.cli.utils.requests")
+def test_glean_targets_app_usage_reporting_view(mock_requests):
+    """App-level derived tables use the app's usage_deletion_request view."""
+    mock_response = mock.Mock()
+    mock_response.json.return_value = GLEAN_APP_LISTING
+    mock_requests.get.return_value = mock_response
+
+    targets = usage_reporting_derived_targets(AppUsageReportingClient())
+
+    assert targets == {
+        "focus_android_derived.usage_reporting_clients_daily_v1": {
+            usage_deletion_request_source("focus_android.usage_deletion_request")
+        },
+        "fenix_derived.usage_reporting_clients_daily_v1": {
+            usage_deletion_request_source("fenix.usage_deletion_request")
+        },
+        **{
+            f"{channel}_derived.usage_reporting_clients_daily_v1": {
+                usage_deletion_request_source(
+                    f"{channel}_stable.usage_deletion_request_v1"
+                )
+            }
+            for channel in ["org_mozilla_focus", "org_mozilla_focus_beta"]
+        },
+        # org_mozilla_firefox_beta has no usage_deletion_request ping, so its table
+        # isn't a target instead of being a target with no sources
+    }
+
+
+@mock.patch("bigquery_etl.cli.utils.requests")
+def test_glean_targets_app_usage_reporting_without_view(mock_requests):
+    """Without an app view, app-level derived tables use every channel's table."""
+    mock_response = mock.Mock()
+    mock_response.json.return_value = GLEAN_APP_LISTING
+    mock_requests.get.return_value = mock_response
+
+    targets = usage_reporting_derived_targets(
+        AppUsageReportingClient(has_app_view=False)
+    )
+
+    assert targets["focus_android_derived.usage_reporting_clients_daily_v1"] == {
+        usage_deletion_request_source(f"{channel}_stable.usage_deletion_request_v1")
+        for channel in ["org_mozilla_focus", "org_mozilla_focus_beta"]
+    }
+
+
+class SingleChannelUsageReportingClient(FakeClient):
+    """FakeClient with only firefox_desktop, where the app name is the channel name."""
+
+    def __init__(self):
+        self.requested_tables = []
+
+    def list_datasets(self, project):
+        return [
+            bigquery.DatasetReference(project, f"firefox_desktop_{suffix}")
+            for suffix in ["stable", "derived"]
+        ]
+
+    def list_tables(self, dataset_ref):
+        if dataset_ref.dataset_id == "firefox_desktop_stable":
+            table_ids = [
+                ("deletion_request_v1", {"schema_id": "glean_ping_1"}),
+                ("usage_reporting_v1", {"schema_id": "glean-min_ping_1"}),
+                ("usage_deletion_request_v1", {"schema_id": "glean-min_ping_1"}),
+            ]
+        elif dataset_ref.dataset_id == "firefox_desktop_derived":
+            table_ids = [("usage_reporting_clients_daily_v1", {})]
+        else:
+            raise Exception(f"unexpected dataset: {dataset_ref}")
+        return [
+            bigquery.table.TableListItem(
+                {
+                    "tableReference": bigquery.TableReference(
+                        dataset_ref, table_id
+                    ).to_api_repr(),
+                    "labels": labels,
+                }
+            )
+            for table_id, labels in table_ids
+        ]
+
+    def get_table(self, table_ref):
+        self.requested_tables.append(str(table_ref))
+        return super().get_table(table_ref)
+
+
+@mock.patch("bigquery_etl.cli.utils.requests")
+def test_glean_targets_single_channel_usage_reporting(mock_requests):
+    """Single channel apps use the channel's table, not the app view."""
+    mock_response = mock.Mock()
+    mock_response.json.return_value = GLEAN_APP_LISTING
+    mock_requests.get.return_value = mock_response
+
+    client = SingleChannelUsageReportingClient()
+    with ThreadPool(1) as pool:
+        targets = find_glean_targets(pool, client)
+
+    desktop_source = usage_deletion_request_source(
+        "firefox_desktop_stable.usage_deletion_request_v1"
+    )
+    assert targets == {
+        DeleteTarget(
+            table="firefox_desktop_stable.usage_reporting_v1",
+            field=("metrics.uuid.usage_profile_id",),
+        ): (desktop_source,),
+        DeleteTarget(
+            table="firefox_desktop_derived.usage_reporting_clients_daily_v1",
+            field=("usage_profile_id",),
+        ): (desktop_source,),
+    }
+    assert not any(
+        table.endswith("firefox_desktop.usage_deletion_request")
+        for table in client.requested_tables
+    )
+
+
+FAKE_CLIENT_CHANNELS = [
+    "org_mozilla_firefox",
+    "org_mozilla_firefox_beta",
+    "org_mozilla_focus",
+    "org_mozilla_focus_beta",
+]
+
+
+def fake_client_table_infos():
+    """Return the tables in FakeClient as offline metadata for build_glean_targets."""
+    usage_profile_id = frozenset(
+        {"metrics", "metrics.uuid", "metrics.uuid.usage_profile_id"}
+    )
+    stable_tables = [
+        GleanTableInfo(
+            dataset_id=f"{channel}_stable",
+            table_id=table_id,
+            labels={"schema_id": schema_id},
+            field_paths=paths,
+        )
+        for channel in FAKE_CLIENT_CHANNELS
+        for table_id, schema_id, paths in [
+            ("metrics_v1", "glean_ping_1", frozenset()),
+            ("deletion_request_v1", "glean_ping_1", frozenset()),
+            ("migration_v1", "glean_ping_1", frozenset()),
+            ("usage_reporting_v1", "glean-min_ping_1", frozenset()),
+            ("usage_deletion_request_v1", "glean-min_ping_1", usage_profile_id),
+        ]
+    ]
+    derived_tables = [
+        GleanTableInfo(
+            dataset_id=dataset_id,
+            table_id="clients_daily_v1",
+            field_paths=frozenset({"client_id"}),
+        )
+        for dataset_id in [
+            "org_mozilla_firefox_derived",
+            "org_mozilla_firefox_beta_derived",
+            "fenix_derived",
+            "focus_android_derived",
+        ]
+    ] + [
+        GleanTableInfo(
+            dataset_id=dataset_id,
+            table_id=table_id,
+            field_paths=frozenset({column}),
+        )
+        for dataset_id in [
+            "org_mozilla_focus_derived",
+            "org_mozilla_focus_beta_derived",
+        ]
+        for table_id, column in [
+            ("additional_deletion_requests_v1", "client_id"),
+            ("clients_daily_v1", "client_id"),
+            ("dau_v1", "document_id"),
+            ("usage_reporting_clients_daily_v1", "usage_profile_id"),
+        ]
+    ]
+    return stable_tables, derived_tables
+
+
+def as_sets(targets):
+    """Convert source tuples to sets because their order depends on listing order."""
+    return {
+        target: set(sources) if isinstance(sources, tuple) else sources
+        for target, sources in targets.items()
+    }
+
+
+def table_loader(tables, requested=None):
+    """Return a load_derived_tables callable for build_glean_targets.
+
+    The requested dataset ids are appended to requested, if given.
+    """
+
+    def load(dataset_ids):
+        if requested is not None:
+            requested.extend(dataset_ids)
+        return [table for table in tables if table.dataset_id in dataset_ids]
+
+    return load
+
+
+def apps_with_views(*app_names):
+    """Return a has_view callable where the given apps have every view."""
+    return lambda app_name, view_id: app_name in app_names
+
+
+def test_build_glean_targets_ignores_datasets_without_deletion_requests():
+    """Derived tables are only targets in datasets with Glean deletion requests."""
+    stable_tables = [
+        GleanTableInfo(
+            dataset_id="org_mozilla_firefox_stable",
+            table_id=table_id,
+            labels={"schema_id": "glean_ping_1"},
+        )
+        for table_id in ["metrics_v1", "deletion_request_v1"]
+    ]
+    derived_tables = [
+        GleanTableInfo(
+            dataset_id=dataset_id,
+            table_id="clients_daily_v1",
+            field_paths=frozenset({"client_id"}),
+        )
+        for dataset_id in ["org_mozilla_firefox_derived", "telemetry_derived"]
+    ]
+
+    requested: list[str] = []
+    targets = build_glean_targets(
+        stable_tables,
+        table_loader(derived_tables, requested),
+        apps_with_views(),
+        channel_to_app_name={"org_mozilla_firefox": "fenix"},
+    )
+
+    # only datasets with deletion requests are loaded
+    assert "telemetry_derived" not in requested
+    assert "org_mozilla_firefox_derived" in requested
+    assert {target.table for target in targets} == {
+        "org_mozilla_firefox_stable.metrics_v1",
+        "org_mozilla_firefox_derived.clients_daily_v1",
+    }
+
+
+def test_field_paths():
+    schema = [
+        bigquery.SchemaField("client_id", "STRING"),
+        bigquery.SchemaField(
+            "client_info",
+            "RECORD",
+            fields=[bigquery.SchemaField("client_id", "STRING")],
+        ),
+        bigquery.SchemaField(
+            "metrics",
+            "RECORD",
+            fields=[
+                bigquery.SchemaField(
+                    "uuid",
+                    "RECORD",
+                    fields=[bigquery.SchemaField("usage_profile_id", "STRING")],
+                )
+            ],
+        ),
+    ]
+
+    expected = {
+        "client_id",
+        "client_info",
+        "client_info.client_id",
+        "metrics",
+        "metrics.uuid",
+        "metrics.uuid.usage_profile_id",
+    }
+    assert field_paths(schema) == expected
+    # the JSON schema format, e.g. from schema.yaml, gives the same paths
+    assert field_paths([f.to_api_repr() for f in schema]) == expected
 
 
 @mock.patch("bigquery_etl.cli.utils.requests")
@@ -552,6 +898,29 @@ def test_list_tables_wrapper_empty():
     assert tables == []
 
 
+@mock.patch("bigquery_etl.cli.utils.requests")
+def test_glean_targets_stable_dataset_deleted(mock_requests):
+    """A stable dataset deleted after it was listed is skipped instead of failing."""
+    mock_response = mock.Mock()
+    mock_response.json.return_value = GLEAN_APP_LISTING
+    mock_requests.get.return_value = mock_response
+
+    class DeletedDatasetClient(FakeClient):
+        def list_tables(self, dataset_ref):
+            if dataset_ref.dataset_id == "org_mozilla_firefox_beta_stable":
+                raise NotFound("dataset deleted")
+            return super().list_tables(dataset_ref)
+
+    with ThreadPool(1) as pool:
+        targets = find_glean_targets(pool, DeletedDatasetClient())
+
+    target_tables = {target.table for target in targets}
+    assert "org_mozilla_firefox_stable.metrics_v1" in target_tables
+    assert not any(
+        table.startswith("org_mozilla_firefox_beta_") for table in target_tables
+    )
+
+
 def test_delete_target_fields_match_sources():
     """The number of fields in the delete targets should match the number of sources."""
     for target, sources in DELETE_TARGETS.items():
@@ -561,6 +930,15 @@ def test_delete_target_fields_match_sources():
             f"Invalid delete target for {target.table}: number of fields in target "
             f"(found {field_count}) must match number of sources (found {source_count})"
         )
+
+
+def test_not_shredded_is_not_a_delete_target():
+    """NOT_SHREDDED keys are fully qualified and can't also be configured targets."""
+    configured = {f"{target.project}.{target.table}" for target in DELETE_TARGETS}
+    for table, reason in NOT_SHREDDED.items():
+        assert len(table.split(".")) == 3, f"{table} must be project.dataset.table"
+        assert reason, f"{table} needs a reason"
+        assert table not in configured, f"{table} is in NOT_SHREDDED and DELETE_TARGETS"
 
 
 def test_delete_source_invalid():

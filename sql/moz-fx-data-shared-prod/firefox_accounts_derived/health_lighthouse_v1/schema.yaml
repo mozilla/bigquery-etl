@@ -1,22 +1,15 @@
 fields:
-  - mode: NULLABLE
-    name: fetchTime
+  - name: fetchTime
     type: TIMESTAMP
-  - mode: NULLABLE
-    name: url
+  - name: url
     type: STRING
-  - mode: NULLABLE
-    name: category
+  - name: category
     type: STRING
-  - mode: NULLABLE
-    name: audit
+  - name: audit
     type: STRING
-  - mode: NULLABLE
-    name: score
+  - name: score
     type: NUMERIC
-  - mode: NULLABLE
-    name: numVal
+  - name: numVal
     type: NUMERIC
-  - mode: NULLABLE
-    name: formfactor
+  - name: formfactor
     type: STRING

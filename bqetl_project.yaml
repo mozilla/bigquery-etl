@@ -60,6 +60,13 @@ monitoring:
       - name: Ads Client
         notification_channels:
         - slack: '#ads-client-owners'
+      - name: Ads Interactions Hourly
+        notification_channels:
+        - slack: '#ads-eng'
+      - name: Ads Interactions Hourly - No Alerts
+      - name: Sponsored Suggest
+        notification_channels:
+        - slack: '#suggest-ads-alerts'
     509: # Mozilla Revenue - Cat 1
       warehouse: 1977
       collections: []
@@ -119,6 +126,8 @@ dry_run:
   - sql/moz-fx-data-experiments/monitoring/query_cost_v1/query.sql
   - sql/moz-fx-data-shared-prod/app_store/**/*.sql
   - sql/moz-fx-data-shared-prod/monitoring_derived/bigquery_usage_v2/query.sql
+  # dry run SA can't list all jobs in mozdata (INFORMATION_SCHEMA.JOBS_BY_PROJECT)
+  - sql/moz-fx-data-shared-prod/deepnote_derived/query_jobs_v1/query.sql
   # dry run SA can't read the slot reservation admin project
   - sql/moz-fx-data-shared-prod/monitoring_derived/reservations_timeline_v1/query.sql
   - sql/moz-fx-data-shared-prod/pocket/pocket_reach_mau/view.sql
@@ -129,6 +138,7 @@ dry_run:
   - sql/moz-fx-data-shared-prod/activity_stream/impression_stats_flat/view.sql
   - sql/moz-fx-data-shared-prod/subscription_platform_backend_cirrus_derived/delete_events_v1/query.sql
   - sql/moz-fx-data-shared-prod/subscription_platform_backend_cirrus_derived/delete_events_v2/query.sql
+  - sql/moz-fx-data-shared-prod/accounts_backend_derived/deleted_accounts_v1/query.sql
   - sql/moz-fx-data-shared-prod/sumo_metrics_derived/translation_daily_eng_base_v1/query.sql
   - sql/moz-fx-data-shared-prod/sumo_metrics_derived/translation_daily_locale_base_v1/query.sql
   - sql/moz-fx-data-shared-prod/sumo_metrics_derived/translation_daily_locale_base_v1/query.sql
@@ -198,6 +208,7 @@ dry_run:
   - sql/moz-fx-data-shared-prod/subscription_platform_derived/stripe_subscriptions_history_v1/query.sql
   - sql/moz-fx-data-shared-prod/mozilla_vpn_derived/add_device_events_v1/query.sql
   - sql/moz-fx-data-shared-prod/mozilla_vpn_derived/devices_v1/query.sql
+  - sql/moz-fx-data-shared-prod/mozilla_vpn_derived/fpn_users_daily_v1/query.sql
   - sql/moz-fx-data-shared-prod/mozilla_vpn_derived/fxa_attribution_v1/query.sql
   - sql/moz-fx-data-shared-prod/mozilla_vpn_derived/funnel_product_page_to_subscribed_v1/query.sql
   - sql/moz-fx-data-shared-prod/mozilla_vpn_derived/guardian_apple_events_v1/query.sql
@@ -209,6 +220,7 @@ dry_run:
   - sql/moz-fx-data-shared-prod/mozilla_vpn_derived/users_attribution_v1/query.sql
   - sql/moz-fx-data-shared-prod/mozilla_vpn_derived/users_v1/query.sql
   - sql/moz-fx-data-shared-prod/mozilla_vpn_external/devices_v1/query.sql
+  - sql/moz-fx-data-shared-prod/mozilla_vpn_external/proxy_entitlements_v1/query.sql
   - sql/moz-fx-data-shared-prod/mozilla_vpn_external/subscriptions_v1/query.sql
   - sql/moz-fx-data-shared-prod/mozilla_vpn_external/users_v1/query.sql
   - sql/moz-fx-data-shared-prod/monitoring_derived/telemetry_missing_columns_v3/query.sql
@@ -240,6 +252,7 @@ dry_run:
   - sql/moz-fx-data-marketing-prod/ga_derived/downloads_with_attribution_v1/query.sql
   - sql/moz-fx-data-marketing-prod/ga_derived/downloads_with_attribution_v2/query.sql
   - sql/moz-fx-data-shared-prod/google_play_store/reviews/view.sql
+  - sql/moz-fx-data-shared-prod/customer_experience/google_play_store_reviews_retrieval_index/view.sql
   - sql/moz-fx-data-shared-prod/google_search_console_derived/search_impressions_by_page_v1/query.sql
   - sql/moz-fx-data-shared-prod/google_search_console_derived/search_impressions_by_page_v2/query.sql
   - sql/moz-fx-data-shared-prod/google_search_console_derived/search_impressions_by_site_v1/query.sql
@@ -281,25 +294,7 @@ dry_run:
   - sql/moz-fx-data-shared-prod/telemetry_derived/experiment_search_aggregates_v1/query.sql
   # Query parameter not found
   - sql/moz-fx-data-shared-prod/telemetry_derived/experiments_v1/query.sql
-  - sql/moz-fx-data-shared-prod/telemetry_derived/clients_daily_scalar_aggregates_v1/query.sql
-  - sql/moz-fx-data-shared-prod/telemetry_derived/clients_daily_keyed_scalar_aggregates_v1/query.sql
-  - sql/moz-fx-data-shared-prod/telemetry_derived/clients_daily_keyed_boolean_aggregates_v1/query.sql
-  - sql/moz-fx-data-shared-prod/telemetry_derived/clients_daily_histogram_aggregates_content_v1/query.sql
-  - sql/moz-fx-data-shared-prod/telemetry_derived/clients_daily_histogram_aggregates_gpu_v1/query.sql
-  - sql/moz-fx-data-shared-prod/telemetry_derived/clients_daily_histogram_aggregates_parent_v1/query.sql
-  - sql/moz-fx-data-shared-prod/telemetry_derived/clients_daily_keyed_histogram_aggregates_v1/query.sql
-  - sql/moz-fx-data-shared-prod/telemetry_derived/clients_histogram_aggregates_v1/query.sql
-  - sql/moz-fx-data-shared-prod/telemetry_derived/clients_histogram_aggregates_v2/query.sql
-  - sql/moz-fx-data-shared-prod/telemetry_derived/clients_histogram_probe_counts_v1/query.sql
-  - sql/moz-fx-data-shared-prod/telemetry_derived/clients_histogram_bucket_counts_v1/query.sql
-  - sql/moz-fx-data-shared-prod/telemetry_derived/glam_client_probe_counts_extract_v1/query.sql
-  - sql/moz-fx-data-shared-prod/telemetry_derived/client_probe_counts/view.sql
-  - sql/moz-fx-data-shared-prod/telemetry_derived/glam_sample_counts_v1/query.sql
-  - sql/moz-fx-data-shared-prod/telemetry_derived/glam_user_counts_v1/query.sql
-  - sql/moz-fx-data-shared-prod/telemetry_derived/clients_scalar_probe_counts_v1/query.sql
-  - sql/moz-fx-data-shared-prod/telemetry/client_probe_counts/view.sql
   - sql/moz-fx-data-shared-prod/monitoring_derived/bigquery_etl_sql_run_check_v1/query.sql
-  - sql/moz-fx-data-shared-prod/telemetry_derived/clients_daily_scalar_aggregates_v1/query.sql
   - sql/moz-fx-data-shared-prod/sumo_ga/analytics_314096102/view.sql
   - sql/moz-fx-data-shared-prod/sumo_ga/analytics_432581103/view.sql
   - sql/moz-fx-data-shared-prod/mofo/analytics_321347134_events/view.sql
@@ -314,6 +309,8 @@ dry_run:
   - sql/moz-fx-data-shared-prod/monitoring_derived/rayserve_cost_fakespot_tenant_prod_v1/view.sql
   # Source tables are in fxa projects
   - sql/moz-fx-data-shared-prod/fxa_fastly_logs/*/view.sql
+  # Source tables are in llm-proxy projects
+  - sql/moz-fx-data-shared-prod/llm_proxy_fastly_logs/*/view.sql
   # Query templates
   - sql/moz-fx-data-shared-prod/search_derived/mobile_search_clients_daily_v1/fenix_metrics.template.sql
   - sql/moz-fx-data-shared-prod/search_derived/mobile_search_clients_daily_v1/mobile_search_clients_daily.template.sql
@@ -350,6 +347,16 @@ dry_run:
 deprecation:
   retain_dataset_roles:  # the following roles are retain permissions on datasets when a dataset table is deprecated
   - roles/bigquery.dataEditor  # operational access
+  # The projects telemetry-airflow's bqetl_artifact_deployment DAG publishes with
+  # `metadata publish --add-managed-label`, which labels all their tables,
+  # including past-due deprecated ones that deploy skips. Deletion PRs are only
+  # opened for these projects.
+  managed_projects:
+  - moz-fx-data-shared-prod
+  - mozdata
+  - moz-fx-data-marketing-prod
+  - moz-fx-data-experiments
+  - moz-fx-data-bq-people
 
 format:
   skip:
@@ -393,6 +400,8 @@ view:
     - sql/moz-fx-data-shared-prod/activity_stream/tile_id_types/view.sql
     - sql/moz-fx-data-shared-prod/pocket/pocket_reach_mau/view.sql
     - sql/moz-fx-data-shared-prod/telemetry/buildhub2/view.sql
+    - sql/moz-fx-data-integration-tests/*/moz_fx_data_shared_prod__google_play_store__reviews/view.sql
+    - sql/moz-fx-data-integration-tests/*/moz_fx_data_shared_prod__customer_experience__google_play_store_reviews_retrieval_index/view.sql
     # Dataset glam-fenix-dev:glam_etl was not found
     # TODO: this should be removed if views are to be automatically deployed
     - sql/glam-fenix-dev/glam_etl/**/view.sql
@@ -415,8 +424,6 @@ schema:
   - rally
   deploy:
     skip:
-    # see comment in query file
-    - sql/moz-fx-data-shared-prod/search_terms_derived/suggest_impression_sanitized_v2_external/query.sql
     - sql/moz-fx-data-shared-prod/*_stable/**
 
 docs:
@@ -483,6 +490,39 @@ generate:
       - accounts_frontend
       - accounts_backend
       - subscription_platform_backend
+      # Metrics that are also sent on the `events` ping but should only be copied into
+      # the `metrics` struct, not duplicated onto every event row (bug 2087132).
+      exclude_metrics:
+        firefox_desktop:
+        - $.object.addons_theme
+        - $.boolean.browser_backup_scheduler_enabled
+        - $.labeled_counter.cert_verifier_cert_revocation_mechanisms
+        - $.labeled_counter.cert_verifier_crlite_status
+        - $.boolean.fxa_account_enabled
+        - $.boolean.fxa_sync_enabled
+        - $.boolean.genai_chatbot_enabled
+        - $.uuid.legacy_telemetry_session_id
+        - $.labeled_counter.os_environment_invoked_to_handle
+        - $.labeled_boolean.os_environment_is_default_handler
+        - $.boolean.os_environment_is_kept_in_dock
+        - $.boolean.os_environment_is_taskbar_pinned
+        - $.string.os_environment_launch_method
+        - $.string.os_environment_launch_on_login_state
+        - $.labeled_counter.os_environment_launched_to_handle
+        - $.labeled_counter.pdfjs_editing
+        - $.labeled_counter.pdfjs_editing_highlight_kind
+        - $.labeled_counter.pdfjs_organize_action
+        - $.labeled_counter.pdfjs_stamp
+        - $.counter.pdfjs_used
+        - $.counter.power_total_cpu_time_ms
+        - $.counter.power_total_gpu_time_ms
+        - $.counter.power_total_thread_wakeups
+        - $.string.sidebar_tabs_layout
+        - $.labeled_counter.splitview_uri_count
+        - $.quantity.tabgroup_saved_groups
+        - $.labeled_counter.tabgroup_tab_interactions
+        - $.labeled_counter.urlbar_searchmode_searchbutton
+        - $.timing_distribution.web_app_usage_time
       slice_by_sample_id_apps:
       - firefox_desktop
       - firefox_desktop_background_update
@@ -823,16 +863,14 @@ sensitivity:
 
       contextual_services_live: &contextual_services
         default: [workgroup:contextual-services/data-viewers]
-        tables:
-          quicksuggest_impression:
-          - workgroup:contextual-services/data-viewers
-          - workgroup:search-terms/sanitized-writer
-          - workgroup:search-terms/unsanitized
       contextual_services_stable: *contextual_services
 
       firefox_enterprise_desktop_live: &firefox_enterprise_desktop
         default: [workgroup:fx-enterprise/data-viewers]
       firefox_enterprise_desktop_stable: *firefox_enterprise_desktop
+
+      firefox_enterprise_crashreporter_live: *firefox_enterprise_desktop
+      firefox_enterprise_crashreporter_stable: *firefox_enterprise_desktop
 
       search_terms:
         default: []

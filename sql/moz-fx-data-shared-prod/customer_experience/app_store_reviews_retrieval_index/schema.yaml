@@ -1,0 +1,35 @@
+fields: !flatten-lists
+- !include-fields
+  table: moz-fx-data-shared-prod.customer_experience_derived.app_store_reviews_retrieval_index_v1
+  field_names:
+  - creation_date
+  - id
+- name: app_id
+  type: INTEGER
+  description: Apple App Store identifier of the Mozilla app the review is for.
+- name: territory
+  type: STRING
+  description: App Store territory (country or region) where the review was posted.
+- name: rating
+  type: INTEGER
+  description: Star rating given by the reviewer.
+- name: reviewer_nickname
+  type: STRING
+  description: Nickname of the reviewer, as shown on the App Store.
+- name: app_version
+  type: STRING
+  description: Version of the app that the review was written for, from the App Store version string. NULL when the review has no linked app version.
+- name: title
+  type: STRING
+  description: Title of the App Store review, as currently stored in the source table.
+- name: body
+  type: STRING
+  description: Body text of the App Store review, as currently stored in the source table.
+- !include-fields
+  table: moz-fx-data-shared-prod.customer_experience_derived.app_store_reviews_retrieval_index_v1
+  exclude_field_names:
+  - creation_date
+  - id
+  - title
+  - body
+  - metadata

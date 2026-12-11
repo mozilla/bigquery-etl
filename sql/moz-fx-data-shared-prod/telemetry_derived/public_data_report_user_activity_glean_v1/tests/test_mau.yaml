@@ -1,0 +1,115 @@
+sources:
+  moz-fx-data-shared-prod.firefox_desktop.baseline_active_users: []
+  moz-fx-data-shared-prod.firefox_desktop.baseline_clients_last_seen: []
+  moz-fx-data-shared-prod.glean_telemetry.active_users_aggregates:
+    # AA: Desktop and mobile, each with MozillaOnline, which counts.
+    - submission_date: 2026-11-02
+      country: AA
+      app_name: Firefox Desktop
+      mau: 60
+    - submission_date: 2026-11-02
+      country: AA
+      app_name: Firefox Desktop MozillaOnline
+      mau: 10
+    - submission_date: 2026-11-02
+      country: AA
+      app_name: Fenix
+      mau: 15
+    - submission_date: 2026-11-02
+      country: AA
+      app_name: Fenix MozillaOnline
+      mau: 5
+    # Not on the query's app list, so left out.
+    - submission_date: 2026-11-02
+      country: AA
+      app_name: Firefox Desktop BrowserStack
+      mau: 7
+    - submission_date: 2026-11-02
+      country: AA
+      app_name: Klar
+      mau: 3
+    # BB: mobile only, so mau_desktop is 0.
+    - submission_date: 2026-11-02
+      country: BB
+      app_name: Firefox iOS
+      mau: 8
+    - submission_date: 2026-11-02
+      country: BB
+      app_name: Focus Android
+      mau: 2
+    # CC: Desktop only, so mau_mobile is 0.
+    - submission_date: 2026-11-02
+      country: CC
+      app_name: Firefox Desktop
+      mau: 9
+    # No country and an empty country both count under '??'.
+    - submission_date: 2026-11-02
+      app_name: Firefox Desktop
+      mau: 4
+    - submission_date: 2026-11-02
+      country: ''
+      app_name: Focus iOS
+      mau: 1
+    # A later date: MAU is read only on the Monday, so left out.
+    - submission_date: 2026-11-03
+      country: AA
+      app_name: Firefox Desktop
+      mau: 100
+  moz-fx-data-shared-prod.static.country_names_v1:
+    # BB has two names, so it gives two output rows with the same figures.
+    - code: AA
+      name: Country A
+    - code: BB
+      name: Country B
+    - code: BB
+      name: Country Bee
+    - code: CC
+      name: Country C
+
+parameters:
+  - name: submission_date
+    type: DATE
+    value: 2026-11-02
+
+expect:
+  # mau is mau_desktop plus mau_mobile; MozillaOnline counts, BrowserStack and Klar don't.
+  - submission_date: 2026-11-02
+    country_name: Country A
+    mau: 90
+    top_locales: []
+    mau_desktop: 70
+    mau_mobile: 20
+  # BB has two names, so two rows with the same figures; mobile only, so mau_desktop is 0.
+  - submission_date: 2026-11-02
+    country_name: Country B
+    mau: 10
+    top_locales: []
+    mau_desktop: 0
+    mau_mobile: 10
+  - submission_date: 2026-11-02
+    country_name: Country Bee
+    mau: 10
+    top_locales: []
+    mau_desktop: 0
+    mau_mobile: 10
+  # Desktop only, so mau_mobile is 0.
+  - submission_date: 2026-11-02
+    country_name: Country C
+    mau: 9
+    top_locales: []
+    mau_desktop: 9
+    mau_mobile: 0
+  # No country and an empty country together; '??' has no name, so it keeps the code.
+  - submission_date: 2026-11-02
+    country_name: '??'
+    mau: 5
+    top_locales: []
+    mau_desktop: 4
+    mau_mobile: 1
+  # Summed over codes, so BB counts once: 70 + 0 + 9 + 4 Desktop and 20 + 10 + 0 + 1 mobile.
+  - submission_date: 2026-11-02
+    country_name: Worldwide
+    mau: 114
+    top_locales: []
+    mau_desktop: 83
+    mau_mobile: 31

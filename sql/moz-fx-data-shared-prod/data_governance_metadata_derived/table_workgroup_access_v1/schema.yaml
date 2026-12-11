@@ -22,10 +22,12 @@ fields:
   mode: REPEATED
   description: >-
     Raw Google group emails (group: IAM members, user and service-account
-    members excluded) that hold roles/bigquery.dataViewer directly on this
-    table, excluding any its dataset already grants. Empty when there is no
-    table-specific access; see dataset_workgroup_access_v1 for the
-    dataset-level grants that also apply.
+    members excluded) that hold roles/bigquery.dataViewer,
+    roles/bigquery.dataEditor, or roles/bigquery.dataOwner directly on this
+    table, excluding grants where the dataset already gives the group the same
+    or a higher role. Empty when there is no table-specific access; see
+    dataset_workgroup_access_v1 for the dataset-level grants that also apply.
+    See group_roles for which role each group holds.
 - name: workgroups
   type: STRING
   mode: REPEATED
@@ -33,6 +35,30 @@ fields:
     google_groups parsed to workgroup names, e.g.
     gcp-wg-ads--data-viewers@firefox.gcp.mozilla.com -> ads/data-viewers.
     Groups that are not gcp-wg workgroup groups are omitted.
+- name: group_roles
+  type: RECORD
+  mode: REPEATED
+  description: >-
+    One entry per (group, role) grant behind google_groups. Roles are
+    normalised to IAM role names: roles/bigquery.dataViewer,
+    roles/bigquery.dataEditor, or roles/bigquery.dataOwner. Grants the
+    dataset already covers with the same or a higher role (dataViewer <
+    dataEditor < dataOwner) are excluded.
+  fields:
+  - name: google_group
+    type: STRING
+    mode: REQUIRED
+    description: Raw Google group email.
+  - name: workgroup
+    type: STRING
+    mode: NULLABLE
+    description: >-
+      google_group parsed to a workgroup name; NULL when the group is not a
+      gcp-wg workgroup group.
+  - name: role
+    type: STRING
+    mode: REQUIRED
+    description: IAM role the group holds.
 - name: collected_at
   type: DATE
   mode: REQUIRED

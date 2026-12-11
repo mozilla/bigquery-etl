@@ -1,14 +1,15 @@
-"""Inventory dataset-level BigQuery Data Viewer group grants for a project.
+"""Inventory dataset-level BigQuery data-access group grants for a project.
 
 Enumerates every dataset in ``moz-fx-data-shared-prod`` and reads each one's
 access entries to collect the GROUP members (not users or service accounts)
-that hold dataset-level ``roles/bigquery.dataViewer`` ("BigQuery Data Viewer").
-In BigQuery a dataset-level dataViewer grant is stored as the legacy ``READER``
-access entry, which is what this job reads. Each group email is parsed to a
-workgroup name where possible
-(``gcp-wg-ads--data-viewers@firefox.gcp.mozilla.com`` -> ``ads/data-viewers``),
-and the row is flagged when the mozilla-confidential data-viewers workgroup is
-present.
+that hold dataset-level ``roles/bigquery.dataViewer``,
+``roles/bigquery.dataEditor`` or ``roles/bigquery.dataOwner``. BigQuery stores
+these dataset-level grants as the legacy ``READER``, ``WRITER`` and ``OWNER``
+access entries; both the legacy and IAM spellings are recognised and normalised
+to the IAM role name. Each group email is parsed to a workgroup name where
+possible (``gcp-wg-ads--data-viewers@firefox.gcp.mozilla.com`` ->
+``ads/data-viewers``), and the row is flagged when the mozilla-confidential
+data-viewers workgroup is present.
 
 Writes one row per dataset to ``dataset_workgroup_access_v1`` in
 ``data_governance_metadata_derived``, overwriting the run's ``collected_at``
@@ -37,12 +38,33 @@ MOZILLA_CONFIDENTIAL_GROUP = (
 )
 WORKGROUP_PREFIX = "gcp-wg-"
 
+# Dataset access entries use the legacy role names for the predefined data
+# roles; map both spellings to the IAM role name.
+DATA_ROLES = {
+    "READER": "roles/bigquery.dataViewer",
+    "WRITER": "roles/bigquery.dataEditor",
+    "OWNER": "roles/bigquery.dataOwner",
+    "roles/bigquery.dataViewer": "roles/bigquery.dataViewer",
+    "roles/bigquery.dataEditor": "roles/bigquery.dataEditor",
+    "roles/bigquery.dataOwner": "roles/bigquery.dataOwner",
+}
+
 _DATASET_WORKGROUP_ACCESS_SCHEMA = [
     bigquery.SchemaField("source_project", "STRING", mode="REQUIRED"),
     bigquery.SchemaField("source_dataset", "STRING", mode="REQUIRED"),
     bigquery.SchemaField("mozilla_confidential", "BOOL", mode="REQUIRED"),
     bigquery.SchemaField("google_groups", "STRING", mode="REPEATED"),
     bigquery.SchemaField("workgroups", "STRING", mode="REPEATED"),
+    bigquery.SchemaField(
+        "group_roles",
+        "RECORD",
+        mode="REPEATED",
+        fields=[
+            bigquery.SchemaField("google_group", "STRING", mode="REQUIRED"),
+            bigquery.SchemaField("workgroup", "STRING", mode="NULLABLE"),
+            bigquery.SchemaField("role", "STRING", mode="REQUIRED"),
+        ],
+    ),
     bigquery.SchemaField("collected_at", "DATE", mode="REQUIRED"),
 ]
 
@@ -63,15 +85,23 @@ def parse_workgroup(group_email: str) -> Optional[str]:
     return f"{workgroup}/{role}"
 
 
-def dataset_dataviewer_groups(client: bigquery.Client, dataset_ref) -> set:
-    """Return the set of group emails with dataViewer at the dataset level."""
+def dataset_group_roles(client: bigquery.Client, dataset_ref) -> set:
+    """Return (group email, IAM role) pairs for dataset-level data-role grants."""
     dataset = client.get_dataset(dataset_ref)
-    groups = set()
+    grants = set()
     for entry in dataset.access_entries:
-        # The legacy READER role is BigQuery's dataset-level dataViewer.
-        if entry.role == "READER" and entry.entity_type == "groupByEmail":
-            groups.add(entry.entity_id)
-    return groups
+        role = DATA_ROLES.get(entry.role)
+        if role and entry.entity_type == "groupByEmail":
+            grants.add((entry.entity_id, role))
+    return grants
+
+
+def group_roles_records(grants: set) -> list[dict[str, Any]]:
+    """Format (group, role) pairs as sorted group_roles records."""
+    return [
+        {"google_group": group, "workgroup": parse_workgroup(group), "role": role}
+        for group, role in sorted(grants)
+    ]
 
 
 def enumerate_datasets(client: bigquery.Client, project: str) -> list[str]:
@@ -85,24 +115,26 @@ def resolve_for_dataset(
     dataset: str,
     collected_at: str,
 ) -> Optional[dict[str, Any]]:
-    """Resolve dataset-level dataViewer group access into a destination row.
+    """Resolve dataset-level data-role group access into a destination row.
 
     Returns None when the dataset's access entries can't be read, so the caller
     can skip it rather than record a misleading "no access" row.
     """
     dataset_ref = bigquery.DatasetReference(project, dataset)
     try:
-        groups = dataset_dataviewer_groups(client, dataset_ref)
+        grants = dataset_group_roles(client, dataset_ref)
     except GoogleAPICallError as exc:
         logger.warning(f"Dataset access read failed for {project}.{dataset}: {exc}")
         return None
 
+    groups = {group for group, _ in grants}
     return {
         "source_project": project,
         "source_dataset": dataset,
         "mozilla_confidential": MOZILLA_CONFIDENTIAL_GROUP in groups,
         "google_groups": sorted(groups),
         "workgroups": sorted(filter(None, (parse_workgroup(g) for g in groups))),
+        "group_roles": group_roles_records(grants),
         "collected_at": collected_at,
     }
 
@@ -163,7 +195,7 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> None:
-    """Snapshot dataset-level Data Viewer group access for the whole project."""
+    """Snapshot dataset-level data-role group access for the whole project."""
     logging.basicConfig(
         level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s"
     )

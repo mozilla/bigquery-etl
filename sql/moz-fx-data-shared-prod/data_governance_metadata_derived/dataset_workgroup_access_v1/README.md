@@ -1,8 +1,9 @@
 # dataset_workgroup_access_v1
 
-Per-dataset inventory of **dataset-level** **BigQuery Data Viewer**
-(`roles/bigquery.dataViewer`) **group** grants across every dataset in
-`moz-fx-data-shared-prod`.
+Per-dataset inventory of **dataset-level** BigQuery **Data Viewer**, **Data
+Editor**, and **Data Owner** (`roles/bigquery.dataViewer`,
+`roles/bigquery.dataEditor`, `roles/bigquery.dataOwner`) **group** grants
+across every dataset in `moz-fx-data-shared-prod`.
 
 One row per dataset, produced weekly by [`query.py`](query.py) as part of the
 `bqetl_data_governance_metadata` DAG. Each run is a full snapshot written to the
@@ -11,13 +12,17 @@ run's `collected_at` date partition.
 ## What it records
 
 For each dataset the job reads its access entries and keeps the `groupByEmail`
-entries (users and service accounts are excluded) that hold dataset-level
-dataViewer — which BigQuery stores as the legacy `READER` role:
+entries (users and service accounts are excluded) that hold one of those
+dataset-level roles. BigQuery stores them as the legacy `READER`, `WRITER`, and
+`OWNER` roles; the job normalises them to the IAM role names:
 
-- `google_groups` — the raw group emails with Data Viewer.
+- `google_groups` — the raw group emails holding any of the three roles (all of
+  them grant read access).
 - `workgroups` — those groups parsed to workgroup names, e.g.
   `gcp-wg-ads--data-viewers@firefox.gcp.mozilla.com` → `ads/data-viewers`
   (non-`gcp-wg` groups are omitted from this column).
+- `group_roles` — one `{google_group, workgroup, role}` record per grant, so
+  you can tell viewers from editors and owners.
 - `mozilla_confidential` — `true` when
   `gcp-wg-mozilla-confidential--data-viewers@firefox.gcp.mozilla.com` is present.
 

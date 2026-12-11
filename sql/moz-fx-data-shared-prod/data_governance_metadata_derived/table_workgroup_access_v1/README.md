@@ -1,8 +1,9 @@
 # table_workgroup_access_v1
 
-Per-table inventory of **table-specific** **BigQuery Data Viewer**
-(`roles/bigquery.dataViewer`) **group** grants across every table and view in
-`moz-fx-data-shared-prod`.
+Per-table inventory of **table-specific** BigQuery **Data Viewer**, **Data
+Editor**, and **Data Owner** (`roles/bigquery.dataViewer`,
+`roles/bigquery.dataEditor`, `roles/bigquery.dataOwner`) **group** grants
+across every table and view in `moz-fx-data-shared-prod`.
 
 One row per table, produced weekly by [`query.py`](query.py) as part of the
 `bqetl_data_governance_metadata` DAG. Each run is a full snapshot written to the
@@ -11,14 +12,18 @@ run's `collected_at` date partition.
 ## What it records
 
 For each table/view the job reads the IAM policy and keeps the `group:` members
-(users and service accounts are excluded) that hold `roles/bigquery.dataViewer`,
-then subtracts the groups the table's **dataset** already grants:
+(users and service accounts are excluded) that hold one of those roles, then
+drops any grant whose group the table's **dataset** already gives the same or a
+higher role (`dataViewer` < `dataEditor` < `dataOwner`). A group with dataset
+Data Viewer and table Data Editor is kept, because the table grant adds write
+access:
 
-- `google_groups` — the raw group emails granted Data Viewer directly on the
-  table and not already granted at the dataset level.
+- `google_groups` — the raw group emails with a table-specific grant.
 - `workgroups` — those groups parsed to workgroup names, e.g.
   `gcp-wg-ads--data-viewers@firefox.gcp.mozilla.com` → `ads/data-viewers`
   (non-`gcp-wg` groups are omitted from this column).
+- `group_roles` — one `{google_group, workgroup, role}` record per
+  table-specific grant.
 
 Most tables have no table-specific access. They still get a row, so this table
 remains a complete inventory of every table in the project — the access columns

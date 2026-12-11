@@ -1,10 +1,11 @@
 friendly_name: Dataset Workgroup Access
 description: |-
-  Per-dataset inventory of dataset-level BigQuery Data Viewer
-  (roles/bigquery.dataViewer) group grants for every dataset in
-  moz-fx-data-shared-prod. One row per dataset, listing the Google groups (and
-  parsed workgroup names) with read access and a flag for whether the
-  mozilla-confidential data-viewers workgroup is among them.
+  Per-dataset inventory of dataset-level BigQuery Data Viewer, Data Editor,
+  and Data Owner (roles/bigquery.dataViewer, dataEditor, dataOwner) group
+  grants for every dataset in moz-fx-data-shared-prod. One row per dataset,
+  listing the Google groups (and parsed workgroup names) with access, the role
+  each holds, and a flag for whether the mozilla-confidential data-viewers
+  workgroup is among them.
 
   Dataset-level grants apply to every table in the dataset. The companion
   table_workgroup_access_v1 records only the access set directly on a table that

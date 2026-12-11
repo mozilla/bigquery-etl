@@ -2371,7 +2371,8 @@ SELECT
       metrics.dual_labeled_counter.dom_register_protocol_handler_calls,
       metrics.dual_labeled_counter.quotamanager_storage_init_corruption_error,
       metrics.dual_labeled_counter.rust_component_errors_expected_failures,
-      metrics.dual_labeled_counter.network_ssl_token_resumption
+      metrics.dual_labeled_counter.network_ssl_token_resumption,
+      metrics.dual_labeled_counter.tls_signature_scheme
     ) AS `dual_labeled_counter`,
     STRUCT(
       metrics.text2.xpi_database_late_load,
@@ -4771,7 +4772,8 @@ SELECT
       metrics.dual_labeled_counter.dom_register_protocol_handler_calls,
       metrics.dual_labeled_counter.quotamanager_storage_init_corruption_error,
       metrics.dual_labeled_counter.rust_component_errors_expected_failures,
-      metrics.dual_labeled_counter.network_ssl_token_resumption
+      metrics.dual_labeled_counter.network_ssl_token_resumption,
+      metrics.dual_labeled_counter.tls_signature_scheme
     ) AS `dual_labeled_counter`,
     STRUCT(
       metrics.text2.xpi_database_late_load,
@@ -7191,7 +7193,8 @@ SELECT
       metrics.dual_labeled_counter.dom_register_protocol_handler_calls,
       metrics.dual_labeled_counter.quotamanager_storage_init_corruption_error,
       metrics.dual_labeled_counter.rust_component_errors_expected_failures,
-      metrics.dual_labeled_counter.network_ssl_token_resumption
+      metrics.dual_labeled_counter.network_ssl_token_resumption,
+      metrics.dual_labeled_counter.tls_signature_scheme
     ) AS `dual_labeled_counter`,
     STRUCT(
       metrics.text2.xpi_database_late_load,

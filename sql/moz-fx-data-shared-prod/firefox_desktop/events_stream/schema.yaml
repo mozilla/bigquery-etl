@@ -437,11 +437,11 @@ fields:
 
         * New/current state is enabled.
 
-        * Chatbot was already enabled.
-
         * New/current state is enabled
 
         * True if IP Protection was turned on.
+
+        * Chatbot was already enabled.
 
         * Whether the tracker count was enabled by this toggle.
 
@@ -6371,11 +6371,7 @@ fields:
       description: Which of the possible configurations of the sidebar was displayed.
     - name: sidebar
       type: STRING
-      description: 'Depending on the type of event:
-
-        * Sidebar is currently open.
-
-        * Sidebar id currently open.'
+      description: Sidebar is currently open.
     - name: signature
       type: STRING
       description: Code signature type (Ad-hoc, App Store, Developer ID, etc.)

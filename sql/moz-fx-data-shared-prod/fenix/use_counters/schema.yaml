@@ -20089,10 +20089,9 @@ fields:
         `doc-top` against `use.counter.top_level_content_documents_destroyed`. `htmlsink`
         is what was passed to a TrustedHTML sink other than `document.write`: `innerHTML`,
         `outerHTML`, `insertAdjacentHTML`, `setHTMLUnsafe`, `Document.parseHTMLUnsafe`,
-        `Range.createContextualFragment`, `DOMParser.parseFromString` or an iframe''s
-        `srcdoc`, and `writesink` what was passed to `document.write` or `document.writeln`:
-        `none` if no such sink was used, `string` if a string was passed at least
-        once, and'
+        `Range.createContextualFragment`, `DOMParser.parseFromString`, `document.execCommand("insertHTML")`
+        or an iframe''s `srcdoc`, and `writesink` what was passed to `document.write`
+        or `document.writeln`: `none` if no such sink was used, `string` if '
   - name: string
     type: RECORD
     fields:

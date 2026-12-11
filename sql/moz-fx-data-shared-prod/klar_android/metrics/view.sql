@@ -2061,7 +2061,8 @@ SELECT
       metrics.dual_labeled_counter.browser_utils_category_consumer_result,
       metrics.dual_labeled_counter.dom_register_protocol_handler_calls,
       metrics.dual_labeled_counter.quotamanager_storage_init_corruption_error,
-      metrics.dual_labeled_counter.network_ssl_token_resumption
+      metrics.dual_labeled_counter.network_ssl_token_resumption,
+      metrics.dual_labeled_counter.tls_signature_scheme
     ) AS `dual_labeled_counter`,
     STRUCT(
       metrics.text2.xpi_database_late_load,

@@ -605,7 +605,7 @@ fields:
     - name: messaging_system_browser_session_id
       type: STRING
       description: 'The Legacy Telemetry browser "session id". Identifies a specific
-        period from application start to shutdown. See [the "main" ping docs](https://firefox-source-docs.mozilla.org/toolkit/components/telemetry/data/main-ping.html)
+        period from application start to shutdown. See [the "main" ping docs](https://source.firefox.dev/docs/toolkit/components/telemetry/data/main-ping.html)
         for details.
 
         '

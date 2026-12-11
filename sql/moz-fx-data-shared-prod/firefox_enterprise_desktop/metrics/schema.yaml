@@ -10870,6 +10870,24 @@ fields:
         a handshake outcome, other than on a handshake timeout, are not counted.
 
         '
+    - name: tls_signature_scheme
+      type: RECORD
+      mode: REPEATED
+      fields:
+      - name: key
+        type: STRING
+      - name: value
+        type: RECORD
+        mode: REPEATED
+        fields:
+        - name: key
+          type: STRING
+        - name: value
+          type: INTEGER
+      description: 'Signature scheme used to authenticate full TLS handshakes over
+        TCP and full QUIC handshakes.
+
+        '
   - name: labeled_boolean
     type: RECORD
     fields:
@@ -11067,7 +11085,7 @@ fields:
         type: STRING
       - name: value
         type: BOOLEAN
-      description: 'The widgets in the toolbars. See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
+      description: 'The widgets in the toolbars. See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html
         This metric was generated to correspond to the Legacy Telemetry scalar browser.ui.toolbar_widgets.
 
         '
@@ -16273,7 +16291,7 @@ fields:
         type: INTEGER
       description: "Records clicks of adverts on SERP pages where the search was started\n\
         from about:home. The key format is \u2018<provider>:<tagged|organic>\u2019\
-        . See\nhttps://firefox-source-docs.mozilla.org/browser/search/telemetry.html#browser-search-content\n\
+        . See\nhttps://source.firefox.dev/docs/browser/search/telemetry.html#browser-search-content\n\
         This metric was generated to correspond to the Legacy Telemetry\nscalar browser.search.adclicks.about_home.\n"
     - name: browser_search_adclicks_about_newtab
       type: RECORD
@@ -16285,7 +16303,7 @@ fields:
         type: INTEGER
       description: "Records clicks of adverts on SERP pages where the search was started\n\
         from about:newtab. The key format is \u2018<provider>:<tagged|organic>\u2019\
-        \nSee https://firefox-source-docs.mozilla.org/browser/search/telemetry.html#browser-search-content\n\
+        \nSee https://source.firefox.dev/docs/browser/search/telemetry.html#browser-search-content\n\
         This metric was generated to correspond to the Legacy Telemetry\nscalar browser.search.adclicks.about_newtab.\n"
     - name: browser_search_adclicks_contextmenu
       type: RECORD
@@ -16297,7 +16315,7 @@ fields:
         type: INTEGER
       description: "Records clicks of adverts on SERP pages where the search was started\n\
         from the context menu. The key format is\n\u2018<provider>:<tagged|organic>\u2019\
-        . See\nhttps://firefox-source-docs.mozilla.org/browser/search/telemetry.html#browser-search-content\n\
+        . See\nhttps://source.firefox.dev/docs/browser/search/telemetry.html#browser-search-content\n\
         This metric was generated to correspond to the Legacy Telemetry\nscalar browser.search.adclicks.contextmenu.\n"
     - name: browser_search_adclicks_contextmenu_visual
       type: RECORD
@@ -16325,7 +16343,7 @@ fields:
         type: INTEGER
       description: "Records clicks of adverts on SERP pages where the search was loaded\n\
         by reloading the page. The key format is\n\u2018<provider>:<tagged|organic>\u2019\
-        \nSee https://firefox-source-docs.mozilla.org/browser/search/telemetry.html#browser-search-content\n\
+        \nSee https://source.firefox.dev/docs/browser/search/telemetry.html#browser-search-content\n\
         This metric was generated to correspond to the Legacy Telemetry\nscalar browser.search.adclicks.reload.\n"
     - name: browser_search_adclicks_searchbar
       type: RECORD
@@ -16337,7 +16355,7 @@ fields:
         type: INTEGER
       description: "Records clicks of adverts on SERP pages where the search was started\n\
         from the search bar. The key format is \u2018<provider>:<tagged|organic>\u2019\
-        \nSee https://firefox-source-docs.mozilla.org/browser/search/telemetry.html#browser-search-content\n\
+        \nSee https://source.firefox.dev/docs/browser/search/telemetry.html#browser-search-content\n\
         This metric was generated to correspond to the Legacy Telemetry\nscalar browser.search.adclicks.searchbar.\n"
     - name: browser_search_adclicks_smartbar
       type: RECORD
@@ -16371,7 +16389,7 @@ fields:
         type: INTEGER
       description: "Records clicks of adverts on SERP pages where the search was started\n\
         from the system, e.g. command line. The key format is\n\u2018<provider>:<tagged|organic>\u2019\
-        \nSee https://firefox-source-docs.mozilla.org/browser/search/telemetry.html#browser-search-content\n\
+        \nSee https://source.firefox.dev/docs/browser/search/telemetry.html#browser-search-content\n\
         This metric was generated to correspond to the Legacy Telemetry\nscalar browser.search.adclicks.system.\n"
     - name: browser_search_adclicks_tabhistory
       type: RECORD
@@ -16383,7 +16401,7 @@ fields:
         type: INTEGER
       description: "Records clicks of adverts on SERP pages where the search was loaded\n\
         from the tab history. The key format is\n\u2018<provider>:<tagged|organic>\u2019\
-        \nSee https://firefox-source-docs.mozilla.org/browser/search/telemetry.html#browser-search-content\n\
+        \nSee https://source.firefox.dev/docs/browser/search/telemetry.html#browser-search-content\n\
         This metric was generated to correspond to the Legacy Telemetry\nscalar browser.search.adclicks.tabhistory.\n"
     - name: browser_search_adclicks_unknown
       type: RECORD
@@ -16395,7 +16413,7 @@ fields:
         type: INTEGER
       description: "Records clicks of adverts on SERP pages where the search was started\n\
         from a place not categorized by the other scalars. The key format is\n\u2018\
-        <provider>:<tagged|organic>\u2019\nSee https://firefox-source-docs.mozilla.org/browser/search/telemetry.html#browser-search-content\n\
+        <provider>:<tagged|organic>\u2019\nSee https://source.firefox.dev/docs/browser/search/telemetry.html#browser-search-content\n\
         This metric was generated to correspond to the Legacy Telemetry\nscalar browser.search.adclicks.unknown.\n"
     - name: browser_search_adclicks_urlbar
       type: RECORD
@@ -16407,7 +16425,7 @@ fields:
         type: INTEGER
       description: "Records clicks of adverts on SERP pages where the search was started\n\
         from the urlbar. The key format is \u2018<provider>:<tagged|organic>\u2019\
-        . See\nhttps://firefox-source-docs.mozilla.org/browser/search/telemetry.html#browser-search-content\n\
+        . See\nhttps://source.firefox.dev/docs/browser/search/telemetry.html#browser-search-content\n\
         This metric was generated to correspond to the Legacy Telemetry\nscalar browser.search.adclicks.urlbar.\n"
     - name: browser_search_adclicks_urlbar_handoff
       type: RECORD
@@ -16436,7 +16454,7 @@ fields:
         type: INTEGER
       description: "Records clicks of adverts on SERP pages where the search was started\n\
         from the urlbar after the search term was shown in the urlbar. The\nkey format\
-        \ is \u2018<provider>:<tagged|organic>\u2019\nSee https://firefox-source-docs.mozilla.org/browser/search/telemetry.html#browser-search-content\n\
+        \ is \u2018<provider>:<tagged|organic>\u2019\nSee https://source.firefox.dev/docs/browser/search/telemetry.html#browser-search-content\n\
         This metric was generated to correspond to the Legacy Telemetry\nscalar browser.search.adclicks.urlbar_persisted.\n"
     - name: browser_search_adclicks_urlbar_searchmode
       type: RECORD
@@ -16448,7 +16466,7 @@ fields:
         type: INTEGER
       description: "Records clicks of adverts on SERP pages where the search was started\n\
         from the urlbar in search mode. The key format is\n\u2018<provider>:<tagged|organic>\u2019\
-        \nSee https://firefox-source-docs.mozilla.org/browser/search/telemetry.html#browser-search-content\n\
+        \nSee https://source.firefox.dev/docs/browser/search/telemetry.html#browser-search-content\n\
         This metric was generated to correspond to the Legacy Telemetry\nscalar browser.search.adclicks.urlbar_searchmode.\n"
     - name: browser_search_adclicks_webextension
       type: RECORD
@@ -16460,7 +16478,7 @@ fields:
         type: INTEGER
       description: "Records clicks of adverts on SERP pages where the search was started\n\
         from a webextension. The key format is \u2018<provider>:<tagged|organic>\u2019\
-        \nSee https://firefox-source-docs.mozilla.org/browser/search/telemetry.html#browser-search-content\n\
+        \nSee https://source.firefox.dev/docs/browser/search/telemetry.html#browser-search-content\n\
         This metric was generated to correspond to the Legacy Telemetry\nscalar browser.search.adclicks.webextension.\n"
     - name: browser_search_content_about_home
       type: RECORD
@@ -16476,7 +16494,7 @@ fields:
 
         <provider>:[tagged|tagged-follow-on|organic]:[code|other|none]
 
-        See https://firefox-source-docs.mozilla.org/browser/search/telemetry.html#browser-search-content
+        See https://source.firefox.dev/docs/browser/search/telemetry.html#browser-search-content
 
         This metric was generated to correspond to the Legacy Telemetry
 
@@ -16497,7 +16515,7 @@ fields:
 
         <provider>:[tagged|tagged-follow-on|organic]:[code|other|none]
 
-        See https://firefox-source-docs.mozilla.org/browser/search/telemetry.html#browser-search-content
+        See https://source.firefox.dev/docs/browser/search/telemetry.html#browser-search-content
 
         This metric was generated to correspond to the Legacy Telemetry
 
@@ -16518,7 +16536,7 @@ fields:
 
         <provider>:[tagged|tagged-follow-on|organic]:[code|other|none]
 
-        See https://firefox-source-docs.mozilla.org/browser/search/telemetry.html#browser-search-content
+        See https://source.firefox.dev/docs/browser/search/telemetry.html#browser-search-content
 
         This metric was generated to correspond to the Legacy Telemetry
 
@@ -16555,7 +16573,7 @@ fields:
 
         <provider>:[tagged|tagged-follow-on|organic]:[code|other|none]
 
-        See https://firefox-source-docs.mozilla.org/browser/search/telemetry.html#browser-search-content
+        See https://source.firefox.dev/docs/browser/search/telemetry.html#browser-search-content
 
         This metric was generated to correspond to the Legacy Telemetry
 
@@ -16576,7 +16594,7 @@ fields:
 
         <provider>:[tagged|tagged-follow-on|organic]:[code|other|none]
 
-        See https://firefox-source-docs.mozilla.org/browser/search/telemetry.html#browser-search-content
+        See https://source.firefox.dev/docs/browser/search/telemetry.html#browser-search-content
 
         This metric was generated to correspond to the Legacy Telemetry
 
@@ -16623,7 +16641,7 @@ fields:
 
         <provider>:[tagged|tagged-follow-on|organic]:[code|other|none]
 
-        See https://firefox-source-docs.mozilla.org/browser/search/telemetry.html#browser-search-content
+        See https://source.firefox.dev/docs/browser/search/telemetry.html#browser-search-content
 
         This metric was generated to correspond to the Legacy Telemetry
 
@@ -16644,7 +16662,7 @@ fields:
 
         <provider>:[tagged|tagged-follow-on|organic]:[code|other|none]
 
-        See https://firefox-source-docs.mozilla.org/browser/search/telemetry.html#browser-search-content
+        See https://source.firefox.dev/docs/browser/search/telemetry.html#browser-search-content
 
         This metric was generated to correspond to the Legacy Telemetry
 
@@ -16667,7 +16685,7 @@ fields:
 
         <provider>:[tagged|tagged-follow-on|organic]:[code|other|none]
 
-        See https://firefox-source-docs.mozilla.org/browser/search/telemetry.html#browser-search-content
+        See https://source.firefox.dev/docs/browser/search/telemetry.html#browser-search-content
 
         This metric was generated to correspond to the Legacy Telemetry
 
@@ -16688,7 +16706,7 @@ fields:
 
         <provider>:[tagged|tagged-follow-on|organic]:[code|other|none]
 
-        See https://firefox-source-docs.mozilla.org/browser/search/telemetry.html#browser-search-content
+        See https://source.firefox.dev/docs/browser/search/telemetry.html#browser-search-content
 
         This metric was generated to correspond to the Legacy Telemetry
 
@@ -16728,7 +16746,7 @@ fields:
 
         <provider>:[tagged|tagged-follow-on|organic]:[code|other|none]
 
-        See https://firefox-source-docs.mozilla.org/browser/search/telemetry.html#browser-search-content
+        See https://source.firefox.dev/docs/browser/search/telemetry.html#browser-search-content
 
         This metric was generated to correspond to the Legacy Telemetry
 
@@ -16749,7 +16767,7 @@ fields:
 
         <provider>:[tagged|tagged-follow-on|organic]:[code|other|none]
 
-        See https://firefox-source-docs.mozilla.org/browser/search/telemetry.html#browser-search-content
+        See https://source.firefox.dev/docs/browser/search/telemetry.html#browser-search-content
 
         This metric was generated to correspond to the Legacy Telemetry
 
@@ -16770,7 +16788,7 @@ fields:
 
         <provider>:[tagged|tagged-follow-on|organic]:[code|other|none]
 
-        See https://firefox-source-docs.mozilla.org/browser/search/telemetry.html#browser-search-content
+        See https://source.firefox.dev/docs/browser/search/telemetry.html#browser-search-content
 
         This metric was generated to correspond to the Legacy Telemetry
 
@@ -16787,7 +16805,7 @@ fields:
         type: INTEGER
       description: "Records counts of SERP pages with adverts displayed where the\
         \ search\nwas started from about:home. The key format is\n\u2018<provider>:<tagged|organic>\u2019\
-        \nSee https://firefox-source-docs.mozilla.org/browser/search/telemetry.html#browser-search-content\n\
+        \nSee https://source.firefox.dev/docs/browser/search/telemetry.html#browser-search-content\n\
         This metric was generated to correspond to the Legacy Telemetry\nscalar browser.search.withads.about_home.\n"
     - name: browser_search_withads_about_newtab
       type: RECORD
@@ -16799,7 +16817,7 @@ fields:
         type: INTEGER
       description: "Records counts of SERP pages with adverts displayed where the\
         \ search\nwas started from about:newtab. The key format is\n\u2018<provider>:<tagged|organic>\u2019\
-        \nSee https://firefox-source-docs.mozilla.org/browser/search/telemetry.html#browser-search-content\n\
+        \nSee https://source.firefox.dev/docs/browser/search/telemetry.html#browser-search-content\n\
         This metric was generated to correspond to the Legacy Telemetry\nscalar browser.search.withads.about_newtab.\n"
     - name: browser_search_withads_contextmenu
       type: RECORD
@@ -16811,7 +16829,7 @@ fields:
         type: INTEGER
       description: "Records counts of SERP pages with adverts displayed where the\
         \ search\nwas started from the context menu. The key format is\n\u2018<provider>:<tagged|organic>\u2019\
-        \nSee https://firefox-source-docs.mozilla.org/browser/search/telemetry.html#browser-search-content\n\
+        \nSee https://source.firefox.dev/docs/browser/search/telemetry.html#browser-search-content\n\
         This metric was generated to correspond to the Legacy Telemetry\nscalar browser.search.withads.contextmenu.\n"
     - name: browser_search_withads_contextmenu_visual
       type: RECORD
@@ -16839,7 +16857,7 @@ fields:
         type: INTEGER
       description: "Records counts of SERP pages with adverts displayed where the\
         \ search\nwas loaded by reloading the page. The key format is\n\u2018<provider>:<tagged|organic>\u2019\
-        \nSee https://firefox-source-docs.mozilla.org/browser/search/telemetry.html#browser-search-content\n\
+        \nSee https://source.firefox.dev/docs/browser/search/telemetry.html#browser-search-content\n\
         This metric was generated to correspond to the Legacy Telemetry\nscalar browser.search.withads.reload.\n"
     - name: browser_search_withads_searchbar
       type: RECORD
@@ -16851,7 +16869,7 @@ fields:
         type: INTEGER
       description: "Records counts of SERP pages with adverts displayed where the\
         \ search\nwas started from the search bar. The key format is\n\u2018<provider>:<tagged|organic>\u2019\
-        \nSee https://firefox-source-docs.mozilla.org/browser/search/telemetry.html#browser-search-content\n\
+        \nSee https://source.firefox.dev/docs/browser/search/telemetry.html#browser-search-content\n\
         This metric was generated to correspond to the Legacy Telemetry\nscalar browser.search.withads.searchbar.\n"
     - name: browser_search_withads_smartbar
       type: RECORD
@@ -16885,7 +16903,7 @@ fields:
         type: INTEGER
       description: "Records counts of SERP pages with adverts displayed where the\
         \ search\nwas started from the system, e.g. command line. The key format is\n\
-        \u2018<provider>:<tagged|organic>\u2019.\nSee https://firefox-source-docs.mozilla.org/browser/search/telemetry.html#browser-search-content\n\
+        \u2018<provider>:<tagged|organic>\u2019.\nSee https://source.firefox.dev/docs/browser/search/telemetry.html#browser-search-content\n\
         This metric was generated to correspond to the Legacy Telemetry\nscalar browser.search.withads.system.\n"
     - name: browser_search_withads_tabhistory
       type: RECORD
@@ -16897,7 +16915,7 @@ fields:
         type: INTEGER
       description: "Records counts of SERP pages with adverts displayed where the\
         \ search\nwas loaded from the tab history. The key format is\n\u2018<provider>:<tagged|organic>\u2019\
-        \nSee https://firefox-source-docs.mozilla.org/browser/search/telemetry.html#browser-search-content\n\
+        \nSee https://source.firefox.dev/docs/browser/search/telemetry.html#browser-search-content\n\
         This metric was generated to correspond to the Legacy Telemetry\nscalar browser.search.withads.tabhistory.\n"
     - name: browser_search_withads_unknown
       type: RECORD
@@ -16909,7 +16927,7 @@ fields:
         type: INTEGER
       description: "Records counts of SERP pages with adverts displayed where the\
         \ search\nwas started from a place not categorized by the other scalars. The\n\
-        key format is \u2018<provider>:<tagged|organic>\u2019. See\nhttps://firefox-source-docs.mozilla.org/browser/search/telemetry.html#browser-search-content\n\
+        key format is \u2018<provider>:<tagged|organic>\u2019. See\nhttps://source.firefox.dev/docs/browser/search/telemetry.html#browser-search-content\n\
         This metric was generated to correspond to the Legacy Telemetry\nscalar browser.search.withads.unknown.\n"
     - name: browser_search_withads_urlbar
       type: RECORD
@@ -16921,7 +16939,7 @@ fields:
         type: INTEGER
       description: "Records counts of SERP pages with adverts displayed where the\
         \ search\nwas started from the urlbar. The key format is\n\u2018<provider>:<tagged|organic>\u2019\
-        \nSee https://firefox-source-docs.mozilla.org/browser/search/telemetry.html#browser-search-content\n\
+        \nSee https://source.firefox.dev/docs/browser/search/telemetry.html#browser-search-content\n\
         This metric was generated to correspond to the Legacy Telemetry\nscalar browser.search.withads.urlbar.\n"
     - name: browser_search_withads_urlbar_handoff
       type: RECORD
@@ -16950,7 +16968,7 @@ fields:
         type: INTEGER
       description: "Records counts of SERP pages with adverts displayed where the\
         \ search\nwas started from the urlbar after the search term was shown in the\n\
-        urlbar. The key format is \u2018<provider>:<tagged|organic>\u2019\nSee https://firefox-source-docs.mozilla.org/browser/search/telemetry.html#browser-search-content\n\
+        urlbar. The key format is \u2018<provider>:<tagged|organic>\u2019\nSee https://source.firefox.dev/docs/browser/search/telemetry.html#browser-search-content\n\
         This metric was generated to correspond to the Legacy Telemetry\nscalar browser.search.withads.urlbar_persisted.\n"
     - name: browser_search_withads_urlbar_searchmode
       type: RECORD
@@ -16962,7 +16980,7 @@ fields:
         type: INTEGER
       description: "Records counts of SERP pages with adverts displayed where the\
         \ search\nwas started from the urlbar in search mode. The key format is\n\u2018\
-        <provider>:<tagged|organic>\u2019\nSee https://firefox-source-docs.mozilla.org/browser/search/telemetry.html#browser-search-content\n\
+        <provider>:<tagged|organic>\u2019\nSee https://source.firefox.dev/docs/browser/search/telemetry.html#browser-search-content\n\
         This metric was generated to correspond to the Legacy Telemetry\nscalar browser.search.withads.urlbar_searchmode.\n"
     - name: browser_search_withads_webextension
       type: RECORD
@@ -16974,7 +16992,7 @@ fields:
         type: INTEGER
       description: "Records counts of SERP pages with adverts displayed where the\
         \ search\nwas started from a webextension. The key format is\n\u2018<provider>:<tagged|organic>\u2019\
-        . See\nhttps://firefox-source-docs.mozilla.org/browser/search/telemetry.html#browser-search-content\n\
+        . See\nhttps://source.firefox.dev/docs/browser/search/telemetry.html#browser-search-content\n\
         This metric was generated to correspond to the Legacy Telemetry\nscalar browser.search.withads.webextension.\n"
     - name: browser_set_default_always_check
       type: RECORD
@@ -17082,8 +17100,8 @@ fields:
       - name: value
         type: INTEGER
       description: 'Records when widgets are added, removed or moved in the UI. See
-        https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
-        This metric was generated to correspond to the Legacy Telemetry scalar browser.ui.customized_widgets.
+        https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html This metric
+        was generated to correspond to the Legacy Telemetry scalar browser.ui.customized_widgets.
 
         '
     - name: browser_ui_interaction_all_tabs_panel_entrypoint
@@ -17108,8 +17126,8 @@ fields:
       - name: value
         type: INTEGER
       description: 'Records a count of interactions with items in the app menu. See
-        https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
-        This metric was generated to correspond to the Legacy Telemetry scalar browser.ui.interaction.app_menu.
+        https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html This metric
+        was generated to correspond to the Legacy Telemetry scalar browser.ui.interaction.app_menu.
 
         '
     - name: browser_ui_interaction_bookmarks_bar
@@ -17121,8 +17139,8 @@ fields:
       - name: value
         type: INTEGER
       description: 'Records a count of interactions with items in the bookmarks bar.
-        See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
-        This metric was generated to correspond to the Legacy Telemetry scalar browser.ui.interaction.bookmarks_bar.
+        See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html This
+        metric was generated to correspond to the Legacy Telemetry scalar browser.ui.interaction.bookmarks_bar.
 
         '
     - name: browser_ui_interaction_content_context
@@ -17134,7 +17152,7 @@ fields:
       - name: value
         type: INTEGER
       description: 'Records a count of interactions with items in the content context
-        menu. See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
+        menu. See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html
         This metric was generated to correspond to the Legacy Telemetry scalar browser.ui.interaction.content_context.
 
         '
@@ -17159,8 +17177,8 @@ fields:
       - name: value
         type: INTEGER
       description: 'Records a count of interactions with items in the menu bar. See
-        https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
-        This metric was generated to correspond to the Legacy Telemetry scalar browser.ui.interaction.menu_bar.
+        https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html This metric
+        was generated to correspond to the Legacy Telemetry scalar browser.ui.interaction.menu_bar.
 
         '
     - name: browser_ui_interaction_nav_bar
@@ -17172,8 +17190,8 @@ fields:
       - name: value
         type: INTEGER
       description: 'Records a count of interactions with items in the nav bar. See
-        https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
-        This metric was generated to correspond to the Legacy Telemetry scalar browser.ui.interaction.nav_bar.
+        https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html This metric
+        was generated to correspond to the Legacy Telemetry scalar browser.ui.interaction.nav_bar.
 
         '
     - name: browser_ui_interaction_overflow_menu
@@ -17185,8 +17203,8 @@ fields:
       - name: value
         type: INTEGER
       description: 'Records a count of interactions with items in the overflow menu.
-        See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
-        This metric was generated to correspond to the Legacy Telemetry scalar browser.ui.interaction.overflow_menu.
+        See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html This
+        metric was generated to correspond to the Legacy Telemetry scalar browser.ui.interaction.overflow_menu.
 
         '
     - name: browser_ui_interaction_pageaction_panel
@@ -17198,7 +17216,7 @@ fields:
       - name: value
         type: INTEGER
       description: 'Records a count of interactions with page action items in the
-        panel. See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
+        panel. See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html
         This metric was generated to correspond to the Legacy Telemetry scalar browser.ui.interaction.pageaction_panel.
 
         '
@@ -17211,7 +17229,7 @@ fields:
       - name: value
         type: INTEGER
       description: 'Records a count of interactions with page action items in the
-        url bar. See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
+        url bar. See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html
         This metric was generated to correspond to the Legacy Telemetry scalar browser.ui.interaction.pageaction_urlbar.
 
         '
@@ -17224,7 +17242,7 @@ fields:
       - name: value
         type: INTEGER
       description: 'Records a count of interactions with items in the pinned area
-        of the overflow menu. See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
+        of the overflow menu. See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html
         This metric was generated to correspond to the Legacy Telemetry scalar browser.ui.interaction.pinned_overflow_menu.
 
         '
@@ -17237,7 +17255,7 @@ fields:
       - name: value
         type: INTEGER
       description: 'Records the items interacted with in the About Firefox section
-        of preferences. See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
+        of preferences. See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html
 
         '
     - name: browser_ui_interaction_preferences_pane_accessibility
@@ -17249,7 +17267,7 @@ fields:
       - name: value
         type: INTEGER
       description: 'Records the items interacted with in the Accessibility section
-        of preferences. See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
+        of preferences. See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html
 
         '
     - name: browser_ui_interaction_preferences_pane_ai
@@ -17261,7 +17279,7 @@ fields:
       - name: value
         type: INTEGER
       description: 'Records the items interacted with in the AI Controls section of
-        preferences. See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
+        preferences. See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html
 
         '
     - name: browser_ui_interaction_preferences_pane_appearance
@@ -17273,7 +17291,7 @@ fields:
       - name: value
         type: INTEGER
       description: 'Records the items interacted with in the Appearance section of
-        preferences. See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
+        preferences. See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html
 
         '
     - name: browser_ui_interaction_preferences_pane_containers
@@ -17285,7 +17303,7 @@ fields:
       - name: value
         type: INTEGER
       description: 'Records the items interacted with in the Containers section of
-        preferences. See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
+        preferences. See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html
         This metric was generated to correspond to the Legacy Telemetry scalar browser.ui.interaction.preferences_paneContainers.
 
         '
@@ -17298,7 +17316,7 @@ fields:
       - name: value
         type: INTEGER
       description: 'Records the items interacted with in the Downloads section of
-        preferences. See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
+        preferences. See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html
 
         '
     - name: browser_ui_interaction_preferences_pane_experimental
@@ -17310,7 +17328,7 @@ fields:
       - name: value
         type: INTEGER
       description: 'Records the items interacted with in the Experimental section
-        of preferences. See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
+        of preferences. See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html
         This metric was generated to correspond to the Legacy Telemetry scalar browser.ui.interaction.preferences_paneExperimental.
 
         '
@@ -17323,8 +17341,8 @@ fields:
       - name: value
         type: INTEGER
       description: 'Records the items interacted with in the General section of preferences.
-        See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
-        This metric was generated to correspond to the Legacy Telemetry scalar browser.ui.interaction.preferences_paneGeneral.
+        See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html This
+        metric was generated to correspond to the Legacy Telemetry scalar browser.ui.interaction.preferences_paneGeneral.
 
         '
     - name: browser_ui_interaction_preferences_pane_home
@@ -17336,8 +17354,8 @@ fields:
       - name: value
         type: INTEGER
       description: 'Records the items interacted with in the Home section of preferences.
-        See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
-        This metric was generated to correspond to the Legacy Telemetry scalar browser.ui.interaction.preferences_paneHome.
+        See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html This
+        metric was generated to correspond to the Legacy Telemetry scalar browser.ui.interaction.preferences_paneHome.
 
         '
     - name: browser_ui_interaction_preferences_pane_languages
@@ -17349,7 +17367,7 @@ fields:
       - name: value
         type: INTEGER
       description: 'Records the items interacted with in the Languages section of
-        preferences. See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
+        preferences. See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html
 
         '
     - name: browser_ui_interaction_preferences_pane_more_from_mozilla
@@ -17361,7 +17379,7 @@ fields:
       - name: value
         type: INTEGER
       description: 'Records the items interacted with in the More From Mozilla section
-        of preferences. See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
+        of preferences. See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html
         This metric was generated to correspond to the Legacy Telemetry scalar browser.ui.interaction.preferences_paneMoreFromMozilla.
 
         '
@@ -17374,7 +17392,7 @@ fields:
       - name: value
         type: INTEGER
       description: 'Records the items interacted with in the Passwords and autofill
-        section of preferences. See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
+        section of preferences. See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html
 
         '
     - name: browser_ui_interaction_preferences_pane_permissions_data
@@ -17386,7 +17404,7 @@ fields:
       - name: value
         type: INTEGER
       description: 'Records the items interacted with in the Permissions and data
-        section of preferences. See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
+        section of preferences. See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html
 
         '
     - name: browser_ui_interaction_preferences_pane_privacy
@@ -17398,8 +17416,8 @@ fields:
       - name: value
         type: INTEGER
       description: 'Records the items interacted with in the Privacy section of preferences.
-        See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
-        This metric was generated to correspond to the Legacy Telemetry scalar browser.ui.interaction.preferences_panePrivacy.
+        See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html This
+        metric was generated to correspond to the Legacy Telemetry scalar browser.ui.interaction.preferences_panePrivacy.
 
         '
     - name: browser_ui_interaction_preferences_pane_search
@@ -17411,8 +17429,8 @@ fields:
       - name: value
         type: INTEGER
       description: 'Records the items interacted with in the Search section of preferences.
-        See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
-        This metric was generated to correspond to the Legacy Telemetry scalar browser.ui.interaction.preferences_paneSearch.
+        See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html This
+        metric was generated to correspond to the Legacy Telemetry scalar browser.ui.interaction.preferences_paneSearch.
 
         '
     - name: browser_ui_interaction_preferences_pane_search_results
@@ -17424,7 +17442,7 @@ fields:
       - name: value
         type: INTEGER
       description: 'Records the items interacted with in the Search results section
-        of preferences. See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
+        of preferences. See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html
         This metric was generated to correspond to the Legacy Telemetry scalar browser.ui.interaction.preferences_paneSearchResults.
 
         '
@@ -17437,8 +17455,8 @@ fields:
       - name: value
         type: INTEGER
       description: 'Records the items interacted with in the Sync section of preferences.
-        See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
-        This metric was generated to correspond to the Legacy Telemetry scalar browser.ui.interaction.preferences_paneSync.
+        See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html This
+        metric was generated to correspond to the Legacy Telemetry scalar browser.ui.interaction.preferences_paneSync.
 
         '
     - name: browser_ui_interaction_preferences_pane_tabs_browsing
@@ -17450,7 +17468,7 @@ fields:
       - name: value
         type: INTEGER
       description: 'Records the items interacted with in the Tabs and browsing section
-        of preferences. See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
+        of preferences. See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html
 
         '
     - name: browser_ui_interaction_preferences_pane_unknown
@@ -17462,8 +17480,8 @@ fields:
       - name: value
         type: INTEGER
       description: 'Records the items interacted with in any other section of preferences.
-        See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
-        This metric was generated to correspond to the Legacy Telemetry scalar browser.ui.interaction.preferences_paneUnknown.
+        See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html This
+        metric was generated to correspond to the Legacy Telemetry scalar browser.ui.interaction.preferences_paneUnknown.
 
         '
     - name: browser_ui_interaction_sidebar_bookmarks
@@ -17522,8 +17540,8 @@ fields:
       - name: value
         type: INTEGER
       description: 'Records a count of interactions with items in the tab bar. See
-        https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
-        This metric was generated to correspond to the Legacy Telemetry scalar browser.ui.interaction.tabs_bar.
+        https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html This metric
+        was generated to correspond to the Legacy Telemetry scalar browser.ui.interaction.tabs_bar.
 
         '
     - name: browser_ui_interaction_tabs_context
@@ -17535,7 +17553,7 @@ fields:
       - name: value
         type: INTEGER
       description: 'Records a count of interactions with items in the tab context
-        menu. See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
+        menu. See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html
         This metric was generated to correspond to the Legacy Telemetry scalar browser.ui.interaction.tabs_context.
 
         '
@@ -17548,7 +17566,7 @@ fields:
       - name: value
         type: INTEGER
       description: 'Records a count for each entrypoint (the container of the trigger
-        node) when an item from the tabs context menu is selected. See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
+        node) when an item from the tabs context menu is selected. See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html
         This metric was generated to correspond to the Legacy Telemetry scalar browser.ui.interaction.tabs_context_entrypoint.
 
         '
@@ -17561,7 +17579,7 @@ fields:
       - name: value
         type: INTEGER
       description: 'Records a count of interactions with items in the Unified Extensions
-        area. See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
+        area. See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html
         This metric was generated to correspond to the Legacy Telemetry scalar browser.ui.interaction.unified_extensions_area.
 
         '
@@ -17574,7 +17592,7 @@ fields:
       - name: value
         type: INTEGER
       description: 'Records a count of interactions with items in the vertical tab
-        bar. See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
+        bar. See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html
         This metric was generated to correspond to the Legacy Telemetry scalar browser.ui.interaction.vertical_tabs_container.
 
         '
@@ -26091,7 +26109,7 @@ fields:
     - name: browser_ui_toolbar_widgets
       type: JSON
       description: 'What widgets are in which toolbars. Not dissimilar from Telemetry''s
-        `browser.ui.toolbar_widgets`, but in a friendlier format. See https://firefox-source-docs.mozilla.org/browser/BrowserUsageTelemetry.html
+        `browser.ui.toolbar_widgets`, but in a friendlier format. See https://source.firefox.dev/docs/browser/BrowserUsageTelemetry.html
         for how widget ids and positions are determined.
 
         '

@@ -160,6 +160,8 @@ fields:
       description: 'Tracks if Windows Backup is enabled and configured to back up
         applications.
 
+        False when the state cannot be detected, see `usage.windows_backup_error`.
+
         '
   - name: counter
     type: RECORD
@@ -461,6 +463,19 @@ fields:
     - name: usage_reason
       type: STRING
       description: 'The reason the usage-reporting ping was sent.
+
+        '
+    - name: usage_windows_backup_error
+      type: STRING
+      description: 'Why the Windows Backup state could not be detected. Only set when
+
+        detection fails. One of `key-missing` (the AppListBackup registry key
+
+        does not exist), `value-missing` (the IsBackupEnabledAndMSAAttached
+
+        value does not exist) or `read-failed` (reading the registry failed
+
+        or the value is not a number).
 
         '
   - name: string_list

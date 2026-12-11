@@ -44781,6 +44781,24 @@ fields:
         a handshake outcome, other than on a handshake timeout, are not counted.
 
         '
+    - name: tls_signature_scheme
+      type: RECORD
+      mode: REPEATED
+      fields:
+      - name: key
+        type: STRING
+      - name: value
+        type: RECORD
+        mode: REPEATED
+        fields:
+        - name: key
+          type: STRING
+        - name: value
+          type: INTEGER
+      description: 'Signature scheme used to authenticate full TLS handshakes over
+        TCP and full QUIC handshakes.
+
+        '
   - name: text2
     type: RECORD
     fields:

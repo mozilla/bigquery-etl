@@ -20,7 +20,6 @@ description: |-
       newtab_search_enabled
 
   Early history is copied from v2, so the columns added in v3 are NULL historically.
-  Later dates are rebuilt with a shredder-mitigated backfill, so existing metric totals match v2.
 owners:
   - data-newtab-wg@mozilla.com
 labels:

@@ -1,7 +1,9 @@
 """bigquery-etl CLI."""
 
 import logging
+import multiprocessing
 import os
+import sys
 import warnings
 
 import rich_click as click
@@ -46,6 +48,10 @@ from ..util.target import (
 
 def cli(prog_name=None):
     """Create the bigquery-etl CLI."""
+    # Python 3.14 made forkserver the Linux default; worker processes rely on fork
+    # inheriting runtime state such as the enable_impersonation patch.
+    if sys.platform == "linux":
+        multiprocessing.set_start_method("fork", force=True)
     commands = {
         "query": query,
         "dag": dag,

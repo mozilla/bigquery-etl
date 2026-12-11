@@ -36,7 +36,7 @@ env:
   # Only the build job uses this directly. Other jobs ask for the exact patch version build
   # resolved to, because the venv cache key includes the patch version and jobs in one run can
   # resolve to different patches while a release rolls out
-  PYTHON_VERSION: '3.11'
+  PYTHON_VERSION: '3.14'
   PRIVATE_REPO: mozilla/private-bigquery-etl
 
 jobs:
@@ -157,18 +157,21 @@ jobs:
     permissions:
       contents: read
     environment: *build-env
-    needs: [build]
+    if: *is-not-fork
     steps:
       - *checkout
-      # Request the patch version build resolved to, so the venv cache key matches
-      - &setup-bqetl
-        name: Set up bqetl
-        uses: ./.github/actions/setup-bqetl
+      # requirements.txt must be compiled on the lowest Python allowed by requires-python
+      # (pyproject.toml): pip-compile only pins releases that support the Python it runs on,
+      # so a lock compiled on a newer Python can pin releases that dropped the oldest one.
+      # Keep this in sync with the lower bound of requires-python.
+      - name: Set up Python 3.11
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
         with:
-          python-version: ${{ needs.build.outputs.python-version }}
-      - name: Verify that requirements.txt contains the right dependencies for this python version
+          python-version: '3.11'
+      - name: Verify that requirements.txt contains the right dependencies for the lowest supported python version
         run: |
-          PATH=".venv/bin:$PATH" pip-compile --allow-unsafe --generate-hashes --quiet
+          pip install "$(grep '^pip-tools==' requirements.in)"
+          pip-compile --allow-unsafe --generate-hashes --quiet
           git diff --exit-code -G '^ *[^# ]' -- requirements.txt
 
   validate-tests:
@@ -223,7 +226,12 @@ jobs:
       deployment: false
     steps:
       - *checkout
-      - *setup-bqetl
+      # Request the patch version build resolved to, so the venv cache key matches
+      - &setup-bqetl
+        name: Set up bqetl
+        uses: ./.github/actions/setup-bqetl
+        with:
+          python-version: ${{ needs.build.outputs.python-version }}
       - &auth-gcp-dryrun
         name: Authenticate to GCP (OIDC)
         id: auth-dryrun
@@ -244,6 +252,41 @@ jobs:
             -p no:bigquery_etl.pytest_plugin.routine \
             -p no:bigquery_etl.pytest_plugin.sql \
             -n 8
+
+  test-python-versions:
+    name: Test Python ${{ matrix.python-version }}
+    runs-on: ubuntu-latest
+    needs: [decide-runs]
+    if: needs.decide-runs.outputs.validate-bqetl == 'true' || needs.decide-runs.outputs.deploy == 'true'
+    permissions:
+      id-token: write
+      contents: read
+    environment: *job-env
+    strategy:
+      fail-fast: false
+      matrix:
+        # Every minor version allowed by requires-python in pyproject.toml
+        python-version: ['3.11', '3.12', '3.13', '3.14']
+    steps:
+      - *checkout
+      - name: Set up bqetl
+        uses: ./.github/actions/setup-bqetl
+        with:
+          python-version: ${{ matrix.python-version }}
+          save-cache: true
+      - *auth-gcp-dryrun
+      - name: Check installed dependencies are consistent
+        run: .venv/bin/pip check
+      - name: PyTest with linters
+        env:
+          GOOGLE_GHA_ID_TOKEN: ${{ steps.auth-dryrun.outputs.id_token }}
+        run: |
+          PATH=".venv/bin:$PATH" pytest --black --flake8 \
+            --isort --mypy-ignore-missing-imports --pydocstyle \
+            -m "not (routine or sql or integration)" \
+            -p no:bigquery_etl.pytest_plugin.routine \
+            -p no:bigquery_etl.pytest_plugin.sql \
+            -n auto
 
   integration:
     name: Integration Tests

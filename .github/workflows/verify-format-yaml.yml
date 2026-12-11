@@ -11,7 +11,7 @@ on:
       python-version:
         description: Python version the caller's build job resolved (the venv cache key includes it)
         type: string
-        default: '3.11'
+        default: '3.14'
       clone-bigquery-etl:
         description: >-
           Clone bigquery-etl, at the commit this workflow was called at, for the bqetl tooling

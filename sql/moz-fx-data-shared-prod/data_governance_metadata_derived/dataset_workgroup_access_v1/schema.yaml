@@ -1,0 +1,58 @@
+fields:
+- name: source_project
+  type: STRING
+  mode: REQUIRED
+  description: GCP project of the inventoried dataset (moz-fx-data-shared-prod).
+- name: source_dataset
+  type: STRING
+  mode: REQUIRED
+  description: BigQuery dataset name (without project).
+- name: mozilla_confidential
+  type: BOOL
+  mode: REQUIRED
+  description: >-
+    True when the gcp-wg-mozilla-confidential--data-viewers group holds a
+    dataset-level BigQuery data role (Data Viewer, Data Editor, or Data Owner)
+    on this dataset.
+- name: google_groups
+  type: STRING
+  mode: REPEATED
+  description: >-
+    Raw Google group emails (groupByEmail access entries; user and
+    service-account entries excluded) that hold any dataset-level BigQuery
+    data role: roles/bigquery.dataViewer, roles/bigquery.dataEditor, or
+    roles/bigquery.dataOwner (stored by BigQuery as the legacy READER, WRITER,
+    and OWNER roles). See group_roles for which role each group holds.
+- name: workgroups
+  type: STRING
+  mode: REPEATED
+  description: >-
+    google_groups parsed to workgroup names, e.g.
+    gcp-wg-ads--data-viewers@firefox.gcp.mozilla.com -> ads/data-viewers.
+    Groups that are not gcp-wg workgroup groups are omitted.
+- name: group_roles
+  type: RECORD
+  mode: REPEATED
+  description: >-
+    One entry per (group, role) grant behind google_groups. Roles are
+    normalised to IAM role names: roles/bigquery.dataViewer,
+    roles/bigquery.dataEditor, or roles/bigquery.dataOwner.
+  fields:
+  - name: google_group
+    type: STRING
+    mode: REQUIRED
+    description: Raw Google group email.
+  - name: workgroup
+    type: STRING
+    mode: NULLABLE
+    description: >-
+      google_group parsed to a workgroup name; NULL when the group is not a
+      gcp-wg workgroup group.
+  - name: role
+    type: STRING
+    mode: REQUIRED
+    description: IAM role the group holds.
+- name: collected_at
+  type: DATE
+  mode: REQUIRED
+  description: Run date of the access-inventory job. This is the table's partition column.

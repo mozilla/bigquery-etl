@@ -5,7 +5,7 @@
     Copy early history from v2, with the v3 only columns as NULL.
   watchers:
   - gkaberere@mozilla.com
-  status: Initiate
+  status: Complete
   custom_query_path: sql/moz-fx-data-shared-prod/firefox_desktop_derived/newtab_clients_daily_aggregates_v3/backfill_deng12060_copy.sql
   shredder_mitigation: false
   override_retention_limit: true

@@ -7,7 +7,6 @@
 # image, check for version overlaps between requirements.txt and
 # requirements-private.txt first.
 attrs==26.1.0
-authlib==1.9.1
 beautifulsoup4==4.14.3
 bigeye-sdk==0.11.23
 black==26.10.1

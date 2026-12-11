@@ -683,6 +683,29 @@ DELETE_TARGETS: DeleteIndex = {
         CONTEXT_ID_DELETION_SRC,
         CONTEXTUAL_SERVICES_SRC,
     ),
+    # Desktop sends ad_client_context_id, some with braces. Mobile ids come from the
+    # application-services ads client, which never persists them, so no deletion
+    # requests can exist for those rows.
+    **{
+        DeleteTarget(table=table, field=(field, field)): (
+            CONTEXT_ID_DELETION_SRC,
+            CONTEXTUAL_SERVICES_SRC,
+        )
+        for table, field in (
+            (
+                "ads_backend_stable.interaction_v1",
+                "REPLACE(REPLACE(metrics.string.ad_client_context_id, '{', ''), '}', '')",
+            ),
+            (
+                "ads_backend_stable.events_v1",
+                "REPLACE(REPLACE(metrics.string.ad_client_context_id, '{', ''), '}', '')",
+            ),
+            (
+                "ads_backend_derived.events_stream_v1",
+                "REPLACE(REPLACE(JSON_VALUE(metrics, '$.string.ad_client_context_id'), '{', ''), '}', '')",
+            ),
+        )
+    },
     DeleteTarget(
         table="firefox_desktop_stable.quick_suggest_v1",
         field=(QUICK_SUGGEST_CONTEXT_ID, QUICK_SUGGEST_CONTEXT_ID),

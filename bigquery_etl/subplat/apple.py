@@ -9,11 +9,10 @@ from io import BytesIO
 from tempfile import TemporaryFile
 from typing import Optional
 
+import jwt
 import requests
 import rich_click as click
 from google.cloud import bigquery
-from joserfc import jwt
-from joserfc.jwk import ECKey
 
 from bigquery_etl.util.common import block_coding_agents
 
@@ -59,11 +58,17 @@ def _get_lines(
         yield from sys.stdin.buffer
     else:
         assert private_key is not None
-        expiration_time = int(round(time.time() + (20 * 60)))  # 20 minutes
+        issued_at = int(time.time())
         token = jwt.encode(
-            {"alg": "ES256", "kid": key_id, "typ": "JWT"},
-            {"iss": issuer_id, "exp": expiration_time, "aud": "appstoreconnect-v1"},
-            ECKey.import_key(private_key),
+            {
+                "iss": issuer_id,
+                "iat": issued_at,
+                "exp": issued_at + 20 * 60,  # rejected if exp - iat is >20m
+                "aud": "appstoreconnect-v1",
+            },
+            private_key,
+            algorithm="ES256",
+            headers={"kid": key_id, "alg": "ES256", "typ": "JWT"},
         )
         try:
             response = requests.get(

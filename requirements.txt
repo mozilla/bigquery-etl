@@ -479,7 +479,6 @@ cryptography==46.0.3 \
     # via
     #   -r requirements.in
     #   google-auth
-    #   joserfc
     #   paramiko
     #   secretstorage
 db-dtypes==1.5.0 \
@@ -1195,10 +1194,6 @@ jmespath==1.1.0 \
     #   -r requirements.in
     #   boto3
     #   botocore
-joserfc==1.8.0 \
-    --hash=sha256:176b836ac7ed9a46a88629e24076314b475f33a75d0bad7f26146e572eed7c79 \
-    --hash=sha256:cbf03cb2c6db8cc5289f1ef8718842e53dba244b4c0de5fefa0c0eaee4bde8db
-    # via -r requirements.in
 jsonschema==4.25.1 \
     --hash=sha256:3fba0169e345c7175110351d456342c364814cfcf3b964ba4587f22915230a63 \
     --hash=sha256:e4a9655ce0da0c0b67a085847e00a3a51449e1157f4f75e9fb5aa545e122eb85

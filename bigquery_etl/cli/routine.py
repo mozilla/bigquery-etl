@@ -201,7 +201,7 @@ def create(ctx, name, sql_dir, project_id, udf, stored_procedure):
         (
             "\n".join(
                 map(
-                    lambda l: l.lstrip(),
+                    lambda line: line.lstrip(),
                     """
             <!--
             This is a short README for your routine, you can add any extra

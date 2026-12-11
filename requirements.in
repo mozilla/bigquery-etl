@@ -7,7 +7,6 @@
 # image, check for version overlaps between requirements.txt and
 # requirements-private.txt first.
 attrs==26.1.0
-authlib==1.9.1
 beautifulsoup4==4.14.3
 bigeye-sdk==0.11.23
 black==26.10.1
@@ -30,6 +29,7 @@ google-cloud-storage==3.8.0
 isort==5.12.0
 Jinja2==3.1.6
 jmespath==1.1.0
+joserfc==1.8.0
 jsonschema==4.25.1
 PyJWT==2.15.0
 looker-sdk==26.12.0

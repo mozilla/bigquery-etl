@@ -11,8 +11,9 @@ from typing import Optional
 
 import requests
 import rich_click as click
-from authlib.jose import jwt
 from google.cloud import bigquery
+from joserfc import jwt
+from joserfc.jwk import ECKey
 
 from bigquery_etl.util.common import block_coding_agents
 
@@ -57,11 +58,12 @@ def _get_lines(
     if not all((key_id, issuer_id, private_key, vendor_number)):
         yield from sys.stdin.buffer
     else:
+        assert private_key is not None
         expiration_time = int(round(time.time() + (20 * 60)))  # 20 minutes
         token = jwt.encode(
             {"alg": "ES256", "kid": key_id, "typ": "JWT"},
             {"iss": issuer_id, "exp": expiration_time, "aud": "appstoreconnect-v1"},
-            private_key,
+            ECKey.import_key(private_key),
         )
         try:
             response = requests.get(
@@ -74,7 +76,7 @@ def _get_lines(
                     "filter[vendorNumber]": vendor_number,
                     "filter[version]": "1_3",
                 },
-                headers={"Authorization": "Bearer " + token.decode()},
+                headers={"Authorization": "Bearer " + token},
             )
         except requests.RequestException as e:
             raise click.ClickException(str(e))

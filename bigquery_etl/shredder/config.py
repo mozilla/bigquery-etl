@@ -5,7 +5,9 @@
 import logging
 import re
 from collections import defaultdict
+from collections.abc import Callable, Collection, Iterable, Mapping
 from dataclasses import dataclass
+from dataclasses import field as dataclass_field
 from functools import partial
 from itertools import chain
 from multiprocessing.pool import ThreadPool
@@ -181,6 +183,14 @@ LEGACY_MOBILE_SOURCES = tuple(
         "mozilla_lockbox",
     )
 )
+# Focus Android channels that send legacy_ids.client_id in their deletion
+# requests and some Glean pings, e.g. activation
+FOCUS_LEGACY_CHANNELS = (
+    "org_mozilla_focus",
+    "org_mozilla_focus_beta",
+    "org_mozilla_focus_nightly",
+    "org_mozilla_klar",
+)
 FOCUS_ADDITIONAL_DELETIONS = tuple(
     DeleteSource(
         table=f"{product}_derived.additional_deletion_requests_v1",
@@ -242,15 +252,40 @@ CLIENT_ASSOCIATION_MOBILE_APPS = {
     },
 }
 
+# telemetry.core client IDs (legacy core pings, e.g. Firefox iOS before 28) are deleted
+# through the apps' deletion requests' legacy_ids_client_id, not DESKTOP_SRC. That's
+# LEGACY_MOBILE_SOURCES plus Focus and Klar, which LEGACY_MOBILE_SOURCES doesn't include.
+# DESKTOP_SRC is kept from the old entries.
+MOBILE_SEARCH_SRCS = (
+    DESKTOP_SRC,
+    DeleteSource(table="fenix.deletion_request", field=GLEAN_CLIENT_ID),
+    DeleteSource(table="firefox_ios.deletion_request", field=GLEAN_CLIENT_ID),
+    DeleteSource(table="focus_android.deletion_request", field=GLEAN_CLIENT_ID),
+    DeleteSource(table="focus_ios.deletion_request", field=GLEAN_CLIENT_ID),
+    DeleteSource(table="klar_android.deletion_request", field=GLEAN_CLIENT_ID),
+    DeleteSource(table="klar_ios.deletion_request", field=GLEAN_CLIENT_ID),
+    *FOCUS_ADDITIONAL_DELETIONS,
+    *LEGACY_MOBILE_SOURCES,
+    *(
+        DeleteSource(
+            table=f"{app}.deletion_request", field="metrics.uuid.legacy_ids_client_id"
+        )
+        for app in ("focus_android", "focus_ios", "klar_android", "klar_ios")
+    ),
+)
+
 DELETE_TARGETS: DeleteIndex = {
     # Other
     client_id_target(table="search_derived.acer_cohort_v1"): DESKTOP_SRC,
-    client_id_target(
-        table="search_derived.mobile_search_clients_daily_v1"
-    ): DESKTOP_SRC,
-    client_id_target(
-        table="search_derived.mobile_search_clients_daily_v2"
-    ): DESKTOP_SRC,
+    # These hold Glean client IDs from the mobile apps and legacy core-ping client IDs.
+    DeleteTarget(
+        table="search_derived.mobile_search_clients_daily_v1",
+        field=(CLIENT_ID,) * len(MOBILE_SEARCH_SRCS),
+    ): MOBILE_SEARCH_SRCS,
+    DeleteTarget(
+        table="search_derived.mobile_search_clients_daily_v2",
+        field=(CLIENT_ID,) * len(MOBILE_SEARCH_SRCS),
+    ): MOBILE_SEARCH_SRCS,
     client_id_target(table="search_derived.search_clients_daily_v8"): DESKTOP_SRC,
     # client_id is the Glean id here, so this pairs with the Glean deletion stream while
     # v8 above pairs with the legacy one. The row also carries
@@ -323,6 +358,9 @@ DELETE_TARGETS: DeleteIndex = {
     client_id_target(
         table="google_ads_derived.glean_conversion_event_categorization_v1"
     ): DESKTOP_GLEAN_SRC,
+    client_id_target(
+        table="google_ads_derived.fenix_conversion_event_categorization_v1"
+    ): DeleteSource(table="fenix.deletion_request", field=GLEAN_CLIENT_ID),
     client_id_target(
         table="firefox_desktop_derived.desktop_engagement_clients_v1"
     ): DESKTOP_GLEAN_SRC,
@@ -430,6 +468,22 @@ DELETE_TARGETS: DeleteIndex = {
         table="ltv_derived.firefox_ios_new_profile_ltv_v1",
         field=(CLIENT_ID),
     ): (DeleteSource(table="firefox_ios.deletion_request", field=GLEAN_CLIENT_ID)),
+    # addons_derived: per-client add-on inventories with 775-day retention.
+    # client_id is the Glean id; rows also carry legacy_telemetry_client_id, so
+    # delete on either id regardless of which telemetry system sent the request.
+    DeleteTarget(
+        table="addons_derived.firefox_desktop_addons_by_client_v1",
+        field=(CLIENT_ID, "legacy_telemetry_client_id"),
+    ): (DESKTOP_GLEAN_SRC, DESKTOP_SRC),
+    # client_id is the legacy telemetry id (built from telemetry.main)
+    client_id_target(
+        table="addons_derived.firefox_desktop_addons_by_client_legacy_source_v1"
+    ): DESKTOP_SRC,
+    # client_id is the Glean id from the Fenix metrics pings (all channels)
+    DeleteTarget(
+        table="addons_derived.fenix_addons_by_client_v1",
+        field=(CLIENT_ID),
+    ): (DeleteSource(table="fenix.deletion_request", field=GLEAN_CLIENT_ID)),
     DeleteTarget(
         table="telemetry_derived.fx_accounts_active_daily_clients_v1",
         field=(CLIENT_ID),
@@ -642,6 +696,11 @@ DELETE_TARGETS: DeleteIndex = {
         table="firefox_desktop_stable.fx_accounts_v1",
         field=(MOZ_ACCOUNT_ID, GLEAN_CLIENT_ID),
     ): (FXA_UNHASHED_SRC, DESKTOP_GLEAN_SRC),
+    # fx-accounts-client-info ping has no client_id, only the account uid
+    DeleteTarget(
+        table="firefox_desktop_stable.fx_accounts_client_info_v1",
+        field=MOZ_ACCOUNT_ID,
+    ): FXA_UNHASHED_SRC,
     # client association pings - mobile
     **{
         DeleteTarget(
@@ -742,6 +801,18 @@ DELETE_TARGETS: DeleteIndex = {
         table="telemetry_stable.mobile_event_v1",
         field=LEGACY_MOBILE_IDS,
     ): LEGACY_MOBILE_SOURCES,
+    # Focus activation pings don't include client_info.client_id, but older app
+    # versions send legacy_ids.client_id, which deletion requests also include
+    **{
+        DeleteTarget(
+            table=f"{channel}_stable.activation_v1",
+            field="metrics.uuid.legacy_ids_client_id",
+        ): DeleteSource(
+            table=f"{channel}_stable.deletion_request_v1",
+            field="metrics.uuid.legacy_ids_client_id",
+        )
+        for channel in FOCUS_LEGACY_CHANNELS
+    },
     DeleteTarget(
         table="firefox_desktop_stable.user_characteristics_v1",
         field=USER_CHARACTERISTICS_ID,
@@ -787,6 +858,55 @@ DELETE_TARGETS: DeleteIndex = {
 NOT_SHREDDED: dict[str, str] = {
     f"{SHARED_PROD}.{table}": reason
     for table, reason in {
+        "default_browser_agent_stable.default_browser_v1": "Client ids are null.",
+        "firefox_accounts_derived.docker_fxa_customs_sanitized_v2": (
+            "uid and user_id are null in every row since 2025."
+        ),
+        "firefox_accounts_derived.fxa_log_auth_events_v1": (
+            "Only has device_id and flow_id, nothing to join deletion requests on."
+        ),
+        "firefoxdotcom_derived.site_engagement_events_v1": "Only has GA client id.",
+        "messaging_system_stable.whats_new_panel_v1": "No client ids, empty table.",
+        "pine_stable.messaging_system_v1": "Test channel with no data.",
+        "telemetry_derived.firefox_desktop_unified_attribution_ga4_sessions_v1": (
+            "Only has GA client id."
+        ),
+        "telemetry_stable.bhr_v4": "Client ids are null.",
+        "telemetry_stable.installation_v1": (
+            "Only sent by Fennec 68, which has no deletion requests."
+        ),
+        "telemetry_stable.pre_account_v4": (
+            "uid and ecosystem_client_id only have placeholder values."
+        ),
+        "firefox_accounts_derived.docker_fxa_customs_sanitized_v1": (
+            "split.uid is null in every row and there is no FxA uid column."
+        ),
+        # Partitions expire before deletion requests would be processed
+        "firefox_desktop_derived.onboarding_hourly_v2": "7 day partition expiration.",
+        **{
+            f"{dataset}.nimbus_sizing_clients_v1": "14 day partition expiration."
+            for dataset in (
+                "firefox_desktop_derived",
+                "org_mozilla_fenix_derived",
+                "org_mozilla_ios_firefox_derived",
+            )
+        },
+        # Rebuilt daily from tables that are shredded
+        **{
+            f"{dataset}.cohort_weekly_active_clients_v1": (
+                "Recreated daily from cohort_weekly_active_clients_staging_v1."
+            )
+            for dataset in ("telemetry_derived", "glean_telemetry_derived")
+        },
+        "glean_telemetry_derived.cohort_weekly_cfs_staging_v1": (
+            "Recreated daily from glean_telemetry_derived.rolling_cohorts_v1."
+        ),
+        **{
+            f"telemetry_derived.firefox_desktop_unified_attribution_clients_{version}": (
+                "Recreated daily from telemetry_derived.cfs_ga4_attr_v1."
+            )
+            for version in ("v1", "v2")
+        },
         "firefox_desktop_derived.migration_esr_incorrect_deletion_request_v1": (
             "Deletion request table."
         ),
@@ -796,18 +916,48 @@ NOT_SHREDDED: dict[str, str] = {
         "firefox_desktop_derived.pageload_nightly_v1": (
             "Subset of firefox_desktop_stable.pageload_v1, which doesn't have client ids."
         ),
-        "ltv_derived.fenix_client_ltv_v1": (
-            "Does not need to be shredded, see "
-            "https://mozilla-hub.atlassian.net/browse/DENG-6169"
-        ),
+        "ltv_derived.fenix_client_ltv_v1": "Recreated daily from a shredded source.",
         **{
-            f"{channel}_stable.migration_v1": "Glean migration ping, not yet supported."
+            f"{channel}_stable.migration_v1": "Glean migration ping, potential deletion source for legacy telemetry."
             for channel in (
                 "org_mozilla_fenix_nightly",
                 "org_mozilla_fenix",
                 "org_mozilla_fennec_aurora",
                 "org_mozilla_firefox_beta",
                 "org_mozilla_firefox",
+            )
+        },
+        **{
+            f"{channel}_stable.sync_v1": (
+                "syncs_hashed_* fields are never populated on Android."
+            )
+            for channel in (
+                "org_mozilla_fenix_nightly",
+                "org_mozilla_fenix",
+                "org_mozilla_fennec_aurora",
+                "org_mozilla_firefox_beta",
+                "org_mozilla_firefox",
+            )
+        },
+        **{
+            f"{channel}_stable.sync_v1": "Only has a per-sync random uuid."
+            for channel in (
+                "org_mozilla_ios_fennec",
+                "org_mozilla_ios_firefox",
+                "org_mozilla_ios_firefoxbeta",
+            )
+        },
+        "mobile_stable.activation_v1": (
+            "Legacy Fennec activation ping with no deletion requests."
+        ),
+        **{
+            f"{product}_derived.additional_deletion_requests_v1": (
+                "Deletion request table."
+            )
+            for product in (
+                "org_mozilla_focus",
+                "org_mozilla_focus_beta",
+                "org_mozilla_focus_nightly",
             )
         },
     }.items()
@@ -834,7 +984,6 @@ SEARCH_IGNORE_TABLES |= {
         # pocket
         DeleteTarget(table="pocket_stable.fire_tv_events_v1", field=POCKET_ID),
         # mobile
-        client_id_target(table="mobile_stable.activation_v1"),
         client_id_target(table="telemetry_stable.core_v1"),
         client_id_target(table="telemetry_stable.core_v2"),
         client_id_target(table="telemetry_stable.core_v3"),
@@ -865,6 +1014,60 @@ SEARCH_IGNORE_FIELDS = {
 }
 
 
+GLEAN_DELETION_REQUEST_DOCTYPE = "deletion_request"
+ADDITIONAL_DELETION_REQUESTS_PREFIX = "additional_deletion_requests"
+USAGE_DELETION_REQUEST_DOCTYPE = "usage_deletion_request"
+USAGE_DELETION_REQUEST_TABLE = f"{USAGE_DELETION_REQUEST_DOCTYPE}_v1"
+USAGE_REPORTING_TABLE = "usage_reporting_v1"
+
+
+@dataclass
+class GleanTableInfo:
+    """Table metadata used by build_glean_targets.
+
+    field_paths has the dotted path of every column, e.g. client_info.client_id. It's
+    only read for derived tables and usage_deletion_request_v1 stable tables.
+    """
+
+    dataset_id: str
+    table_id: str
+    labels: dict[str, str] = dataclass_field(default_factory=dict)
+    field_paths: frozenset[str] = frozenset()
+
+
+def field_paths(
+    schema: Iterable[bigquery.SchemaField | Mapping], prefix: str = ""
+) -> frozenset[str]:
+    """Return the dotted path of every field in a BigQuery schema.
+
+    Fields can be SchemaField objects or dicts in the JSON schema format, e.g. from
+    schema.yaml or a mozilla-pipeline-schemas .bq file. Dicts aren't changed, which
+    matters because the stable table schemas are cached and shared.
+    """
+    paths: set[str] = set()
+    for schema_field in schema:
+        if isinstance(schema_field, Mapping):
+            name, fields = schema_field["name"], schema_field.get("fields", ())
+        else:
+            name, fields = schema_field.name, schema_field.fields
+        path = f"{prefix}{name}"
+        paths.add(path)
+        paths |= field_paths(fields, prefix=f"{path}.")
+    return frozenset(paths)
+
+
+def _is_glean_v1_table(table, schema_id_prefix: str) -> bool:
+    """Return whether a stable table has the given schema id prefix and a _v1 suffix.
+
+    Matches any schema version (glean_ping_1, glean_ping_2, ...) but only includes _v1 tables;
+    _v2+ tables are ignored. This is for https://mozilla-hub.atlassian.net/browse/DENG-8494
+    where the _v1 tables are still the user-facing data.
+    """
+    return table.labels.get("schema_id", "").startswith(
+        schema_id_prefix
+    ) and table.table_id.endswith("_v1")
+
+
 def _add_channel_source(
     sources: dict[str, tuple[DeleteSource, ...]],
     source: DeleteSource,
@@ -885,79 +1088,47 @@ def _add_channel_source(
     return None
 
 
+# Return the metadata of the tables in the given derived datasets.
+LoadDerivedTables = Callable[[list[str]], Iterable[GleanTableInfo]]
+# Return whether an app has the given view, e.g. ("fenix", "deletion_request").
+HasView = Callable[[str, str], bool]
+
+
 def _use_app_source_views(
-    client: bigquery.Client,
-    project: str,
     sources: dict[str, tuple[DeleteSource, ...]],
-    app_names: set[str],
+    app_names: Iterable[str],
+    has_view: HasView,
     view_id: str,
     field: str,
+    project: str,
 ):
     """Replace the per-channel sources of app derived datasets with the app's view.
 
     The view combines every channel of the app. Apps without the view keep the
-    per-channel sources.
+    per-channel sources. Some apps don't have views generated by glean_usage
+    because they are skipped in bqetl_project.yaml.
     """
     for app_name in app_names:
-        try:
-            source_view = client.get_table(f"{project}.{app_name}.{view_id}")
-        except NotFound:
-            continue
-        sources[app_name + "_derived"] = (
-            DeleteSource(qualified_table_id(source_view), field, project),
-        )
-
-
-def find_glean_targets(
-    pool: ThreadPool,
-    client: bigquery.Client,
-    project: str = SHARED_PROD,
-    column_removal_backfill_tables: Optional[List] = None,
-) -> DeleteIndex:
-    """Return a dict like DELETE_TARGETS for glean tables.
-
-    Note that dict values *must* be either DeleteSource or tuple[DeleteSource, ...],
-    and other iterable types, e.g. list[DeleteSource] are not allowed or supported.
-    """
-    if column_removal_backfill_tables is None:
-        column_removal_backfill_tables = []
-
-    datasets = {dataset.dataset_id for dataset in client.list_datasets(project)}
-
-    def stable_tables_by_schema(schema_id_prefix):
-        """Return _v1 stable tables whose schema id matches the given prefix.
-
-        Matches any schema version (glean_ping_1, glean_ping_2, ...) but only includes _v1 tables;
-        _v2+ tables are ignored. This is for https://mozilla-hub.atlassian.net/browse/DENG-8494
-        where the _v1 tables are still the user-facing data.
-        """
-        return [
-            table
-            for tables in pool.map(
-                client.list_tables,
-                [
-                    bigquery.DatasetReference(project, dataset_id)
-                    for dataset_id in datasets
-                    if dataset_id.endswith("_stable")
-                ],
-                chunksize=1,
+        if has_view(app_name, view_id):
+            sources[app_name + "_derived"] = (
+                DeleteSource(f"{app_name}.{view_id}", field, project),
             )
-            for table in tables
-            if table.labels.get("schema_id", "").startswith(schema_id_prefix)
-            and table.table_id.endswith("_v1")
-        ]
 
-    glean_stable_tables = stable_tables_by_schema(GLEAN_SCHEMA_ID_PREFIX)
 
-    channel_to_app_name = get_glean_app_id_to_app_name_mapping()
+def _glean_deletion_request_sources(
+    glean_stable_tables: Iterable[GleanTableInfo],
+    channel_to_app_name: Mapping[str, str],
+    project: str,
+) -> tuple[dict[str, tuple[DeleteSource, ...]], set[str]]:
+    """Return dataset -> deletion_request sources, and app names with multiple channels.
 
-    # create mapping of dataset -> (tables containing associated deletion requests)
-    # construct values as tuples because that is what they must be in the return type
+    glean_stable_tables are the _v1 stable tables with a glean_ping_ schema_id.
+    Values are tuples because that is what DeleteIndex values must be.
+    """
     sources: dict[str, tuple[DeleteSource, ...]] = defaultdict(tuple)
     app_names = set()
-    source_doctype = "deletion_request"
     for table in glean_stable_tables:
-        if table.table_id.startswith(source_doctype):
+        if table.table_id.startswith(GLEAN_DELETION_REQUEST_DOCTYPE):
             source = DeleteSource(qualified_table_id(table), GLEAN_CLIENT_ID, project)
             channel_name = re.sub("_stable$", "", table.dataset_id)
             # every version of deletion request tables is used
@@ -966,38 +1137,135 @@ def find_glean_targets(
             )
             if app_name is not None:
                 app_names.add(app_name)
+    return sources, app_names
 
-    _use_app_source_views(
-        client, project, sources, app_names, source_doctype, GLEAN_CLIENT_ID
+
+def _usage_deletion_request_sources(
+    glean_min_stable_tables: Iterable[GleanTableInfo],
+    channel_to_app_name: Mapping[str, str],
+    project: str,
+) -> tuple[dict[str, tuple[DeleteSource, ...]], set[str]]:
+    """Return dataset -> usage_deletion_request sources, and app names with multiple channels.
+
+    glean_min_stable_tables are the _v1 stable tables with a glean-min_ping_
+    schema_id. The usage_deletion_request ping is defined in application code, so
+    only tables that have the usage_profile_id metric are sources.
+    """
+    sources: dict[str, tuple[DeleteSource, ...]] = defaultdict(tuple)
+    app_names = set()
+    for table in glean_min_stable_tables:
+        if (
+            table.table_id == USAGE_DELETION_REQUEST_TABLE
+            and GLEAN_USAGE_PROFILE_ID in table.field_paths
+        ):
+            source = DeleteSource(
+                qualified_table_id(table), GLEAN_USAGE_PROFILE_ID, project
+            )
+            channel_name = re.sub("_stable$", "", table.dataset_id)
+            app_name = _add_channel_source(
+                sources, source, channel_name, channel_to_app_name.get(channel_name)
+            )
+            if app_name is not None:
+                app_names.add(app_name)
+    return sources, app_names
+
+
+def _glean_derived_datasets(sources: Mapping[str, tuple]) -> list[str]:
+    """Return the derived datasets that have Glean deletion request sources."""
+    return [dataset_id for dataset_id in sources if dataset_id.endswith("_derived")]
+
+
+def build_glean_targets(
+    stable_tables: Iterable[GleanTableInfo],
+    load_derived_tables: LoadDerivedTables,
+    has_view: HasView,
+    channel_to_app_name: Mapping[str, str],
+    project: str = SHARED_PROD,
+    column_removal_backfill_tables: Optional[Collection[str]] = None,
+) -> DeleteIndex:
+    """Return a dict like DELETE_TARGETS for Glean tables from table metadata.
+
+    Only _v1 stable tables with a glean_ping_ or glean-min_ping_ schema_id label are used.
+    load_derived_tables is called once with the derived datasets that have Glean
+    deletion_request or usage_deletion_request sources, and only those datasets are
+    loaded. has_view is called for apps
+    with multiple channels to check for the deletion_request and usage_deletion_request
+    views that combine every channel. channel_to_app_name is the output of
+    get_glean_app_id_to_app_name_mapping.
+
+    Note that dict values must be either DeleteSource or tuple[DeleteSource, ...],
+    and other iterable types, e.g. list[DeleteSource] are not allowed or supported.
+    """
+    if column_removal_backfill_tables is None:
+        column_removal_backfill_tables = []
+
+    stable_tables = list(stable_tables)
+    glean_stable_tables = [
+        table
+        for table in stable_tables
+        if _is_glean_v1_table(table, GLEAN_SCHEMA_ID_PREFIX)
+    ]
+    glean_min_stable_tables = [
+        table
+        for table in stable_tables
+        if _is_glean_v1_table(table, GLEAN_MIN_SCHEMA_ID_PREFIX)
+    ]
+
+    # create mapping of dataset -> (tables containing associated deletion requests)
+    sources, app_names = _glean_deletion_request_sources(
+        glean_stable_tables, channel_to_app_name, project
     )
 
+    _use_app_source_views(
+        sources,
+        app_names,
+        has_view,
+        GLEAN_DELETION_REQUEST_DOCTYPE,
+        GLEAN_CLIENT_ID,
+        project,
+    )
+
+    # Handle custom deletion requests for usage_reporting pings
+    usage_reporting_sources, usage_app_names = _usage_deletion_request_sources(
+        glean_min_stable_tables, channel_to_app_name, project
+    )
+    # Use the usage deletion request view containing all channels, if found,
+    # instead of each app_channel table
+    _use_app_source_views(
+        usage_reporting_sources,
+        usage_app_names,
+        has_view,
+        USAGE_DELETION_REQUEST_DOCTYPE,
+        GLEAN_USAGE_PROFILE_ID,
+        project,
+    )
+
+    # A channel can have a usage_deletion_request ping without a deletion_request
+    # ping, so its derived dataset is loaded for usage_reporting targets only.
+    derived_datasets = _glean_derived_datasets(sources)
+    usage_only_datasets = [
+        dataset_id
+        for dataset_id in _glean_derived_datasets(usage_reporting_sources)
+        if dataset_id not in derived_datasets
+    ]
+    loaded_derived_tables = list(
+        load_derived_tables(derived_datasets + usage_only_datasets)
+    )
     glean_derived_tables = [
+        table for table in loaded_derived_tables if table.dataset_id in derived_datasets
+    ]
+    usage_derived_tables = [
         table
-        for table in pool.map(
-            client.get_table,
-            chain(
-                *pool.starmap(
-                    _list_tables,
-                    [
-                        (bigquery.DatasetReference(project, dataset_id), client)
-                        for dataset_id in sources
-                        if dataset_id.endswith("_derived")
-                    ],
-                    chunksize=1,
-                )
-            ),
-            chunksize=1,
-        )
-        if table.table_type == "TABLE"
+        for table in loaded_derived_tables
+        if table.dataset_id in usage_reporting_sources
     ]
 
     # handle additional source for deletion requests for things like
     # https://bugzilla.mozilla.org/show_bug.cgi?id=1810236
     # table must contain client_id at the top level and be partitioned on
     # submission_timestamp
-    derived_source_prefix = "additional_deletion_requests"
     for table in glean_derived_tables:
-        if table.table_id.startswith(derived_source_prefix):
+        if table.table_id.startswith(ADDITIONAL_DELETION_REQUESTS_PREFIX):
             source = DeleteSource(qualified_table_id(table), CLIENT_ID, project)
             channel_name = re.sub("_derived$", "", table.dataset_id)
             _add_channel_source(
@@ -1007,54 +1275,6 @@ def find_glean_targets(
     # skip tables already added to DELETE_TARGETS or intentionally not shredded
     manually_added_tables = {target.table for target in DELETE_TARGETS.keys()}
     skipped_tables = manually_added_tables | not_shredded_tables(project)
-
-    # Handle custom deletion requests for usage_reporting pings
-    glean_min_stable_tables = stable_tables_by_schema(GLEAN_MIN_SCHEMA_ID_PREFIX)
-    usage_reporting_sources: dict[str, tuple[DeleteSource, ...]] = defaultdict(tuple)
-    usage_app_names = set()
-    usage_source_doctype = "usage_deletion_request"
-    for table in glean_min_stable_tables:
-        if table.table_id == f"{usage_source_doctype}_v1":
-            # usage_deletion_request ping is defined in application code,
-            # so we need to confirm that it has `usage_profile_id` metric
-            table = client.get_table(table)
-            if any(
-                field.name == "metrics"
-                and any(
-                    metric_type_field.name == "uuid"
-                    and any(
-                        [
-                            metric_field.name == USAGE_PROFILE_ID
-                            for metric_field in metric_type_field.fields
-                        ]
-                    )
-                    for metric_type_field in field.fields
-                )
-                for field in table.schema
-            ):
-                source = DeleteSource(
-                    qualified_table_id(table), GLEAN_USAGE_PROFILE_ID, project
-                )
-                channel_name = re.sub("_stable$", "", table.dataset_id)
-                app_name = _add_channel_source(
-                    usage_reporting_sources,
-                    source,
-                    channel_name,
-                    channel_to_app_name.get(channel_name),
-                )
-                if app_name is not None:
-                    usage_app_names.add(app_name)
-
-    # Use the usage deletion request view containing all channels, if found,
-    # instead of each app_channel table
-    _use_app_source_views(
-        client,
-        project,
-        usage_reporting_sources,
-        usage_app_names,
-        usage_source_doctype,
-        GLEAN_USAGE_PROFILE_ID,
-    )
 
     delete_targets = {
         **{
@@ -1066,7 +1286,7 @@ def find_glean_targets(
             ): sources[table.dataset_id]
             for table in glean_stable_tables
             if table.dataset_id in sources
-            and not table.table_id.startswith(source_doctype)
+            and not table.table_id.startswith(GLEAN_DELETION_REQUEST_DOCTYPE)
             # skip tables with explicitly excluded client ids
             and table.labels.get("include_client_id", "true").lower() != "false"
             and qualified_table_id(table) not in skipped_tables
@@ -1079,8 +1299,8 @@ def find_glean_targets(
                 field=(CLIENT_ID,) * len(sources[table.dataset_id]),
             ): sources[table.dataset_id]
             for table in glean_derived_tables
-            if any(field.name == CLIENT_ID for field in table.schema)
-            and not table.table_id.startswith(derived_source_prefix)
+            if CLIENT_ID in table.field_paths
+            and not table.table_id.startswith(ADDITIONAL_DELETION_REQUESTS_PREFIX)
             and qualified_table_id(table) not in skipped_tables
         },
         **{
@@ -1091,15 +1311,9 @@ def find_glean_targets(
                 field=(GLEAN_CLIENT_ID,) * len(sources[table.dataset_id]),
             ): sources[table.dataset_id]
             for table in glean_derived_tables
-            if any(
-                field.name == "client_info"
-                and any(
-                    [nested_field.name == "client_id" for nested_field in field.fields]
-                )
-                for field in table.schema
-            )
-            and all(field.name != CLIENT_ID for field in table.schema)
-            and not table.table_id.startswith(derived_source_prefix)
+            if GLEAN_CLIENT_ID in table.field_paths
+            and CLIENT_ID not in table.field_paths
+            and not table.table_id.startswith(ADDITIONAL_DELETION_REQUESTS_PREFIX)
             and qualified_table_id(table) not in skipped_tables
         },
         **{
@@ -1111,7 +1325,7 @@ def find_glean_targets(
                 * len(usage_reporting_sources[table.dataset_id]),
             ): usage_reporting_sources[table.dataset_id]
             for table in glean_min_stable_tables
-            if table.table_id == "usage_reporting_v1"
+            if table.table_id == USAGE_REPORTING_TABLE
             and table.dataset_id in usage_reporting_sources
             and qualified_table_id(table) not in skipped_tables
         },
@@ -1123,11 +1337,10 @@ def find_glean_targets(
                 field=(USAGE_PROFILE_ID,)
                 * len(usage_reporting_sources[table.dataset_id]),
             ): usage_reporting_sources[table.dataset_id]
-            for table in glean_derived_tables
-            if table.dataset_id in usage_reporting_sources
-            and any(field.name == USAGE_PROFILE_ID for field in table.schema)
-            and all(field.name != CLIENT_ID for field in table.schema)
-            and not table.table_id.startswith(derived_source_prefix)
+            for table in usage_derived_tables
+            if USAGE_PROFILE_ID in table.field_paths
+            and CLIENT_ID not in table.field_paths
+            and not table.table_id.startswith(ADDITIONAL_DELETION_REQUESTS_PREFIX)
             and qualified_table_id(table) not in skipped_tables
         },
     }
@@ -1145,6 +1358,91 @@ def find_glean_targets(
             and qualified_table_id(table) not in {d.table for d in delete_targets}
         },
     }
+
+
+def find_glean_targets(
+    pool: ThreadPool,
+    client: bigquery.Client,
+    project: str = SHARED_PROD,
+    column_removal_backfill_tables: Optional[List] = None,
+) -> DeleteIndex:
+    """Return a dict like DELETE_TARGETS for glean tables.
+
+    Lists table metadata in BigQuery and passes it to build_glean_targets.
+
+    Note that dict values *must* be either DeleteSource or tuple[DeleteSource, ...],
+    and other iterable types, e.g. list[DeleteSource] are not allowed or supported.
+    """
+    datasets = {dataset.dataset_id for dataset in client.list_datasets(project)}
+
+    stable_tables = []
+    # _list_tables pages through each dataset in the pool and skips datasets that
+    # were deleted since they were listed
+    for tables in pool.starmap(
+        _list_tables,
+        [
+            (bigquery.DatasetReference(project, dataset_id), client)
+            for dataset_id in datasets
+            if dataset_id.endswith("_stable")
+        ],
+        chunksize=1,
+    ):
+        for table in tables:
+            paths: frozenset[str] = frozenset()
+            if table.table_id == USAGE_DELETION_REQUEST_TABLE and _is_glean_v1_table(
+                table, GLEAN_MIN_SCHEMA_ID_PREFIX
+            ):
+                # the schema is needed to check for the usage_profile_id metric
+                paths = field_paths(client.get_table(table).schema)
+            stable_tables.append(
+                GleanTableInfo(
+                    dataset_id=table.dataset_id,
+                    table_id=table.table_id,
+                    labels=dict(table.labels),
+                    field_paths=paths,
+                )
+            )
+
+    def has_view(app_name: str, view_id: str) -> bool:
+        try:
+            client.get_table(f"{project}.{app_name}.{view_id}")
+        except NotFound:
+            return False
+        return True
+
+    def load_derived_tables(dataset_ids: list[str]) -> list[GleanTableInfo]:
+        return [
+            GleanTableInfo(
+                dataset_id=table.dataset_id,
+                table_id=table.table_id,
+                labels=dict(table.labels or {}),
+                field_paths=field_paths(table.schema),
+            )
+            for table in pool.map(
+                client.get_table,
+                chain(
+                    *pool.starmap(
+                        _list_tables,
+                        [
+                            (bigquery.DatasetReference(project, dataset_id), client)
+                            for dataset_id in dataset_ids
+                        ],
+                        chunksize=1,
+                    )
+                ),
+                chunksize=1,
+            )
+            if table.table_type == "TABLE"
+        ]
+
+    return build_glean_targets(
+        stable_tables,
+        load_derived_tables,
+        has_view,
+        get_glean_app_id_to_app_name_mapping(),
+        project=project,
+        column_removal_backfill_tables=column_removal_backfill_tables,
+    )
 
 
 def _list_tables(

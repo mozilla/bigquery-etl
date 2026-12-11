@@ -1,13 +1,11 @@
 fields:
 - name: date_from
   type: DATE
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: date_from
 - name: date_to
   type: DATE
-  mode: NULLABLE
   description: The exclusive end date of the 7-day reporting window (the day after the last included date).
 - name: browser_arch
   type: RECORD
@@ -16,11 +14,9 @@ fields:
   fields:
   - name: value
     type: FLOAT
-    mode: NULLABLE
     description: The key's share of the week's clients, from 0 to 1.
   - name: key
     type: STRING
-    mode: NULLABLE
     description: A browser architecture, such as 'x86-64', or 'Other'.
 - name: cpu_cores
   type: RECORD
@@ -29,11 +25,9 @@ fields:
   fields:
   - name: value
     type: FLOAT
-    mode: NULLABLE
     description: The key's share of the week's clients, from 0 to 1.
   - name: key
     type: STRING
-    mode: NULLABLE
     description: A number of physical CPU cores, such as '8', or 'Other'.
 - name: cpu_speed
   type: RECORD
@@ -42,11 +36,9 @@ fields:
   fields:
   - name: value
     type: FLOAT
-    mode: NULLABLE
     description: The key's share of the week's clients that report a CPU speed, from 0 to 1.
   - name: key
     type: STRING
-    mode: NULLABLE
     description: A CPU speed in GHz, to one decimal place, such as '3.6', or 'Other'.
 - name: cpu_vendor
   type: RECORD
@@ -55,11 +47,9 @@ fields:
   fields:
   - name: value
     type: FLOAT
-    mode: NULLABLE
     description: The key's share of the week's clients, from 0 to 1.
   - name: key
     type: STRING
-    mode: NULLABLE
     description: A CPU vendor, or 'Other'.
 - name: gfx0_model
   type: RECORD
@@ -69,11 +59,9 @@ fields:
   fields:
   - name: value
     type: FLOAT
-    mode: NULLABLE
     description: The key's share of the week's clients, from 0 to 1.
   - name: key
     type: STRING
-    mode: NULLABLE
     description: A GPU model, as '<family>-<chipset>', or 'Other'.
 - name: gfx0_vendor_name
   type: RECORD
@@ -83,11 +71,9 @@ fields:
   fields:
   - name: value
     type: FLOAT
-    mode: NULLABLE
     description: The key's share of the week's clients, from 0 to 1.
   - name: key
     type: STRING
-    mode: NULLABLE
     description: A GPU vendor, or 'Other'.
 - name: has_flash
   type: RECORD
@@ -97,11 +83,9 @@ fields:
   fields:
   - name: value
     type: FLOAT
-    mode: NULLABLE
     description: The key's share of the week's clients, from 0 to 1.
   - name: key
     type: BOOLEAN
-    mode: NULLABLE
     description: Whether the Shockwave Flash plugin was active, TRUE or FALSE.
 - name: memory_gb
   type: RECORD
@@ -110,11 +94,9 @@ fields:
   fields:
   - name: value
     type: FLOAT
-    mode: NULLABLE
     description: The key's share of the week's clients, from 0 to 1.
   - name: key
     type: STRING
-    mode: NULLABLE
     description: An amount of memory in GB, such as '16', or 'Other'.
 - name: os
   type: RECORD
@@ -125,11 +107,9 @@ fields:
   fields:
   - name: value
     type: FLOAT
-    mode: NULLABLE
     description: The key's share of the week's clients, from 0 to 1.
   - name: key
     type: STRING
-    mode: NULLABLE
     description: An operating system name and version, such as 'Windows_NT-10.0', '<name>-Other' or 'Other'.
 - name: os_arch
   type: RECORD
@@ -139,11 +119,9 @@ fields:
   fields:
   - name: value
     type: FLOAT
-    mode: NULLABLE
     description: The key's share of the week's clients, from 0 to 1.
   - name: key
     type: STRING
-    mode: NULLABLE
     description: An operating system architecture, 'x86', 'x86-64' or 'aarch64'.
 - name: resolution
   type: RECORD
@@ -152,9 +130,7 @@ fields:
   fields:
   - name: value
     type: FLOAT
-    mode: NULLABLE
     description: The key's share of the week's clients, from 0 to 1.
   - name: key
     type: STRING
-    mode: NULLABLE
     description: A screen resolution as width by height, such as '1920x1080', or 'Other'.

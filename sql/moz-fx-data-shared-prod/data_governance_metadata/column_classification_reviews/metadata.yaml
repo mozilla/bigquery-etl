@@ -1,0 +1,12 @@
+friendly_name: Column Classification Reviews
+description: |-
+  An authorized view on top of the
+  `data_governance_metadata_derived.column_classification_reviews_v1` table.
+
+  One row per human review of a column classification: the reviewer, their
+  verdict (approved, rejected or corrected), any corrected label, and a comment.
+owners:
+- akomarzewski@mozilla.com
+- cmorales@mozilla.com
+labels:
+  authorized: true

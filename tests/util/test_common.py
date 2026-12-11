@@ -573,6 +573,18 @@ class TestUtilCommon:
         assert (tmp_path / "x.y.z.schema.yaml").exists()
         assert not (tmp_path / "p.d.t.schema.yaml").exists()
 
+    def test_rewrite_sql_tests_copies_subdirectories(self, tmp_path):
+        source, target = tmp_path / "source", tmp_path / "target"
+        (source / "fixture" / "nested").mkdir(parents=True)
+        (source / "fixture" / "nested" / "config.toml").write_text("x = 1\n")
+        (source / "__pycache__").mkdir()
+        (source / "__pycache__" / "test_etl.pyc").write_bytes(b"")
+
+        rewrite_sql_tests(source, target, {})
+
+        assert (target / "fixture" / "nested" / "config.toml").read_text() == "x = 1\n"
+        assert not (target / "__pycache__").exists()
+
 
 class TestCodingAgentGate:
     """Tests for the coding-agent guardrail (exit_if_running_under_coding_agent).

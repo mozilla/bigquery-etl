@@ -10,12 +10,18 @@ import requests
 from google.auth.transport.requests import Request
 from google.cloud import bigquery
 from google.oauth2 import service_account
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
-TARGET_PROJECT = "moz-fx-data-shared-prod"
-TARGET_TABLE = "moz-fx-data-shared-prod.google_play_store_derived.slow_startup_events_by_startup_type_and_version_v1"
-GCS_BUCKET = "gs://moz-fx-data-prod-external-data/"
+DEFAULT_PROJECT = "moz-fx-data-shared-prod"
+DEFAULT_DATASET = "google_play_store_derived"
+TABLE_NAME = "slow_startup_events_by_startup_type_and_version_v1"
+DEFAULT_GCS_BUCKET = "gs://moz-fx-data-prod-external-data/"
 RESULTS_FPATH = "GOOGLE_PLAY_STORE_TYPE_VERSION/developer_api_reporting_slow_startup_events_by_startup_type_and_version_%s.csv"
-TIMEOUT_IN_SECONDS = 10
+TIMEOUT_IN_SECONDS = 60
+MAX_RETRIES = 3  # 4 attempts total
+RETRY_BACKOFF_FACTOR = 5
+RETRYABLE_STATUS_CODES = {429, 500, 502, 503, 504}
 SCOPES = ["https://www.googleapis.com/auth/playdeveloperreporting"]
 APP_NAMES = [
     "org.mozilla.firefox",
@@ -26,6 +32,23 @@ APP_NAMES = [
     "org.mozilla.focus",
 ]
 PAGE_SIZE_LIMIT = 5000
+
+
+def create_session():
+    """Create a requests session that retries transient failures with backoff."""
+    retry = Retry(
+        total=MAX_RETRIES,
+        backoff_factor=RETRY_BACKOFF_FACTOR,
+        status_forcelist=RETRYABLE_STATUS_CODES,
+        allowed_methods={"POST"},
+        raise_on_status=False,
+    )
+    session = requests.Session()
+    session.mount("https://", HTTPAdapter(max_retries=retry))
+    return session
+
+
+SESSION = create_session()
 
 
 def create_request_payload_using_logical_dag_date(date_to_pull_data_for, pg_size_limit):
@@ -78,7 +101,7 @@ def get_slow_start_rates_by_app_and_date_and_version(
     """
     api_url = f"https://playdeveloperreporting.googleapis.com/v1beta1/apps/{app_name}/slowStartRateMetricSet:query"
     headers = {"Authorization": f"Bearer {access_token}", "Accept": "application/json"}
-    response = requests.post(
+    response = SESSION.post(
         api_url, headers=headers, json=request_payload, timeout=timeout_seconds
     )
 
@@ -92,11 +115,66 @@ def get_slow_start_rates_by_app_and_date_and_version(
     return response.json()
 
 
+def get_all_rows_by_app_and_date(
+    access_token, app_name, request_payload, timeout_seconds
+):
+    """
+    Call the API repeatedly, following `nextPageToken`, until all pages are read.
+
+    Outputs:
+    * List of all result rows across every page
+    """
+    rows = []
+    page_token = None
+    seen_tokens = set()
+    while True:
+        page_payload = dict(request_payload)
+        if page_token:
+            page_payload["pageToken"] = page_token
+
+        result_json = get_slow_start_rates_by_app_and_date_and_version(
+            access_token=access_token,
+            app_name=app_name,
+            request_payload=page_payload,
+            timeout_seconds=timeout_seconds,
+        )
+        rows.extend(result_json.get("rows") or [])
+
+        page_token = result_json.get("nextPageToken")
+        if not page_token:
+            return rows
+        if page_token in seen_tokens:
+            raise RuntimeError(
+                f"API returned a repeated nextPageToken for app `{app_name}`; aborting to avoid an infinite loop."
+            )
+        seen_tokens.add(page_token)
+
+
 def main():
     """Call the API, save data to GCS, write data to BQ."""
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
+    parser.add_argument(
+        "--project",
+        default=DEFAULT_PROJECT,
+        help="BigQuery project to write to (default: production).",
+    )
+    parser.add_argument(
+        "--dataset",
+        default=DEFAULT_DATASET,
+        help="BigQuery dataset to write to (default: production).",
+    )
+    parser.add_argument(
+        "--bucket",
+        default=DEFAULT_GCS_BUCKET,
+        help="GCS bucket URI for the intermediate CSV (default: production).",
+    )
     args = parser.parse_args()
+
+    target_table = f"{args.project}.{args.dataset}.{TABLE_NAME}"
+    gcs_bucket = args.bucket if args.bucket.endswith("/") else args.bucket + "/"
+    print("target_table: ", target_table)
+    print("gcs_bucket: ", gcs_bucket)
 
     # Get the DAG logical run date
     logical_dag_date = datetime.strptime(args.date, "%Y-%m-%d").date()
@@ -138,19 +216,13 @@ def main():
     for app in APP_NAMES:
         print("Pulling data for: ", app)
 
-        # Get the data from the result
-        result_json = get_slow_start_rates_by_app_and_date_and_version(
+        # Get the data from the result, following pagination across all pages
+        rows = get_all_rows_by_app_and_date(
             access_token=access_credentials,
             app_name=app,
             request_payload=payload_for_api_call,
             timeout_seconds=TIMEOUT_IN_SECONDS,
         )
-
-        # Code only set to handle 1 page, error out if more than 1 so it can be fixed
-        if "nextPageToken" in result_json:
-            raise NotImplementedError("Parsing for next page is not implemented yet.")
-
-        rows = result_json.get("rows")
 
         if not rows:
             print(
@@ -194,15 +266,15 @@ def main():
             final_df = pd.concat([final_df, new_df])
 
     # Let's load the data to CSV in GCS
-    final_results_fpath = GCS_BUCKET + RESULTS_FPATH % (logical_dag_date_string)
+    final_results_fpath = gcs_bucket + RESULTS_FPATH % (logical_dag_date_string)
     print("final_results_fpath: ", final_results_fpath)
     final_df.to_csv(final_results_fpath, index=False)
 
     # Open a BQ client
-    client = bigquery.Client(TARGET_PROJECT)
+    client = bigquery.Client(args.project)
 
     # If there is anything already in the table for this day, delete it
-    delete_query = f"""DELETE FROM `moz-fx-data-shared-prod.google_play_store_derived.slow_startup_events_by_startup_type_and_version_v1`
+    delete_query = f"""DELETE FROM `{target_table}`
   WHERE submission_date = '{data_pull_date_string}'"""
     del_job = client.query(delete_query)
     del_job.result()
@@ -210,7 +282,7 @@ def main():
     # Append the latest data for this day into the BQ table
     load_csv_to_gcp_job = client.load_table_from_uri(
         final_results_fpath,
-        TARGET_TABLE,
+        target_table,
         job_config=bigquery.LoadJobConfig(
             create_disposition="CREATE_NEVER",
             write_disposition="WRITE_APPEND",

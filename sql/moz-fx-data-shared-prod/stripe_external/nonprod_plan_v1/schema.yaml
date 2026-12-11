@@ -1,58 +1,39 @@
 fields:
-- mode: NULLABLE
-  name: id
+- name: id
   type: STRING
-- mode: NULLABLE
-  name: _fivetran_synced
+- name: _fivetran_synced
   type: TIMESTAMP
-- mode: NULLABLE
-  name: active
+- name: active
   type: BOOLEAN
-- mode: NULLABLE
-  name: aggregate_usage
+- name: aggregate_usage
   type: STRING
-- mode: NULLABLE
-  name: amount
+- name: amount
   type: INTEGER
-- mode: NULLABLE
-  name: billing_scheme
+- name: billing_scheme
   type: STRING
-- mode: NULLABLE
-  name: created
+- name: created
   type: TIMESTAMP
-- mode: NULLABLE
-  name: currency
+- name: currency
   type: STRING
-- mode: NULLABLE
-  name: interval
+- name: interval
   type: STRING
-- mode: NULLABLE
-  name: interval_count
+- name: interval_count
   type: INTEGER
-- mode: NULLABLE
-  name: is_deleted
+- name: is_deleted
   type: BOOLEAN
-- mode: NULLABLE
-  name: metadata
+- name: metadata
   type: STRING
-- mode: NULLABLE
-  name: nickname
+- name: nickname
   type: STRING
-- mode: NULLABLE
-  name: product_id
+- name: product_id
   type: STRING
-- mode: NULLABLE
-  name: tiers_mode
+- name: tiers_mode
   type: STRING
-- mode: NULLABLE
-  name: transform_usage_divide_by
+- name: transform_usage_divide_by
   type: INTEGER
-- mode: NULLABLE
-  name: transform_usage_round
+- name: transform_usage_round
   type: STRING
-- mode: NULLABLE
-  name: trial_period_days
+- name: trial_period_days
   type: INTEGER
-- mode: NULLABLE
-  name: usage_type
+- name: usage_type
   type: STRING

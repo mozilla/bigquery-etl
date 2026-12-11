@@ -1,3 +1,16 @@
+2026-12-09:
+  start_date: 2025-05-02
+  end_date: 2026-12-08
+  reason: https://mozilla-hub.atlassian.net/browse/DENG-12093
+  watchers:
+  - lmcfall@mozilla.com
+  status: Complete
+  shredder_mitigation: false
+  override_retention_limit: false
+  override_depends_on_past_end_date: false
+  override_depends_on_past_null_partition: false
+  ignore_partition_offset: false
+
 2026-11-25:
   start_date: 2025-05-02
   end_date: 2026-11-24

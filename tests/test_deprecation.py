@@ -5,6 +5,7 @@ from datetime import date
 from pathlib import Path
 from unittest.mock import patch
 
+import click
 import pytest
 import yaml
 from click.testing import CliRunner
@@ -15,15 +16,20 @@ from bigquery_etl.deprecation import (
     DeprecatedArtifact,
     DisabledReason,
     IncludeDownstream,
+    batch_by_owner,
     candidate_label,
     downstream_candidates,
+    find_other_references,
     find_references,
     get_deprecated_artifacts,
+    get_past_due,
     is_unused,
     label_text,
+    managed_projects,
     pick,
     picker_sections,
     preselect,
+    reference_repo_roots,
     selection_summary,
     used_reason,
 )
@@ -461,6 +467,66 @@ class TestDeprecatedArtifact:
         assert (PROJECT, "d", "invalid_v1") not in rows
 
 
+@pytest.fixture
+def managed():
+    with patch(
+        "bigquery_etl.deprecation.managed_projects", return_value=[PROJECT]
+    ) as mock:
+        yield mock
+
+
+class TestPastDue:
+    def test_only_managed_tracked_artifacts_before_today(self, repo, managed):
+        past_due = get_past_due(str(repo / "sql"), TODAY)
+
+        # due_today_v1 is on its deletion date, not past it. untracked_v1,
+        # d_stable and moz-fx-glam-prod aren't labelled as managed.
+        assert [a.id for a in past_due] == [f"{PROJECT}.d.past_v1"]
+
+    def test_raises_when_git_fails(self, tmp_path, managed):
+        add_artifact(tmp_path, "past_v1", deprecated(date(2026, 1, 1)))
+
+        with pytest.raises(RuntimeError, match="git-tracked"):
+            get_past_due(str(tmp_path / "sql"), TODAY)
+
+    def test_stable_datasets_outside_shared_prod_are_managed(self, repo):
+        experiments = "moz-fx-data-experiments"
+        path = add_artifact(
+            repo, "past_v1", deprecated(date(2026, 1, 1)), experiments, "e_stable"
+        )
+        # track only the new artifact, so untracked_v1 stays untracked
+        subprocess.run(["git", "add", str(path)], cwd=repo, check=True)
+
+        with patch(
+            "bigquery_etl.deprecation.managed_projects",
+            return_value=[PROJECT, experiments],
+        ):
+            past_due = get_past_due(str(repo / "sql"), TODAY)
+
+        # publish skips *_stable only in shared-prod, so d_stable stays excluded
+        assert {a.id for a in past_due} == {
+            f"{PROJECT}.d.past_v1",
+            f"{experiments}.e_stable.past_v1",
+        }
+
+    def test_managed_projects_exclude_glam(self):
+        # past-due glam tables are never labelled, see bqetl_project.yaml
+        assert PROJECT in managed_projects()
+        assert "moz-fx-glam-prod" not in managed_projects()
+
+    def test_batch_by_first_owner_with_ownerless_last(self, tmp_path):
+        a = artifact(tmp_path, "a_v1", owners=["z@example.com", "y@example.com"])
+        b = artifact(tmp_path, "b_v1", owners=[])
+        c = artifact(tmp_path, "c_v1", owners=["mozilla/team"])
+        d = artifact(tmp_path, "d_v1", owners=["z@example.com"])
+
+        assert list(batch_by_owner([a, b, c, d]).items()) == [
+            ("mozilla/team", [c]),
+            ("z@example.com", [a, d]),
+            (None, [b]),
+        ]
+
+
 def load_deprecated_tables_job():
     """Import deprecated_tables_v1/query.py, which isn't in a package."""
     path = (
@@ -526,7 +592,49 @@ class TestFindReferences:
             ]
         }
 
+    def test_other_repos_are_searched_separately(self, repo, tmp_path_factory):
+        private = tmp_path_factory.mktemp("repos") / "private"
+        (private / "sql").mkdir(parents=True)
+        (private / "sql" / "query.sql").write_text("SELECT * FROM d.past_v1")
+        # a kept reference, e.g. when that repo is bigquery-etl itself
+        (private / "bigquery_etl" / "shredder").mkdir(parents=True)
+        (private / "bigquery_etl" / "shredder" / "config.py").write_text("d.past_v1")
+        # files at the deleted artifacts' paths in that repo, e.g. private files of
+        # the same tables, aren't deleted, so they still count
+        for name, sql in [
+            ("past_v1", f"CREATE VIEW `{PROJECT}.d.past_v1`"),
+            ("no_date_v1", "SELECT * FROM d.past_v1"),
+        ]:
+            (private / "sql" / PROJECT / "d" / name).mkdir(parents=True)
+            (private / "sql" / PROJECT / "d" / name / "query.sql").write_text(sql)
+        subprocess.run(["git", "init", "-q"], cwd=private, check=True)
+        commit(private, when=None)
+        echoed = []
+
+        # the current repo is left out, with a note
+        roots = reference_repo_roots([private, repo], repo, echoed.append)
+        deleted = [artifact(repo, "past_v1"), artifact(repo, "no_date_v1")]
+        references = find_other_references(deleted, roots)
+
+        assert references == {
+            private: {
+                f"{PROJECT}.d.past_v1": [
+                    Path("sql") / PROJECT / "d" / "no_date_v1" / "query.sql",
+                    Path("sql") / PROJECT / "d" / "past_v1" / "query.sql",
+                    Path("sql") / "query.sql",
+                ],
+                f"{PROJECT}.d.no_date_v1": [],
+            }
+        }
+        assert "the current repo is always searched" in echoed[0]
+
     def test_returns_none_outside_git(self, tmp_path):
         add_artifact(tmp_path, "past_v1", deprecated(date(2026, 1, 1)))
 
         assert find_references([artifact(tmp_path, "past_v1")]) is None
+
+    def test_other_repos_must_be_in_git(self, repo, tmp_path_factory):
+        outside = tmp_path_factory.mktemp("outside")
+
+        with pytest.raises(click.ClickException, match="isn't in a git repo"):
+            reference_repo_roots([outside], repo, print)

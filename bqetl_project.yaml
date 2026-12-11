@@ -252,6 +252,7 @@ dry_run:
   - sql/moz-fx-data-marketing-prod/ga_derived/downloads_with_attribution_v1/query.sql
   - sql/moz-fx-data-marketing-prod/ga_derived/downloads_with_attribution_v2/query.sql
   - sql/moz-fx-data-shared-prod/google_play_store/reviews/view.sql
+  - sql/moz-fx-data-shared-prod/customer_experience/google_play_store_reviews_retrieval_index/view.sql
   - sql/moz-fx-data-shared-prod/google_search_console_derived/search_impressions_by_page_v1/query.sql
   - sql/moz-fx-data-shared-prod/google_search_console_derived/search_impressions_by_page_v2/query.sql
   - sql/moz-fx-data-shared-prod/google_search_console_derived/search_impressions_by_site_v1/query.sql
@@ -346,6 +347,16 @@ dry_run:
 deprecation:
   retain_dataset_roles:  # the following roles are retain permissions on datasets when a dataset table is deprecated
   - roles/bigquery.dataEditor  # operational access
+  # The projects telemetry-airflow's bqetl_artifact_deployment DAG publishes with
+  # `metadata publish --add-managed-label`, which labels all their tables,
+  # including past-due deprecated ones that deploy skips. Deletion PRs are only
+  # opened for these projects.
+  managed_projects:
+  - moz-fx-data-shared-prod
+  - mozdata
+  - moz-fx-data-marketing-prod
+  - moz-fx-data-experiments
+  - moz-fx-data-bq-people
 
 format:
   skip:
@@ -389,6 +400,8 @@ view:
     - sql/moz-fx-data-shared-prod/activity_stream/tile_id_types/view.sql
     - sql/moz-fx-data-shared-prod/pocket/pocket_reach_mau/view.sql
     - sql/moz-fx-data-shared-prod/telemetry/buildhub2/view.sql
+    - sql/moz-fx-data-integration-tests/*/moz_fx_data_shared_prod__google_play_store__reviews/view.sql
+    - sql/moz-fx-data-integration-tests/*/moz_fx_data_shared_prod__customer_experience__google_play_store_reviews_retrieval_index/view.sql
     # Dataset glam-fenix-dev:glam_etl was not found
     # TODO: this should be removed if views are to be automatically deployed
     - sql/glam-fenix-dev/glam_etl/**/view.sql
@@ -411,8 +424,6 @@ schema:
   - rally
   deploy:
     skip:
-    # see comment in query file
-    - sql/moz-fx-data-shared-prod/search_terms_derived/suggest_impression_sanitized_v2_external/query.sql
     - sql/moz-fx-data-shared-prod/*_stable/**
 
 docs:
@@ -852,11 +863,6 @@ sensitivity:
 
       contextual_services_live: &contextual_services
         default: [workgroup:contextual-services/data-viewers]
-        tables:
-          quicksuggest_impression:
-          - workgroup:contextual-services/data-viewers
-          - workgroup:search-terms/sanitized-writer
-          - workgroup:search-terms/unsanitized
       contextual_services_stable: *contextual_services
 
       firefox_enterprise_desktop_live: &firefox_enterprise_desktop

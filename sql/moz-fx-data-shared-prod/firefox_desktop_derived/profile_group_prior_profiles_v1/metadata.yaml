@@ -1,0 +1,29 @@
+friendly_name: Profile Group Prior Profiles
+description: |-
+  One row for each Firefox Desktop profile, with the number of other profiles in its
+  profile group that were first seen before it.
+
+  Computed once, on the date the profile was first seen. Used to build the
+  profile_group_prior_profiles fact in baseline_active_users_aggregates_v3. That fact lets
+  the KPI rules separate a person who makes a few profiles from the Profiles menu from a
+  large set of copied profiles.
+
+  Initialize with `bqetl query initialize`, which computes all history in one pass.
+owners:
+- phlee@mozilla.com
+labels:
+  incremental: true
+  table_type: client_level
+scheduling:
+  dag_name: bqetl_analytics_aggregations
+bigquery:
+  time_partitioning:
+    type: day
+    field: first_seen_date
+    require_partition_filter: true
+    expiration_days: 775
+  range_partitioning: null
+  clustering:
+    fields:
+    - client_id
+require_column_descriptions: true

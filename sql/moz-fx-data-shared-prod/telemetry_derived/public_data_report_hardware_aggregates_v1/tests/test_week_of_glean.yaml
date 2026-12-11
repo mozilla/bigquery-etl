@@ -1,0 +1,844 @@
+---
+sources:
+  moz-fx-data-shared-prod.telemetry_stable.main_v5:
+    # leg-139: its metrics ping is Firefox 139, so it stays on legacy and this ping counts.
+    - submission_timestamp: "2027-02-03 09:00:00"
+      client_id: leg-139
+      environment:
+        build:
+          architecture: x86-64
+        system:
+          os:
+            name: Linux
+            version: 6.5.0
+          memory_mb: 4096
+          is_wow64: false
+          gfx:
+            adapters: []
+            monitors:
+              - screen_width: 1366
+                screen_height: 768
+          cpu:
+            cores: 2
+            vendor: GenuineIntel
+            name: Intel(R) Celeron(R) N4020
+            speed_m_hz: 2400
+        addons:
+          active_plugins: []
+    # leg-no-metrics: no metrics ping, so it stays on legacy and this ping counts.
+    - submission_timestamp: "2027-02-04 09:00:00"
+      client_id: leg-no-metrics
+      environment:
+        build:
+          architecture: aarch64
+        system:
+          os:
+            name: Darwin
+            version: 22.6.0
+          memory_mb: 8192
+          gfx:
+            adapters:
+              - vendor_id: '0x106b'
+                device_id: '0x0001'
+            monitors:
+              - screen_width: 1440
+                screen_height: 900
+          cpu:
+            cores: 8
+            name: Apple M1
+        addons:
+          active_plugins: []
+    # g-140's main ping: g-140 counts from Glean, so this ping is dropped; its 8 GB, 32-bit
+    # and Flash would show if it weren't. Its CPU name starts with "Apple ", which mustn't
+    # replace g-140's Glean vendor.
+    - submission_timestamp: "2027-02-02 09:00:00"
+      client_id: leg-g-140
+      environment:
+        build:
+          architecture: x86
+        system:
+          os:
+            name: Windows_NT
+            version: '10.0'
+            windows_build_number: 22631
+          memory_mb: 8192
+          is_wow64: true
+          gfx:
+            adapters:
+              - vendor_id: '0x8086'
+                device_id: '0x3e92'
+            monitors:
+              - screen_width: 1920
+                screen_height: 1080
+          cpu:
+            cores: 4
+            vendor: GenuineIntel
+            name: Apple M1
+            speed_m_hz: 2000
+        addons:
+          active_plugins:
+            - name: Shockwave Flash
+    # g-two-ids's main pings, one under each legacy id it reported: g-two-ids counts from Glean,
+    # so both are dropped; leg-two-a's 2 GB Linux row would show if only the kept id were.
+    - submission_timestamp: "2027-02-03 12:00:00"
+      client_id: leg-two-a
+      environment:
+        build:
+          architecture: x86-64
+        system:
+          os:
+            name: Linux
+            version: 6.1.0
+          memory_mb: 2048
+          gfx:
+            adapters: []
+            monitors: []
+          cpu:
+            cores: 2
+            vendor: GenuineIntel
+            speed_m_hz: 1600
+        addons:
+          active_plugins: []
+    - submission_timestamp: "2027-02-05 12:00:00"
+      client_id: leg-two-b
+      environment:
+        build:
+          architecture: x86-64
+        system:
+          os:
+            name: Windows_NT
+            version: '10.0'
+            windows_build_number: 19045
+          memory_mb: 4096
+          gfx:
+            adapters: []
+            monitors: []
+          cpu:
+            cores: 2
+            vendor: GenuineIntel
+            speed_m_hz: 1600
+        addons:
+          active_plugins: []
+    # g-mixed-id's main ping: g-mixed-id counts from Glean, so this ping is dropped, but its
+    # CPU vendor and speed fill the ones Glean lacks.
+    - submission_timestamp: "2027-02-05 09:00:00"
+      client_id: leg-mixed
+      environment:
+        build:
+          architecture: x86
+        system:
+          os:
+            name: Windows_NT
+            version: '10.0'
+            windows_build_number: 19045
+          memory_mb: 4096
+          is_wow64: true
+          gfx:
+            adapters: []
+            monitors:
+              - screen_width: 1280
+                screen_height: 1024
+          cpu:
+            cores: 4
+            vendor: GenuineIntel
+            name: Intel(R) Core(TM) i5-8250U
+            speed_m_hz: 3200
+        addons:
+          active_plugins:
+            - name: Shockwave Flash
+  moz-fx-data-shared-prod.firefox_desktop_stable.metrics_v1:
+    # leg-139's ping: Firefox 139, so the client stays on legacy; this 999999 MB and speed
+    # 9999 would show if it didn't.
+    - submission_timestamp: "2027-02-03 10:00:00"
+      client_info:
+        client_id: glean-leg-139
+        app_display_version: '139.0'
+        architecture: x86_64
+        os: Linux
+      metrics:
+        uuid:
+          legacy_telemetry_client_id: leg-139
+        quantity:
+          system_memory: 999999
+          system_cpu_speed: 9999
+        string:
+          system_os_name: Linux
+          system_os_version: 6.5.0
+    # g-140's ping: Firefox 140, so the client counts from Glean, with x86_64 and Windows
+    # mapped to legacy's values and a Windows 11 build. It has a CPU vendor but no CPU name, so
+    # the vendor stays AuthenticAMD though its main ping's CPU name starts with "Apple ".
+    - submission_timestamp: "2027-02-06 09:00:00"
+      client_info:
+        client_id: glean-g-140
+        app_display_version: '140.0'
+        architecture: x86_64
+        os: Windows
+      metrics:
+        uuid:
+          legacy_telemetry_client_id: leg-g-140
+        quantity:
+          system_os_windows_build_number: 22631
+          system_memory: 16384
+          system_cpu_physical_cores: 8
+          system_cpu_speed: 3800
+        string:
+          system_os_name: Windows
+          system_os_version: '10.0'
+          system_cpu_vendor: AuthenticAMD
+        object:
+          gfx_adapters:
+            - vendorID: '0x10de'
+              deviceID: '0x2484'
+          gfx_monitors:
+            - screenWidth: 2560
+              screenHeight: 1440
+    # g-shared-a: a second Glean profile sharing g-shared-b's legacy id; the two are one
+    # client, and g-shared-b's later ping is chosen, so this 16 GB doesn't count.
+    - submission_timestamp: "2027-02-02 09:00:00"
+      client_info:
+        client_id: glean-g-shared-a
+        app_display_version: '141.0'
+        architecture: aarch64
+        os: Darwin
+      metrics:
+        uuid:
+          legacy_telemetry_client_id: leg-shared
+        quantity:
+          system_memory: 16384
+          system_cpu_physical_cores: 8
+        string:
+          system_os_name: Darwin
+          system_os_version: 23.6.0
+          system_cpu_vendor: ''
+          system_cpu_name: Apple M2
+        object:
+          gfx_adapters:
+            - vendorID: '0x106b'
+              deviceID: '0x0001'
+          gfx_monitors:
+            - screenWidth: 2560
+              screenHeight: 1664
+    # g-shared-b: the shared client's chosen ping; its CPU name starts with "Apple ", so the
+    # vendor is Apple.
+    - submission_timestamp: "2027-02-07 09:00:00"
+      client_info:
+        client_id: glean-g-shared-b
+        app_display_version: '141.0'
+        architecture: aarch64
+        os: Darwin
+      metrics:
+        uuid:
+          legacy_telemetry_client_id: leg-shared
+        quantity:
+          system_memory: 32768
+          system_cpu_physical_cores: 10
+        string:
+          system_os_name: Darwin
+          system_os_version: 24.1.0
+          system_cpu_vendor: ''
+          system_cpu_name: Apple M3
+        object:
+          gfx_adapters:
+            - vendorID: '0x106b'
+              deviceID: '0x0002'
+          gfx_monitors:
+            - screenWidth: 3024
+              screenHeight: 1964
+    # g-no-legacy-id: an empty legacy id, which counts as missing, so it counts from Glean
+    # under its Glean id; its empty OS name falls back to client_info.os, and its missing
+    # memory, monitor and GPU show as legacy's missing values.
+    - submission_timestamp: "2027-02-04 09:00:00"
+      client_info:
+        client_id: glean-g-no-legacy-id
+        app_display_version: '140.0'
+        architecture: x86_64
+        os: Linux
+      metrics:
+        uuid:
+          legacy_telemetry_client_id: ''
+        quantity:
+          system_cpu_physical_cores: 4
+          system_cpu_speed: 3000
+        string:
+          system_os_name: ''
+          system_os_version: 6.8.0
+          system_cpu_vendor: GenuineIntel
+          system_cpu_name: Intel(R) N100
+        object:
+          gfx_adapters: []
+          gfx_monitors: []
+    # g-mixed-id's earlier ping, with its legacy id; its later ping has none, and the two are
+    # one client. Both have an empty CPU vendor and no speed, so both come from leg-mixed's
+    # main ping. Its 16 GB would show if it were chosen.
+    - submission_timestamp: "2027-02-02 09:00:00"
+      client_info:
+        client_id: glean-g-mixed-id
+        app_display_version: '140.0'
+        architecture: x86
+        os: Windows
+      metrics:
+        uuid:
+          legacy_telemetry_client_id: leg-mixed
+        quantity:
+          system_os_windows_build_number: 19045
+          system_memory: 16384
+          system_cpu_physical_cores: 4
+        string:
+          system_os_name: Windows_NT
+          system_os_version: '10.0'
+          system_cpu_vendor: ''
+        boolean:
+          system_is_wow_64: true
+        object:
+          gfx_adapters:
+            - vendorID: '0x8086'
+              deviceID: '0x9a49'
+          gfx_monitors:
+            - screenWidth: 1920
+              screenHeight: 1080
+    # g-mixed-id's later ping, with no legacy id: it's chosen, as the latest with an OS name.
+    - submission_timestamp: "2027-02-06 09:00:00"
+      client_info:
+        client_id: glean-g-mixed-id
+        app_display_version: '140.0'
+        architecture: x86
+        os: Windows
+      metrics:
+        quantity:
+          system_os_windows_build_number: 19045
+          system_memory: 8192
+          system_cpu_physical_cores: 4
+        string:
+          system_os_name: Windows_NT
+          system_os_version: '10.0'
+          system_cpu_vendor: ''
+        boolean:
+          system_is_wow_64: true
+        object:
+          gfx_adapters:
+            - vendorID: '0x8086'
+              deviceID: '0x9a49'
+          gfx_monitors:
+            - screenWidth: 1920
+              screenHeight: 1080
+    # g-two-ids's earlier ping, with legacy id leg-two-a; its later ping reports leg-two-b, the
+    # id kept as its identity. Both legacy ids' main pings are dropped.
+    - submission_timestamp: "2027-02-02 12:00:00"
+      client_info:
+        client_id: glean-g-two-ids
+        app_display_version: '140.0'
+        architecture: x86_64
+        os: Windows
+      metrics:
+        uuid:
+          legacy_telemetry_client_id: leg-two-a
+        quantity:
+          system_os_windows_build_number: 26100
+          system_memory: 24576
+          system_cpu_physical_cores: 12
+          system_cpu_speed: 4200
+        string:
+          system_os_name: Windows_NT
+          system_os_version: '10.0'
+          system_cpu_vendor: AuthenticAMD
+          system_cpu_name: AMD Ryzen 9 7900
+        object:
+          gfx_adapters:
+            - vendorID: '0x1002'
+              deviceID: '0x73bf'
+          gfx_monitors:
+            - screenWidth: 3840
+              screenHeight: 2160
+    # g-two-ids's later ping, with legacy id leg-two-b.
+    - submission_timestamp: "2027-02-06 12:00:00"
+      client_info:
+        client_id: glean-g-two-ids
+        app_display_version: '140.0'
+        architecture: x86_64
+        os: Windows
+      metrics:
+        uuid:
+          legacy_telemetry_client_id: leg-two-b
+        quantity:
+          system_os_windows_build_number: 26100
+          system_memory: 24576
+          system_cpu_physical_cores: 12
+          system_cpu_speed: 4200
+        string:
+          system_os_name: Windows_NT
+          system_os_version: '10.0'
+          system_cpu_vendor: AuthenticAMD
+          system_cpu_name: AMD Ryzen 9 7900
+        object:
+          gfx_adapters:
+            - vendorID: '0x1002'
+              deviceID: '0x73bf'
+          gfx_monitors:
+            - screenWidth: 3840
+              screenHeight: 2160
+    # g-no-os: no OS name in either source and no OS version, so os is Other-Other.
+    - submission_timestamp: "2027-02-04 12:00:00"
+      client_info:
+        client_id: glean-g-no-os
+        app_display_version: '140.0'
+        architecture: x86_64
+      metrics:
+        quantity:
+          system_memory: 6144
+          system_cpu_physical_cores: 2
+          system_cpu_speed: 2000
+        string:
+          system_cpu_vendor: GenuineIntel
+        object:
+          gfx_adapters: []
+          gfx_monitors:
+            - screenWidth: 1280
+              screenHeight: 720
+    # g-no-os-name's earlier ping: neither of its pings has a system_os_name, so the latest is
+    # chosen, and this 2 GB doesn't count.
+    - submission_timestamp: "2027-02-02 15:00:00"
+      client_info:
+        client_id: glean-g-no-os-name
+        app_display_version: '140.0'
+        architecture: x86_64
+        os: Linux
+      metrics:
+        quantity:
+          system_memory: 2048
+          system_cpu_physical_cores: 4
+          system_cpu_speed: 2500
+        string:
+          system_os_version: 6.8.0
+          system_cpu_vendor: AuthenticAMD
+        object:
+          gfx_adapters: []
+          gfx_monitors:
+            - screenWidth: 1366
+              screenHeight: 768
+    # g-no-os-name's later ping, chosen as its latest; its OS name, Linux, comes from
+    # client_info.os.
+    - submission_timestamp: "2027-02-06 15:00:00"
+      client_info:
+        client_id: glean-g-no-os-name
+        app_display_version: '140.0'
+        architecture: x86_64
+        os: Linux
+      metrics:
+        quantity:
+          system_memory: 4096
+          system_cpu_physical_cores: 4
+          system_cpu_speed: 2500
+        string:
+          system_os_version: 6.8.0
+          system_cpu_vendor: AuthenticAMD
+        object:
+          gfx_adapters: []
+          gfx_monitors:
+            - screenWidth: 1366
+              screenHeight: 768
+    # g-empty-arch: an empty architecture counts as missing, so browser_arch is NULL; it would be ''
+    # if the empty string were kept.
+    - submission_timestamp: "2027-02-05 15:00:00"
+      client_info:
+        client_id: glean-g-empty-arch
+        app_display_version: '140.0'
+        architecture: ''
+        os: Linux
+      metrics:
+        quantity:
+          system_memory: 1024
+          system_cpu_physical_cores: 1
+          system_cpu_speed: 1500
+        string:
+          system_os_name: Linux
+          system_os_version: 6.1.0
+          system_cpu_vendor: GenuineIntel
+        object:
+          gfx_adapters: []
+          gfx_monitors:
+            - screenWidth: 800
+              screenHeight: 600
+    # g-empty-version: an empty OS version on Windows, with no client_info.os_version to fall back
+    # to, counts as missing, so os is Windows_NT-Other; it would be "Windows_NT-" if the empty string
+    # were kept.
+    - submission_timestamp: "2027-02-05 09:00:00"
+      client_info:
+        client_id: glean-g-empty-version
+        app_display_version: '140.0'
+        architecture: x86
+        os: Windows
+      metrics:
+        quantity:
+          system_os_windows_build_number: 22631
+          system_memory: 12288
+          system_cpu_physical_cores: 6
+          system_cpu_speed: 2900
+        string:
+          system_os_name: Windows_NT
+          system_os_version: ''
+          system_cpu_vendor: GenuineIntel
+        object:
+          gfx_adapters: []
+          gfx_monitors:
+            - screenWidth: 1600
+              screenHeight: 900
+    # g-chosen's earlier ping, with an OS name: it's chosen over the later ping without one.
+    # Both have an empty legacy id, which counts as missing, so g-chosen counts under its
+    # Glean id, apart from g-no-legacy-id.
+    - submission_timestamp: "2027-02-03 09:00:00"
+      client_info:
+        client_id: glean-g-chosen
+        app_display_version: '140.0'
+        architecture: x86_64
+        os: Linux
+      metrics:
+        uuid:
+          legacy_telemetry_client_id: ''
+        quantity:
+          system_memory: 2048
+          system_cpu_physical_cores: 2
+          system_cpu_speed: 1800
+        string:
+          system_os_name: Linux
+          system_os_version: 5.15.0
+          system_cpu_vendor: GenuineIntel
+        object:
+          gfx_adapters: []
+          gfx_monitors:
+            - screenWidth: 1920
+              screenHeight: 1200
+    # g-chosen's later ping, with an empty system_os_name, which counts as missing, so the earlier
+    # ping is chosen; its 64 GB would show if this one were.
+    - submission_timestamp: "2027-02-07 09:00:00"
+      client_info:
+        client_id: glean-g-chosen
+        app_display_version: '140.0'
+        architecture: x86_64
+        os: Linux
+      metrics:
+        uuid:
+          legacy_telemetry_client_id: ''
+        quantity:
+          system_memory: 65536
+          system_cpu_physical_cores: 2
+          system_cpu_speed: 1800
+        string:
+          system_os_name: ''
+          system_os_version: 5.15.0
+          system_cpu_vendor: GenuineIntel
+        object:
+          gfx_adapters: []
+          gfx_monitors:
+            - screenWidth: 1920
+              screenHeight: 1200
+    # g-version-fallback: an empty system_os_version on Windows falls back to client_info.os_version,
+    # 10.0, so the Windows 11 build is grouped; os would be Windows_NT-Other without the fallback.
+    - submission_timestamp: "2027-02-04 15:00:00"
+      client_info:
+        client_id: glean-g-version-fallback
+        app_display_version: '140.0'
+        architecture: x86_64
+        os: Windows
+        os_version: '10.0'
+      metrics:
+        quantity:
+          system_os_windows_build_number: 22631
+          system_memory: 20480
+          system_cpu_physical_cores: 6
+          system_cpu_speed: 3100
+        string:
+          system_os_name: Windows_NT
+          system_os_version: ''
+          system_cpu_vendor: GenuineIntel
+        object:
+          gfx_adapters: []
+          gfx_monitors:
+            - screenWidth: 1680
+              screenHeight: 1050
+    # g-unknown-version: no system_os_version, and a client_info.os_version of Unknown, which counts
+    # as missing, so os is OpenBSD-Other; it would be OpenBSD-Unknown if Unknown were kept.
+    - submission_timestamp: "2027-02-05 12:00:00"
+      client_info:
+        client_id: glean-g-unknown-version
+        app_display_version: '140.0'
+        architecture: x86_64
+        os: OpenBSD
+        os_version: Unknown
+      metrics:
+        quantity:
+          system_memory: 3072
+          system_cpu_physical_cores: 2
+          system_cpu_speed: 2200
+        string:
+          system_os_name: OpenBSD
+          system_cpu_vendor: GenuineIntel
+        object:
+          gfx_adapters: []
+          gfx_monitors:
+            - screenWidth: 1024
+              screenHeight: 768
+    # g-empty-fallback-version: both OS versions are empty, and each counts as missing, so os is
+    # Windows_NT-Other; it would be "Windows_NT-" if client_info.os_version's empty string were kept.
+    - submission_timestamp: "2027-02-03 15:00:00"
+      client_info:
+        client_id: glean-g-empty-fallback-version
+        app_display_version: '140.0'
+        architecture: x86
+        os: Windows
+        os_version: ''
+      metrics:
+        quantity:
+          system_os_windows_build_number: 19045
+          system_memory: 10240
+          system_cpu_physical_cores: 3
+          system_cpu_speed: 2600
+        string:
+          system_os_name: Windows_NT
+          system_os_version: ''
+          system_cpu_vendor: GenuineIntel
+        object:
+          gfx_adapters: []
+          gfx_monitors:
+            - screenWidth: 1360
+              screenHeight: 768
+
+parameters:
+  - name: submission_date
+    type: DATE
+    value: '2027-02-01'
+
+expect:
+  # One row per client. These pings make no row of their own:
+  #   - glean-g-no-os-name's earlier ping: neither of its pings has a system_os_name, so the
+  #     latest is chosen; a 2 GB row would show if the earlier were.
+  #   - leg-two-a's and leg-two-b's main pings: g-two-ids reported both legacy ids and counts
+  #     from Glean, so both are dropped; leg-two-a's 2 GB Linux row would show if only the
+  #     kept id, leg-two-b, were dropped.
+  #   - glean-g-two-ids's earlier ping: the same client as its later ping.
+  #   - leg-g-140's and leg-mixed's main pings: their clients count from Glean, so the
+  #     legacy side drops them; their 8 GB and 4 GB rows, with Flash, would show if it didn't.
+  #   - leg-139's metrics ping: Firefox 139, so the client stays on legacy.
+  #   - glean-g-shared-a's ping: the same client as glean-g-shared-b, whose later ping is
+  #     chosen; a 16 GB row would show if the two counted separately.
+  #   - glean-g-mixed-id's earlier ping: the same client as its later ping, which is chosen;
+  #     a 16 GB row would show if it were.
+  #   - glean-g-chosen's later ping: its system_os_name is empty, which counts as missing, so
+  #     the earlier ping is chosen; a 64 GB row would show if it were.
+  # Without the empty legacy id counting as missing, g-no-legacy-id and g-chosen would share
+  # the identity '' and count as one client, so one of their rows wouldn't show.
+  #
+  # leg-139, from its main ping, as legacy.
+  - date_from: 2027-02-01
+    date_to: 2027-02-08
+    browser_arch: x86-64
+    os: Linux-6.x
+    memory_gb: 4
+    is_wow64: false
+    resolution: 1366x768
+    cpu_cores: 2
+    cpu_vendor: GenuineIntel
+    cpu_speed: '2.4'
+    has_flash: false
+    client_count: 1
+  # leg-no-metrics, from its main ping, as legacy: Apple from the CPU name, and no speed.
+  - date_from: 2027-02-01
+    date_to: 2027-02-08
+    browser_arch: aarch64
+    os: Darwin-22.x
+    memory_gb: 8
+    is_wow64: false
+    gfx0_vendor_id: '0x106b'
+    gfx0_device_id: '0x0001'
+    resolution: 1440x900
+    cpu_cores: 8
+    cpu_vendor: Apple
+    cpu_speed: Other
+    has_flash: false
+    client_count: 1
+  # g-140, from its Glean ping: x86_64 and Windows mapped, the Windows 11 build grouped,
+  # and no Flash. Its Glean vendor stays AuthenticAMD, though its main ping's CPU name
+  # starts with "Apple ".
+  - date_from: 2027-02-01
+    date_to: 2027-02-08
+    browser_arch: x86-64
+    os: Windows_NT-10.0.2xxxx
+    memory_gb: 16
+    is_wow64: false
+    gfx0_vendor_id: '0x10de'
+    gfx0_device_id: '0x2484'
+    resolution: 2560x1440
+    cpu_cores: 8
+    cpu_vendor: AuthenticAMD
+    cpu_speed: '3.8'
+    has_flash: false
+    client_count: 1
+  # The shared client, from glean-g-shared-b's ping: Apple from the CPU name, and no speed
+  # from either side.
+  - date_from: 2027-02-01
+    date_to: 2027-02-08
+    browser_arch: aarch64
+    os: Darwin-24.x
+    memory_gb: 32
+    is_wow64: false
+    gfx0_vendor_id: '0x106b'
+    gfx0_device_id: '0x0002'
+    resolution: 3024x1964
+    cpu_cores: 10
+    cpu_vendor: Apple
+    cpu_speed: Other
+    has_flash: false
+    client_count: 1
+  # g-no-legacy-id, from its Glean ping: Linux from client_info.os, and 0 GB, 0x0 and no
+  # GPU ids for its missing values.
+  - date_from: 2027-02-01
+    date_to: 2027-02-08
+    browser_arch: x86-64
+    os: Linux-6.x
+    memory_gb: 0
+    is_wow64: false
+    resolution: '0x0'
+    cpu_cores: 4
+    cpu_vendor: GenuineIntel
+    cpu_speed: '3.0'
+    has_flash: false
+    client_count: 1
+  # g-mixed-id, from its later Glean ping, with CPU vendor and speed from leg-mixed's main
+  # ping, since its CPU vendor is empty.
+  - date_from: 2027-02-01
+    date_to: 2027-02-08
+    browser_arch: x86
+    os: Windows_NT-10.0
+    memory_gb: 8
+    is_wow64: true
+    gfx0_vendor_id: '0x8086'
+    gfx0_device_id: '0x9a49'
+    resolution: 1920x1080
+    cpu_cores: 4
+    cpu_vendor: GenuineIntel
+    cpu_speed: '3.2'
+    has_flash: false
+    client_count: 1
+  # g-two-ids, from its Glean pings, counted once though it reported two legacy ids.
+  - date_from: 2027-02-01
+    date_to: 2027-02-08
+    browser_arch: x86-64
+    os: Windows_NT-10.0.2xxxx
+    memory_gb: 24
+    is_wow64: false
+    gfx0_vendor_id: '0x1002'
+    gfx0_device_id: '0x73bf'
+    resolution: 3840x2160
+    cpu_cores: 12
+    cpu_vendor: AuthenticAMD
+    cpu_speed: '4.2'
+    has_flash: false
+    client_count: 1
+  # g-no-os, from its Glean ping: no OS name in either source and no version, so Other-Other.
+  - date_from: 2027-02-01
+    date_to: 2027-02-08
+    browser_arch: x86-64
+    os: Other-Other
+    memory_gb: 6
+    is_wow64: false
+    resolution: 1280x720
+    cpu_cores: 2
+    cpu_vendor: GenuineIntel
+    cpu_speed: '2.0'
+    has_flash: false
+    client_count: 1
+  # g-no-os-name, from its later Glean ping, the latest, since neither has a system_os_name;
+  # Linux from client_info.os.
+  - date_from: 2027-02-01
+    date_to: 2027-02-08
+    browser_arch: x86-64
+    os: Linux-6.x
+    memory_gb: 4
+    is_wow64: false
+    resolution: 1366x768
+    cpu_cores: 4
+    cpu_vendor: AuthenticAMD
+    cpu_speed: '2.5'
+    has_flash: false
+    client_count: 1
+  # g-empty-arch, from its Glean ping: its empty architecture counts as missing, so browser_arch
+  # is NULL and left out.
+  - date_from: 2027-02-01
+    date_to: 2027-02-08
+    os: Linux-6.x
+    memory_gb: 1
+    is_wow64: false
+    resolution: 800x600
+    cpu_cores: 1
+    cpu_vendor: GenuineIntel
+    cpu_speed: '1.5'
+    has_flash: false
+    client_count: 1
+  # g-empty-version, from its Glean ping: its empty OS version counts as missing, and it has no
+  # client_info.os_version to fall back to, so the version is Other.
+  - date_from: 2027-02-01
+    date_to: 2027-02-08
+    browser_arch: x86
+    os: Windows_NT-Other
+    memory_gb: 12
+    is_wow64: false
+    resolution: 1600x900
+    cpu_cores: 6
+    cpu_vendor: GenuineIntel
+    cpu_speed: '2.9'
+    has_flash: false
+    client_count: 1
+  # g-chosen, from its earlier Glean ping, the latest with an OS name.
+  - date_from: 2027-02-01
+    date_to: 2027-02-08
+    browser_arch: x86-64
+    os: Linux-5.x
+    memory_gb: 2
+    is_wow64: false
+    resolution: 1920x1200
+    cpu_cores: 2
+    cpu_vendor: GenuineIntel
+    cpu_speed: '1.8'
+    has_flash: false
+    client_count: 1
+  # g-version-fallback, from its Glean ping: its empty system_os_version falls back to
+  # client_info.os_version, so the Windows 11 build is grouped.
+  - date_from: 2027-02-01
+    date_to: 2027-02-08
+    browser_arch: x86-64
+    os: Windows_NT-10.0.2xxxx
+    memory_gb: 20
+    is_wow64: false
+    resolution: 1680x1050
+    cpu_cores: 6
+    cpu_vendor: GenuineIntel
+    cpu_speed: '3.1'
+    has_flash: false
+    client_count: 1
+  # g-unknown-version, from its Glean ping: its client_info.os_version of Unknown counts as
+  # missing, so the version is Other.
+  - date_from: 2027-02-01
+    date_to: 2027-02-08
+    browser_arch: x86-64
+    os: OpenBSD-Other
+    memory_gb: 3
+    is_wow64: false
+    resolution: 1024x768
+    cpu_cores: 2
+    cpu_vendor: GenuineIntel
+    cpu_speed: '2.2'
+    has_flash: false
+    client_count: 1
+  # g-empty-fallback-version, from its Glean ping: both OS versions are empty and count as
+  # missing, so the version is Other.
+  - date_from: 2027-02-01
+    date_to: 2027-02-08
+    browser_arch: x86
+    os: Windows_NT-Other
+    memory_gb: 10
+    is_wow64: false
+    resolution: 1360x768
+    cpu_cores: 3
+    cpu_vendor: GenuineIntel
+    cpu_speed: '2.6'
+    has_flash: false
+    client_count: 1

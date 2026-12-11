@@ -27,6 +27,13 @@ on:
           validation to the views it defines. Empty validates the views in the staged sql/.
         type: string
         default: ''
+      run:
+        description: >-
+          Whether to run the check. When false the job is skipped but still reports as
+          "<Caller> / <Job>", so a required status check with that name is satisfied.
+          (Skipping the calling job instead reports it under the caller's name only.)
+        type: boolean
+        default: true
     secrets:
       GCP_DRYRUN_SERVICE_ACCOUNT_EMAIL:
         description: Service account for the dry run function. Not needed if it's a dev environment secret in the caller's repo.
@@ -37,6 +44,7 @@ permissions: {}
 jobs:
   validate-views:
     name: Validate Views
+    if: inputs.run
     runs-on: ubuntu-latest
     permissions:
       id-token: write

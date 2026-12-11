@@ -48,5 +48,7 @@ workgroup_access:
   members:
   - workgroup:mozilla-confidential/data-viewers
 references:
+  backfill_deng12060_copy.sql:
+  - moz-fx-data-shared-prod.firefox_desktop_derived.newtab_clients_daily_aggregates_v2
   query.sql:
   - moz-fx-data-shared-prod.firefox_desktop_derived.newtab_clients_daily_v2

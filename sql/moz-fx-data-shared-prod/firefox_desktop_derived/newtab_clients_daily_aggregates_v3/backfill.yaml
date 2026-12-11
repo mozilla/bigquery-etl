@@ -1,0 +1,11 @@
+2026-12-11:
+  start_date: 2023-05-01
+  end_date: 2024-12-31
+  reason: |-
+    Copy early history from v2, with the v3 only columns as NULL.
+  watchers:
+  - gkaberere@mozilla.com
+  status: Initiate
+  custom_query_path: sql/moz-fx-data-shared-prod/firefox_desktop_derived/newtab_clients_daily_aggregates_v3/backfill_deng12060_copy.sql
+  shredder_mitigation: false
+  override_retention_limit: true

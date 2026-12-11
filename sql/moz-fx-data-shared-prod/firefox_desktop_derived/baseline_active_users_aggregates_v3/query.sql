@@ -11,6 +11,10 @@
 -- (baseline_clients_first_seen_v1). They are only joined for profiles first seen in the last
 -- 28 days, because every rule that uses them also requires last_active_age '0' or '1', which
 -- is only possible for those profiles. Older profiles get 'established'.
+--
+-- profile_group_prior_profiles_v1 has a row for every profile, also for profiles with no
+-- group ID. So 'missing' (no row: the group table is late or incomplete) is kept apart from
+-- 'unknown' (the profile reported no group ID). checks.sql fails the run if 'missing' is common.
 WITH published_builds AS (
   SELECT DISTINCT
     build.build.id AS app_build,
@@ -49,6 +53,7 @@ clients AS (
       DAY
     ) AS last_active_age_days,
     first_day.startup_profile_selection_reason_first AS first_day_launch_reason,
+    profile_groups.client_id IS NOT NULL AS has_profile_group_row,
     profile_groups.prior_profiles,
     published_builds.app_build IS NOT NULL AS is_published_build,
   FROM
@@ -94,6 +99,8 @@ facts AS (
     CASE
       WHEN NOT COALESCE(is_recent_profile, FALSE)
         THEN 'established'
+      WHEN NOT has_profile_group_row
+        THEN 'missing'
       WHEN prior_profiles IS NULL
         THEN 'unknown'
       WHEN prior_profiles = 0

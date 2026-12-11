@@ -131,8 +131,9 @@ fields:
   description: |-
     Number of other profiles in the profile's group that were first seen before it, from
     profile_group_prior_profiles_v1, bucketed: '0', '1', '2-5', '6+', or 'unknown' (no
-    group ID). 'established' for profiles first seen more than 28 days before
-    submission_date. NULL only in shredder-mitigation residual rows and rows copied from v2.
+    group ID). 'missing' when profile_group_prior_profiles_v1 has no row for the
+    profile (late or incomplete data). 'established' for profiles first seen more than
+    28 days before submission_date. NULL only in shredder-mitigation residual rows and rows copied from v2.
 - name: automation_service
   type: STRING
   description: |-

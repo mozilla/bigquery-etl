@@ -1,11 +1,8 @@
 fields:
 - name: uid
   type: STRING
-  mode: NULLABLE
   description: Account ID in hexadecimal format.
 - name: mustVerify
   type: BOOLEAN
-  mode: NULLABLE
 - name: tokenVerificationCodeExpiresAt
   type: TIMESTAMP
-  mode: NULLABLE

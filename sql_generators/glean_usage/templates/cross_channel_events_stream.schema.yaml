@@ -6,7 +6,6 @@ fields: !flatten-lists
   field: event_id
 - name: normalized_app_id
   type: STRING
-  mode: NULLABLE
   description: The app ID with any dashes or dots replaced with underscores.
 - !include-fields
   table: {{ project_id }}.{{ datasets[0][0] }}_derived.events_stream_v1

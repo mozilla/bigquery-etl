@@ -1,17 +1,14 @@
 fields:
 - name: submission_date
   type: DATE
-  mode: NULLABLE
   description: Date the telemetry was submitted / aggregated.
 - name: normalized_app_name
   type: STRING
-  mode: NULLABLE
   description: >-
     Canonical app name (Firefox for Desktop / Firefox for Android /
     Firefox for iOS). Rows for datasets outside these three apps are excluded.
 - name: metric_identifier
   type: STRING
-  mode: NULLABLE
   description: >-
     Flat Glean metric identifier. Treat it as opaque: do NOT split it to recover
     the category/name hierarchy. The two source branches use different,
@@ -27,7 +24,6 @@ fields:
     occurrence, since each consumes storage.
 - name: daily_logical_bytes
   type: INTEGER
-  mode: NULLABLE
   description: >-
     Logical (uncompressed) bytes of telemetry collected for this metric on this
     day, summed across channels. Derived from dry-run byte sizes

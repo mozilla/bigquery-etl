@@ -1,5 +1,6 @@
 """Update metadata of BigQuery tables and views."""
 
+import re
 from argparse import ArgumentParser
 from pathlib import Path
 
@@ -10,6 +11,8 @@ from ..util import standard_args
 from .parse_metadata import ExternalDataFormat, Metadata
 
 METADATA_FILE = "metadata.yaml"
+# Marks artifacts deployed by bigquery-etl, so removed ones can be cleaned up.
+MANAGED_LABEL = "managed"
 DEFAULT_PATTERN = (
     f"{ConfigLoader.get('default', 'project', fallback='moz-fx-data-shared-prod')}:*.*"
 )
@@ -28,11 +31,29 @@ parser.add_argument("--target", help="File or directory containing metadata file
 standard_args.add_log_level(parser)
 
 
+def is_stable_skipped(metadata_file: Path | str) -> bool:
+    """Return True for shared-prod *_stable tables, whose metadata infra deploys own.
+
+    `metadata publish --skip-stable-datasets` skips these, see
+    https://mozilla-hub.atlassian.net/browse/SVCSE-4108
+    """
+    return (
+        re.fullmatch(
+            r".+/moz-fx-data-shared-prod/[a-z0-9_]+_stable/[a-z0-9_]+/metadata.yaml$",
+            str(metadata_file),
+            flags=re.IGNORECASE,
+        )
+        is not None
+    )
+
+
 class InvalidExternalDataConfigException(Exception):
     """Raised invalid config for external data tables."""
 
 
-def publish_metadata(client, project, dataset, table, metadata):
+def publish_metadata(
+    client, project, dataset, table, metadata, add_managed_label=False
+):
     """Push metadata to BigQuery tables."""
     try:
         table_ref = client.dataset(dataset).table(table)
@@ -44,6 +65,8 @@ def publish_metadata(client, project, dataset, table, metadata):
         if metadata.description is not None:
             table.description = metadata.description
 
+        # update_table merges labels, so labels not specified are not dropped.
+        # Set a label to None to remove it.
         table.labels = {
             key: value
             for key, value in metadata.labels.items()
@@ -57,6 +80,8 @@ def publish_metadata(client, project, dataset, table, metadata):
             # TODO: in the future we can consider updating the table expiration date based on deletion_date
         if metadata.monitoring and metadata.monitoring.enabled:
             table.labels["monitoring"] = "true"
+        if add_managed_label:
+            table.labels[MANAGED_LABEL] = ""
 
         client.update_table(table, ["friendly_name", "description", "labels"])
         print("Published metadata for: {}.{}.{}".format(project, dataset, table))
@@ -82,10 +107,10 @@ def attach_metadata(artifact_file_path: Path, table: bigquery.Table) -> None:
         table.time_partitioning = bigquery.TimePartitioning(
             metadata.bigquery.time_partitioning.type.bigquery_type,
             field=metadata.bigquery.time_partitioning.field,
-            require_partition_filter=(
-                metadata.bigquery.time_partitioning.require_partition_filter
-            ),
             expiration_ms=metadata.bigquery.time_partitioning.expiration_ms,
+        )
+        table.require_partition_filter = (
+            metadata.bigquery.time_partitioning.require_partition_filter is True
         )
     elif metadata.bigquery and metadata.bigquery.range_partitioning:
         table.range_partitioning = bigquery.RangePartitioning(
@@ -102,6 +127,7 @@ def attach_metadata(artifact_file_path: Path, table: bigquery.Table) -> None:
 
     # BigQuery only allows for string type labels with specific requirements to be published:
     # https://cloud.google.com/bigquery/docs/labels-intro#requirements
+    # Existing labels missing from this dict, like `managed`, are kept.
     if metadata.labels:
         table.labels = {
             key: value

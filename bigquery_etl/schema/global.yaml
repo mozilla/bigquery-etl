@@ -1,7 +1,6 @@
 fields:
 - name: account_enabled
   type: BOOLEAN
-  mode: NULLABLE
   description: Whether the user's logged in to an FxA account.
 - name: activity_segment
   type: STRING
@@ -17,7 +16,6 @@ fields:
   - other
 - name: adjust_network
   type: STRING
-  mode: NULLABLE
   description: The name of the Adjust Network that sourced the installation.
 - name: app_build_id
   type: STRING
@@ -103,11 +101,9 @@ fields:
     at least one ping on the submission_date and qualify as active.
 - name: first_run_date
   type: DATE
-  mode: NULLABLE
   description: The date of the first run of the application.
 - name: first_seen_date
   type: DATE
-  mode: NULLABLE
   description: Date when the server first received a ping from this client.
 - name: wau
   type: INTEGER
@@ -163,7 +159,6 @@ fields:
   - os
 - name: os_code
   type: STRING
-  mode: NULLABLE
   description: The operating system code based on the Common Platform Enumeration CPE.
 - name: os_version
   type: STRING

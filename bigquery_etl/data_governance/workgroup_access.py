@@ -1,7 +1,7 @@
 """Shared helpers for the workgroup access inventory jobs.
 
 Used by the ``dataset_workgroup_access_v1`` and ``table_workgroup_access_v1``
-query.py scripts in ``data_governance_metadata_derived``. Both inventory GROUP
+query.py scripts in ``data_governance_metadata_derived``. Both inventory workgroup
 grants of the predefined BigQuery data roles (dataViewer, dataEditor,
 dataOwner); the dataset job at dataset level, the table job directly on each
 table.

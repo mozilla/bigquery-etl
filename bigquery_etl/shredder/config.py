@@ -655,16 +655,26 @@ DELETE_TARGETS: DeleteIndex = {
     ): (DESKTOP_SRC, IMPRESSION_SRC),
     client_id_target(table="messaging_system_stable.infobar_v1"): DESKTOP_SRC,
     client_id_target(table="messaging_system_stable.spotlight_v1"): DESKTOP_SRC,
-    # Glean messaging_system pings have include_client_id=false and carry the legacy
-    # client id. The Glean impression id has no braces, unlike the legacy one.
+    # Glean messaging_system pings have include_client_id=false and use the legacy
+    # client id. The impression id in this ping has no braces, unlike the one in the
+    # legacy and Glean deletion requests. Most Glean deletion requests have no
+    # matching legacy deletion request, so the Glean impression id is also needed.
     **{
         DeleteTarget(
             table=f"{app}_stable.messaging_system_v1",
             field=(
                 "metrics.uuid.messaging_system_client_id",
                 "CONCAT('{', metrics.uuid.messaging_system_impression_id, '}')",
+                "CONCAT('{', metrics.uuid.messaging_system_impression_id, '}')",
             ),
-        ): (DESKTOP_SRC, IMPRESSION_SRC)
+        ): (
+            DESKTOP_SRC,
+            IMPRESSION_SRC,
+            DeleteSource(
+                table=f"{app}_stable.deletion_request_v1",
+                field="metrics.string.deletion_request_impression_id",
+            ),
+        )
         for app in ("firefox_desktop", "firefox_enterprise_desktop")
     },
     client_id_target(table="messaging_system_stable.onboarding_v1"): DESKTOP_SRC,

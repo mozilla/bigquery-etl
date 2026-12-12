@@ -39,6 +39,8 @@ TABLE_FILES = {"query.sql", "query.py", "script.sql", METADATA_FILE, SCHEMA_FILE
 QUERY_FILE = "query.sql"
 # the dry run service is the bottleneck, so more workers don't help much
 DRY_RUN_PARALLELISM = 8
+# prefix of the error dry_run_field_paths returns when there's no dry run identity
+ID_TOKEN_ERROR = "could not get dry run id token"
 
 
 def schema_id_label(schema_id: str) -> str:
@@ -138,7 +140,7 @@ def normalize_table_ids(table_ids: Iterable[str], project: str) -> set[str]:
     return normalized
 
 
-def _dry_run_field_paths(
+def dry_run_field_paths(
     query_files: list[Path], sql_dir: Path
 ) -> list[tuple[frozenset[str], Optional[str]]]:
     """Return the field paths of each query's output from a dry run, and any error.
@@ -152,9 +154,7 @@ def _dry_run_field_paths(
     try:
         id_token = get_id_token(ConfigLoader.get("dry_run", "function"))
     except Exception as e:
-        return [(frozenset(), f"could not get dry run id token: {e}")] * len(
-            query_files
-        )
+        return [(frozenset(), f"{ID_TOKEN_ERROR}: {e}")] * len(query_files)
 
     def dry_run(query_file: Path) -> tuple[frozenset[str], Optional[str]]:
         try:
@@ -171,19 +171,36 @@ def _dry_run_field_paths(
         return list(pool.map(dry_run, query_files))
 
 
+def schema_field_paths(
+    table_dir: Path, sql_dir: Path
+) -> tuple[frozenset[str], Optional[str]]:
+    """Return the field paths in a table's schema.yaml, or why there are none."""
+    schema_file = table_dir / SCHEMA_FILE
+    if not schema_file.is_file():
+        return frozenset(), f"no {SCHEMA_FILE}"
+    try:
+        schema = Schema.from_schema_file(schema_file, sql_dir=sql_dir)
+    except Exception as e:
+        return frozenset(), f"{SCHEMA_FILE} could not be loaded: {e}"
+    return field_paths(schema.schema.get("fields", [])), None
+
+
 def derived_table_infos(
     sql_dir: Path,
     project: str,
     dataset_ids: Iterable[str],
     dry_run_tables: Collection[str] = (),
+    known_field_paths: Optional[Mapping[str, frozenset[str]]] = None,
 ) -> tuple[list[GleanTableInfo], dict[str, str]]:
     """Return metadata for the tables in the given datasets of a sql directory.
 
-    Field paths come from schema.yaml. Tables in dry_run_tables (dataset.table) whose
-    schema.yaml is missing or can't be loaded get them from a dry run of query.sql
-    instead. Tables whose columns can't be determined are returned with no field
-    paths, and with the reason in the second return value.
+    Field paths come from schema.yaml. Tables whose schema.yaml is missing or can't be
+    loaded use known_field_paths (dataset.table) if they're in it, or get them from a
+    dry run of query.sql if they're in dry_run_tables (dataset.table). Tables whose
+    columns can't be determined are returned with no field paths, and with the reason
+    in the second return value.
     """
+    known_field_paths = known_field_paths or {}
     infos: list[GleanTableInfo] = []
     unresolved: dict[str, str] = {}
     to_dry_run: list[tuple[int, Path, str]] = []
@@ -195,20 +212,10 @@ def derived_table_infos(
             if not table_dir.is_dir() or not is_table_dir(table_dir):
                 continue
             table_id = f"{dataset_id}.{table_dir.name}"
-            paths: frozenset[str] = frozenset()
-            reason = None
-            schema_file = table_dir / SCHEMA_FILE
-            if schema_file.is_file():
-                try:
-                    schema = Schema.from_schema_file(schema_file, sql_dir=sql_dir)
-                except Exception as e:
-                    reason = f"{SCHEMA_FILE} could not be loaded: {e}"
-                else:
-                    paths = field_paths(schema.schema.get("fields", []))
-            else:
-                reason = f"no {SCHEMA_FILE}"
-
-            if reason is not None:
+            paths, reason = schema_field_paths(table_dir, sql_dir)
+            if reason is not None and table_id in known_field_paths:
+                paths = known_field_paths[table_id]
+            elif reason is not None:
                 query_file = table_dir / QUERY_FILE
                 if table_id not in dry_run_tables:
                     unresolved[table_id] = f"{reason}, not in dry_run_tables"
@@ -222,7 +229,7 @@ def derived_table_infos(
                 )
             )
 
-    results = _dry_run_field_paths([path for _, path, _ in to_dry_run], sql_dir)
+    results = dry_run_field_paths([path for _, path, _ in to_dry_run], sql_dir)
     for (index, _, reason), (paths, error) in zip(to_dry_run, results):
         info = infos[index]
         if error is None:
@@ -238,6 +245,7 @@ def find_glean_targets_offline(
     schemas: Optional[Collection[SchemaFile]] = None,
     channel_to_app_name: Optional[Mapping[str, str]] = None,
     dry_run_tables: Collection[str] = (),
+    known_field_paths: Optional[Mapping[str, frozenset[str]]] = None,
 ) -> OfflineGleanTargets:
     """Return Glean targets like find_glean_targets does, without BigQuery.
 
@@ -249,20 +257,27 @@ def find_glean_targets_offline(
     Tables in dry_run_tables (dataset.table or project.dataset.table) whose
     schema.yaml is missing or can't be loaded are dry run to get their columns. Dry
     running every such table takes several minutes, so pass only the tables whose
-    targets are needed, e.g. the ones changed in a PR.
+    targets are needed, e.g. the ones changed in a PR. known_field_paths (same id
+    forms) gives columns already known for tables without a usable schema.yaml, e.g.
+    from an earlier dry run, so they aren't dry run again.
     """
     if schemas is None:
         schemas = get_stable_table_schemas()
     if channel_to_app_name is None:
         channel_to_app_name = get_glean_app_id_to_app_name_mapping()
     dry_run_tables = normalize_table_ids(dry_run_tables, project)
+    known_paths = {
+        normalized: paths
+        for table_id, paths in (known_field_paths or {}).items()
+        for normalized in normalize_table_ids([table_id], project)
+    }
 
     stable_tables = stable_table_infos(schemas) if project == SHARED_PROD else []
     unresolved: dict[str, str] = {}
 
     def load_derived_tables(dataset_ids: list[str]) -> list[GleanTableInfo]:
         infos, dataset_unresolved = derived_table_infos(
-            sql_dir, project, dataset_ids, dry_run_tables
+            sql_dir, project, dataset_ids, dry_run_tables, known_paths
         )
         unresolved.update(dataset_unresolved)
         return infos

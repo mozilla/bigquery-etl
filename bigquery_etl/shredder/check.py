@@ -1,0 +1,624 @@
+"""Check the shredder config of tables in a generated sql directory without BigQuery.
+
+For each table with an id column, the deletion sources it should have are derived from
+the stable tables upstream of it, found by parsing the SQL, and compared with the
+sources configured in DELETE_TARGETS or found by Glean auto-discovery. This runs in CI
+against the tables changed in a PR.
+"""
+
+import filecmp
+import json
+import re
+from collections import defaultdict
+from collections.abc import Collection, Iterable, Mapping
+from dataclasses import dataclass, field
+from enum import Enum
+from pathlib import Path
+from typing import Optional
+
+import yaml
+
+from bigquery_etl.cli.utils import get_glean_app_id_to_app_name_mapping
+from bigquery_etl.dependency import extract_table_references_without_views
+from bigquery_etl.schema.stable_table_schema import SchemaFile, get_stable_table_schemas
+from bigquery_etl.shredder.config import (
+    CLIENT_ID,
+    DELETE_TARGETS,
+    LEGACY_MOBILE_SOURCES,
+    NOT_SHREDDED,
+    SHARED_PROD,
+    DeleteSource,
+)
+from bigquery_etl.shredder.deletion_sources import (
+    ADDITIONAL_DELETION_REQUESTS_TABLE,
+    GLEAN_DELETION_REQUEST_TABLE,
+    app_name_to_channels,
+    expand_sources,
+    get_associated_deletions,
+)
+from bigquery_etl.shredder.offline_targets import (
+    QUERY_FILE,
+    dry_run_field_paths,
+    find_glean_targets_offline,
+    is_table_dir,
+    schema_field_paths,
+)
+
+# Changes to other files, e.g. bigconfig.yml or checks.sql, can't change a table's
+# columns or lineage. metadata.yaml is left out on purpose: generated metadata (e.g.
+# workgroup_access, references) changes on hundreds of tables at a time, and changes
+# to the parts the check reads (expiration_days, referenced_tables, external_data)
+# without a query or schema change are rare.
+RELEVANT_FILES = {QUERY_FILE, "query.py", "script.sql", "schema.yaml"}
+SQL_FILES = (QUERY_FILE, "script.sql", "view.sql", "materialized_view.sql")
+ID_COLUMN_SUFFIXES = (
+    "client_id",
+    "usage_profile_id",
+    "profile_group_id",
+    "context_id",
+    "impression_id",
+)
+FXA_ID_COLUMNS = {"user_id", "uid", "fxa_uid", "hashed_fxa_uid"}
+# tables that keep data this long or less don't need to be shredded
+MAX_UNSHREDDED_EXPIRATION_DAYS = 30
+# extract_table_references returns nothing for these scripts
+DECLARE_PATTERN = re.compile(r"^\s*DECLARE\b", flags=re.MULTILINE)
+USER_FACING_PROJECT = "mozdata"
+LEGACY_MOBILE_SOURCE_KEYS = {
+    (source.project, source.table, source.field) for source in LEGACY_MOBILE_SOURCES
+}
+CONFIG_LINK = (
+    "[`config.py`](https://github.com/mozilla/bigquery-etl/blob/main/"
+    "bigquery_etl/shredder/config.py)"
+)
+
+
+class FindingKind(Enum):
+    """Types of findings."""
+
+    NOT_SHREDDED = "not shredded"
+    MISSING_SOURCES = "missing sources"
+    UNCOVERED_ID_COLUMN = "id column not shredded"
+    UNRESOLVED_TABLE = "unresolved"
+
+
+@dataclass
+class Finding:
+    """A problem with the shredder config of a table."""
+
+    kind: FindingKind
+    table: str
+    message: str
+    missing_sources: list[DeleteSource] = field(default_factory=list)
+
+
+@dataclass
+class CheckResult:
+    """Findings, plus references that couldn't be followed and what was checked.
+
+    unresolved_references maps a candidate to the tables in its lineage that have no
+    SQL to parse, and why. They don't count as findings because the author usually
+    can't do anything about them, e.g. tables loaded from outside the repo.
+    """
+
+    findings: list[Finding] = field(default_factory=list)
+    unresolved_references: dict[str, dict[str, str]] = field(default_factory=dict)
+    upstream_stable_tables: dict[str, list[str]] = field(default_factory=dict)
+    candidates: list[str] = field(default_factory=list)
+
+
+def _table_dir(sql_dir: Path, table: str) -> Path:
+    return sql_dir.joinpath(*table.split("."))
+
+
+def _relevant_files(table_dir: Path) -> set[str]:
+    return {
+        path.name
+        for path in table_dir.iterdir()
+        if path.is_file()
+        and (
+            path.name in RELEVANT_FILES
+            or (path.name.startswith("part") and path.suffix == ".sql")
+        )
+    }
+
+
+def changed_tables(sql_dir: Path, base_sql_dir: Path) -> set[str]:
+    """Return project.dataset.table for table directories added or changed since base.
+
+    Only files that affect a table's columns or lineage are compared, so a change to
+    only metadata.yaml isn't picked up. Removed tables aren't returned.
+    """
+    changed = set()
+    for table_dir in sql_dir.glob("*/*/*"):
+        if not table_dir.is_dir():
+            continue
+        files = _relevant_files(table_dir)
+        if not files:
+            continue
+        relative = table_dir.relative_to(sql_dir)
+        base_dir = base_sql_dir / relative
+        base_files = _relevant_files(base_dir) if base_dir.is_dir() else set()
+        if files != base_files or not all(
+            filecmp.cmp(table_dir / name, base_dir / name, shallow=False)
+            for name in files
+        ):
+            changed.add(".".join(relative.parts))
+    return changed
+
+
+def tables_from_paths(paths: Iterable[str], sql_dir: Path) -> set[str]:
+    """Return project.dataset.table for the tables in or under the given paths.
+
+    A path can be a file in a table directory, a table directory, or a project or
+    dataset directory, in which case every table under it is returned.
+    """
+    root = sql_dir.resolve()
+    tables = set()
+    for path in map(Path, paths):
+        path = path.resolve()
+        if path.is_file():
+            path = path.parent
+        try:
+            parts = path.relative_to(root).parts
+        except ValueError:
+            raise ValueError(f"{path} is not in {sql_dir}")
+        if len(parts) >= 3:
+            tables.add(".".join(parts[:3]))
+        else:
+            pattern = "/".join(["*"] * (3 - len(parts)))
+            tables |= {
+                ".".join(table_dir.relative_to(root).parts)
+                for table_dir in path.glob(pattern)
+                if table_dir.is_dir()
+            }
+    return tables
+
+
+def id_columns(field_paths: Iterable[str]) -> set[str]:
+    """Return the field paths that look like an id deletion requests can match."""
+    return {
+        path
+        for path in field_paths
+        if (leaf := path.rsplit(".", 1)[-1]).endswith(ID_COLUMN_SUFFIXES)
+        or leaf in FXA_ID_COLUMNS
+    }
+
+
+def _has_client_id_column(field_paths: Iterable[str]) -> bool:
+    return any(path.rsplit(".", 1)[-1].endswith(CLIENT_ID) for path in field_paths)
+
+
+def _expiration_days(table_dir: Path) -> Optional[float]:
+    metadata_file = table_dir / "metadata.yaml"
+    if not metadata_file.is_file():
+        return None
+    try:
+        metadata = yaml.safe_load(metadata_file.read_text()) or {}
+    except yaml.YAMLError:
+        return None
+    partitioning = (metadata.get("bigquery") or {}).get("time_partitioning") or {}
+    return partitioning.get("expiration_days")
+
+
+def _is_stable(table: str) -> bool:
+    return table.split(".")[1].endswith("_stable")
+
+
+def _normalize_reference(table: str) -> Optional[str]:
+    """Return a table reference as project.dataset.table, or None to ignore it."""
+    parts = table.split(".")
+    if len(parts) != 3 or "INFORMATION_SCHEMA" in parts:
+        return None
+    project, dataset, name = parts
+    if project == USER_FACING_PROJECT:
+        project = SHARED_PROD
+    if dataset.endswith("_live"):
+        dataset = dataset.removesuffix("_live") + "_stable"
+    return f"{project}.{dataset}.{name}"
+
+
+class StaticLineage:
+    """Upstream tables found by parsing the SQL in a sql directory."""
+
+    def __init__(self, sql_dir: Path):
+        """Initialize with the sql directory to read queries from."""
+        self.sql_dir = sql_dir
+        self._references: dict[str, tuple[frozenset[str], Optional[str]]] = {}
+
+    def direct_references(self, table: str) -> tuple[frozenset[str], Optional[str]]:
+        """Return the tables a table reads from, or why they can't be determined.
+
+        Views in the sql directory are followed, so the references are tables.
+        """
+        if table not in self._references:
+            self._references[table] = self._direct_references(table)
+        return self._references[table]
+
+    def _direct_references(self, table: str) -> tuple[frozenset[str], Optional[str]]:
+        table_dir = _table_dir(self.sql_dir, table)
+        if not table_dir.is_dir():
+            return frozenset(), "not in the sql directory"
+
+        # the first of SQL_FILES that exists, or every part of a multipart query
+        sql_files = next(
+            ([table_dir / name] for name in SQL_FILES if (table_dir / name).is_file()),
+            sorted(table_dir.glob("part*.sql")),
+        )
+        if sql_files:
+            references = set()
+            for sql_file in sql_files:
+                if DECLARE_PATTERN.search(sql_file.read_text()):
+                    return frozenset(), f"{sql_file.name} is a DECLARE script"
+                try:
+                    found = list(extract_table_references_without_views(sql_file))
+                except Exception as e:
+                    return frozenset(), f"{sql_file.name} could not be parsed: {e}"
+                references |= {
+                    normalized
+                    for reference in found
+                    if (normalized := _normalize_reference(reference))
+                }
+            return frozenset(references - {table}), None
+
+        if (table_dir / "query.py").is_file():
+            referenced: list[list[str]] = []
+            metadata_file = table_dir / "metadata.yaml"
+            if metadata_file.is_file():
+                metadata = yaml.safe_load(metadata_file.read_text()) or {}
+                scheduling = metadata.get("scheduling") or {}
+                referenced = scheduling.get("referenced_tables") or []
+            if not referenced:
+                return frozenset(), "query.py without scheduling.referenced_tables"
+            return (
+                frozenset(
+                    normalized
+                    for reference in referenced
+                    if (normalized := _normalize_reference(".".join(reference)))
+                )
+                - {table},
+                None,
+            )
+
+        return frozenset(), "no SQL in the sql directory"
+
+    def upstream_stable_tables(self, table: str) -> tuple[set[str], dict[str, str]]:
+        """Return the stable tables upstream of a table, and tables that couldn't be followed.
+
+        The second value maps each table whose references couldn't be determined,
+        which can be the table itself, to the reason.
+        """
+        stable_tables: set[str] = set()
+        unresolved: dict[str, str] = {}
+        seen = {table}
+        to_visit = [table]
+        while to_visit:
+            current = to_visit.pop()
+            references, reason = self.direct_references(current)
+            if reason is not None:
+                unresolved[current] = reason
+                continue
+            for reference in references - seen:
+                seen.add(reference)
+                if _is_stable(reference):
+                    stable_tables.add(reference)
+                else:
+                    to_visit.append(reference)
+        return stable_tables, unresolved
+
+
+def _source_key(source: DeleteSource) -> tuple[str, str, str]:
+    """Identify a source for comparisons, ignoring conditions.
+
+    Configured sources often have conditions, and sources derived from lineage never
+    do, so comparing whole DeleteSources would report every conditioned source as
+    missing.
+    """
+    return (source.project, source.table, source.field)
+
+
+def expected_sources(
+    upstream_stable_tables: Mapping[str, Collection[str]],
+    columns: Mapping[str, Collection[str]],
+    sql_dir: Path,
+    channel_to_app_name: Mapping[str, str],
+    deletion_request_tables: Collection[str],
+) -> dict[str, set[DeleteSource]]:
+    """Return the deletion sources each table should have, based on its lineage.
+
+    LEGACY_MOBILE_SOURCES are left out because they attach to anything downstream
+    of the legacy mobile pings, most of which have no legacy id. Sources on a client
+    id field are left out for tables without a client id column, e.g. usage
+    reporting tables, which are shredded on usage_profile_id instead.
+    """
+    keys: dict[str, Collection[str]] = dict(upstream_stable_tables)
+    # get_associated_deletions only adds an additional_deletion_requests_v1 source
+    # when that table is one of its keys
+    for table_dir in sql_dir.glob(
+        f"{SHARED_PROD}/*/{ADDITIONAL_DELETION_REQUESTS_TABLE}"
+    ):
+        table = ".".join(table_dir.relative_to(sql_dir).parts)
+        keys.setdefault(table, ())
+
+    associated = get_associated_deletions(
+        keys, channel_to_app_name, deletion_request_tables
+    )
+    expected = {}
+    for table in upstream_stable_tables:
+        has_client_id = _has_client_id_column(columns.get(table, ()))
+        expected[table] = {
+            source
+            for source in associated[table]
+            if _source_key(source) not in LEGACY_MOBILE_SOURCE_KEYS
+            and (has_client_id or not source.field.endswith(CLIENT_ID))
+        }
+    return expected
+
+
+def _has_other_query(table_dir: Path) -> bool:
+    """Return whether the table is written by a query other than query.sql."""
+    return (
+        (table_dir / "query.py").is_file()
+        or (table_dir / "script.sql").is_file()
+        or any(table_dir.glob("part*.sql"))
+    )
+
+
+def _unresolved(table: str, reason: str) -> Finding:
+    return Finding(
+        kind=FindingKind.UNRESOLVED_TABLE,
+        table=table,
+        message=f"Columns couldn't be determined ({reason}), so the shredder config "
+        "wasn't checked.",
+    )
+
+
+def check_tables(
+    tables: Collection[str],
+    sql_dir: Path,
+    schemas: Optional[Collection[SchemaFile]] = None,
+    channel_to_app_name: Optional[Mapping[str, str]] = None,
+) -> CheckResult:
+    """Check the shredder config of the given tables (project.dataset.table).
+
+    Tables without a usable schema.yaml are dry run to get their columns, which
+    needs dry run access. schemas defaults to get_stable_table_schemas() and
+    channel_to_app_name to the probeinfo app listing.
+    """
+    if schemas is None:
+        schemas = get_stable_table_schemas()
+    if channel_to_app_name is None:
+        channel_to_app_name = get_glean_app_id_to_app_name_mapping()
+    deletion_request_tables = {
+        schema.stable_table
+        for schema in schemas
+        if schema.bq_table == GLEAN_DELETION_REQUEST_TABLE
+    }
+    app_channels = app_name_to_channels(channel_to_app_name)
+    result = CheckResult()
+
+    # columns, from schema.yaml or a dry run
+    columns: dict[str, frozenset[str]] = {}
+    dry_run_columns: dict[str, frozenset[str]] = {}
+    to_dry_run: list[tuple[str, str]] = []
+    for table in sorted(tables):
+        table_dir = _table_dir(sql_dir, table)
+        if not table_dir.is_dir() or not is_table_dir(table_dir):
+            continue
+        paths, reason = schema_field_paths(table_dir, sql_dir)
+        if reason is None:
+            columns[table] = paths
+        elif (table_dir / QUERY_FILE).is_file():
+            to_dry_run.append((table, reason))
+        elif _has_other_query(table_dir):
+            result.findings.append(_unresolved(table, f"{reason}, no {QUERY_FILE}"))
+        # otherwise the table is written by something outside the repo
+    dry_run_results = dry_run_field_paths(
+        [_table_dir(sql_dir, table) / QUERY_FILE for table, _ in to_dry_run], sql_dir
+    )
+    for (table, reason), (paths, error) in zip(to_dry_run, dry_run_results):
+        if error is None:
+            columns[table] = dry_run_columns[table] = paths
+        else:
+            result.findings.append(_unresolved(table, f"{reason}, {error}"))
+
+    result.candidates = sorted(
+        table
+        for table, paths in columns.items()
+        if id_columns(paths)
+        and table not in NOT_SHREDDED
+        and (
+            (days := _expiration_days(_table_dir(sql_dir, table))) is None
+            or days > MAX_UNSHREDDED_EXPIRATION_DAYS
+        )
+    )
+    if not result.candidates:
+        return result
+
+    lineage = StaticLineage(sql_dir)
+    upstream: dict[str, set[str]] = {}
+    for table in result.candidates:
+        upstream[table], unresolved = lineage.upstream_stable_tables(table)
+        result.upstream_stable_tables[table] = sorted(upstream[table])
+        if unresolved:
+            result.unresolved_references[table] = unresolved
+    expected = expected_sources(
+        upstream, columns, sql_dir, channel_to_app_name, deletion_request_tables
+    )
+
+    prefix = f"{SHARED_PROD}."
+    glean_targets = find_glean_targets_offline(
+        sql_dir,
+        schemas=schemas,
+        channel_to_app_name=channel_to_app_name,
+        known_field_paths={
+            table: paths
+            for table, paths in dry_run_columns.items()
+            if table.startswith(prefix)
+        },
+    ).targets
+
+    delete_target_tables = {
+        f"{target.project}.{target.table}" for target in DELETE_TARGETS
+    }
+    configured_fields: dict[str, set[str]] = defaultdict(set)
+    configured_sources: dict[str, set[tuple[str, str, str]]] = defaultdict(set)
+    for target, target_sources in (*DELETE_TARGETS.items(), *glean_targets.items()):
+        table = f"{target.project}.{target.table}"
+        configured_fields[table] |= set(target.fields)
+        configured_sources[table] |= {
+            _source_key(source)
+            for source in expand_sources(
+                target_sources, app_channels, deletion_request_tables
+            )
+        }
+
+    for table in result.candidates:
+        sources = sorted(expected[table], key=_source_key)
+        if table not in configured_fields:
+            if sources:
+                result.findings.append(
+                    Finding(
+                        kind=FindingKind.NOT_SHREDDED,
+                        table=table,
+                        message="Reads from tables with deletion requests, but has no "
+                        f"shredder config. Add a `DELETE_TARGETS` entry in {CONFIG_LINK} "
+                        "with these sources, or add the table to `NOT_SHREDDED` with "
+                        "the reason it doesn't need to be shredded:",
+                        missing_sources=sources,
+                    )
+                )
+            continue
+
+        missing = [
+            source
+            for source in sources
+            if _source_key(source) not in configured_sources[table]
+        ]
+        if missing:
+            if table in delete_target_tables:
+                message = (
+                    f"Add these sources of the tables it reads from to its "
+                    f"`DELETE_TARGETS` entry in {CONFIG_LINK}:"
+                )
+            else:
+                message = (
+                    "Glean auto-discovery doesn't cover these sources of the tables "
+                    f"it reads from. Add a `DELETE_TARGETS` entry in {CONFIG_LINK} "
+                    "with every source the table needs, including these:"
+                )
+            result.findings.append(
+                Finding(
+                    kind=FindingKind.MISSING_SOURCES,
+                    table=table,
+                    message=message,
+                    missing_sources=missing,
+                )
+            )
+
+        # Glean auto-discovery only uses client_id or client_info.client_id
+        if table not in delete_target_tables:
+            top_level = {path for path in columns[table] if "." not in path}
+            uncovered = sorted(
+                column
+                for column in top_level
+                if column.endswith(CLIENT_ID)
+                and column != CLIENT_ID
+                and column not in configured_fields[table]
+            )
+            if uncovered and CLIENT_ID not in top_level:
+                result.findings.append(
+                    Finding(
+                        kind=FindingKind.UNCOVERED_ID_COLUMN,
+                        table=table,
+                        message=", ".join(f"`{column}`" for column in uncovered)
+                        + ". Glean auto-discovery only deletes rows matching "
+                        + ", ".join(
+                            f"`{field}`" for field in sorted(configured_fields[table])
+                        )
+                        + ". If these ids need to be deleted too, add a "
+                        f"`DELETE_TARGETS` entry in {CONFIG_LINK} for them.",
+                    )
+                )
+
+    result.findings.sort(key=lambda finding: (finding.table, finding.kind.value))
+    return result
+
+
+def _format_source(source: DeleteSource) -> str:
+    table = source.table
+    if source.project != SHARED_PROD:
+        table = f"{source.project}.{table}"
+    return f"`{table}` on `{source.field}`"
+
+
+def format_markdown(result: CheckResult) -> str:
+    """Return the result as markdown for a step summary or PR comment."""
+    lines = ["## Shredder config check", ""]
+    tables_with_findings = sorted({finding.table for finding in result.findings})
+    lines.append(
+        f"{len(result.candidates)} table(s) with id columns checked, "
+        f"{len(tables_with_findings)} with findings."
+    )
+
+    by_table: dict[str, list[Finding]] = defaultdict(list)
+    for finding in result.findings:
+        by_table[finding.table].append(finding)
+    for table in tables_with_findings:
+        lines += ["", f"### `{table}`", ""]
+        for finding in by_table[table]:
+            lines.append(f"- {finding.kind.value.capitalize()}: {finding.message}")
+            for source in finding.missing_sources:
+                lines.append(f"  - {_format_source(source)}")
+        upstream = result.upstream_stable_tables.get(table)
+        if upstream:
+            lines += [
+                "",
+                "<details><summary>Upstream stable tables</summary>",
+                "",
+                *(f"- `{stable_table}`" for stable_table in upstream),
+                "",
+                "</details>",
+            ]
+
+    if result.unresolved_references:
+        lines += [
+            "",
+            "### Unresolved references",
+            "",
+            "These tables are in the lineage of a checked table but have no SQL to "
+            "parse, so any deletion sources upstream of them weren't considered.",
+            "",
+        ]
+        for table, unresolved in sorted(result.unresolved_references.items()):
+            for reference, reason in sorted(unresolved.items()):
+                lines.append(f"- `{table}`: `{reference}` ({reason})")
+    return "\n".join(lines) + "\n"
+
+
+def format_json(result: CheckResult) -> str:
+    """Return the result as JSON."""
+    return json.dumps(
+        {
+            "candidates": result.candidates,
+            "findings": [
+                {
+                    "kind": finding.kind.value,
+                    "table": finding.table,
+                    "message": finding.message,
+                    "missing_sources": [
+                        {
+                            "project": source.project,
+                            "table": source.table,
+                            "field": source.field,
+                        }
+                        for source in finding.missing_sources
+                    ],
+                }
+                for finding in result.findings
+            ],
+            "unresolved_references": result.unresolved_references,
+            "upstream_stable_tables": result.upstream_stable_tables,
+        },
+        indent=2,
+    )

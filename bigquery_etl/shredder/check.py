@@ -45,8 +45,11 @@ from bigquery_etl.shredder.offline_targets import (
 )
 
 # Changes to other files, e.g. bigconfig.yml or checks.sql, can't change a table's
-# columns, lineage, or retention.
-RELEVANT_FILES = {QUERY_FILE, "query.py", "script.sql", "schema.yaml", "metadata.yaml"}
+# columns or lineage. metadata.yaml is left out on purpose: generated metadata (e.g.
+# workgroup_access, references) changes on hundreds of tables at a time, and changes
+# to the parts the check reads (expiration_days, referenced_tables, external_data)
+# without a query or schema change are rare.
+RELEVANT_FILES = {QUERY_FILE, "query.py", "script.sql", "schema.yaml"}
 SQL_FILES = (QUERY_FILE, "script.sql", "view.sql", "materialized_view.sql")
 ID_COLUMN_SUFFIXES = (
     "client_id",
@@ -123,8 +126,8 @@ def _relevant_files(table_dir: Path) -> set[str]:
 def changed_tables(sql_dir: Path, base_sql_dir: Path) -> set[str]:
     """Return project.dataset.table for table directories added or changed since base.
 
-    Only files that affect a table's columns, lineage, or retention are compared.
-    Removed tables aren't returned.
+    Only files that affect a table's columns or lineage are compared, so a change to
+    only metadata.yaml isn't picked up. Removed tables aren't returned.
     """
     changed = set()
     for table_dir in sql_dir.glob("*/*/*"):

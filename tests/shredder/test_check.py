@@ -120,7 +120,9 @@ def test_changed_tables(tmp_path):
         write_table(sql_dir, DERIVED, "checks_only_v1", sql="SELECT 1")
         write_table(sql_dir, DERIVED, "changed_v1", sql="SELECT 1")
         write_table(sql_dir, DERIVED, "schema_removed_v1", sql="SELECT 1")
+        write_table(sql_dir, DERIVED, "metadata_only_v1", sql="SELECT 1", metadata={})
     write_table(pr, DERIVED, "checks_only_v1", files={"checks.sql": "SELECT 2"})
+    write_table(pr, DERIVED, "metadata_only_v1", metadata={"labels": {"a": "b"}})
     write_table(pr, DERIVED, "changed_v1", sql="SELECT 2")
     write_table(base, DERIVED, "schema_removed_v1", fields=[CLIENT_ID_FIELD])
     # only in the generated sql, like a table added by a generator change

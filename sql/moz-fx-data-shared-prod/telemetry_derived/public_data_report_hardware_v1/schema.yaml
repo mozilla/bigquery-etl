@@ -5,168 +5,139 @@ fields:
     in the row apply to activity on or after this date.
 - name: date_to
   type: DATE
-  description: The inclusive end date of the reporting or aggregation window. Records
-    in the row apply to activity on or before this date.
+  description: The exclusive end date of the 7-day reporting window (the day after
+    the last included date).
 - name: browser_arch
   type: RECORD
   mode: REPEATED
-  description: The CPU architecture of the browser process. Complements the system
-    architecture field to account for cases where the browser runs under emulation
-    or a different bitness than the OS.
+  description: Shares of the week's clients by browser architecture.
   fields:
   - name: value
     type: FLOAT
-    description: A generic integer value associated with a measurement, event, or
-      metric. The specific meaning depends on the context of the surrounding fields.
+    description: The key's share of the week's clients, from 0 to 1.
   - name: key
     type: STRING
-    description: A string identifier representing the specific action, search engine,
-      or event type associated with a record, such as a search entry point or provider
-      key. An empty string indicates no specific key was recorded.
+    description: A browser architecture, such as 'x86-64', or 'Other'.
 - name: cpu_cores
   type: RECORD
   mode: REPEATED
-  description: The number of logical CPU cores available on the client device as reported
-    by the Firefox telemetry environment. Used to segment performance and hardware
-    capability data.
+  description: Shares of the week's clients by number of physical CPU cores.
   fields:
   - name: value
     type: FLOAT
-    description: A generic integer value associated with a measurement, event, or
-      metric. The specific meaning depends on the context of the surrounding fields.
+    description: The key's share of the week's clients, from 0 to 1.
   - name: key
     type: STRING
-    description: A string identifier representing the specific action, search engine,
-      or event type associated with a record, such as a search entry point or provider
-      key. An empty string indicates no specific key was recorded.
+    description: A number of physical CPU cores, such as '8', or 'Other'.
 - name: cpu_speed
   type: RECORD
   mode: REPEATED
-  description: The reported speed of the CPU as a string value. This may represent
-    a nominal or base clock speed identifier for the processor.
+  description: Shares of the week's clients that report a CPU speed, by speed in GHz.
   fields:
   - name: value
     type: FLOAT
-    description: A generic integer value associated with a measurement, event, or
-      metric. The specific meaning depends on the context of the surrounding fields.
+    description: The key's share of the week's clients that report a CPU speed, from
+      0 to 1.
   - name: key
     type: STRING
-    description: A string identifier representing the specific action, search engine,
-      or event type associated with a record, such as a search entry point or provider
-      key. An empty string indicates no specific key was recorded.
+    description: A CPU speed in GHz, to one decimal place, such as '3.6', or 'Other'.
 - name: cpu_vendor
   type: RECORD
   mode: REPEATED
-  description: The CPU vendor string as reported by the CPUID instruction (e.g., 'GenuineIntel',
-    'AuthenticAMD'). An empty string or null indicates the vendor could not be identified.
+  description: Shares of the week's clients by CPU vendor.
   fields:
   - name: value
     type: FLOAT
-    description: A generic integer value associated with a measurement, event, or
-      metric. The specific meaning depends on the context of the surrounding fields.
+    description: The key's share of the week's clients, from 0 to 1.
   - name: key
     type: STRING
-    description: A string identifier representing the specific action, search engine,
-      or event type associated with a record, such as a search entry point or provider
-      key. An empty string indicates no specific key was recorded.
+    description: A CPU vendor, or 'Other'.
 - name: gfx0_model
   type: RECORD
   mode: REPEATED
+  description: Shares of the week's clients by GPU model, as '<family>-<chipset>'
+    looked up with gpu-db for the vendors the export loads; other GPUs, and models
+    under 1% of clients, are 'Other'.
   fields:
   - name: value
     type: FLOAT
-    description: A generic integer value associated with a measurement, event, or
-      metric. The specific meaning depends on the context of the surrounding fields.
+    description: The key's share of the week's clients, from 0 to 1.
   - name: key
     type: STRING
-    description: A string identifier representing the specific action, search engine,
-      or event type associated with a record, such as a search entry point or provider
-      key. An empty string indicates no specific key was recorded.
+    description: A GPU model, as '<family>-<chipset>', or 'Other'.
 - name: gfx0_vendor_name
   type: RECORD
   mode: REPEATED
+  description: Shares of the week's clients by GPU vendor, named from a fixed list
+    of PCI vendor ids in the export; other vendors, and vendors under 1% of clients,
+    are 'Other'.
   fields:
   - name: value
     type: FLOAT
-    description: A generic integer value associated with a measurement, event, or
-      metric. The specific meaning depends on the context of the surrounding fields.
+    description: The key's share of the week's clients, from 0 to 1.
   - name: key
     type: STRING
-    description: A string identifier representing the specific action, search engine,
-      or event type associated with a record, such as a search entry point or provider
-      key. An empty string indicates no specific key was recorded.
+    description: A GPU vendor, or 'Other'.
 - name: has_flash
   type: RECORD
   mode: REPEATED
-  description: Indicates whether the Adobe Flash plugin is installed and available
-    on the client. True means Flash is present; false means it is not.
+  description: Shares of the week's clients with and without the Shockwave Flash plugin
+    active, keyed TRUE or FALSE. For weeks from 2027-02-01, the export writes it empty,
+    since clients counted from Glean have no Flash value.
   fields:
   - name: value
     type: FLOAT
-    description: A generic integer value associated with a measurement, event, or
-      metric. The specific meaning depends on the context of the surrounding fields.
+    description: The key's share of the week's clients, from 0 to 1.
   - name: key
     type: BOOLEAN
-    description: A string identifier representing the specific action, search engine,
-      or event type associated with a record, such as a search entry point or provider
-      key. An empty string indicates no specific key was recorded.
+    description: Whether the Shockwave Flash plugin was active, TRUE or FALSE.
 - name: memory_gb
   type: RECORD
   mode: REPEATED
-  description: The total amount of physical memory available on the client device,
-    expressed in gigabytes. Used to characterize device hardware capability.
+  description: Shares of the week's clients by memory, in GB.
   fields:
   - name: value
     type: FLOAT
-    description: A generic integer value associated with a measurement, event, or
-      metric. The specific meaning depends on the context of the surrounding fields.
+    description: The key's share of the week's clients, from 0 to 1.
   - name: key
     type: STRING
-    description: A string identifier representing the specific action, search engine,
-      or event type associated with a record, such as a search entry point or provider
-      key. An empty string indicates no specific key was recorded.
+    description: An amount of memory in GB, such as '16', or 'Other'.
 - name: os
   type: RECORD
   mode: REPEATED
-  description: The raw operating system name as reported by the client, such as 'Windows_NT',
-    'Darwin', 'Linux', 'Android', or 'iOS'. This is the unprocessed OS string before
-    normalization.
+  description: Shares of the week's clients by operating system name and version,
+    keyed by the values of os in telemetry_derived.public_data_report_hardware_aggregates_v1,
+    such as 'Windows_NT-10.0.2xxxx'. Versions under 1% of clients are grouped as '<name>-Other',
+    and names under 1% as 'Other'.
   fields:
   - name: value
     type: FLOAT
-    description: A generic integer value associated with a measurement, event, or
-      metric. The specific meaning depends on the context of the surrounding fields.
+    description: The key's share of the week's clients, from 0 to 1.
   - name: key
     type: STRING
-    description: A string identifier representing the specific action, search engine,
-      or event type associated with a record, such as a search entry point or provider
-      key. An empty string indicates no specific key was recorded.
+    description: An operating system name and version, such as 'Windows_NT-10.0',
+      '<name>-Other' or 'Other'.
 - name: os_arch
   type: RECORD
   mode: REPEATED
+  description: Shares of the week's clients by operating system architecture, 'x86',
+    'x86-64' or 'aarch64', inferred from the browser architecture, the OS and, for
+    32-bit Firefox on Windows from the week of 2027-02-01, is_wow64.
   fields:
   - name: value
     type: FLOAT
-    description: A generic integer value associated with a measurement, event, or
-      metric. The specific meaning depends on the context of the surrounding fields.
+    description: The key's share of the week's clients, from 0 to 1.
   - name: key
     type: STRING
-    description: A string identifier representing the specific action, search engine,
-      or event type associated with a record, such as a search entry point or provider
-      key. An empty string indicates no specific key was recorded.
+    description: An operating system architecture, 'x86', 'x86-64' or 'aarch64'.
 - name: resolution
   type: RECORD
   mode: REPEATED
-  description: The resolution or outcome classification associated with a record,
-    such as a crash report or support ticket resolution state. Describes how or whether
-    the underlying issue was addressed.
+  description: Shares of the week's clients by primary screen resolution.
   fields:
   - name: value
     type: FLOAT
-    description: A generic integer value associated with a measurement, event, or
-      metric. The specific meaning depends on the context of the surrounding fields.
+    description: The key's share of the week's clients, from 0 to 1.
   - name: key
     type: STRING
-    description: A string identifier representing the specific action, search engine,
-      or event type associated with a record, such as a search entry point or provider
-      key. An empty string indicates no specific key was recorded.
+    description: A screen resolution as width by height, such as '1920x1080', or 'Other'.

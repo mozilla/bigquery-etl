@@ -33,3 +33,11 @@ fields:
   type: FLOAT
 - name: total_record_count
   type: INTEGER
+- name: failure_counts
+  mode: REPEATED
+  type: RECORD
+  fields:
+  - name: count
+    type: INTEGER
+  - name: failure_code
+    type: STRING

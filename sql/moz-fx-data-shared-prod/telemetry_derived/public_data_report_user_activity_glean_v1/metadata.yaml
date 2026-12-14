@@ -34,4 +34,11 @@ references:
   - moz-fx-data-shared-prod.firefox_desktop.baseline_clients_last_seen
   - moz-fx-data-shared-prod.glean_telemetry.active_users_aggregates
   - moz-fx-data-shared-prod.static.country_names_v1
+monitoring:
+  enabled: true
+  collection: Operational Checks
+  partition_column: submission_date
+  partition_column_set: true
+  volume:
+    blocking: false
 require_column_descriptions: true

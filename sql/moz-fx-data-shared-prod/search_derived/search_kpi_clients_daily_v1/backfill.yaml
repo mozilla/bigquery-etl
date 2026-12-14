@@ -398,7 +398,7 @@
   reason: Rerun the 11 partitions missing or wrong after the 2026-12-07 backfill, now that PR 10337 is merged (DENG-11872). Offset -1, partitions are date - 1.
   watchers:
     - ctroy@mozilla.com
-  status: Complete
+  status: Initiate
   shredder_mitigation: false
   override_retention_limit: false
   override_depends_on_past_end_date: false

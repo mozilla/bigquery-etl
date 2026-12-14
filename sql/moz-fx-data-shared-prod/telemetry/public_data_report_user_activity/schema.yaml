@@ -1,0 +1,72 @@
+fields:
+- !include-field
+  table: moz-fx-data-shared-prod.telemetry_derived.public_data_report_user_activity_glean_v1
+  field: submission_date
+  new_description: The week's Monday, on both legacy and Glean weeks.
+- !include-field
+  table: moz-fx-data-shared-prod.telemetry_derived.public_data_report_user_activity_glean_v1
+  field: country_name
+- !include-field
+  table: moz-fx-data-shared-prod.telemetry_derived.public_data_report_user_activity_glean_v1
+  field: mau
+- !include-field
+  table: moz-fx-data-shared-prod.telemetry_derived.public_data_report_user_activity_v1
+  field: avg_hours_usage_daily
+  append_description: NULL on Glean weeks.
+- !include-field
+  table: moz-fx-data-shared-prod.telemetry_derived.public_data_report_user_activity_v1
+  field: intensity
+  append_description: NULL on Glean weeks.
+- !include-field
+  table: moz-fx-data-shared-prod.telemetry_derived.public_data_report_user_activity_v1
+  field: new_profile_rate
+  append_description: NULL on Glean weeks.
+- !include-field
+  table: moz-fx-data-shared-prod.telemetry_derived.public_data_report_user_activity_v1
+  field: latest_version_ratio
+  append_description: NULL on Glean weeks.
+- !include-field
+  table: moz-fx-data-shared-prod.telemetry_derived.public_data_report_user_activity_v1
+  field: top_addons
+  append_description: Empty on Glean weeks.
+- !include-field
+  table: moz-fx-data-shared-prod.telemetry_derived.public_data_report_user_activity_v1
+  field: has_addon_ratio
+  append_description: NULL on Glean weeks.
+- !include-field
+  table: moz-fx-data-shared-prod.telemetry_derived.public_data_report_user_activity_glean_v1
+  field: top_locales
+  new_description: Firefox Desktop's top five locales and their shares, counted on the week's Sunday in the
+    1% sample. On legacy weeks, shares of all clients seen in the week, where a missing locale can rank; on
+    Glean weeks, full locales among weekly active clients with a locale.
+  new_fields:
+  - name: locale
+    type: STRING
+    description: !include-field-description
+      file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
+      field: top_locales_locale
+  - name: ratio
+    type: FLOAT64
+    description: !include-field-description
+      file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
+      field: top_locales_ratio
+      append: On legacy weeks, the share of all clients seen in the week; on Glean weeks, the share of weekly
+        active clients with a locale.
+- !include-field
+  table: moz-fx-data-shared-prod.telemetry_derived.public_data_report_user_activity_glean_v1
+  field: mau_desktop
+  new_description: Desktop MAU for the week, counting clients active in the 28 days ending the week's
+    Monday. Firefox Desktop on legacy weeks; Firefox Desktop and Firefox Desktop MozillaOnline on Glean
+    weeks. 0 on Glean weeks if a country has no Desktop clients; legacy weeks have no row for such a country.
+- !include-field
+  table: moz-fx-data-shared-prod.telemetry_derived.public_data_report_user_activity_glean_v1
+  field: mau_mobile
+  new_description: Mobile MAU for the week, counting clients active in the 28 days ending the week's
+    Monday. Fenix, Firefox iOS, Focus Android and Focus iOS on legacy weeks, plus Fenix MozillaOnline on
+    Glean weeks. 0 if a country has no mobile clients.
+- name: source
+  type: STRING
+  mode: NULLABLE
+  description: Which table the week comes from, 'legacy' for
+    telemetry_derived.public_data_report_user_activity_v1 or 'glean' for
+    telemetry_derived.public_data_report_user_activity_glean_v1.

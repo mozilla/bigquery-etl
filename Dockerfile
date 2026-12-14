@@ -17,8 +17,8 @@ RUN pip install --no-deps -r requirements.txt && \
 FROM google/cloud-sdk:${GOOGLE_CLOUD_SDK_VERSION}-alpine AS google-cloud-sdk
 
 FROM base
-# add bash for entrypoint
-RUN mkdir -p /usr/share/man/man1 && apt-get update -qqy && apt-get install -qqy bash git jq
+# add bash for entrypoint; libatomic1 is required by the node binary bundled with playwright
+RUN mkdir -p /usr/share/man/man1 && apt-get update -qqy && apt-get install -qqy bash git jq libatomic1
 COPY --from=google-cloud-sdk /google-cloud-sdk /google-cloud-sdk
 ENV PATH=/google-cloud-sdk/bin:$PATH
 COPY --from=python-deps /usr/local /usr/local

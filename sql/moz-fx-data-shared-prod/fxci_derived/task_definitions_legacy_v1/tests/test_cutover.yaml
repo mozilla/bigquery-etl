@@ -1,0 +1,105 @@
+sources:
+  moz-fx-data-shared-prod.fxci_derived.task_definitions_v1:
+  - taskId: defN
+    submission_date: "2025-10-07"
+    created: "2025-10-06 23:55:00 UTC"
+    deadline: "2025-10-07 23:55:00 UTC"
+    dependencies: ["dep"]
+    expires: "2026-10-06 23:55:00 UTC"
+    extra: "{}"
+    metadata: "{}"
+    payload: "{}"
+    priority: low
+    projectId: none
+    provisionerId: gecko-3
+    requires: all-completed
+    retries: 5
+    routes: ["route"]
+    schedulerId: gecko-level-3
+    scopes: ["scope"]
+    tags: "{}"
+    taskGroupId: group1
+    taskQueueId: gecko-3/b-linux
+    workerType: b-linux
+  moz-fx-data-shared-prod.taskclusteretl.task_definition:
+  # defM: created on the last legacy day, not ingested natively -> kept.
+  - taskId: defM
+    created: "2025-10-06 12:00:00 UTC"
+    deadline: "2025-10-07 12:00:00 UTC"
+    dependencies: ["dep"]
+    expires: "2026-10-06 12:00:00 UTC"
+    extra: "{}"
+    metadata:
+      description: d
+      name: build-task
+      owner: owner@example.com
+      source: s
+    payload: "{}"
+    priority: low
+    provisionerId: gecko-3
+    requires: all-completed
+    retries: 5
+    routes: ["route"]
+    schedulerId: gecko-level-3
+    scopes: ["scope"]
+    tags:
+    - key: kind
+      value: build
+    taskGroupId: group1
+    workerType: b-linux
+  # defN: created just before the cutover but also ingested natively on the first
+  # native day -> dropped, so the union of both tables has it once.
+  - taskId: defN
+    created: "2025-10-06 23:55:00 UTC"
+    deadline: "2025-10-07 23:55:00 UTC"
+    dependencies: ["dep"]
+    expires: "2026-10-06 23:55:00 UTC"
+    extra: "{}"
+    metadata:
+      description: d
+      name: build-task
+      owner: owner@example.com
+      source: s
+    payload: "{}"
+    priority: low
+    provisionerId: gecko-3
+    requires: all-completed
+    retries: 5
+    routes: ["route"]
+    schedulerId: gecko-level-3
+    scopes: ["scope"]
+    tags:
+    - key: kind
+      value: build
+    taskGroupId: group1
+    workerType: b-linux
+parameters:
+- name: submission_date
+  type: DATE
+  value: "2025-10-06"
+expect:
+- taskId: defM
+  submission_date: "2025-10-06"
+  created: "2025-10-06T12:00:00+00:00"
+  deadline: "2025-10-07T12:00:00+00:00"
+  dependencies: ["dep"]
+  expires: "2026-10-06T12:00:00+00:00"
+  extra: {}
+  metadata:
+    description: d
+    name: build-task
+    owner: owner@example.com
+    source: s
+  payload: {}
+  priority: low
+  projectId: none
+  provisionerId: gecko-3
+  requires: all-completed
+  retries: 5
+  routes: ["route"]
+  schedulerId: gecko-level-3
+  scopes: ["scope"]
+  tags: {"kind": "build"}
+  taskGroupId: group1
+  taskQueueId: gecko-3/b-linux
+  workerType: b-linux

@@ -1,0 +1,42 @@
+sources:
+  moz-fx-data-shared-prod.fxci_derived.tasks_v2:
+  - scheduler_id: s
+    submission_date: "2025-03-10"
+    task_group_id: g
+    task_id: stub
+    task_queue_id: p/w
+    tags:
+      kind: build
+  moz-fx-data-shared-prod.taskclusteretl.pulse_task:
+  # A task resolved on the first native day: the legacy table must not write
+  # anything from the cutover onward, even if someone backfills past the end date.
+  - runId: 0
+    status:
+      taskId: taskP
+      state: completed
+      runs:
+      - reasonCreated: scheduled
+        reasonResolved: completed
+        resolved: "2025-02-26 12:30:00 UTC"
+        runId: 0
+        scheduled: "2025-02-26 12:00:00 UTC"
+        started: "2025-02-26 12:05:00 UTC"
+        state: completed
+        workerGroup: gw
+        workerId: worker-1
+    time: "2025-02-26 12:05:00 UTC"
+  moz-fx-data-shared-prod.taskclusteretl.task_definition:
+  - taskId: taskP
+    created: "2025-02-26 11:00:00 UTC"
+    schedulerId: gecko-level-3
+    taskGroupId: groupP
+    provisionerId: gecko-3
+    workerType: b-linux
+    tags:
+    - key: kind
+      value: build
+parameters:
+- name: submission_date
+  type: DATE
+  value: "2025-02-26"
+expect: []

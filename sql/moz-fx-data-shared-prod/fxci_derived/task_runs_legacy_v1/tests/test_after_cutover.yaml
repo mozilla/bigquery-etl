@@ -1,0 +1,33 @@
+sources:
+  moz-fx-data-shared-prod.fxci_derived.task_runs_v1:
+  - task_id: stub
+    run_id: 0
+    resolved: "2024-07-30 00:10:00 UTC"
+    scheduled: "2024-07-30 00:00:00 UTC"
+    state: completed
+    submission_date: "2024-07-30"
+  moz-fx-data-shared-prod.taskclusteretl.pulse_task:
+  # A run on the first native day: the legacy table must not write anything from
+  # the cutover onward, even if someone backfills past the end date.
+  - runId: 0
+    status:
+      taskId: taskP
+      state: completed
+      runs:
+      - reasonCreated: scheduled
+        reasonResolved: completed
+        resolved: "2024-07-24 12:30:00 UTC"
+        runId: 0
+        scheduled: "2024-07-24 12:00:00 UTC"
+        started: "2024-07-24 12:05:00 UTC"
+        state: completed
+        workerGroup: gw
+        workerId: worker-1
+    time: "2024-07-24 12:05:00 UTC"
+    workerGroup: gw
+    workerId: worker-1
+parameters:
+- name: submission_date
+  type: DATE
+  value: "2024-07-24"
+expect: []

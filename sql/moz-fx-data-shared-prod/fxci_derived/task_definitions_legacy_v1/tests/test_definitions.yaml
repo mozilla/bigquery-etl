@@ -1,0 +1,233 @@
+sources:
+  moz-fx-data-shared-prod.fxci_derived.task_definitions_v1:
+  # Native rows only exist from the cutover. This stub row gives the table its
+  # schema and is outside the date range checked by the query.
+  - taskId: stub
+    submission_date: "2025-10-20"
+    created: "2025-10-20 00:00:00 UTC"
+    deadline: "2025-10-21 00:00:00 UTC"
+    dependencies: ["dep"]
+    expires: "2026-10-20 00:00:00 UTC"
+    extra: "{}"
+    metadata: "{}"
+    payload: "{}"
+    priority: low
+    projectId: none
+    provisionerId: p
+    requires: all-completed
+    retries: 5
+    routes: ["route"]
+    schedulerId: s
+    scopes: ["scope"]
+    tags: "{}"
+    taskGroupId: g
+    taskQueueId: p/w
+    workerType: w
+  moz-fx-data-shared-prod.taskclusteretl.task_definition:
+  # defA: a retried task, so the legacy table has it twice -> one row.
+  - taskId: defA
+    created: "2021-03-02 08:00:00 UTC"
+    deadline: "2021-03-03 08:00:00 UTC"
+    dependencies: ["defX"]
+    expires: "2022-03-02 08:00:00 UTC"
+    extra: '{"treeherder": {"symbol": "B"}}'
+    metadata:
+      description: build
+      name: build-linux
+      owner: owner@example.com
+      source: https://example.com/source
+    payload: '{"command": ["echo"]}'
+    priority: low
+    provisionerId: gecko-3
+    requires: all-completed
+    retries: 5
+    routes: ["index.a"]
+    schedulerId: gecko-level-3
+    scopes: ["scope:one"]
+    tags:
+    - key: kind
+      value: build
+    - key: worker-implementation
+      value: docker-worker
+    taskGroupId: group1
+    workerType: b-linux
+  - taskId: defA
+    created: "2021-03-02 08:00:00 UTC"
+    deadline: "2021-03-03 08:00:00 UTC"
+    dependencies: ["defX"]
+    expires: "2022-03-02 08:00:00 UTC"
+    extra: '{"treeherder": {"symbol": "B"}}'
+    metadata:
+      description: build
+      name: build-linux
+      owner: owner@example.com
+      source: https://example.com/source
+    payload: '{"command": ["echo"]}'
+    priority: low
+    provisionerId: gecko-3
+    requires: all-completed
+    retries: 5
+    routes: ["index.a"]
+    schedulerId: gecko-level-3
+    scopes: ["scope:one"]
+    tags:
+    - key: kind
+      value: build
+    - key: worker-implementation
+      value: docker-worker
+    taskGroupId: group1
+    workerType: b-linux
+  # defB: extra is not valid JSON and there are no tags, routes or scopes.
+  # The raw text is kept as a JSON string and the tags become an empty object.
+  - taskId: defB
+    created: "2021-03-02 09:00:00 UTC"
+    deadline: "2021-03-03 09:00:00 UTC"
+    dependencies: []
+    expires: "2022-03-02 09:00:00 UTC"
+    extra: "{not json"
+    metadata:
+      description: test
+      name: test-linux
+      owner: owner@example.com
+      source: https://example.com/source
+    payload: "{}"
+    priority: normal
+    provisionerId: gecko-t
+    requires: all-resolved
+    retries: 0
+    routes: []
+    schedulerId: gecko-level-1
+    scopes: []
+    tags: []
+    taskGroupId: group2
+    workerType: t-linux
+  # defC: the same tag key twice with the same value -> one key in the object.
+  - taskId: defC
+    created: "2021-03-02 10:00:00 UTC"
+    deadline: "2021-03-03 10:00:00 UTC"
+    dependencies: []
+    expires: "2022-03-02 10:00:00 UTC"
+    extra: "{}"
+    metadata:
+      description: lint
+      name: source-test-lint
+      owner: owner@example.com
+      source: https://example.com/source
+    payload: "{}"
+    priority: low
+    provisionerId: gecko-1
+    requires: all-completed
+    retries: 5
+    routes: []
+    schedulerId: gecko-level-3
+    scopes: []
+    tags:
+    - key: kind
+      value: lint
+    - key: kind
+      value: lint
+    taskGroupId: group3
+    workerType: b-linux
+  # defD: created on the next day -> belongs to another partition.
+  - taskId: defD
+    created: "2021-03-03 08:00:00 UTC"
+    deadline: "2021-03-04 08:00:00 UTC"
+    dependencies: []
+    expires: "2022-03-03 08:00:00 UTC"
+    extra: "{}"
+    metadata:
+      description: other
+      name: other
+      owner: owner@example.com
+      source: https://example.com/source
+    payload: "{}"
+    priority: low
+    provisionerId: gecko-1
+    requires: all-completed
+    retries: 5
+    routes: []
+    schedulerId: gecko-level-3
+    scopes: []
+    tags: []
+    taskGroupId: group4
+    workerType: b-linux
+parameters:
+- name: submission_date
+  type: DATE
+  value: "2021-03-02"
+expect:
+- taskId: defA
+  submission_date: "2021-03-02"
+  created: "2021-03-02T08:00:00+00:00"
+  deadline: "2021-03-03T08:00:00+00:00"
+  dependencies: ["defX"]
+  expires: "2022-03-02T08:00:00+00:00"
+  extra: {"treeherder": {"symbol": "B"}}
+  metadata:
+    description: build
+    name: build-linux
+    owner: owner@example.com
+    source: https://example.com/source
+  payload: {"command": ["echo"]}
+  priority: low
+  projectId: none
+  provisionerId: gecko-3
+  requires: all-completed
+  retries: 5
+  routes: ["index.a"]
+  schedulerId: gecko-level-3
+  scopes: ["scope:one"]
+  tags: {"kind": "build", "worker-implementation": "docker-worker"}
+  taskGroupId: group1
+  taskQueueId: gecko-3/b-linux
+  workerType: b-linux
+- taskId: defB
+  submission_date: "2021-03-02"
+  created: "2021-03-02T09:00:00+00:00"
+  deadline: "2021-03-03T09:00:00+00:00"
+  dependencies: []
+  expires: "2022-03-02T09:00:00+00:00"
+  extra: "{not json"
+  metadata:
+    description: test
+    name: test-linux
+    owner: owner@example.com
+    source: https://example.com/source
+  payload: {}
+  priority: normal
+  projectId: none
+  provisionerId: gecko-t
+  requires: all-resolved
+  retries: 0
+  routes: []
+  schedulerId: gecko-level-1
+  scopes: []
+  tags: {}
+  taskGroupId: group2
+  taskQueueId: gecko-t/t-linux
+  workerType: t-linux
+- taskId: defC
+  submission_date: "2021-03-02"
+  created: "2021-03-02T10:00:00+00:00"
+  deadline: "2021-03-03T10:00:00+00:00"
+  dependencies: []
+  expires: "2022-03-02T10:00:00+00:00"
+  extra: {}
+  metadata:
+    description: lint
+    name: source-test-lint
+    owner: owner@example.com
+    source: https://example.com/source
+  payload: {}
+  priority: low
+  projectId: none
+  provisionerId: gecko-1
+  requires: all-completed
+  retries: 5
+  routes: []
+  schedulerId: gecko-level-3
+  scopes: []
+  tags: {"kind": "lint"}
+  taskGroupId: group3
+  taskQueueId: gecko-1/b-linux
+  workerType: b-linux

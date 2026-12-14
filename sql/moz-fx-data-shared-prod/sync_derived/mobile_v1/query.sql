@@ -6,6 +6,7 @@ WITH counts AS (
     engine_name,
     AVG(sync_time) AS avg_sync_time,
     COUNT(*) AS count_total,
+    failure_reason,
     COUNTIF(
       failure_reason_list IS NULL
       AND (incoming_counts IS NOT NULL OR outgoing_counts IS NOT NULL)
@@ -502,11 +503,14 @@ WITH counts AS (
       FROM
         mozdata.org_mozilla_ios_firefox.tabs_sync
     )
+  CROSS JOIN
+    UNNEST(failure_reason_list) AS failure_reason
   GROUP BY
     application,
     channel,
     engine_name,
-    submission_date
+    submission_date,
+    failure_reason
 )
 SELECT
   submission_date,
@@ -532,7 +536,27 @@ SELECT
     ROWS BETWEEN
       6 PRECEDING
       AND CURRENT ROW
-  ) AS total_count_moving_avg
+  ) AS total_count_moving_avg,
+  failure_reason.value AS failure_message,
+  CASE
+    WHEN failure_reason.value LIKE "Unexpected error: 1__" THEN "HTTP 1XX"
+    WHEN failure_reason.value LIKE "Unexpected error: 2__" THEN "HTTP 2XX"
+    WHEN failure_reason.value LIKE "Unexpected error: 3__" THEN "HTTP 3XX"
+    WHEN failure_reason.value LIKE "Unexpected error: 4__" THEN CONCAT("HTTP ", SUBSTR(failure_reason.value, 19)) -- "4XX" errors should be granular
+    WHEN failure_reason.value LIKE "Unexpected error: 5__" THEN "HTTP 5XX"
+
+    WHEN STARTS_WITH(failure_reason.value, "[no-sentry] Backend error:") THEN "Backend Error"
+    WHEN STARTS_WITH(failure_reason.value, "Backend error:") THEN "Backend Error"
+    WHEN STARTS_WITH(failure_reason.value, "[no-sentry] Store error:") THEN "Store Error"
+    WHEN STARTS_WITH(failure_reason.value, "Store error:") THEN "Store Error"
+    WHEN STARTS_WITH(failure_reason.value, "[no-sentry] Network error:") THEN "Network Error"
+    WHEN STARTS_WITH(failure_reason.value, "Network error:") THEN "Network Error"
+    WHEN STARTS_WITH(failure_reason.value, "[no-sentry] NSS error:") THEN "NSS Error"
+    WHEN STARTS_WITH(failure_reason.value, "NSS error:") THEN "NSS Error"
+
+    WHEN failure_reason.value IS NOT NULL AND failure_reason.value != "" THEN failure_reason.value
+    ELSE failure_reason.key
+  END AS failureCode
 FROM
   counts
 WHERE

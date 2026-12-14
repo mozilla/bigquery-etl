@@ -3,11 +3,8 @@ description: |-
   Views related to Pocket data
 dataset_base_acl: view
 user_facing: true
-default_table_workgroup_access:
-- role: roles/bigquery.dataViewer
-  members:
-  - workgroup:mozilla-confidential/data-viewers
+labels: {}
 workgroup_access:
-- role: roles/bigquery.metadataViewer
-  members:
-  - workgroup:mozilla-confidential/data-viewers
+  - role: roles/bigquery.dataViewer
+    members:
+      - workgroup:mozilla-confidential/data-viewers

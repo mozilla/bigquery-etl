@@ -232,6 +232,25 @@ def test_static_lineage_multipart_and_cycle(tmp_path):
     assert unresolved == {}
 
 
+def test_static_lineage_external_query(tmp_path):
+    """An external query ends the lineage instead of being an unresolved table."""
+    write_table(
+        tmp_path,
+        "stmo_external",
+        "dashboards_v1",
+        sql="SELECT * FROM EXTERNAL_QUERY('moz-fx-data-stmo-prod.us.stmo-cloudsql', "
+        "'SELECT id, user_id FROM dashboards') "
+        f"UNION ALL SELECT * FROM `{PROJECT}.{STABLE}.metrics_v1`",
+    )
+
+    stable, unresolved = StaticLineage(tmp_path).upstream_stable_tables(
+        table_id("stmo_external", "dashboards_v1")
+    )
+
+    assert stable == {table_id(STABLE, "metrics_v1")}
+    assert unresolved == {}
+
+
 def test_static_lineage_unresolved(tmp_path):
     write_table(
         tmp_path,
@@ -430,6 +449,80 @@ def test_uncovered_id_column_finding(tmp_path, schemas, delete_targets):
     assert result.findings[0].message.startswith("`legacy_telemetry_client_id`.")
 
 
+def test_other_id_column_with_client_id_not_reported(tmp_path, schemas, delete_targets):
+    """Deleting on client_id removes the whole row, so other client ids aren't reported."""
+    write_table(
+        tmp_path,
+        DERIVED,
+        "baseline_clients_daily_v1",
+        sql=f"SELECT client_info.client_id AS client_id FROM `{PROJECT}.{STABLE}.metrics_v1`",
+        fields=[
+            CLIENT_ID_FIELD,
+            {"name": "legacy_telemetry_client_id", "type": "STRING"},
+        ],
+    )
+
+    result = run_check(
+        tmp_path, [table_id(DERIVED, "baseline_clients_daily_v1")], schemas
+    )
+
+    assert result.findings == []
+
+
+def test_unresolved_own_lineage(tmp_path, schemas, delete_targets):
+    """A table whose own references can't be followed is unresolved unless configured."""
+    write_table(
+        tmp_path,
+        "telemetry_derived",
+        "python_v1",
+        files={"query.py": ""},
+        fields=[CLIENT_ID_FIELD],
+    )
+    write_table(
+        tmp_path,
+        "telemetry_derived",
+        "configured_python_v1",
+        files={"query.py": ""},
+        fields=[CLIENT_ID_FIELD],
+    )
+    delete_targets[
+        DeleteTarget(table="telemetry_derived.configured_python_v1", field=CLIENT_ID)
+    ] = FIREFOX_SOURCE
+    unconfigured = table_id("telemetry_derived", "python_v1")
+    configured = table_id("telemetry_derived", "configured_python_v1")
+
+    result = run_check(tmp_path, [unconfigured, configured], schemas)
+
+    assert findings_by_table(result) == {(unconfigured, FindingKind.UNRESOLVED_TABLE)}
+    assert "scheduling.referenced_tables" in result.findings[0].message
+    assert result.unresolved_references == {
+        configured: {configured: "query.py without scheduling.referenced_tables"}
+    }
+    assert f"- `{configured}`: its own SQL (" in format_markdown(result)
+
+
+@pytest.mark.parametrize(
+    "metadata,reason",
+    [
+        ("scheduling: [unclosed", "metadata.yaml could not be loaded"),
+        (
+            yaml.dump({"scheduling": {"referenced_tables": [[STABLE, "metrics_v1"]]}}),
+            "scheduling.referenced_tables has entries that aren't",
+        ),
+    ],
+)
+def test_bad_referenced_tables(tmp_path, metadata, reason):
+    table_dir = write_table(tmp_path, DERIVED, "python_v1", files={"query.py": ""})
+    (table_dir / "metadata.yaml").write_text(metadata)
+
+    references, found_reason = StaticLineage(tmp_path).direct_references(
+        table_id(DERIVED, "python_v1")
+    )
+
+    assert references == frozenset()
+    assert found_reason.startswith(reason)
+
+
 def test_legacy_mobile_sources_dropped(tmp_path, schemas, delete_targets):
     """Legacy mobile sources are dropped without dropping the Glean source."""
     ios_stable = "org_mozilla_ios_firefox_stable"
@@ -578,6 +671,7 @@ def test_format(tmp_path, schemas, delete_targets):
     assert "NOT_SHREDDED" in markdown
     assert check_module.CONFIG_LINK in markdown
     assert f"`{table}`: `{table_id(DERIVED, 'external_v1')}`" in markdown
+    assert "Tables downstream of these aren't checked" in markdown
     assert '"kind": "not shredded"' in format_json(result)
 
 
@@ -624,7 +718,7 @@ def test_cli_exit_codes(tmp_path, cli_mocks):
             str(output),
         ],
     )
-    assert result.exit_code == 2, result.output
+    assert result.exit_code == 3, result.output
     assert "firefox_clients_v1" in output.read_text()
 
     json_output = tmp_path / "report.json"
@@ -640,7 +734,7 @@ def test_cli_exit_codes(tmp_path, cli_mocks):
             str(json_output),
         ],
     )
-    assert result.exit_code == 2, result.output
+    assert result.exit_code == 3, result.output
     assert result.stdout.startswith("## Shredder config check")
     findings = json.loads(json_output.read_text())["findings"]
     assert [finding["kind"] for finding in findings] == ["not shredded"]
@@ -670,6 +764,17 @@ def test_cli_usage(tmp_path, cli_mocks):
         ).exit_code
         == 2
     )
+
+
+def test_cli_path_checked_before_credentials(tmp_path):
+    sql_dir = tmp_path / "sql"
+    sql_dir.mkdir()
+    with mock.patch("bigquery_etl.shredder.cli.is_authenticated", return_value=False):
+        result = CliRunner().invoke(
+            shredder, ["check", "--sql-dir", str(sql_dir), str(tmp_path)]
+        )
+    assert result.exit_code == 2
+    assert "is not in" in result.output
 
 
 def test_cli_no_credentials(tmp_path):

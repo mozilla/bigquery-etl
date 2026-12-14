@@ -63,6 +63,9 @@ FXA_ID_COLUMNS = {"user_id", "uid", "fxa_uid", "hashed_fxa_uid"}
 MAX_UNSHREDDED_EXPIRATION_DAYS = 30
 # extract_table_references returns nothing for these scripts
 DECLARE_PATTERN = re.compile(r"^\s*DECLARE\b", flags=re.MULTILINE)
+# extract_table_references returns EXTERNAL_QUERY('connection', 'sql') calls as if
+# they were table names
+EXTERNAL_QUERY_PATTERN = re.compile(r"\bEXTERNAL_QUERY\s*\(", flags=re.IGNORECASE)
 USER_FACING_PROJECT = "mozdata"
 LEGACY_MOBILE_SOURCE_KEYS = {
     (source.project, source.table, source.field) for source in LEGACY_MOBILE_SOURCES
@@ -202,11 +205,18 @@ def _expiration_days(table_dir: Path) -> Optional[float]:
 
 
 def _is_stable(table: str) -> bool:
-    return table.split(".")[1].endswith("_stable")
+    parts = table.split(".")
+    return len(parts) == 3 and parts[1].endswith("_stable")
 
 
 def _normalize_reference(table: str) -> Optional[str]:
-    """Return a table reference as project.dataset.table, or None to ignore it."""
+    """Return a table reference as project.dataset.table, or None to ignore it.
+
+    External queries are ignored because they read from a database outside BigQuery,
+    which has no deletion requests, so the lineage ends there.
+    """
+    if EXTERNAL_QUERY_PATTERN.search(table):
+        return None
     parts = table.split(".")
     if len(parts) != 3 or "INFORMATION_SCHEMA" in parts:
         return None
@@ -265,11 +275,24 @@ class StaticLineage:
             referenced: list[list[str]] = []
             metadata_file = table_dir / "metadata.yaml"
             if metadata_file.is_file():
-                metadata = yaml.safe_load(metadata_file.read_text()) or {}
-                scheduling = metadata.get("scheduling") or {}
+                try:
+                    metadata = yaml.safe_load(metadata_file.read_text()) or {}
+                except yaml.YAMLError as e:
+                    return frozenset(), f"metadata.yaml could not be loaded: {e}"
+                scheduling = (
+                    metadata.get("scheduling") if isinstance(metadata, dict) else None
+                ) or {}
                 referenced = scheduling.get("referenced_tables") or []
             if not referenced:
                 return frozenset(), "query.py without scheduling.referenced_tables"
+            if not all(
+                isinstance(reference, list) and len(reference) == 3
+                for reference in referenced
+            ):
+                return frozenset(), (
+                    "scheduling.referenced_tables has entries that aren't "
+                    "[project, dataset, table]"
+                )
             return (
                 frozenset(
                     normalized
@@ -373,6 +396,21 @@ def _unresolved(table: str, reason: str) -> Finding:
     )
 
 
+def _unresolved_lineage(table: str, reason: str) -> Finding:
+    message = (
+        f"The tables it reads from couldn't be determined ({reason}), so the "
+        "deletion sources it needs weren't checked. Add a `DELETE_TARGETS` entry in "
+        f"{CONFIG_LINK}, or add the table to `NOT_SHREDDED` with the reason it "
+        "doesn't need to be shredded."
+    )
+    if reason.startswith("query.py"):
+        message += (
+            " Listing its upstream tables in `scheduling.referenced_tables` in "
+            "metadata.yaml also lets this check work out its sources."
+        )
+    return Finding(kind=FindingKind.UNRESOLVED_TABLE, table=table, message=message)
+
+
 def check_tables(
     tables: Collection[str],
     sql_dir: Path,
@@ -437,9 +475,13 @@ def check_tables(
 
     lineage = StaticLineage(sql_dir)
     upstream: dict[str, set[str]] = {}
+    # candidates whose own SQL couldn't be followed, so they have no upstream tables
+    unresolved_candidates: dict[str, str] = {}
     for table in result.candidates:
         upstream[table], unresolved = lineage.upstream_stable_tables(table)
         result.upstream_stable_tables[table] = sorted(upstream[table])
+        if table in unresolved:
+            unresolved_candidates[table] = unresolved.pop(table)
         if unresolved:
             result.unresolved_references[table] = unresolved
     expected = expected_sources(
@@ -461,6 +503,8 @@ def check_tables(
     delete_target_tables = {
         f"{target.project}.{target.table}" for target in DELETE_TARGETS
     }
+    # Sources are combined per table across all of its targets, so a source attached
+    # to the wrong field of a target still counts as configured.
     configured_fields: dict[str, set[str]] = defaultdict(set)
     configured_sources: dict[str, set[tuple[str, str, str]]] = defaultdict(set)
     for target, target_sources in (*DELETE_TARGETS.items(), *glean_targets.items()):
@@ -474,6 +518,15 @@ def check_tables(
         }
 
     for table in result.candidates:
+        if table in unresolved_candidates:
+            reason = unresolved_candidates[table]
+            if table in configured_fields:
+                # configured, but its sources can't be checked
+                result.unresolved_references.setdefault(table, {})[table] = reason
+            else:
+                result.findings.append(_unresolved_lineage(table, reason))
+            continue
+
         sources = sorted(expected[table], key=_source_key)
         if table not in configured_fields:
             if sources:
@@ -516,7 +569,8 @@ def check_tables(
                 )
             )
 
-        # Glean auto-discovery only uses client_id or client_info.client_id
+        # Check for tables in Glean datasets that don't have client_id or client_info.client_id
+        # so auto-discovery doesn't find them
         if table not in delete_target_tables:
             top_level = {path for path in columns[table] if "." not in path}
             uncovered = sorted(
@@ -558,7 +612,9 @@ def format_markdown(result: CheckResult) -> str:
     tables_with_findings = sorted({finding.table for finding in result.findings})
     lines.append(
         f"{len(result.candidates)} table(s) with id columns checked, "
-        f"{len(tables_with_findings)} with findings."
+        f"{len(tables_with_findings)} with findings. Tables downstream of these "
+        "aren't checked, and neither are changes to only `config.py` or "
+        "`metadata.yaml`."
     )
 
     by_table: dict[str, list[Finding]] = defaultdict(list)
@@ -586,13 +642,14 @@ def format_markdown(result: CheckResult) -> str:
             "",
             "### Unresolved references",
             "",
-            "These tables are in the lineage of a checked table but have no SQL to "
-            "parse, so any deletion sources upstream of them weren't considered.",
+            "The tables these checked tables read from couldn't all be followed, so "
+            "any deletion sources upstream of the listed tables weren't considered.",
             "",
         ]
         for table, unresolved in sorted(result.unresolved_references.items()):
             for reference, reason in sorted(unresolved.items()):
-                lines.append(f"- `{table}`: `{reference}` ({reason})")
+                where = "its own SQL" if reference == table else f"`{reference}`"
+                lines.append(f"- `{table}`: {where} ({reason})")
     return "\n".join(lines) + "\n"
 
 

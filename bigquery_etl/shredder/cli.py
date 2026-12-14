@@ -10,7 +10,8 @@ from bigquery_etl.cli.utils import is_authenticated, sql_dir_option
 from bigquery_etl.config import ConfigLoader
 from bigquery_etl.dryrun import get_id_token
 
-FINDINGS_EXIT_CODE = 2
+# not 2, which click uses for usage errors
+FINDINGS_EXIT_CODE = 3
 
 
 @click.group(help="Commands for the shredder config.")
@@ -54,25 +55,17 @@ def _check_credentials():
     "instead of PATHS.",
 )
 @click.option(
-    "--json",
-    "as_json",
-    is_flag=True,
-    default=False,
-    help="Write the result as JSON instead of markdown.",
-)
-@click.option(
     "--output",
     type=click.Path(dir_okay=False),
-    help="Write the result to this file instead of stdout.",
+    help="Write the markdown report to this file instead of stdout.",
 )
 @click.option(
     "--json-output",
     "--json_output",
     type=click.Path(dir_okay=False),
-    help="Also write the result as JSON to this file, e.g. to keep it as a CI "
-    "artifact alongside the markdown report.",
+    help="Also write the result as JSON to this file.",
 )
-def check(paths, sql_dir, base_sql_dir, as_json, output, json_output):
+def check(paths, sql_dir, base_sql_dir, output, json_output):
     """Check the shredder config of tables in a sql directory.
 
     Tables with an id column are checked against the deletion sources of the stable
@@ -80,7 +73,7 @@ def check(paths, sql_dir, base_sql_dir, as_json, output, json_output):
     files as PATHS, or --base-sql-dir to check every table that differs from that
     directory, e.g. the generated sql of the main branch.
 
-    Exits 0 when there are no findings, 2 when there are findings, and anything else
+    Exits 0 when there are no findings, 3 when there are findings, and anything else
     on errors. Needs dry run access but not BigQuery access.
 
     Examples:
@@ -101,18 +94,19 @@ def check(paths, sql_dir, base_sql_dir, as_json, output, json_output):
 
     if bool(paths) == bool(base_sql_dir):
         raise click.UsageError("Pass either PATHS or --base-sql-dir.")
-    _check_credentials()
 
     sql_dir = Path(sql_dir)
+    if base_sql_dir:
+        tables = changed_tables(sql_dir, Path(base_sql_dir))
+    else:
+        try:
+            tables = tables_from_paths(paths, sql_dir)
+        except ValueError as e:
+            raise click.BadParameter(str(e), param_hint="PATHS")
+
+    _check_credentials()
     # progress output from the schema download and dry runs would end up in the report
     with redirect_stdout(sys.stderr):
-        if base_sql_dir:
-            tables = changed_tables(sql_dir, Path(base_sql_dir))
-        else:
-            try:
-                tables = tables_from_paths(paths, sql_dir)
-            except ValueError as e:
-                raise click.BadParameter(str(e), param_hint="PATHS")
         result = check_tables(tables, sql_dir)
 
     token_errors = [
@@ -125,7 +119,7 @@ def check(paths, sql_dir, base_sql_dir, as_json, output, json_output):
         click.echo(f"Error: {token_errors[0].message}", err=True)
         sys.exit(1)
 
-    report = format_json(result) if as_json else format_markdown(result)
+    report = format_markdown(result)
     if output:
         Path(output).write_text(report)
     else:

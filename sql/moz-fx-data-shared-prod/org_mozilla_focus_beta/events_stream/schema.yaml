@@ -388,12 +388,6 @@ fields:
     - name: has_been_saved
       type: BOOLEAN
       description: Indicates if the signature was saved.
-    - name: has_click_rule
-      type: BOOLEAN
-      description: There is a matching click rule for the reloading domain.
-    - name: has_cookie_rule
-      type: BOOLEAN
-      description: There is a matching cookie rule for the reloading domain.
     - name: has_cvv
       type: BOOLEAN
       description: 'Whether a security code was involved: the card being written carried
@@ -563,9 +557,6 @@ fields:
       type: BOOLEAN
       description: Whether Firefox considers the device offline (OS link bit is down).
         Only true for dnsNotFound when RPMHasConnectivity() returns false.
-    - name: no_rule
-      type: BOOLEAN
-      description: There is no cookie banner rule for the reloading domain.
     - name: open_successful
       type: BOOLEAN
       description: Did the user succeed in opening the downloaded file?

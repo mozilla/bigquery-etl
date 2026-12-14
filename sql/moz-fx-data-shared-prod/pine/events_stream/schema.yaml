@@ -396,8 +396,12 @@ fields:
         rather than a first enrollment.
     - name: has_ai_summary
       type: BOOLEAN
-      description: Indicates if the page has an AI summary. Has a value of unknown
-        if we weren't able to record the value before the impression was recorded.
+      description: 'Depending on the type of event:
+
+        * Indicates if the page has an AI summary. Has a value of unknown if we weren''t
+        able to record the value before the impression was recorded.
+
+        * Indicates if the page had an AI summary.'
     - name: has_been_saved
       type: BOOLEAN
       description: Indicates if the signature was saved.
@@ -641,7 +645,11 @@ fields:
       description: Indicates if the signature was saved.
     - name: shopping_tab_displayed
       type: BOOLEAN
-      description: Indicates if the shopping tab is displayed.
+      description: 'Depending on the type of event:
+
+        * Indicates if the shopping tab is displayed.
+
+        * Indicates if the shopping tab was displayed.'
     - name: site_settings
       type: BOOLEAN
       description: true if site settings is selected to be cleared
@@ -730,16 +738,28 @@ fields:
       description: The index of card receiving interactions.
     - name: ads_hidden
       type: INTEGER
-      description: Number of ads hidden for this component. These are ads that are
-        loaded in the DOM but hidden via CSS and/or Javascript.
+      description: 'Depending on the type of event:
+
+        * Number of ads hidden for this component. These are ads that are loaded in
+        the DOM but hidden via CSS and/or Javascript.
+
+        * Number of ads hidden for this component.'
     - name: ads_loaded
       type: INTEGER
-      description: Number of ads loaded for this component. They may or may not be
-        visible on the page.
+      description: 'Depending on the type of event:
+
+        * Number of ads loaded for this component. They may or may not be visible
+        on the page.
+
+        * Number of ads loaded for this component.'
     - name: ads_visible
       type: INTEGER
-      description: Number of ads visible for this component. An ad can be considered
-        visible if was within the browser window by the time the impression was recorded.
+      description: 'Depending on the type of event:
+
+        * Number of ads visible for this component. An ad can be considered visible
+        if was within the browser window by the time the impression was recorded.
+
+        * Number of ads visible for this component.'
     - name: attempt
       type: INTEGER
       description: 'Depending on the type of event:
@@ -796,6 +816,9 @@ fields:
       type: INTEGER
       description: How many of the input tokens a completions endpoint read from its
         prompt cache, when it reports it.
+    - name: categorization_ms
+      type: INTEGER
+      description: How long the categorization took, in milliseconds.
     - name: cc_number_multi_parts
       type: INTEGER
       description: The count of input fields for splitting the Credit Card Number
@@ -1010,6 +1033,9 @@ fields:
     - name: models
       type: INTEGER
       description: Number of models in the list
+    - name: ms_since_dcl
+      type: INTEGER
+      description: Milliseconds between DOMContentLoaded and the end of the categorization.
     - name: n_tab_deselect
       type: INTEGER
       description: How many times the user switched away from a tab affected by this
@@ -3130,6 +3156,10 @@ fields:
     - name: reader_time
       type: STRING
       description: Time spent in Reader Mode session in seconds (whole number)
+    - name: ready_state
+      type: STRING
+      description: The document's readyState when the categorization finished, i.e.
+        `interactive` if the load event had not fired yet, or `complete`.
     - name: reason
       type: STRING
       description: 'Depending on the type of event:
@@ -3286,11 +3316,15 @@ fields:
         a sandbox iframe.
     - name: scan
       type: STRING
-      description: 'The outcome of the scan that categorizes the components on the
-        page. Possible values are: `complete` (the categorization completed normally),
-        `error` (an error was encountered during categorization), `not_run` (the categorization
+      description: 'Depending on the type of event:
+
+        * The outcome of the scan that categorizes the components on the page. Possible
+        values are: `complete` (the categorization completed normally), `error` (an
+        error was encountered during categorization), `not_run` (the categorization
         never ran, potentially because the user navigated away before the page finished
-        loading).'
+        loading).
+
+        * The outcome of the categorization. Possible values are: `complete`, `error`.'
     - name: scenario
       type: STRING
       description: Describes the auth context for now only SignupForm is supported

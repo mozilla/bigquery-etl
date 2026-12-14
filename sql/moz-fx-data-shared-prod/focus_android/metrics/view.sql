@@ -86,7 +86,10 @@ SELECT
       metrics.boolean.network_akamai_waf_blocked,
       metrics.boolean.network_akamai_waf_blocked_subresource,
       metrics.boolean.quotamanager_had_temporary_storage_usage_underflow,
-      metrics.boolean.formautofill_creditcards_cvv_saving_enabled
+      metrics.boolean.formautofill_creditcards_cvv_saving_enabled,
+      metrics.boolean.fontlist_font_path_set_built,
+      metrics.boolean.sandbox_font_file_allowed,
+      metrics.boolean.sandbox_font_file_denied
     ) AS `boolean`,
     STRUCT(
       metrics.counter.glean_error_io,
@@ -1738,7 +1741,8 @@ SELECT
       metrics.timing_distribution.http_altsvc_h3_expired_staleness,
       metrics.timing_distribution.media_speech_recognition_model_load_time,
       metrics.timing_distribution.media_speech_recognition_result_latency,
-      metrics.timing_distribution.media_speech_recognition_session_init_time
+      metrics.timing_distribution.media_speech_recognition_session_init_time,
+      metrics.timing_distribution.fontlist_font_path_set_build_time
     ) AS `timing_distribution`,
     STRUCT(
       metrics.labeled_boolean.cookie_banners_normal_window_service_mode,
@@ -2173,7 +2177,10 @@ SELECT
       metrics.boolean.network_akamai_waf_blocked,
       metrics.boolean.network_akamai_waf_blocked_subresource,
       metrics.boolean.quotamanager_had_temporary_storage_usage_underflow,
-      metrics.boolean.formautofill_creditcards_cvv_saving_enabled
+      metrics.boolean.formautofill_creditcards_cvv_saving_enabled,
+      metrics.boolean.fontlist_font_path_set_built,
+      metrics.boolean.sandbox_font_file_allowed,
+      metrics.boolean.sandbox_font_file_denied
     ) AS `boolean`,
     STRUCT(
       metrics.counter.glean_error_io,
@@ -3825,7 +3832,8 @@ SELECT
       metrics.timing_distribution.http_altsvc_h3_expired_staleness,
       metrics.timing_distribution.media_speech_recognition_model_load_time,
       metrics.timing_distribution.media_speech_recognition_result_latency,
-      metrics.timing_distribution.media_speech_recognition_session_init_time
+      metrics.timing_distribution.media_speech_recognition_session_init_time,
+      metrics.timing_distribution.fontlist_font_path_set_build_time
     ) AS `timing_distribution`,
     STRUCT(
       metrics.labeled_boolean.cookie_banners_normal_window_service_mode,
@@ -4260,7 +4268,10 @@ SELECT
       metrics.boolean.network_akamai_waf_blocked,
       metrics.boolean.network_akamai_waf_blocked_subresource,
       metrics.boolean.quotamanager_had_temporary_storage_usage_underflow,
-      metrics.boolean.formautofill_creditcards_cvv_saving_enabled
+      metrics.boolean.formautofill_creditcards_cvv_saving_enabled,
+      metrics.boolean.fontlist_font_path_set_built,
+      metrics.boolean.sandbox_font_file_allowed,
+      metrics.boolean.sandbox_font_file_denied
     ) AS `boolean`,
     STRUCT(
       metrics.counter.glean_error_io,
@@ -5912,7 +5923,8 @@ SELECT
       metrics.timing_distribution.http_altsvc_h3_expired_staleness,
       metrics.timing_distribution.media_speech_recognition_model_load_time,
       metrics.timing_distribution.media_speech_recognition_result_latency,
-      metrics.timing_distribution.media_speech_recognition_session_init_time
+      metrics.timing_distribution.media_speech_recognition_session_init_time,
+      metrics.timing_distribution.fontlist_font_path_set_build_time
     ) AS `timing_distribution`,
     STRUCT(
       metrics.labeled_boolean.cookie_banners_normal_window_service_mode,

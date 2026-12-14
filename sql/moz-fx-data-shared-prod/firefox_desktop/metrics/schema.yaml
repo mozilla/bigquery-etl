@@ -1218,6 +1218,40 @@ fields:
         and switched back.
 
         '
+    - name: fontlist_font_path_set_built
+      type: BOOLEAN
+      description: 'Whether the set of installed font file paths, used to validate
+        font file access by sandboxed processes on Windows, has been successfully
+        built. Set to false when the set is enabled and to true after the first successful
+        build. Not set if the set is not enabled.
+
+        '
+    - name: sandbox_font_file_allowed
+      type: BOOLEAN
+      description: 'Set to true the first time the Windows sandbox broker allows access
+        to a
+
+        font file, because it is in the set of installed font file paths.
+
+        Font files in the standard system and per-user Fonts directories are
+
+        allowed by other rules and are not counted. Not set otherwise.
+
+        '
+    - name: sandbox_font_file_denied
+      type: BOOLEAN
+      description: 'Set to true the first time the Windows sandbox broker denies access
+        to a
+
+        path with a font file extension, because it is not in the set of
+
+        installed font file paths, including after waiting for the set to be
+
+        rebuilt. Font files in the standard system and per-user Fonts directories
+
+        are allowed by other rules and are not counted. Not set otherwise.
+
+        '
   - name: counter
     type: RECORD
     fields:
@@ -31564,6 +31598,40 @@ fields:
         makes this metric look better.
 
         '
+    - name: fontlist_font_path_set_build_time
+      type: RECORD
+      fields:
+      - name: bucket_count
+        type: INTEGER
+      - name: count
+        type: INTEGER
+        description: This was accidentally sent in the past and is now deprecated.
+          See https://bugzilla.mozilla.org/show_bug.cgi?id=1799509#c5
+      - name: histogram_type
+        type: STRING
+      - name: overflow
+        type: INTEGER
+      - name: range
+        type: FLOAT
+        mode: REPEATED
+      - name: sum
+        type: INTEGER
+      - name: time_unit
+        type: STRING
+      - name: underflow
+        type: INTEGER
+      - name: values
+        type: RECORD
+        mode: REPEATED
+        fields:
+        - name: key
+          type: STRING
+        - name: value
+          type: INTEGER
+      description: 'Time spent successfully building the set of installed font file
+        paths, used to validate font file access by sandboxed processes on Windows.
+
+        '
   - name: quantity
     type: RECORD
     fields:
@@ -50979,6 +51047,25 @@ fields:
           type: INTEGER
       description: 'Signature scheme used to authenticate full TLS handshakes over
         TCP and full QUIC handshakes.
+
+        '
+    - name: places_connection_open
+      type: RECORD
+      mode: REPEATED
+      fields:
+      - name: key
+        type: STRING
+      - name: value
+        type: RECORD
+        mode: REPEATED
+        fields:
+        - name: key
+          type: STRING
+        - name: value
+          type: INTEGER
+      description: 'Outcome of opening the Sqlite.sys.mjs connections returned by
+        PlacesUtils, that are retried a few times on failure. Recorded at most once
+        per connection per session, not recorded during shutdown.
 
         '
   - name: text2

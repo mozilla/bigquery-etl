@@ -144,7 +144,10 @@ SELECT
       metrics.boolean.network_akamai_waf_blocked,
       metrics.boolean.network_akamai_waf_blocked_subresource,
       metrics.boolean.quotamanager_had_temporary_storage_usage_underflow,
-      metrics.boolean.formautofill_creditcards_cvv_saving_enabled
+      metrics.boolean.formautofill_creditcards_cvv_saving_enabled,
+      metrics.boolean.fontlist_font_path_set_built,
+      metrics.boolean.sandbox_font_file_allowed,
+      metrics.boolean.sandbox_font_file_denied
     ) AS `boolean`,
     STRUCT(
       metrics.counter.events_total_uri_count,
@@ -1944,7 +1947,8 @@ SELECT
       metrics.timing_distribution.listen_to_page_seek_latency,
       metrics.timing_distribution.listen_to_page_seek_latency_queued,
       metrics.timing_distribution.listen_to_page_time_to_first_audio,
-      metrics.timing_distribution.session_storage_save_duration
+      metrics.timing_distribution.session_storage_save_duration,
+      metrics.timing_distribution.fontlist_font_path_set_build_time
     ) AS `timing_distribution`,
     STRUCT(
       metrics.memory_distribution.glean_upload_discarded_exceeding_pings_size,
@@ -2545,7 +2549,10 @@ SELECT
       metrics.boolean.network_akamai_waf_blocked,
       metrics.boolean.network_akamai_waf_blocked_subresource,
       metrics.boolean.quotamanager_had_temporary_storage_usage_underflow,
-      metrics.boolean.formautofill_creditcards_cvv_saving_enabled
+      metrics.boolean.formautofill_creditcards_cvv_saving_enabled,
+      metrics.boolean.fontlist_font_path_set_built,
+      metrics.boolean.sandbox_font_file_allowed,
+      metrics.boolean.sandbox_font_file_denied
     ) AS `boolean`,
     STRUCT(
       metrics.counter.events_total_uri_count,
@@ -4345,7 +4352,8 @@ SELECT
       metrics.timing_distribution.listen_to_page_seek_latency,
       metrics.timing_distribution.listen_to_page_seek_latency_queued,
       metrics.timing_distribution.listen_to_page_time_to_first_audio,
-      metrics.timing_distribution.session_storage_save_duration
+      metrics.timing_distribution.session_storage_save_duration,
+      metrics.timing_distribution.fontlist_font_path_set_build_time
     ) AS `timing_distribution`,
     STRUCT(
       metrics.memory_distribution.glean_upload_discarded_exceeding_pings_size,
@@ -4966,7 +4974,10 @@ SELECT
       metrics.boolean.network_akamai_waf_blocked,
       metrics.boolean.network_akamai_waf_blocked_subresource,
       metrics.boolean.quotamanager_had_temporary_storage_usage_underflow,
-      metrics.boolean.formautofill_creditcards_cvv_saving_enabled
+      metrics.boolean.formautofill_creditcards_cvv_saving_enabled,
+      metrics.boolean.fontlist_font_path_set_built,
+      metrics.boolean.sandbox_font_file_allowed,
+      metrics.boolean.sandbox_font_file_denied
     ) AS `boolean`,
     STRUCT(
       metrics.counter.events_total_uri_count,
@@ -6766,7 +6777,8 @@ SELECT
       metrics.timing_distribution.listen_to_page_seek_latency,
       metrics.timing_distribution.listen_to_page_seek_latency_queued,
       metrics.timing_distribution.listen_to_page_time_to_first_audio,
-      metrics.timing_distribution.session_storage_save_duration
+      metrics.timing_distribution.session_storage_save_duration,
+      metrics.timing_distribution.fontlist_font_path_set_build_time
     ) AS `timing_distribution`,
     STRUCT(
       metrics.memory_distribution.glean_upload_discarded_exceeding_pings_size,

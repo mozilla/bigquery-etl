@@ -1,6 +1,6 @@
 # public_data_report_user_activity_v1
 
-The weekly user activity figures behind data.firefox.com's User Activity and Usage Behavior pages.
+The weekly legacy user activity figures for data.firefox.com.
 
 ## Grain
 
@@ -29,7 +29,8 @@ One row per week and country name, plus a `Worldwide` row per week. `submission_
 
 ## Downstream
 
-The `user_activity_export` task in the `firefox_public_data_report` DAG runs the `user_activity` command in `firefox-public-data-report-etl`, which writes `fxhealth.json` and `webusage.json` for the site.
+- `telemetry.public_data_report_user_activity` reads this table for weeks before the view's boundary.
+- The `user_activity` command in `firefox-public-data-report-etl` reads this table and writes `fxhealth.json` and `webusage.json`, in the `firefox_public_data_report` DAG.
 
 ## Runs
 

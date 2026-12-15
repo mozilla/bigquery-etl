@@ -50,10 +50,17 @@ def table_id(dataset, table, project=PROJECT):
 
 
 def write_table(
-    sql_dir, dataset, table, sql=None, fields=None, files=None, metadata=None
+    sql_dir,
+    dataset,
+    table,
+    sql=None,
+    fields=None,
+    files=None,
+    metadata=None,
+    project=PROJECT,
 ):
     """Write a table directory. sql is written to query.sql unless files is given."""
-    table_dir = Path(sql_dir, PROJECT, dataset, table)
+    table_dir = Path(sql_dir, project, dataset, table)
     table_dir.mkdir(parents=True, exist_ok=True)
     if sql is not None:
         (table_dir / "query.sql").write_text(sql)
@@ -508,9 +515,13 @@ def test_unresolved_own_lineage(tmp_path, schemas, delete_targets):
 
     assert findings_by_table(result) == {(unconfigured, FindingKind.UNRESOLVED_TABLE)}
     assert "scheduling.referenced_tables" in result.findings[0].message
-    assert result.unresolved_references == {
-        configured: {configured: "query.py without scheduling.referenced_tables"}
+    assert result.unresolved_references == {}
+    assert result.unresolved_lineage == {
+        configured: "query.py without scheduling.referenced_tables"
     }
+    assert result.upstream_stable_tables == {}
+    with pytest.raises(ValueError, match="query.py without"):
+        StaticLineage(tmp_path).upstream_stable_tables(configured)
     assert f"- `{configured}`: its own SQL (" in format_markdown(result)
 
 
@@ -663,6 +674,26 @@ def test_dry_run_columns_used_for_glean_targets(
 
     assert result.findings == []
     mock_dry_run.assert_called_once()
+
+
+def test_dry_run_table_in_other_project(
+    tmp_path, schemas, delete_targets, mock_dry_run
+):
+    """Dry run columns of tables outside shared-prod don't break Glean auto-discovery."""
+    other_project = "moz-fx-data-marketing-prod"
+    write_table(
+        tmp_path,
+        DERIVED,
+        "generated_v1",
+        sql=f"SELECT client_id FROM `{PROJECT}.{STABLE}.metrics_v1`",
+        project=other_project,
+    )
+    table = table_id(DERIVED, "generated_v1", project=other_project)
+
+    result = run_check(tmp_path, [table], schemas)
+
+    assert result.candidates == [table]
+    assert findings_by_table(result) == {(table, FindingKind.NOT_SHREDDED)}
 
 
 def test_format(tmp_path, schemas, delete_targets):

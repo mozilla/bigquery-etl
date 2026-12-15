@@ -84,14 +84,12 @@ def check(paths, sql_dir, base_sql_dir, output, json_output):
     # this module through bigquery_etl.cli
     from bigquery_etl.shredder.check import (
         CheckResult,
-        FindingKind,
         changed_tables,
         check_tables,
         format_json,
         format_markdown,
         tables_from_paths,
     )
-    from bigquery_etl.shredder.offline_targets import ID_TOKEN_ERROR
 
     if bool(paths) == bool(base_sql_dir):
         raise click.UsageError("Pass either PATHS or --base-sql-dir.")
@@ -113,16 +111,6 @@ def check(paths, sql_dir, base_sql_dir, output, json_output):
     else:
         # many PRs change no tables, so skip the credential check and downloads
         result = CheckResult()
-
-    token_errors = [
-        finding
-        for finding in result.findings
-        if finding.kind == FindingKind.UNRESOLVED_TABLE
-        and ID_TOKEN_ERROR in finding.message
-    ]
-    if token_errors:
-        click.echo(f"Error: {token_errors[0].message}", err=True)
-        sys.exit(1)
 
     report = format_markdown(result)
     if output:

@@ -346,6 +346,12 @@ fields:
         * The checked state of the fingerprinting protection checkbox
 
         * Whether locking private windows got enabled'
+    - name: clears_history_on_shutdown
+      type: BOOLEAN
+      description: Whether history is set to be cleared on shutdown, which deletes
+        the session files. Read at startup, so it can differ from what happened at
+        the previous shutdown if the setting was changed in between, such as by an
+        enterprise policy.
     - name: com_fallback
       type: BOOLEAN
       description: Whether pinning fell back to the undocumented COM API after the
@@ -524,8 +530,12 @@ fields:
         rather than a first enrollment.
     - name: has_ai_summary
       type: BOOLEAN
-      description: Indicates if the page has an AI summary. Has a value of unknown
-        if we weren't able to record the value before the impression was recorded.
+      description: 'Depending on the type of event:
+
+        * Indicates if the page has an AI summary. Has a value of unknown if we weren''t
+        able to record the value before the impression was recorded.
+
+        * Indicates if the page had an AI summary.'
     - name: has_been_saved
       type: BOOLEAN
       description: Indicates if the signature was saved.
@@ -760,6 +770,11 @@ fields:
 
         * Whether native theme styling was enabled. Not recorded until `property`
         can be `"nativeTheme"`.'
+    - name: new_profile
+      type: BOOLEAN
+      description: Whether this is the first run of the profile, judged by browser.startup.homepage_override.mstone
+        not yet being set. A profile refresh that carries the session over is not
+        a first run.
     - name: new_window
       type: BOOLEAN
       description: Whether the launch opens a new window instead of switching the
@@ -883,7 +898,11 @@ fields:
       description: Whether the session file itself was written before the failure
     - name: shopping_tab_displayed
       type: BOOLEAN
-      description: Indicates if the shopping tab is displayed.
+      description: 'Depending on the type of event:
+
+        * Indicates if the shopping tab is displayed.
+
+        * Indicates if the shopping tab was displayed.'
     - name: should_hide
       type: BOOLEAN
       description: Whether the user wants the button to be hidden.
@@ -1064,16 +1083,28 @@ fields:
         its creation, or the last time it was resumed or edited.'
     - name: ads_hidden
       type: INTEGER
-      description: Number of ads hidden for this component. These are ads that are
-        loaded in the DOM but hidden via CSS and/or Javascript.
+      description: 'Depending on the type of event:
+
+        * Number of ads hidden for this component. These are ads that are loaded in
+        the DOM but hidden via CSS and/or Javascript.
+
+        * Number of ads hidden for this component.'
     - name: ads_loaded
       type: INTEGER
-      description: Number of ads loaded for this component. They may or may not be
-        visible on the page.
+      description: 'Depending on the type of event:
+
+        * Number of ads loaded for this component. They may or may not be visible
+        on the page.
+
+        * Number of ads loaded for this component.'
     - name: ads_visible
       type: INTEGER
-      description: Number of ads visible for this component. An ad can be considered
-        visible if was within the browser window by the time the impression was recorded.
+      description: 'Depending on the type of event:
+
+        * Number of ads visible for this component. An ad can be considered visible
+        if was within the browser window by the time the impression was recorded.
+
+        * Number of ads visible for this component.'
     - name: age
       type: INTEGER
       description: Age of the monitor in milliseconds since it was created.
@@ -1171,6 +1202,9 @@ fields:
     - name: cards
       type: INTEGER
       description: The number of resume cards visible when the section was shown.
+    - name: categorization_ms
+      type: INTEGER
+      description: How long the categorization took, in milliseconds.
     - name: channel_status
       type: INTEGER
       description: The status of the failed channel, as an nsresult.
@@ -1194,11 +1228,11 @@ fields:
       type: INTEGER
       description: 'Depending on the type of event:
 
-        * Number of closed windows in the written session, which can be reopened from
-        Recently Closed Windows
-
         * Number of closed windows in the session that was loaded, as read from the
-        file. Unset if no session could be loaded.'
+        file. Unset if no session could be loaded.
+
+        * Number of closed windows in the written session, which can be reopened from
+        Recently Closed Windows'
     - name: columnnumber
       type: INTEGER
       description: The same as SecurityPolicyViolationEvent's columnNumber.
@@ -1562,9 +1596,9 @@ fields:
 
         * HTTP status from the search back-end, or 0 if no response arrived.
 
-        * HTTP status from the inference back-end, or 0 if no response
-
         * HTTP status code from the failed request. Omitted when no response was received.
+
+        * HTTP status from the inference back-end, or 0 if no response
 
         * The HTTP status of the error response a service refused the run with, e.g.
         401, 429, 500. Set only for a run that got one.'
@@ -1904,6 +1938,9 @@ fields:
 
         * Number of monitors stored when the event was recorded, or 0 when the store
         could not be loaded.'
+    - name: ms_since_dcl
+      type: INTEGER
+      description: Milliseconds between DOMContentLoaded and the end of the categorization.
     - name: n_chars
       type: INTEGER
       description: The length of string used for the search. It includes whitespaces.
@@ -2399,10 +2436,10 @@ fields:
 
         * Number of tabs selected
 
-        * Number of open tabs included as context.
-
         * Number of tabs in the open windows of the session that was loaded, as read
         from the file. Unset if no session could be loaded.
+
+        * Number of open tabs included as context.
 
         * Number of tabs restored
 
@@ -2760,11 +2797,11 @@ fields:
       type: INTEGER
       description: 'Depending on the type of event:
 
-        * Number of open windows in the written session. A window can be written with
-        no tabs.
-
         * Number of open windows in the session that was loaded, as read from the
-        file. A window can be saved with no tabs. Unset if no session could be loaded.'
+        file. A window can be saved with no tabs. Unset if no session could be loaded.
+
+        * Number of open windows in the written session. A window can be written with
+        no tabs.'
     - name: windows_offered
       type: INTEGER
       description: Number of windows the page offered to restore.
@@ -3383,7 +3420,12 @@ fields:
         unclear, and install. Omitted when the error has no code.
 
         * The nsresult or HRESULT as an unsigned hexadecimal string, e.g. 0x800705b4.
-        Absent for the other code types, whose payload is a free-form message.'
+        Absent for the other code types, whose payload is a free-form message.
+
+        * Code of the error that ended the request. Possible values are blocked, auth,
+        service, budget, rate_limit, capacity, network, offline, prompt_too_long,
+        no_files, tool_error, turn_limit, invalid_manifest, missing_page, policy,
+        unsupported, unclear, and install. Omitted when the error has no code.'
     - name: code_type
       type: STRING
       description: 'What kind of code the failure carries: "none", "nsresult", "hresult",
@@ -4938,10 +4980,10 @@ fields:
 
         * passport full name field result
 
-        * Name of the shadowed HTML property that was accessed.
-
         * Name of the error that ended the request, such as WidgetGeneratorError,
         AbortError, or TypeError.
+
+        * Name of the shadowed HTML property that was accessed.
 
         * The `name` of the system (chrome privileged) alert that Firefox was launched
         to complete.
@@ -5375,6 +5417,13 @@ fields:
     - name: previous_model
       type: STRING
       description: The model that was previously selected
+    - name: previous_shutdown
+      type: STRING
+      description: How the previous session ended, according to the Crash Monitor
+        checkpoints. One of "clean" (the final session write completed), "final_state_write_incomplete"
+        (checkpoints were found but the final session write never completed, as after
+        a crash) or "no_checkpoints" (there was no readable checkpoints file, as for
+        a new profile).
     - name: previous_version
       type: STRING
       description: The version that was previously installed. For a successful update,
@@ -5534,6 +5583,10 @@ fields:
       type: STRING
       description: Per-condition readiness summary (Ready/Pending/Failed) at the outcome.
         Decryptor is reported but is not part of the activation gate.
+    - name: ready_state
+      type: STRING
+      description: The document's readyState when the categorization finished, i.e.
+        `interactive` if the load event had not fired yet, or `complete`.
     - name: reason
       type: STRING
       description: 'Depending on the type of event:
@@ -5776,11 +5829,15 @@ fields:
         * The search access point. It records where t...'
     - name: scan
       type: STRING
-      description: 'The outcome of the scan that categorizes the components on the
-        page. Possible values are: `complete` (the categorization completed normally),
-        `error` (an error was encountered during categorization), `not_run` (the categorization
+      description: 'Depending on the type of event:
+
+        * The outcome of the scan that categorizes the components on the page. Possible
+        values are: `complete` (the categorization completed normally), `error` (an
+        error was encountered during categorization), `not_run` (the categorization
         never ran, potentially because the user navigated away before the page finished
-        loading).'
+        loading).
+
+        * The outcome of the categorization. Possible values are: `complete`, `error`.'
     - name: scenario
       type: STRING
       description: Describes the auth context for now only SignupForm is supported

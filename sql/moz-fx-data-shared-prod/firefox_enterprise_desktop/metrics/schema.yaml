@@ -10922,6 +10922,25 @@ fields:
         TCP and full QUIC handshakes.
 
         '
+    - name: places_connection_open
+      type: RECORD
+      mode: REPEATED
+      fields:
+      - name: key
+        type: STRING
+      - name: value
+        type: RECORD
+        mode: REPEATED
+        fields:
+        - name: key
+          type: STRING
+        - name: value
+          type: INTEGER
+      description: 'Outcome of opening the Sqlite.sys.mjs connections returned by
+        PlacesUtils, that are retried a few times on failure. Recorded at most once
+        per connection per session, not recorded during shutdown.
+
+        '
   - name: labeled_boolean
     type: RECORD
     fields:

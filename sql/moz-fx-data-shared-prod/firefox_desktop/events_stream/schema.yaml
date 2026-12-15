@@ -674,9 +674,6 @@ fields:
     - name: image
       type: BOOLEAN
       description: Image detected
-    - name: in_shutdown
-      type: BOOLEAN
-      description: Whether the application is currently shutting down.
     - name: inPrivateBrowsing
       type: BOOLEAN
       description: True if IP Protection was started in a private browsing window.
@@ -1058,10 +1055,6 @@ fields:
         * true (resp. false) if the user enables (resp. disables) the AI generation.
 
         * true if the user edits the generated text.'
-    - name: succeeded
-      type: BOOLEAN
-      description: Whether the out-of-process dialog succeeded or failed. (Note that
-        user-induced cancellation is considered a form of success.)
     - name: success
       type: BOOLEAN
       description: 'Depending on the type of event:
@@ -2767,18 +2760,9 @@ fields:
 
         * Elapsed time in milliseconds between last updated chat session completion
         and retrieval'
-    - name: time_local
-      type: INTEGER
-      description: The time between the in-process file dialog's instantiation attempt
-        and its conclusion (successfully or otherwise), in milliseconds. Only present
-        when `!succeeded`.
     - name: time_per_output_token
       type: INTEGER
       description: Average latency per output token in milliseconds (rounded integer)
-    - name: time_remote
-      type: INTEGER
-      description: The time between the out-of-process file dialog's instantiation
-        attempt and its conclusion (successful or otherwise), in milliseconds.
     - name: time_to_first_chunk
       type: INTEGER
       description: Milliseconds from the run request being dispatched until the first
@@ -6988,28 +6972,10 @@ fields:
     - name: webExtensionId
       type: STRING
       description: The identifier of the webextension, if known.
-    - name: where_local
-      type: STRING
-      description: The place (in the source code) where the in-process file dialog
-        failed. One of a finite set of strings. Only present when the in-process file
-        dialog fails. (`!succeeded` is necessary but not sufficient.)
-    - name: where_remote
-      type: STRING
-      description: The place (in the source code) where the out-of-process file dialog
-        failed. One of a finite set of strings. Only present when `!succeeded`.
     - name: why
       type: STRING
       description: Records why the user opened the choose what to sync menu. Value
         is callToAction, setupSync, or manageSyncSettings.
-    - name: why_local
-      type: STRING
-      description: The failure code produced by the in-process file dialog, formatted
-        as eight hexdigits. Only present when the in-process file dialog fails. (`!succeeded`
-        is necessary but not sufficient.)
-    - name: why_remote
-      type: STRING
-      description: The failure code produced by the out-of-process file dialog, formatted
-        as eight hexdigits. Only present when `!succeeded`.
     - name: width
       type: STRING
       description: Toolbox width rounded up to the nearest 50px.

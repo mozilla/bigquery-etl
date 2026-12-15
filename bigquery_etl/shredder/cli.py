@@ -83,6 +83,7 @@ def check(paths, sql_dir, base_sql_dir, output, json_output):
     # imported here because check imports bigquery_etl.cli.utils, which imports
     # this module through bigquery_etl.cli
     from bigquery_etl.shredder.check import (
+        CheckResult,
         FindingKind,
         changed_tables,
         check_tables,
@@ -104,10 +105,14 @@ def check(paths, sql_dir, base_sql_dir, output, json_output):
         except ValueError as e:
             raise click.BadParameter(str(e), param_hint="PATHS")
 
-    _check_credentials()
-    # progress output from the schema download and dry runs would end up in the report
-    with redirect_stdout(sys.stderr):
-        result = check_tables(tables, sql_dir)
+    if tables:
+        _check_credentials()
+        # progress output from the schema download and dry runs would end up in the report
+        with redirect_stdout(sys.stderr):
+            result = check_tables(tables, sql_dir)
+    else:
+        # many PRs change no tables, so skip the credential check and downloads
+        result = CheckResult()
 
     token_errors = [
         finding

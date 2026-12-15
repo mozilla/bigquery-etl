@@ -59,6 +59,11 @@ ID_COLUMN_SUFFIXES = (
     "impression_id",
 )
 FXA_ID_COLUMNS = {"user_id", "uid", "fxa_uid", "hashed_fxa_uid"}
+# Client id columns that don't need their own target in an auto-discovered table.
+# Deleting on the Glean client id already covers the legacy telemetry id.
+# There are no deletion requests for Google Analytics ids.
+EXTRA_ID_COLUMNS_NOT_SHREDDED = {"legacy_telemetry_client_id", "ga_client_id"}
+GA_CLIENT_ID_SUFFIX = "_ga_client_id"
 # tables that keep data this long or less don't need to be shredded
 MAX_UNSHREDDED_EXPIRATION_DAYS = 30
 # extract_table_references returns nothing for these scripts
@@ -421,18 +426,9 @@ def check_tables(
 
     Tables without a usable schema.yaml are dry run to get their columns, which
     needs dry run access. schemas defaults to get_stable_table_schemas() and
-    channel_to_app_name to the probeinfo app listing.
+    channel_to_app_name to the probeinfo app listing. Neither is loaded if none of
+    the tables have id columns.
     """
-    if schemas is None:
-        schemas = get_stable_table_schemas()
-    if channel_to_app_name is None:
-        channel_to_app_name = get_glean_app_id_to_app_name_mapping()
-    deletion_request_tables = {
-        schema.stable_table
-        for schema in schemas
-        if schema.bq_table == GLEAN_DELETION_REQUEST_TABLE
-    }
-    app_channels = app_name_to_channels(channel_to_app_name)
     result = CheckResult()
 
     # columns, from schema.yaml or a dry run
@@ -472,6 +468,17 @@ def check_tables(
     )
     if not result.candidates:
         return result
+
+    if schemas is None:
+        schemas = get_stable_table_schemas()
+    if channel_to_app_name is None:
+        channel_to_app_name = get_glean_app_id_to_app_name_mapping()
+    deletion_request_tables = {
+        schema.stable_table
+        for schema in schemas
+        if schema.bq_table == GLEAN_DELETION_REQUEST_TABLE
+    }
+    app_channels = app_name_to_channels(channel_to_app_name)
 
     lineage = StaticLineage(sql_dir)
     upstream: dict[str, set[str]] = {}
@@ -569,18 +576,20 @@ def check_tables(
                 )
             )
 
-        # Check for tables in Glean datasets that don't have client_id or client_info.client_id
-        # so auto-discovery doesn't find them
+        # Auto-discovery only deletes on the one field it picks, so other top-level
+        # client id columns may have ids that need their own target
         if table not in delete_target_tables:
-            top_level = {path for path in columns[table] if "." not in path}
             uncovered = sorted(
                 column
-                for column in top_level
-                if column.endswith(CLIENT_ID)
+                for column in columns[table]
+                if "." not in column
+                and column.endswith(CLIENT_ID)
                 and column != CLIENT_ID
                 and column not in configured_fields[table]
+                and column not in EXTRA_ID_COLUMNS_NOT_SHREDDED
+                and not column.endswith(GA_CLIENT_ID_SUFFIX)
             )
-            if uncovered and CLIENT_ID not in top_level:
+            if uncovered:
                 result.findings.append(
                     Finding(
                         kind=FindingKind.UNCOVERED_ID_COLUMN,
@@ -610,11 +619,22 @@ def format_markdown(result: CheckResult) -> str:
     """Return the result as markdown for a step summary or PR comment."""
     lines = ["## Shredder config check", ""]
     tables_with_findings = sorted({finding.table for finding in result.findings})
-    lines.append(
+    candidates = set(result.candidates)
+    checked_with_findings = sum(table in candidates for table in tables_with_findings)
+    # tables whose columns couldn't be determined, so they aren't candidates
+    unchecked = len(tables_with_findings) - checked_with_findings
+    summary = (
         f"{len(result.candidates)} table(s) with id columns checked, "
-        f"{len(tables_with_findings)} with findings. Tables downstream of these "
-        "aren't checked, and neither are changes to only `config.py` or "
-        "`metadata.yaml`."
+        f"{checked_with_findings} with findings."
+    )
+    if unchecked:
+        summary += (
+            f" {unchecked} more table(s) couldn't be checked because their columns "
+            "couldn't be determined."
+        )
+    lines.append(
+        f"{summary} Tables downstream of these aren't checked, and neither are "
+        "changes to only `config.py` or `metadata.yaml`."
     )
 
     by_table: dict[str, list[Finding]] = defaultdict(list)

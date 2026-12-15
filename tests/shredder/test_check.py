@@ -424,42 +424,55 @@ def test_glean_auto_discovery_counts_as_configured(tmp_path, schemas, delete_tar
     assert result.findings == []
 
 
-def test_uncovered_id_column_finding(tmp_path, schemas, delete_targets):
-    """Auto-discovery uses client_info.client_id, not another *client_id column."""
+CLIENT_INFO_FIELD = {
+    "name": "client_info",
+    "type": "RECORD",
+    "mode": "NULLABLE",
+    "fields": [CLIENT_ID_FIELD],
+}
+
+
+@pytest.mark.parametrize(
+    "glean_id_field",
+    [CLIENT_INFO_FIELD, CLIENT_ID_FIELD],
+    ids=["client_info.client_id", "client_id"],
+)
+def test_uncovered_id_column_finding(tmp_path, schemas, delete_targets, glean_id_field):
+    """Auto-discovery only deletes on the Glean id, not another *client_id column."""
     write_table(
         tmp_path,
         DERIVED,
         "events_v1",
         sql=f"SELECT * FROM `{PROJECT}.{STABLE}.metrics_v1`",
-        fields=[
-            {
-                "name": "client_info",
-                "type": "RECORD",
-                "mode": "NULLABLE",
-                "fields": [CLIENT_ID_FIELD],
-            },
-            {"name": "legacy_telemetry_client_id", "type": "STRING"},
-        ],
+        fields=[glean_id_field, {"name": "legacy_client_id", "type": "STRING"}],
     )
     table = table_id(DERIVED, "events_v1")
 
     result = run_check(tmp_path, [table], schemas)
 
     assert findings_by_table(result) == {(table, FindingKind.UNCOVERED_ID_COLUMN)}
-    assert result.findings[0].message.startswith("`legacy_telemetry_client_id`.")
+    assert result.findings[0].message.startswith("`legacy_client_id`.")
 
 
-def test_other_id_column_with_client_id_not_reported(tmp_path, schemas, delete_targets):
-    """Deleting on client_id removes the whole row, so other client ids aren't reported."""
+@pytest.mark.parametrize(
+    "glean_id_field",
+    [CLIENT_INFO_FIELD, CLIENT_ID_FIELD],
+    ids=["client_info.client_id", "client_id"],
+)
+@pytest.mark.parametrize(
+    "column",
+    ["legacy_telemetry_client_id", "ga_client_id", "ga4_ga_client_id"],
+)
+def test_extra_id_columns_not_reported(
+    tmp_path, schemas, delete_targets, glean_id_field, column
+):
+    """The Glean id covers the legacy telemetry id, and GA ids can't be deleted."""
     write_table(
         tmp_path,
         DERIVED,
         "baseline_clients_daily_v1",
-        sql=f"SELECT client_info.client_id AS client_id FROM `{PROJECT}.{STABLE}.metrics_v1`",
-        fields=[
-            CLIENT_ID_FIELD,
-            {"name": "legacy_telemetry_client_id", "type": "STRING"},
-        ],
+        sql=f"SELECT * FROM `{PROJECT}.{STABLE}.metrics_v1`",
+        fields=[glean_id_field, {"name": column, "type": "STRING"}],
     )
 
     result = run_check(
@@ -675,6 +688,28 @@ def test_format(tmp_path, schemas, delete_targets):
     assert '"kind": "not shredded"' in format_json(result)
 
 
+def test_format_counts_unresolved_tables_separately(tmp_path, schemas, delete_targets):
+    write_table(
+        tmp_path,
+        DERIVED,
+        "clean_v1",
+        sql=f"SELECT client_info FROM `{PROJECT}.{STABLE}.metrics_v1`",
+        fields=[{"name": "client_info", "type": "RECORD", "fields": [CLIENT_ID_FIELD]}],
+    )
+    write_table(
+        tmp_path,
+        DERIVED,
+        "script_v1",
+        files={"script.sql": f"SELECT 1 FROM `{PROJECT}.{STABLE}.metrics_v1`"},
+    )
+    tables = [table_id(DERIVED, "clean_v1"), table_id(DERIVED, "script_v1")]
+
+    markdown = format_markdown(run_check(tmp_path, tables, schemas))
+
+    assert "1 table(s) with id columns checked, 0 with findings." in markdown
+    assert "1 more table(s) couldn't be checked" in markdown
+
+
 @pytest.fixture
 def cli_mocks(schemas, delete_targets):
     with (
@@ -778,10 +813,54 @@ def test_cli_path_checked_before_credentials(tmp_path):
 
 
 def test_cli_no_credentials(tmp_path):
+    base, pr = tmp_path / "base", tmp_path / "pr"
+    base.mkdir()
+    write_table(pr, DERIVED, "clients_v1", sql="SELECT 1", fields=[CLIENT_ID_FIELD])
     with mock.patch("bigquery_etl.shredder.cli.is_authenticated", return_value=False):
         result = CliRunner().invoke(
             shredder,
-            ["check", "--sql-dir", str(tmp_path), "--base-sql-dir", str(tmp_path)],
+            ["check", "--sql-dir", str(pr), "--base-sql-dir", str(base)],
         )
     assert result.exit_code == 1
     assert "credentials" in result.output
+
+
+def test_cli_no_changed_tables(tmp_path):
+    """Nothing is downloaded and no credentials are needed when no tables changed."""
+    output = tmp_path / "report.md"
+    with (
+        mock.patch(
+            "bigquery_etl.shredder.cli.is_authenticated", return_value=False
+        ) as is_authenticated,
+        mock.patch.object(check_module, "get_stable_table_schemas") as get_schemas,
+    ):
+        result = CliRunner().invoke(
+            shredder,
+            [
+                "check",
+                "--sql-dir",
+                str(tmp_path),
+                "--base-sql-dir",
+                str(tmp_path),
+                "--output",
+                str(output),
+            ],
+        )
+    assert result.exit_code == 0, result.output
+    assert output.read_text().startswith("## Shredder config check")
+    is_authenticated.assert_not_called()
+    get_schemas.assert_not_called()
+
+
+def test_no_candidates_skips_downloads(tmp_path):
+    write_table(tmp_path, DERIVED, "counts_v1", sql="SELECT 1", fields=[])
+    with (
+        mock.patch.object(check_module, "get_stable_table_schemas") as get_schemas,
+        mock.patch.object(
+            check_module, "get_glean_app_id_to_app_name_mapping"
+        ) as get_channels,
+    ):
+        result = check_tables([table_id(DERIVED, "counts_v1")], tmp_path)
+    assert result.candidates == []
+    get_schemas.assert_not_called()
+    get_channels.assert_not_called()

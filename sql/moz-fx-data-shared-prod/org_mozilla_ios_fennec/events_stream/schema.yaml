@@ -1184,11 +1184,7 @@ fields:
       description: The user's selected option e.g. "satisfied".
     - name: value
       type: STRING
-      description: 'Depending on the type of event:
-
-        * The synchronization status (success, up_to_date, sync_error, ...)
-
-        * The string returned by Nimbus.'
+      description: The synchronization status (success, up_to_date, sync_error, ...)
     - name: view
       type: STRING
       description: String identifier of the view the user has scrolled to. For match

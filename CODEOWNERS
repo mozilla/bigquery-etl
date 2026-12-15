@@ -35,3 +35,7 @@ dags.yaml
 /sql/moz-fx-data-shared-prod/monitoring_derived/jobs_by_organization_v1 @mozilla/gcp-wg
 # OKR
 /sql/moz-fx-data-shared-prod/firefox_desktop_derived/resurrection_week_2_retention_v1 @mozilla/kpi_table_reviewers
+# Glean
+/sql_generators/telemetry_health/ @mozilla/glean
+/sql/moz-fx-data-shared-prod/monitoring_derived/telemetry_health* @mozilla/glean
+/sql/moz-fx-data-shared-prod/monitoring*/glean_per_metric_logical_bytes_stored* @mozilla/glean

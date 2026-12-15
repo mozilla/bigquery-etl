@@ -5,7 +5,7 @@
     Rebuild from newtab_clients_daily_v2 to fill the new added columns.
   watchers:
   - gkaberere@mozilla.com
-  status: Initiate
+  status: Complete
   shredder_mitigation: false
 
 2026-12-11:

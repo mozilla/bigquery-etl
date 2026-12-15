@@ -8,5 +8,7 @@ description: |-
 
   Official KPI: SUM(dau), SUM(wau) or SUM(mau) WHERE treatment = 'count'.
   Excluded series: WHERE treatment = 'exclude', grouped by population_class.
+  The definition includes these app_name populations: `Firefox Desktop` and `Firefox Desktop MozillaOnline`.
+  BrowserStack is now excluded by R1 in the filtering rules.
 owners:
 - phlee@mozilla.com

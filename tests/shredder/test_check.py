@@ -836,8 +836,11 @@ def test_cli_path_checked_before_credentials(tmp_path):
     sql_dir = tmp_path / "sql"
     sql_dir.mkdir()
     with mock.patch("bigquery_etl.shredder.cli.is_authenticated", return_value=False):
+        # Wide terminal so rich-click doesn't wrap the error message.
         result = CliRunner().invoke(
-            shredder, ["check", "--sql-dir", str(sql_dir), str(tmp_path)]
+            shredder,
+            ["check", "--sql-dir", str(sql_dir), str(tmp_path)],
+            env={"COLUMNS": "1000"},
         )
     assert result.exit_code == 2
     assert "is not in" in result.output

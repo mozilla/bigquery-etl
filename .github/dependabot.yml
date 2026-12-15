@@ -1,11 +1,25 @@
----
 version: 2
 updates:
   - package-ecosystem: pip
     directory: /
     schedule:
-      interval: daily
+      interval: weekly
+      day: monday
+    # Don't propose releases younger than a week (supply-chain safety).
+    # Cooldown does not delay security updates.
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 10
+    groups:
+      # All security fixes in one PR, opened as soon as an advisory is published
+      security:
+        applies-to: security-updates
+        patterns: ["*"]
+      # All non-breaking bumps in one weekly PR; major bumps still get their own PR
+      minor-and-patch:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: [minor, patch]
   - package-ecosystem: github-actions
     # "/" only covers .github/workflows; composite actions need their own entry
     directories:
@@ -13,6 +27,9 @@ updates:
       - /.github/actions/*
     schedule:
       interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
     groups:
       github-actions:
         patterns: ["*"]

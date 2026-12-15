@@ -35,4 +35,28 @@ FROM
 WHERE
   submission_date = @submission_date
 GROUP BY
-  ALL
+  submission_date,
+  first_seen_year,
+  channel,
+  app_name,
+  country,
+  city,
+  locale,
+  os,
+  os_grouped,
+  os_version,
+  os_version_major,
+  os_version_minor,
+  os_version_build,
+  windows_build_number,
+  app_version,
+  app_version_major,
+  app_version_minor,
+  app_version_patch_revision,
+  app_version_is_major_release,
+  is_default_browser,
+  distribution_id,
+  activity_segment,
+  attribution_medium,
+  attribution_source,
+  policies_is_enterprise

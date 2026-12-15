@@ -252,15 +252,40 @@ CLIENT_ASSOCIATION_MOBILE_APPS = {
     },
 }
 
+# telemetry.core client IDs (legacy core pings, e.g. Firefox iOS before 28) are deleted
+# through the apps' deletion requests' legacy_ids_client_id, not DESKTOP_SRC. That's
+# LEGACY_MOBILE_SOURCES plus Focus and Klar, which LEGACY_MOBILE_SOURCES doesn't include.
+# DESKTOP_SRC is kept from the old entries.
+MOBILE_SEARCH_SRCS = (
+    DESKTOP_SRC,
+    DeleteSource(table="fenix.deletion_request", field=GLEAN_CLIENT_ID),
+    DeleteSource(table="firefox_ios.deletion_request", field=GLEAN_CLIENT_ID),
+    DeleteSource(table="focus_android.deletion_request", field=GLEAN_CLIENT_ID),
+    DeleteSource(table="focus_ios.deletion_request", field=GLEAN_CLIENT_ID),
+    DeleteSource(table="klar_android.deletion_request", field=GLEAN_CLIENT_ID),
+    DeleteSource(table="klar_ios.deletion_request", field=GLEAN_CLIENT_ID),
+    *FOCUS_ADDITIONAL_DELETIONS,
+    *LEGACY_MOBILE_SOURCES,
+    *(
+        DeleteSource(
+            table=f"{app}.deletion_request", field="metrics.uuid.legacy_ids_client_id"
+        )
+        for app in ("focus_android", "focus_ios", "klar_android", "klar_ios")
+    ),
+)
+
 DELETE_TARGETS: DeleteIndex = {
     # Other
     client_id_target(table="search_derived.acer_cohort_v1"): DESKTOP_SRC,
-    client_id_target(
-        table="search_derived.mobile_search_clients_daily_v1"
-    ): DESKTOP_SRC,
-    client_id_target(
-        table="search_derived.mobile_search_clients_daily_v2"
-    ): DESKTOP_SRC,
+    # These hold Glean client IDs from the mobile apps and legacy core-ping client IDs.
+    DeleteTarget(
+        table="search_derived.mobile_search_clients_daily_v1",
+        field=(CLIENT_ID,) * len(MOBILE_SEARCH_SRCS),
+    ): MOBILE_SEARCH_SRCS,
+    DeleteTarget(
+        table="search_derived.mobile_search_clients_daily_v2",
+        field=(CLIENT_ID,) * len(MOBILE_SEARCH_SRCS),
+    ): MOBILE_SEARCH_SRCS,
     client_id_target(table="search_derived.search_clients_daily_v8"): DESKTOP_SRC,
     # client_id is the Glean id here, so this pairs with the Glean deletion stream while
     # v8 above pairs with the legacy one. The row also carries
@@ -333,6 +358,9 @@ DELETE_TARGETS: DeleteIndex = {
     client_id_target(
         table="google_ads_derived.glean_conversion_event_categorization_v1"
     ): DESKTOP_GLEAN_SRC,
+    client_id_target(
+        table="google_ads_derived.fenix_conversion_event_categorization_v1"
+    ): DeleteSource(table="fenix.deletion_request", field=GLEAN_CLIENT_ID),
     client_id_target(
         table="firefox_desktop_derived.desktop_engagement_clients_v1"
     ): DESKTOP_GLEAN_SRC,
@@ -440,6 +468,22 @@ DELETE_TARGETS: DeleteIndex = {
         table="ltv_derived.firefox_ios_new_profile_ltv_v1",
         field=(CLIENT_ID),
     ): (DeleteSource(table="firefox_ios.deletion_request", field=GLEAN_CLIENT_ID)),
+    # addons_derived: per-client add-on inventories with 775-day retention.
+    # client_id is the Glean id; rows also carry legacy_telemetry_client_id, so
+    # delete on either id regardless of which telemetry system sent the request.
+    DeleteTarget(
+        table="addons_derived.firefox_desktop_addons_by_client_v1",
+        field=(CLIENT_ID, "legacy_telemetry_client_id"),
+    ): (DESKTOP_GLEAN_SRC, DESKTOP_SRC),
+    # client_id is the legacy telemetry id (built from telemetry.main)
+    client_id_target(
+        table="addons_derived.firefox_desktop_addons_by_client_legacy_source_v1"
+    ): DESKTOP_SRC,
+    # client_id is the Glean id from the Fenix metrics pings (all channels)
+    DeleteTarget(
+        table="addons_derived.fenix_addons_by_client_v1",
+        field=(CLIENT_ID),
+    ): (DeleteSource(table="fenix.deletion_request", field=GLEAN_CLIENT_ID)),
     DeleteTarget(
         table="telemetry_derived.fx_accounts_active_daily_clients_v1",
         field=(CLIENT_ID),
@@ -916,6 +960,15 @@ NOT_SHREDDED: dict[str, str] = {
                 "org_mozilla_focus_nightly",
             )
         },
+        "ads_backend_stable.interaction_v1": (
+            "Data must be retained, see https://mozilla-hub.atlassian.net/browse/DENG-12108"
+        ),
+        "ads_backend_derived.events_stream_v1": (
+            "No events pings; tables empty as of 2027-01-10. See https://mozilla-hub.atlassian.net/browse/DENG-11870?focusedCommentId=1967931"
+        ),
+        "ads_backend_stable.events_v1": (
+            "No events pings; tables empty as of 2027-01-10. See https://mozilla-hub.atlassian.net/browse/DENG-11870?focusedCommentId=1967931"
+        ),
     }.items()
 }
 

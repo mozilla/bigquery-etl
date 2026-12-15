@@ -22,12 +22,20 @@ on:
         description: Space-separated paths to check. Defaults to every top-level directory tracked in the caller's repo.
         type: string
         default: ''
+      run:
+        description: >-
+          Whether to run the check. When false the job is skipped but still reports as
+          "<Caller> / <Job>", so a required status check with that name is satisfied.
+          (Skipping the calling job instead reports it under the caller's name only.)
+        type: boolean
+        default: true
 
 permissions: {}
 
 jobs:
   verify-format-sql:
     name: Verify SQL Format
+    if: inputs.run
     runs-on: ubuntu-latest
     permissions:
       contents: read

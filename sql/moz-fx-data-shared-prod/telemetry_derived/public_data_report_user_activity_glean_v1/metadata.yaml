@@ -24,3 +24,11 @@ bigquery:
     require_partition_filter: false
     expiration_days: null
 require_column_descriptions: true
+monitoring:
+  enabled: true
+  collection: Operational Checks
+  partition_column: submission_date
+  freshness:
+    blocking: false
+  volume:
+    blocking: false

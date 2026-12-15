@@ -4,12 +4,13 @@ import hashlib
 import json
 import re
 import subprocess
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Collection, Sequence
 from datetime import date
 from pathlib import Path
 
 import attrs
 import click
+from google.cloud import bigquery
 
 from bigquery_etl.deprecation import (
     KEPT_REFERENCES_NOTE,
@@ -31,6 +32,7 @@ from bigquery_etl.util.common import block_coding_agents
 BASE_BRANCH = "main"
 BRANCH_PREFIX = "bqetl-auto/delete-deprecated/"
 FALLBACK_TEAM = "mozilla/dataplatform-wg"
+PEOPLE_TABLE = "moz-fx-data-shared-prod.mozcloud.person_api_staff_members"
 MARKER = re.compile(r"<!-- bqetl-deletion: (\w+) -->")
 COMMIT_PREFIX = "chore: delete deprecated artifacts owned by "
 # https://github.com/org/repo.git or git@github.com:org/repo.git
@@ -95,19 +97,62 @@ def owner_slug(owner: str | None) -> str:
     return slug or "no-owner"
 
 
-def get_review_teams(artifacts: list[DeprecatedArtifact]) -> list[str]:
-    """Return the team owners (org/team) of the artifacts, or FALLBACK_TEAM.
+def owner_emails(artifacts: list[DeprecatedArtifact]) -> set[str]:
+    """Return the normalized emails for the artifacts' owners."""
+    return {normalize_owner(o) for a in artifacts for o in a.owners if is_email(o)}
 
-    Metadata owners are emails or teams, and GitHub can't request a review from an
-    email. GitHub requests reviews from CODEOWNERS itself.
+
+def find_github_usernames(
+    emails: Collection[str], billing_project: str | None = None
+) -> dict[str, str]:
+    """Map lowercase emails to GitHub usernames from the staff directory.
+
+    Only reads the email and GitHub columns, for rows matching emails.
     """
-    teams = dict.fromkeys(  # keeps insertion order while deduplicating
-        normalize_owner(owner)
-        for artifact in artifacts
-        for owner in artifact.owners
-        if is_github_identity(owner)
+    if not emails:
+        return {}
+    query = f"""
+        SELECT
+          LOWER(email) AS email,
+          ARRAY(SELECT LOWER(e) FROM UNNEST(alternate_emails) AS e) AS alternate_emails,
+          github_username,
+        FROM `{PEOPLE_TABLE}`
+        WHERE github_username IS NOT NULL
+          AND (
+            LOWER(email) IN UNNEST(@emails)
+            OR EXISTS(
+              SELECT 1 FROM UNNEST(alternate_emails) AS e WHERE LOWER(e) IN UNNEST(@emails)
+            )
+          )
+    """
+    job_config = bigquery.QueryJobConfig(
+        query_parameters=[
+            bigquery.ArrayQueryParameter("emails", "STRING", sorted(emails))
+        ]
     )
-    return list(teams) or [FALLBACK_TEAM]
+    client = bigquery.Client(project=billing_project)
+    usernames = {}
+    for row in client.query(query, job_config=job_config).result():
+        for email in [row["email"], *row["alternate_emails"]]:
+            if email in emails:
+                usernames[email] = row["github_username"]
+    return usernames
+
+
+def get_reviewers(
+    artifacts: list[DeprecatedArtifact], usernames: dict[str, str]
+) -> tuple[list[str], list[str]]:
+    """Return the users and teams (org/team) to request reviews from.
+
+    Users are owners with a username in usernames. With no users or teams, the team is
+    FALLBACK_TEAM. GitHub requests reviews from CODEOWNERS itself.
+    """
+    owners = dict.fromkeys(  # keeps insertion order while deduplicating
+        normalize_owner(owner) for artifact in artifacts for owner in artifact.owners
+    )
+    users = list(dict.fromkeys(usernames[o] for o in owners if o in usernames))
+    teams = [o for o in owners if is_github_identity(o)]
+    return users, teams if teams or users else [FALLBACK_TEAM]
 
 
 def body_marker(body: str | None) -> str | None:
@@ -129,16 +174,26 @@ def _reference_lines(references: dict[str, list[Path]]) -> list[str]:
 OtherReferences = dict[Path, dict[str, list[Path]]]
 
 
+def _mention(owner: str, usernames: dict[str, str]) -> str:
+    """Return an @-mention for a team or an email with a username, else the email."""
+    if is_github_identity(owner):
+        return "@" + owner.removeprefix("@")
+    username = usernames.get(normalize_owner(owner))
+    return "@" + username if username else owner
+
+
 def pr_body(
     batch: Batch,
     references: dict[str, list[Path]] | None,
     repo_root: Path,
     other_references: OtherReferences | None,
+    usernames: dict[str, str],
 ) -> str:
     """Return the PR description, ending with the hidden marker of artifact IDs.
 
     other_references only shows counts: the PR may be public, and other repos'
-    paths may not be. It's {} if no other repo was searched.
+    paths may not be. It's {} if no other repo was searched. Owners with a username
+    in usernames are mentioned instead of listed by email.
     """
     lines = [
         "These tables and views are deprecated and past their `deletion_date`, so "
@@ -154,10 +209,7 @@ def pr_body(
 
     owners = dict.fromkeys(o for a in batch.artifacts for o in a.owners)
     if owners:
-        # emails aren't GitHub users, so they're listed without a mention
-        mentions = [
-            "@" + o.removeprefix("@") if is_github_identity(o) else o for o in owners
-        ]
+        mentions = [_mention(o, usernames) for o in owners]
         lines += ["", f"Owners: {', '.join(mentions)}"]
 
     if references is None:
@@ -234,12 +286,15 @@ def get_batches(sql_dir: str, today: date) -> list[Batch]:
 
 
 GitHubCli = Callable[..., str]
+# maps lowercase emails to GitHub usernames
+UsernameFinder = Callable[[Collection[str]], dict[str, str]]
 
 
 class DeletionPrs:
     """Opens, updates and closes the deletion PRs for the sql directory of a repo.
 
     gh runs the GitHub CLI as gh(args, input=None) and returns its stdout.
+    find_usernames maps owner emails to GitHub usernames; without it, there are none.
     """
 
     def __init__(
@@ -249,6 +304,7 @@ class DeletionPrs:
         reference_repos: Sequence[Path] = (),
         echo: Callable[[str], None] = click.echo,
         gh: GitHubCli | None = None,
+        find_usernames: UsernameFinder | None = None,
     ):
         """Find the repo root of sql_dir; owners limits the batches to those owners.
 
@@ -260,6 +316,9 @@ class DeletionPrs:
         self.sql_dir = sql_dir
         self.root = root
         self.repo = ""  # set by run(), from the origin remote
+        self.find_usernames = find_usernames
+        self.usernames: dict[str, str] = {}
+        self.usernames_looked_up = False
         self.owners = [normalize_owner(owner) for owner in owners]
         self.echo = echo
         self.reference_repos = reference_repo_roots(reference_repos, root, echo)
@@ -274,7 +333,12 @@ class DeletionPrs:
             self.echo("No managed deprecated artifacts are past their deletion_date.")
         elif not self.reference_repos:
             self.echo(NO_REFERENCE_REPOS_NOTE)
-        for batch in self._select(batches):
+        selected = self._select(batches)
+        try:
+            self._look_up_usernames(selected)
+        except click.ClickException as e:
+            self.echo(f"Warning: {e.message}; reviewers are shown without them")
+        for batch in selected:
             self._describe(batch)
 
     @block_coding_agents
@@ -323,6 +387,17 @@ class DeletionPrs:
         """Run git in the repo root."""
         return _run(["git", *args], self.root)
 
+    def _look_up_usernames(self, batches: list[Batch]) -> None:
+        """Look up the email owners' GitHub usernames, in one query for all batches."""
+        if self.find_usernames is None:
+            return
+        emails = set().union(*(owner_emails(b.artifacts) for b in batches))
+        try:
+            self.usernames = self.find_usernames(emails)
+            self.usernames_looked_up = True
+        except Exception as e:  # e.g. no access to the staff directory
+            raise click.ClickException(f"Could not look up GitHub usernames: {e}")
+
     def _select(self, batches: list[Batch]) -> list[Batch]:
         """Return the batches of the selected owners, or all if none were given."""
         if not self.owners:
@@ -337,7 +412,7 @@ class DeletionPrs:
 
     def _describe(self, batch: Batch) -> None:
         """Print a batch for the dry run."""
-        teams = get_review_teams(batch.artifacts)
+        users, teams = get_reviewers(batch.artifacts, self.usernames)
         references = find_references(batch.artifacts)
         other = find_other_references(batch.artifacts, self.reference_repos)
         self.echo(batch.title)
@@ -345,9 +420,13 @@ class DeletionPrs:
         for artifact in batch.artifacts:
             self.echo(f"  {artifact.id} (deletion_date {artifact.deletion_date})")
             self.echo(f"    {artifact.path}")
-        self.echo(
-            f"  Reviewers: {', '.join(teams)}, plus CODEOWNERS (requested by GitHub)"
-        )
+        reviewers = ", ".join(["@" + u for u in users] + teams)
+        self.echo(f"  Reviewers: {reviewers}, plus CODEOWNERS (requested by GitHub)")
+        if self.usernames_looked_up:
+            if unmatched := sorted(
+                owner_emails(batch.artifacts) - self.usernames.keys()
+            ):
+                self.echo(f"  No GitHub username found for: {', '.join(unmatched)}")
         if references is None:
             self.echo("  Warning: could not search git for references")
         else:
@@ -373,7 +452,9 @@ class DeletionPrs:
     def _process_all(self, batches: list[Batch]) -> bool:
         """Process the selected batches, and return False if any failed."""
         ok = True
-        for batch in self._select(batches):
+        selected = self._select(batches)
+        self._look_up_usernames(selected)
+        for batch in selected:
             self.echo(f"{batch.owner or 'No owner'}: {', '.join(sorted(batch.ids))}")
             try:
                 # a skipped PR may still delete artifacts that are no longer due
@@ -414,8 +495,8 @@ class DeletionPrs:
 
         # computed on main, before the files are deleted
         references = find_references(batch.artifacts)
-        body = pr_body(batch, references, self.root, other)
-        teams = get_review_teams(batch.artifacts)
+        body = pr_body(batch, references, self.root, other, self.usernames)
+        users, teams = get_reviewers(batch.artifacts, self.usernames)
 
         self._git(["checkout", "-q", "-f", "-B", batch.branch, f"origin/{BASE_BRANCH}"])
         for artifact in batch.artifacts:
@@ -442,7 +523,7 @@ class DeletionPrs:
                 input=body,
             )
             self.echo(f"  Updated #{number}")
-        self._request_reviewers(number, teams)
+        self._request_reviewers(number, users, teams)
         return action
 
     def _open_prs(self, fields: str, *args: str) -> list[dict]:
@@ -537,19 +618,35 @@ class DeletionPrs:
                 self.echo(f"Failed to close #{number}: {_stderr(e)}")
         return ok
 
-    def _request_reviewers(self, number: int, teams: list[str]) -> None:
-        """Request team reviews one at a time, so an invalid one doesn't block the rest."""
+    def _request_reviewers(
+        self, number: int, users: list[str], teams: list[str]
+    ) -> None:
+        """Request reviews one at a time, so an invalid one doesn't block the rest.
+
+        If none worked (e.g. owners without repo access), requests FALLBACK_TEAM.
+        """
         org = self.repo.split("/", 1)[0]
+        requests = [("@" + user, f"reviewers[]={user}") for user in users]
         for team in teams:
             team_org, slug = team.split("/", 1)
             if team_org != org:
                 self.echo(f"  Skipping team {team}, which isn't in {org}")
                 continue
-            try:
-                self.gh(
-                    ["api", "--method", "POST"]
-                    + [f"repos/{self.repo}/pulls/{number}/requested_reviewers"]
-                    + ["-f", f"team_reviewers[]={slug}"]
-                )
-            except subprocess.CalledProcessError as e:
-                self.echo(f"  Could not request a review from {team}: {_stderr(e)}")
+            requests.append((team, f"team_reviewers[]={slug}"))
+        if not any(self._request_review(number, *r) for r in requests):
+            if FALLBACK_TEAM not in teams:
+                slug = FALLBACK_TEAM.split("/", 1)[1]
+                self._request_review(number, FALLBACK_TEAM, f"team_reviewers[]={slug}")
+
+    def _request_review(self, number: int, reviewer: str, field: str) -> bool:
+        """Request one review, and return whether it worked."""
+        try:
+            self.gh(
+                ["api", "--method", "POST"]
+                + [f"repos/{self.repo}/pulls/{number}/requested_reviewers"]
+                + ["-f", field]
+            )
+            return True
+        except subprocess.CalledProcessError as e:
+            self.echo(f"  Could not request a review from {reviewer}: {_stderr(e)}")
+            return False

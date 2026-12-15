@@ -29,7 +29,7 @@ One row per week and country name, plus a `Worldwide` row per week. `submission_
 
 ## Downstream
 
-The `user_activity_glean` command in `firefox-public-data-report-etl` reads this view and writes `fxhealth.json` and `webusage.json`.
+The `user_activity_glean` command in `firefox-public-data-report-etl` reads this view and writes `fxhealth.json` and `webusage.json` to `public-data-report/user_activity_v3/`, in the `firefox_public_data_report` DAG.
 
 ## Runs
 

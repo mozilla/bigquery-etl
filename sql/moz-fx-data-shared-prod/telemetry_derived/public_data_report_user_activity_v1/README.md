@@ -30,7 +30,7 @@ One row per week and country name, plus a `Worldwide` row per week. `submission_
 ## Downstream
 
 - `telemetry.public_data_report_user_activity` reads this table for weeks before the view's boundary.
-- The `user_activity` command in `firefox-public-data-report-etl` reads this table and writes `fxhealth.json` and `webusage.json`, in the `firefox_public_data_report` DAG.
+- The `user_activity` command in `firefox-public-data-report-etl` reads this table and writes `fxhealth.json` and `webusage.json` to `public-data-report/user_activity/` and `public-data-report/user_activity_v2/`, in the `firefox_public_data_report` DAG.
 
 ## Runs
 

@@ -25,9 +25,10 @@ RETURNS STRUCT<
   CASE
     -- R0b: rows copied from v2 for dates older than the client-level table's retention.
     -- They have no facts. 2025-01-01 is the first date rebuilt from baseline_active_users_v1
-    -- (DENG-12092); earlier dates were copied from v2. It is 61 days after the oldest
-    -- partition of profile_group_prior_profiles_v1 when the copy was planned (2024-11-01), so
-    -- the group rows for the first rebuilt dates still exist when the rebuild runs.
+    -- (DENG-12092); earlier dates were copied from v2. It is 61 days after 2024-11-01, the
+    -- oldest partition of profile_group_prior_profiles_v1 when the copy was planned
+    -- (2026-12-16), so the group rows for the first rebuilt dates still exist when the
+    -- rebuild runs.
     WHEN (
         launch_reason IS NULL
         OR last_active_age IS NULL

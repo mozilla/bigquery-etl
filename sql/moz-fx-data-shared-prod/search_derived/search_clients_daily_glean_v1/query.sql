@@ -324,6 +324,11 @@ legacy_exploded_cte AS (
     legacy_base_cte,
     UNNEST(legacy_base_cte.counter_sets) AS counter_set,
     UNNEST(counter_set.counters) AS counter
+  -- Glean counters can't be negative, so a negative value is bad client data; drop it.
+  -- Dropping the entry (not nulling n) keeps the SUMs and content_volume at 0, not NULL.
+  WHERE
+    counter.value IS NULL
+    OR counter.value >= 0
 ),
 -- content carries partner_code, so it aggregates at the full grain directly
 legacy_content_agg_cte AS (

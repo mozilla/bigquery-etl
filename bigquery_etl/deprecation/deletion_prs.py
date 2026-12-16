@@ -633,7 +633,7 @@ class DeletionPrs:
                 self.echo(f"  Skipping team {team}, which isn't in {org}")
                 continue
             requests.append((team, f"team_reviewers[]={slug}"))
-        if not any(self._request_review(number, *r) for r in requests):
+        if not any([self._request_review(number, *r) for r in requests]):
             if FALLBACK_TEAM not in teams:
                 slug = FALLBACK_TEAM.split("/", 1)[1]
                 self._request_review(number, FALLBACK_TEAM, f"team_reviewers[]={slug}")

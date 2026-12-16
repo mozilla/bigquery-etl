@@ -351,6 +351,18 @@ class TestOpenPrs:
         ]
         assert "Could not request a review from @auser: not a collaborator" in output
 
+    def test_requests_every_reviewer_after_one_works(self, repo):
+        gh = FakeGitHub()
+        prs = DeletionPrs(str(repo / "sql"), echo=print, gh=gh)
+        prs.repo = REPO
+
+        prs._request_reviewers(1, ["user1", "user2"], [])
+
+        assert [c[-1] for c in gh.commands("api")] == [
+            "reviewers[]=user1",
+            "reviewers[]=user2",
+        ]
+
     def test_failed_username_lookup_stops_the_run(self, repo):
         gh = FakeGitHub()
 

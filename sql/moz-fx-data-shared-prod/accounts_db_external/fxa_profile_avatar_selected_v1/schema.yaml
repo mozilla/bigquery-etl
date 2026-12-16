@@ -1,9 +1,7 @@
 fields:
 - name: userId
   type: STRING
-  mode: NULLABLE
   description: userId in hexadecimal format.
 - name: avatarId
   type: STRING
-  mode: NULLABLE
   description: avatarId in hexadecimal format.

@@ -1,22 +1,15 @@
 fields:
-- mode: NULLABLE
-  name: channel
+- name: channel
   type: STRING
-- mode: NULLABLE
-  name: app_version
+- name: app_version
   type: INTEGER
-- mode: NULLABLE
-  name: ping_type
+- name: ping_type
   type: STRING
-- mode: NULLABLE
-  name: app_build_id
+- name: app_build_id
   type: STRING
-- mode: NULLABLE
-  name: build_date
+- name: build_date
   type: STRING
-- mode: NULLABLE
-  name: os
+- name: os
   type: STRING
-- mode: NULLABLE
-  name: total_users
+- name: total_users
   type: INTEGER

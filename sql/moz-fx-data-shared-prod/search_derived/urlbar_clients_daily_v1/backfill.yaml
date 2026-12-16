@@ -1,0 +1,11 @@
+2026-12-07:
+  start_date: 2025-04-01
+  end_date: 2026-11-01
+  reason: Initial backfill of a new search KPI table (PR 10079, DENG-11872), from 2025-04-01, where the KPI history starts.
+  watchers:
+    - ctroy@mozilla.com
+  status: Complete
+  shredder_mitigation: false
+  override_retention_limit: false
+  override_depends_on_past_end_date: false
+  ignore_partition_offset: false

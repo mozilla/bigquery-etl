@@ -1,0 +1,13 @@
+fields:
+- name: submission_timestamp
+  type: TIMESTAMP
+- name: client_id
+  type: STRING
+- name: sample_id
+  type: INTEGER
+- name: event_category
+  type: STRING
+- name: event_name
+  type: STRING
+- name: event_extra
+  type: JSON

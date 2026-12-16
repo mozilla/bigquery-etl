@@ -1,46 +1,31 @@
 fields:
-- mode: NULLABLE
-  name: id
+- name: id
   type: STRING
-- mode: NULLABLE
-  name: _fivetran_synced
+- name: _fivetran_synced
   type: TIMESTAMP
-- mode: NULLABLE
-  name: amount_off
+- name: amount_off
   type: INTEGER
-- mode: NULLABLE
-  name: created
+- name: created
   type: TIMESTAMP
-- mode: NULLABLE
-  name: currency
+- name: currency
   type: STRING
-- mode: NULLABLE
-  name: duration
+- name: duration
   type: STRING
-- mode: NULLABLE
-  name: duration_in_months
+- name: duration_in_months
   type: INTEGER
-- mode: NULLABLE
-  name: is_deleted
+- name: is_deleted
   type: BOOLEAN
-- mode: NULLABLE
-  name: max_redemptions
+- name: max_redemptions
   type: INTEGER
-- mode: NULLABLE
-  name: metadata
+- name: metadata
   type: STRING
-- mode: NULLABLE
-  name: name
+- name: name
   type: STRING
-- mode: NULLABLE
-  name: percent_off
+- name: percent_off
   type: FLOAT
-- mode: NULLABLE
-  name: redeem_by
+- name: redeem_by
   type: TIMESTAMP
-- mode: NULLABLE
-  name: times_redeemed
+- name: times_redeemed
   type: INTEGER
-- mode: NULLABLE
-  name: valid
+- name: valid
   type: BOOLEAN

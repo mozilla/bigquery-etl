@@ -1,8 +1,9 @@
 from pathlib import Path
+from textwrap import dedent
 from unittest.mock import patch
 
 from bigquery_etl.metadata.parse_metadata import Metadata
-from bigquery_etl.metadata.publish_metadata import publish_metadata
+from bigquery_etl.metadata.publish_metadata import attach_metadata, publish_metadata
 
 TEST_DIR = Path(__file__).parent.parent
 
@@ -93,3 +94,34 @@ class TestPublishMetadata(object):
             "public_json": "",
             "schedule": "daily",
         }
+
+    @patch("google.cloud.bigquery.Table")
+    def test_attach_metadata_require_partition_filter(
+        self, mock_bigquery_table, tmp_path
+    ):
+        metadata_yaml = dedent("""
+            friendly_name: Test
+            description: Test
+            owners:
+              - test@mozilla.com
+            bigquery:
+              time_partitioning:
+                type: day
+                field: submission_date
+        """)
+        metadata_file = tmp_path / "metadata.yaml"
+
+        # (require_partition_filter line, initial table value, expected value)
+        cases = [
+            ("    require_partition_filter: true\n", False, True),
+            ("    require_partition_filter: false\n", True, False),
+            ("", True, False),
+        ]
+        for require_line, initial, expected in cases:
+            metadata_file.write_text(metadata_yaml + require_line)
+            table = mock_bigquery_table()
+            table.require_partition_filter = initial
+
+            attach_metadata(metadata_file, table)
+
+            assert table.require_partition_filter is expected

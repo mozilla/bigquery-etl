@@ -4,7 +4,6 @@ fields: !flatten-lists
   field: subscription.id
 - name: service_id
   type: STRING
-  mode: NULLABLE
   description: |-
     ID of the service provided by the subscription, as defined in the `services_v1` ETL.
 - !include-fields

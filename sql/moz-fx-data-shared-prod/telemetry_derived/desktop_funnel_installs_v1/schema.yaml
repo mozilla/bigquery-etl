@@ -1,55 +1,45 @@
 fields:
-- mode: NULLABLE
-  name: date
+- name: date
   type: DATE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: date
-- mode: NULLABLE
-  name: country_name
+- name: country_name
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: country_name
-- mode: NULLABLE
-  name: os_version
+- name: os_version
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: os_version
-- mode: NULLABLE
-  name: build_channel
+- name: build_channel
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: build_channel
-- mode: NULLABLE
-  name: build_id
+- name: build_id
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: build_id
-- mode: NULLABLE
-  name: silent
+- name: silent
   type: BOOLEAN
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: silent
-- mode: NULLABLE
-  name: succeeded
+- name: succeeded
   type: BOOLEAN
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: succeeded
-- mode: NULLABLE
-  name: ua_attribution
+- name: ua_attribution
   type: STRING
   description: UA Attribution
-- mode: NULLABLE
-  name: successful_new_installs
+- name: successful_new_installs
   type: INTEGER
   description: Successful New Installs
-- mode: NULLABLE
-  name: successful_paveovers
+- name: successful_paveovers
   type: INTEGER
   description: Successful Paveovers

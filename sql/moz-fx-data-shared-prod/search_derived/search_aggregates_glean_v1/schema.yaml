@@ -13,14 +13,12 @@ fields:
   field: source
 - name: country
   type: STRING
-  mode: NULLABLE
   description: "The country of the client on this day, one value per client-day: the country on the most rows of
       that client-day in search_clients_daily_glean, ties to the country whose latest row has the
       latest ping_end_time, then to the country code. Mirrors the one country per client-day in
       search_clients_daily_v8. See row_country for the value on the row itself."
 - name: row_country
   type: STRING
-  mode: NULLABLE
   description: "The country the client table carried on the row itself, which is the country of the last report
       behind that row. Differs from country for client-days where the client's location changed during
       the day, typically a VPN toggling."
@@ -30,7 +28,6 @@ fields:
   append_description: " Resolved to one value per client-day: the event-backed side first, then the latest ping_end_time."
 - name: is_acer_distribution
   type: BOOLEAN
-  mode: NULLABLE
   description: "TRUE when distribution_id contains 'acer', meaning an Acer distribution, and FALSE otherwise,
       including when distribution_id is null. Replaces is_acer_cohort in search_aggregates_v8, which was
       TRUE for clients that are NOT Acer and also checked the search.acer_cohort list of legacy client
@@ -87,19 +84,16 @@ fields:
   append_description: " Resolved to one value per client-day: the event-backed side first, then the latest ping_end_time."
 - name: normalized_default_search_engine
   type: STRING
-  mode: NULLABLE
   description: "The default search engine grouped as Google, Bing or DuckDuckGo, and null for any other. Matches
       substrings of the client-day's resolved default_search_engine_provider_id, the way
       search_aggregates_v8 does on default_search_engine. Null where the provider id is null or names
       another engine."
 - name: client_count
   type: INTEGER
-  mode: NULLABLE
   description: "The number of distinct clients in this row's dimensions. A client appears in several rows of this table, so
       this cannot be summed across rows to give a number of clients."
 - name: clients_with_adblocker_addon
   type: INTEGER
-  mode: NULLABLE
   description: "The number of distinct clients in this row's dimensions with at least one enabled ad-blocking add-on
       installed. Not summable across rows. Unreliable in older data, because the add-on probe rolled out
       gradually."
@@ -112,7 +106,6 @@ fields:
       Firefox 138 or later send the event this counts, so compare with legacy on that basis."
 - name: sap_kpi
   type: INTEGER
-  mode: NULLABLE
   description: "sap_counts_total without the client table rows that carry 10,000 or more SAP events for one
       client, day, engine, partner_code and source. Applies the same 10,000 threshold as
       search_clients_daily_v8, on the equivalent client-day row. sap_counts_total keeps those rows.

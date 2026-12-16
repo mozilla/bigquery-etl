@@ -1,30 +1,25 @@
 fields:
-  - mode: NULLABLE
-    name: submission_date
+  - name: submission_date
     type: DATE
     description: !include-field-description
       file: sql/moz-fx-data-shared-prod/search_terms_derived/dataset_schema.yaml
       field: submission_date
-  - mode: NULLABLE
-    name: query
+  - name: query
     type: STRING
     description: !include-field-description
       file: sql/moz-fx-data-shared-prod/search_terms_derived/dataset_schema.yaml
       field: query
-  - mode: NULLABLE
-    name: country
+  - name: country
     type: STRING
     description: !include-field-description
       file: sql/moz-fx-data-shared-prod/search_terms_derived/dataset_schema.yaml
       field: country
-  - mode: NULLABLE
-    name: form_factor
+  - name: form_factor
     type: STRING
     description: !include-field-description
       file: sql/moz-fx-data-shared-prod/search_terms_derived/dataset_schema.yaml
       field: form_factor
-  - mode: NULLABLE
-    name: query_count
+  - name: query_count
     type: INTEGER
     description: >-
       The number of query-entry events for this query on the given submission

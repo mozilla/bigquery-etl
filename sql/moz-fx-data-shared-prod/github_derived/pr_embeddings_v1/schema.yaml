@@ -13,7 +13,6 @@ fields:
   description: PR title text that was embedded.
 - name: body
   type: STRING
-  mode: NULLABLE
   description: PR description text that was embedded. Retained to detect staleness.
 - name: body_embedding
   type: FLOAT

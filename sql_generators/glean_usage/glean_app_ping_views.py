@@ -297,13 +297,11 @@ class GleanAppPingViews(GleanTable):
                 unioned_schema.schema["fields"] = [
                     {
                         "name": "normalized_app_id",
-                        "mode": "NULLABLE",
                         "type": "STRING",
                         "description": "App ID of the channel data was received from",
                     },
                     {
                         "name": "normalized_channel",
-                        "mode": "NULLABLE",
                         "type": "STRING",
                         "description": "Normalized channel name",
                     },

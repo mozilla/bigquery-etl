@@ -1,11 +1,9 @@
 fields:
-- mode: NULLABLE
-  name: submission_date
+- name: submission_date
   type: DATE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: submission_date
-- mode: NULLABLE
-  name: uninstall_client_count
+- name: uninstall_client_count
   type: INTEGER
   description: Count of Clients with Uninstalls

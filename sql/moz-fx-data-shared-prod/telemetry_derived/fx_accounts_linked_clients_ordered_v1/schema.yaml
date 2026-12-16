@@ -1,41 +1,33 @@
 fields:
-- mode: NULLABLE
-  name: client_id
+- name: client_id
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: client_id
-- mode: NULLABLE
-  name: linked_client_id
+- name: linked_client_id
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: linked_client_id
-- mode: NULLABLE
-  name: linkage_first_seen_date
+- name: linkage_first_seen_date
   type: DATE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: linkage_first_seen_date
-- mode: NULLABLE
-  name: linkage_last_seen_date
+- name: linkage_last_seen_date
   type: DATE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: linkage_last_seen_date
-- mode: NULLABLE
-  name: client_id_first_seen_date
+- name: client_id_first_seen_date
   type: DATE
   description: The first_seen_date of the client_id
-- mode: NULLABLE
-  name: linked_client_id_first_seen_date
+- name: linked_client_id_first_seen_date
   type: DATE
   description: The first_seen_date of the linked_client_id
-- mode: NULLABLE
-  name: client_id_last_seen_date
+- name: client_id_last_seen_date
   type: DATE
   description: The last_seen_date of the client_id
-- mode: NULLABLE
-  name: linked_client_id_last_seen_date
+- name: linked_client_id_last_seen_date
   type: DATE
   description: The last_seen_date of the linked_client_id

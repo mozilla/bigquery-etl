@@ -1,49 +1,33 @@
 fields:
-- mode: NULLABLE
-  name: id
+- name: id
   type: STRING
-- mode: NULLABLE
-  name: _fivetran_synced
+- name: _fivetran_synced
   type: TIMESTAMP
-- mode: NULLABLE
-  name: amount
+- name: amount
   type: INTEGER
-- mode: NULLABLE
-  name: balance_transaction_id
+- name: balance_transaction_id
   type: STRING
-- mode: NULLABLE
-  name: charge_id
+- name: charge_id
   type: STRING
-- mode: NULLABLE
-  name: connected_account_id
+- name: connected_account_id
   type: STRING
-- mode: NULLABLE
-  name: created
+- name: created
   type: TIMESTAMP
-- mode: NULLABLE
-  name: currency
+- name: currency
   type: STRING
-- mode: NULLABLE
-  name: description
+- name: description
   type: STRING
-- mode: NULLABLE
-  name: failure_balance_transaction_id
+- name: failure_balance_transaction_id
   type: STRING
-- mode: NULLABLE
-  name: failure_reason
+- name: failure_reason
   type: STRING
-- mode: NULLABLE
-  name: metadata
+- name: metadata
   type: STRING
-- mode: NULLABLE
-  name: payment_intent_id
+- name: payment_intent_id
   type: STRING
-- mode: NULLABLE
-  name: reason
+- name: reason
   type: STRING
-- mode: NULLABLE
-  name: receipt_number
+- name: receipt_number
   type: STRING
-- mode: NULLABLE
-  name: status
+- name: status
   type: STRING

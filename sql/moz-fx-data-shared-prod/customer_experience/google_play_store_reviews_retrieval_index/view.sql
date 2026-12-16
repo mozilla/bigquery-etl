@@ -1,0 +1,26 @@
+CREATE OR REPLACE VIEW
+  `moz-fx-data-shared-prod.customer_experience.google_play_store_reviews_retrieval_index`
+AS
+SELECT
+  review_id,
+  Package_Name,
+  App_Version_Code,
+  App_Version_Name,
+  Reviewer_Language,
+  Device,
+  Review_Submit_Date_and_Time,
+  Review_Last_Update_Date_and_Time,
+  Star_Rating,
+  Review_Title,
+  Review_Text,
+  Developer_Reply_Date_and_Time,
+  Developer_Reply_Text,
+  review_summary_llm,
+  review_category_llm,
+  review_language_llm,
+  review_entities_llm,
+  review_topics_llm,
+  review_sentiment_score,
+  embedding
+FROM
+  `moz-fx-data-shared-prod.customer_experience_derived.google_play_store_reviews_retrieval_index_v1`

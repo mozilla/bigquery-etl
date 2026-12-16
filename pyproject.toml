@@ -27,3 +27,9 @@ include = ["bigquery_etl", "bigquery_etl.*", "sql_generators", "sql_generators.*
 
 [project.scripts]
 bqetl = "bigquery_etl.cli:cli"
+
+[tool.mypy]
+# Exclude Python ETL files and ETL test files because mypy will error if those file names aren't globally unique
+# (and mypy's `explicit_package_bases` option wouldn't help because the project directory names contain hyphens).
+# Caveat that this only applies when mypy finds files by searching directories, not when files are passed explicitly.
+exclude = '^sql/[^/]+/[^/]+/[^/]+/(query\.py|tests/.+\.py)$'

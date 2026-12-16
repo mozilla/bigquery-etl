@@ -7,7 +7,6 @@ fields: !flatten-lists
   - platform
 - name: device
   type: STRING
-  mode: NULLABLE
   description: desktop, or mobile for android and ios.
 - !include-fields
   table: moz-fx-data-shared-prod.search_derived.search_kpi_daily_v1
@@ -24,7 +23,6 @@ fields: !flatten-lists
   new_description: One of sap, suggest_sponsored, suggest_nonsponsored or ai_chat.
 - name: component_label
   type: STRING
-  mode: NULLABLE
   description: A readable name for component, for charts.
 - !include-field
   table: moz-fx-data-shared-prod.search_derived.search_kpi_daily_v1

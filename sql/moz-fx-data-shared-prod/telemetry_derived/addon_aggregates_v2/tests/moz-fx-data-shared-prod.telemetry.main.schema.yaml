@@ -1,0 +1,56 @@
+fields:
+- name: submission_timestamp
+  type: TIMESTAMP
+  mode: REQUIRED
+  description: time_partitioning_field
+- name: client_id
+  type: STRING
+- name: normalized_channel
+  type: STRING
+- name: normalized_app_name
+  type: STRING
+  mode: REQUIRED
+- name: application
+  type: RECORD
+  fields:
+  - name: version
+    type: STRING
+- name: sample_id
+  type: INT64
+- name: environment
+  type: RECORD
+  fields:
+  - name: addons
+    type: RECORD
+    fields:
+    - name: active_addons
+      type: RECORD
+      mode: REPEATED
+      fields:
+      - name: key
+        type: STRING
+      - name: value
+        type: RECORD
+        fields:
+        - name: is_system
+          type: BOOL
+        - name: foreign_install
+          type: INT64
+        - name: addon_id
+          type: STRING
+        - name: is_web_extension
+          type: BOOL
+        - name: install_day
+          type: INT64
+  - name: settings
+    type: RECORD
+    fields:
+    - name: locale
+      type: STRING
+  - name: profile
+    type: RECORD
+    fields:
+    - name: creation_date
+      type: FLOAT64
+- name: profile_group_id
+  type: STRING

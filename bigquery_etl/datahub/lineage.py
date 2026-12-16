@@ -1,4 +1,4 @@
-"""Downstream lineage of BigQuery tables, read from DataHub."""
+"""Lineage of BigQuery tables, read from DataHub."""
 
 import os
 import re
@@ -43,7 +43,7 @@ TYPE_ORDER = ["DATASET", "DATA_JOB", "DATA_FLOW", "CHART", "DASHBOARD"]
 ENTITY_TYPES = TYPE_ORDER + ["MLMODEL", "MLFEATURE_TABLE"]
 
 LINEAGE_QUERY = """
-query downstream($input: SearchAcrossLineageInput!) {
+query lineage($input: SearchAcrossLineageInput!) {
   searchAcrossLineage(input: $input) {
     start
     count
@@ -213,12 +213,41 @@ class DataHubClient:
     def search_downstream(
         self,
         urn: str,
+        *,
         include_deleted: bool = False,
         since_ms: int | None = None,
         max_degree: int | None = None,
         types: set[str] | None = None,
     ) -> list[dict[str, Any]]:
-        """Return the downstream assets of urn, up to max_degree hops.
+        """Return the downstream assets of urn; see _search_lineage."""
+        return self._search_lineage(
+            urn, "DOWNSTREAM", include_deleted, since_ms, max_degree, types
+        )
+
+    def search_upstream(
+        self,
+        urn: str,
+        *,
+        include_deleted: bool = False,
+        since_ms: int | None = None,
+        max_degree: int | None = None,
+        types: set[str] | None = None,
+    ) -> list[dict[str, Any]]:
+        """Return the upstream assets of urn; see _search_lineage."""
+        return self._search_lineage(
+            urn, "UPSTREAM", include_deleted, since_ms, max_degree, types
+        )
+
+    def _search_lineage(
+        self,
+        urn: str,
+        direction: str,
+        include_deleted: bool,
+        since_ms: int | None,
+        max_degree: int | None,
+        types: set[str] | None,
+    ) -> list[dict[str, Any]]:
+        """Return the assets in direction from urn, up to max_degree hops.
 
         max_degree 3 or None means all, since DataHub's degree facet ends at 3+.
         """
@@ -234,11 +263,11 @@ class DataHubClient:
             variables = {
                 "input": {
                     "urn": urn,
-                    "direction": "DOWNSTREAM",
+                    "direction": direction,
                     "query": "*",
                     "start": start,
                     "count": PAGE_SIZE,
-                    # Without this filter DataHub may only return direct (1st degree) children.
+                    # Without this filter DataHub may only return direct (1st degree) relatives.
                     "orFilters": [
                         {
                             "and": [
@@ -423,8 +452,8 @@ def get_downstream_lineage(
         [
             client.search_downstream(
                 table_urn(table),
-                include_deleted,
-                since_ms,
+                include_deleted=include_deleted,
+                since_ms=since_ms,
                 max_degree=max_degree,
                 types=types,
             )

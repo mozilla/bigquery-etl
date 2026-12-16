@@ -1,7 +1,9 @@
 friendly_name: Plausible Sessions Metrics V1
 description: |-
   Daily aggregate of Plausible sessions by their entry page (the first page
-  viewed in the session) and country. Single scan of the raw Plausible
+  viewed in the session), country, UTM campaign, browser,
+  OS and redirect source (only populated once the site sends it as a custom
+  property; see the column description). Single scan of the raw Plausible
   sessions export -- no join to events_v1, so none of the midnight
   window-split caveats in plausible_external/README.md apply here.
 

@@ -1,46 +1,31 @@
 fields:
-  - mode: NULLABLE
-    name: id
+  - name: id
     type: INTEGER
-  - mode: NULLABLE
-    name: number
+  - name: number
     type: INTEGER
-  - mode: NULLABLE
-    name: url
+  - name: url
     type: STRING
-  - mode: NULLABLE
-    name: title
+  - name: title
     type: STRING
-  - mode: NULLABLE
-    name: state
+  - name: state
     type: STRING
-  - mode: NULLABLE
-    name: author
+  - name: author
     type: STRING
-  - mode: NULLABLE
-    name: created_at
+  - name: created_at
     type: TIMESTAMP
-  - mode: NULLABLE
-    name: updated_at
+  - name: updated_at
     type: TIMESTAMP
-  - mode: NULLABLE
-    name: closed_at
+  - name: closed_at
     type: TIMESTAMP
-  - mode: NULLABLE
-    name: merged_at
+  - name: merged_at
     type: TIMESTAMP
-  - mode: NULLABLE
-    name: draft
+  - name: draft
     type: BOOLEAN
-  - mode: NULLABLE
-    name: time_to_close
+  - name: time_to_close
     type: INTEGER
-  - mode: NULLABLE
-    name: reviewers
+  - name: reviewers
     type: STRING
-  - mode: NULLABLE
-    name: has_an_issue
+  - name: has_an_issue
     type: BOOLEAN
-  - mode: NULLABLE
-    name: time_to_merge
+  - name: time_to_merge
     type: INTEGER

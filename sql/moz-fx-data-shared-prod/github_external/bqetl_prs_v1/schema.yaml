@@ -13,7 +13,6 @@ fields:
   description: Title of the pull request
 - name: body
   type: STRING
-  mode: NULLABLE
   description: Description or body text of the pull request
 - name: author
   type: STRING
@@ -37,35 +36,27 @@ fields:
   description: When the pull request was merged. Used as the partition field.
 - name: base_branch
   type: STRING
-  mode: NULLABLE
   description: Target branch the pull request is merging into (usually main).
 - name: head_branch
   type: STRING
-  mode: NULLABLE
   description: Source branch the pull request is merging from.
 - name: additions
   type: INTEGER
-  mode: NULLABLE
   description: Number of lines added in the pull request.
 - name: deletions
   type: INTEGER
-  mode: NULLABLE
   description: Number of lines deleted in the pull request.
 - name: changed_files
   type: INTEGER
-  mode: NULLABLE
   description: Number of files changed in the pull request.
 - name: commits
   type: INTEGER
-  mode: NULLABLE
   description: Number of commits in the pull request.
 - name: comments
   type: INTEGER
-  mode: NULLABLE
   description: Number of issue-level comments on the pull request.
 - name: review_comments
   type: INTEGER
-  mode: NULLABLE
   description: Number of inline code review comments on the pull request.
 - name: labels
   type: STRING

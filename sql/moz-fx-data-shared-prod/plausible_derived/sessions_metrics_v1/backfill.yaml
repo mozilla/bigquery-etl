@@ -1,3 +1,15 @@
+2026-12-03:
+  start_date: 2026-07-30
+  end_date: 2026-12-02
+  reason: Populate browser, os and redirect_source for history (#10296, WT-1939)
+  watchers:
+  - sherrera@mozilla.com
+  status: Complete
+  shredder_mitigation: false
+  override_retention_limit: false
+  override_depends_on_past_end_date: false
+  override_depends_on_past_null_partition: false
+  ignore_partition_offset: false
 2026-10-05:
   start_date: 2026-09-30
   end_date: 2026-09-30

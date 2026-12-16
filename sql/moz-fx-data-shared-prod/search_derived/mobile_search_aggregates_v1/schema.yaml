@@ -1,90 +1,64 @@
 fields:
-- mode: NULLABLE
-  name: submission_date
+- name: submission_date
   type: DATE
   description: The date when the telemetry ping is received on the server side.
-- mode: NULLABLE
-  name: engine
+- name: engine
   type: STRING
-- mode: NULLABLE
-  name: source
+- name: source
   type: STRING
-- mode: NULLABLE
-  name: app_name
+- name: app_name
   type: STRING
   description: The name of the browser.
-- mode: NULLABLE
-  name: normalized_app_name
+- name: normalized_app_name
   type: STRING
-- mode: NULLABLE
-  name: app_version
+- name: app_version
   type: STRING
   description: User visible version string (e.g. "1.0.3") for the browser.
-- mode: NULLABLE
-  name: channel
+- name: channel
   type: STRING
   description: The normalized channel the application is being distributed on.
-- mode: NULLABLE
-  name: country
+- name: country
   type: STRING
   description: Name of the country in which the activity took place, as determined
     by the IP geolocation.
-- mode: NULLABLE
-  name: locale
+- name: locale
   type: STRING
   description: Set of language- and/or country-based preferences for a user interface.
-- mode: NULLABLE
-  name: distribution_id
+- name: distribution_id
   type: STRING
   description: The distribution id associated with the install of Firefox.
-- mode: NULLABLE
-  name: default_search_engine
+- name: default_search_engine
   type: STRING
-- mode: NULLABLE
-  name: os
+- name: os
   type: STRING
   description: The normalized name of the operating system running at the client.
-- mode: NULLABLE
-  name: os_version
+- name: os_version
   type: STRING
   description: Version of the operating system version running at the client. E.g.
     "100.9.11".
-- mode: NULLABLE
-  name: client_count
+- name: client_count
   type: INTEGER
-- mode: NULLABLE
-  name: search_count
+- name: search_count
   type: INTEGER
-- mode: NULLABLE
-  name: organic
+- name: organic
   type: INTEGER
-- mode: NULLABLE
-  name: tagged_sap
+- name: tagged_sap
   type: INTEGER
-- mode: NULLABLE
-  name: tagged_follow_on
+- name: tagged_follow_on
   type: INTEGER
-- mode: NULLABLE
-  name: ad_click
+- name: ad_click
   type: INTEGER
-- mode: NULLABLE
-  name: search_with_ads
+- name: search_with_ads
   type: INTEGER
-- mode: NULLABLE
-  name: search_with_ads_organic
+- name: search_with_ads_organic
   type: INTEGER
-- mode: NULLABLE
-  name: unknown
+- name: unknown
   type: INTEGER
-- mode: NULLABLE
-  name: normalized_engine
+- name: normalized_engine
   type: STRING
-- mode: NULLABLE
-  name: ad_click_organic
+- name: ad_click_organic
   type: INTEGER
-- mode: NULLABLE
-  name: normalized_app_name_os
+- name: normalized_app_name_os
   type: STRING
-- mode: NULLABLE
-  name: normalized_default_search_engine
+- name: normalized_default_search_engine
   type: STRING

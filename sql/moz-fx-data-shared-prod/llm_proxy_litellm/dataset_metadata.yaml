@@ -4,6 +4,9 @@ description: litellm_spend_logs from llm_proxy tenant syndicate views
 user_facing: true
 labels: {}
 syndication:
+  stage:
+    syndicated_project: "moz-fx-llm-proxy-nonprod-fd0e"
+    syndicated_dataset: "llm_proxy_litellm"
   prod:
     syndicated_project: "moz-fx-llm-proxy-prod-b0b8"
     syndicated_dataset: "llm_proxy_litellm"

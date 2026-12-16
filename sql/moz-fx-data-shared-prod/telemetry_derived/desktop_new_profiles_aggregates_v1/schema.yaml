@@ -9,53 +9,44 @@ fields:
     field: is_desktop
   name: is_desktop
   type: BOOLEAN
-  mode: NULLABLE
 - description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: attribution_medium
   name: attribution_medium
   type: STRING
-  mode: NULLABLE
 - description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: attribution_source
   name: attribution_source
   type: STRING
-  mode: NULLABLE
 - description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: attribution_campaign
   name: attribution_campaign
   type: STRING
-  mode: NULLABLE
 - description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: attribution_content
   name: attribution_content
   type: STRING
-  mode: NULLABLE
 - description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: attribution_dlsource
   name: attribution_dlsource
   type: STRING
-  mode: NULLABLE
 - description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: attribution_ua
   name: attribution_ua
   type: STRING
-  mode: NULLABLE
 - description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: attributed
   name: attributed
   type: BOOLEAN
-  mode: NULLABLE
 - description: Is desktop client attribution organic or paid
   name: paid_vs_organic
   type: STRING
-  mode: NULLABLE
 - description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: city
@@ -66,76 +57,63 @@ fields:
     field: country
   name: country
   type: STRING
-  mode: NULLABLE
 - description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: distribution_id
   name: distribution_id
   type: STRING
-  mode: NULLABLE
 - description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: channel
   name: channel
   type: STRING
-  mode: NULLABLE
 - description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: os
   name: os
   type: STRING
-  mode: NULLABLE
 - description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: os_version
   name: os_version
   type: STRING
-  mode: NULLABLE
 - description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: normalized_os
   name: normalized_os
   type: STRING
-  mode: NULLABLE
 - description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: normalized_os_version
   name: normalized_os_version
   type: STRING
-  mode: NULLABLE
 - description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: locale
   name: locale
   type: STRING
-  mode: NULLABLE
 - description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: app_version
   name: app_version
   type: STRING
-  mode: NULLABLE
 - description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: windows_version
   name: windows_version
   type: STRING
-  mode: NULLABLE
 - description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: windows_build_number
   name: windows_build_number
   type: FLOAT64
-  mode: NULLABLE
 - description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: is_dau
   name: is_dau
   type: BOOLEAN
-  mode: NULLABLE
 - description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: new_profiles
   name: new_profiles
   type: INT64
-  mode: NULLABLE

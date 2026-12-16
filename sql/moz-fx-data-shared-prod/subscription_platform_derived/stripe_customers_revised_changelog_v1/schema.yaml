@@ -1,17 +1,14 @@
 fields:
 - name: id
   type: STRING
-  mode: NULLABLE
   description: |-
     Revised changelog ID.
 - name: timestamp
   type: TIMESTAMP
-  mode: NULLABLE
   description: |-
     When the change occurred.
 - name: type
   type: STRING
-  mode: NULLABLE
   description: |-
     Type of revised changelog.
     "original" indicates the changelog wasn't altered from what Fivetran synced.
@@ -20,7 +17,6 @@ fields:
     "pre_fivetran" indicates the changelog is for a customer that was deleted before the initial Fivetran Stripe sync.
 - name: stripe_customers_changelog_id
   type: STRING
-  mode: NULLABLE
   description: |-
     ID of the `stripe_external.customers_changelog_v1` record this changelog was derived from.
     This isn't available for customers that were deleted before the initial Fivetran Stripe sync.
@@ -33,30 +29,25 @@ fields:
     field_replacements:
     - name: metadata
       type: RECORD
-      mode: NULLABLE
       description: |-
         Set of key-value pairs attached to the customer.
       fields:
       - name: geoip_date
         type: TIMESTAMP
-        mode: NULLABLE
         description: |-
           Time at which IP address-based geo-location was done for the customer.
           This isn't available for customers that were deleted before the initial Fivetran Stripe sync.
       - name: paypalAgreementId
         type: STRING
-        mode: NULLABLE
         description: |-
           The customer's PayPal agreement ID (if any).
       - name: userid
         type: STRING
-        mode: NULLABLE
         description: |-
           The customer's Firefox Account user ID.
           This isn't available for customers that were deleted before the initial Fivetran Stripe sync.
       - name: userid_sha256
         type: STRING
-        mode: NULLABLE
         description: |-
           SHA256 hash of the customer's Firefox Account user ID.
     - !include-field

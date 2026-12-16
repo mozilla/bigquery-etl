@@ -1,28 +1,19 @@
 fields:
-- mode: NULLABLE
-  name: id
+- name: id
   type: STRING
-- mode: NULLABLE
-  name: subscription_id
+- name: subscription_id
   type: STRING
-- mode: NULLABLE
-  name: _fivetran_synced
+- name: _fivetran_synced
   type: TIMESTAMP
-- mode: NULLABLE
-  name: billing_thresholds_amount_gte
+- name: billing_thresholds_amount_gte
   type: INTEGER
-- mode: NULLABLE
-  name: billing_thresholds_reset_billing_cycle_anchor
+- name: billing_thresholds_reset_billing_cycle_anchor
   type: BOOLEAN
-- mode: NULLABLE
-  name: created
+- name: created
   type: TIMESTAMP
-- mode: NULLABLE
-  name: metadata
+- name: metadata
   type: STRING
-- mode: NULLABLE
-  name: plan_id
+- name: plan_id
   type: STRING
-- mode: NULLABLE
-  name: quantity
+- name: quantity
   type: INTEGER

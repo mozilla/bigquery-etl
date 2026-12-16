@@ -1,118 +1,79 @@
 fields:
-- mode: NULLABLE
-  name: basket_token
+- name: basket_token
   type: STRING
-- mode: NULLABLE
-  name: create_timestamp
+- name: create_timestamp
   type: STRING
-- mode: NULLABLE
-  name: double_opt_in
+- name: double_opt_in
   type: INTEGER
-- mode: NULLABLE
-  name: email
+- name: email
   type: STRING
-- mode: NULLABLE
-  name: email_format
+- name: email_format
   type: STRING
-- mode: NULLABLE
-  name: email_id
+- name: email_id
   type: STRING
-- mode: NULLABLE
-  name: email_lang
+- name: email_lang
   type: STRING
-- mode: NULLABLE
-  name: fxa_account_deleted
+- name: fxa_account_deleted
   type: INTEGER
-- mode: NULLABLE
-  name: fxa_created_date
+- name: fxa_created_date
   type: STRING
-- mode: NULLABLE
-  name: fxa_first_service
+- name: fxa_first_service
   type: STRING
-- mode: NULLABLE
-  name: fxa_id
+- name: fxa_id
   type: STRING
-- mode: NULLABLE
-  name: has_opted_out_of_email
+- name: has_opted_out_of_email
   type: INTEGER
-- mode: NULLABLE
-  name: mailing_country
+- name: mailing_country
   type: STRING
-- mode: NULLABLE
-  name: recipient_id
+- name: recipient_id
   type: INTEGER
-- mode: NULLABLE
-  name: sfdc_id
+- name: sfdc_id
   type: STRING
-- mode: NULLABLE
-  name: sub_common_voice
+- name: sub_common_voice
   type: INTEGER
-- mode: NULLABLE
-  name: sub_firefox_accounts_journey
+- name: sub_firefox_accounts_journey
   type: INTEGER
-- mode: NULLABLE
-  name: sub_firefox_news
+- name: sub_firefox_news
   type: INTEGER
-- mode: NULLABLE
-  name: sub_hubs
+- name: sub_hubs
   type: INTEGER
-- mode: NULLABLE
-  name: sub_internet_health_report
+- name: sub_internet_health_report
   type: INTEGER
-- mode: NULLABLE
-  name: sub_knowledge_is_power
+- name: sub_knowledge_is_power
   type: INTEGER
-- mode: NULLABLE
-  name: sub_miti
+- name: sub_miti
   type: INTEGER
-- mode: NULLABLE
-  name: sub_mixed_reality
+- name: sub_mixed_reality
   type: INTEGER
-- mode: NULLABLE
-  name: sub_mozilla_fellowship_awardee_alumni
+- name: sub_mozilla_fellowship_awardee_alumni
   type: INTEGER
-- mode: NULLABLE
-  name: sub_mozilla_festival
+- name: sub_mozilla_festival
   type: INTEGER
-- mode: NULLABLE
-  name: sub_mozilla_foundation
+- name: sub_mozilla_foundation
   type: INTEGER
-- mode: NULLABLE
-  name: sub_mozilla_technology
+- name: sub_mozilla_technology
   type: INTEGER
-- mode: NULLABLE
-  name: sub_mozillians_nda
+- name: sub_mozillians_nda
   type: INTEGER
-- mode: NULLABLE
-  name: sub_take_action_for_the_internet
+- name: sub_take_action_for_the_internet
   type: INTEGER
-- mode: NULLABLE
-  name: sub_test_pilot
+- name: sub_test_pilot
   type: INTEGER
-- mode: NULLABLE
-  name: vpn_waitlist_geo
+- name: vpn_waitlist_geo
   type: STRING
-- mode: NULLABLE
-  name: vpn_waitlist_platform
+- name: vpn_waitlist_platform
   type: STRING
-- mode: NULLABLE
-  name: sub_about_mozilla
+- name: sub_about_mozilla
   type: INTEGER
-- mode: NULLABLE
-  name: sub_apps_and_hacks
+- name: sub_apps_and_hacks
   type: INTEGER
-- mode: NULLABLE
-  name: sub_rally
+- name: sub_rally
   type: INTEGER
-- mode: NULLABLE
-  name: sub_firefox_sweepstakes
+- name: sub_firefox_sweepstakes
   type: INTEGER
-- mode: NULLABLE
-  name: cohort
+- name: cohort
   type: STRING
-- mode: NULLABLE
-  name: relay_waitlist_geo
+- name: relay_waitlist_geo
   type: STRING
-- mode: NULLABLE
-  name: last_modified_date
+- name: last_modified_date
   type: DATE

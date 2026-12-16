@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 from google.cloud import bigquery, storage
+from pytest_mypy import MypyFileItem
 
 from bigquery_etl.util import common
 
@@ -25,6 +26,21 @@ pytest_plugins = [
 
 
 def pytest_collection_modifyitems(config, items):
+    selected_items = []
+    deselected_items = []
+
+    for item in items:
+        # Don't run mypy on Python ETL test files because it would error if those file names aren't globally unique
+        # (and mypy's `explicit_package_bases` option wouldn't help because the project directory names contain hyphens).
+        if isinstance(item, MypyFileItem) and item.path.match("sql/*/*/*/tests/*.py"):
+            deselected_items.append(item)
+        else:
+            selected_items.append(item)
+
+    if deselected_items:
+        items[:] = selected_items
+        config.hook.pytest_deselected(items=deselected_items)
+
     keywordexpr = config.option.keyword
     markexpr = config.option.markexpr
     if keywordexpr or markexpr:

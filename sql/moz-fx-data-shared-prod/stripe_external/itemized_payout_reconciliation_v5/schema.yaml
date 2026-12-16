@@ -1,115 +1,77 @@
 fields:
-- mode: NULLABLE
-  name: automatic_payout_effective_at
+- name: automatic_payout_effective_at
   type: TIMESTAMP
-- mode: NULLABLE
-  name: automatic_payout_id
+- name: automatic_payout_id
   type: STRING
-- mode: NULLABLE
-  name: available_on
+- name: available_on
   type: TIMESTAMP
-- mode: NULLABLE
-  name: balance_transaction_id
+- name: balance_transaction_id
   type: STRING
-- mode: NULLABLE
-  name: card_brand
+- name: card_brand
   type: STRING
-- mode: NULLABLE
-  name: card_country
+- name: card_country
   type: STRING
-- mode: NULLABLE
-  name: card_funding
+- name: card_funding
   type: STRING
-- mode: NULLABLE
-  name: charge_created
+- name: charge_created
   type: TIMESTAMP
-- mode: NULLABLE
-  name: charge_id
+- name: charge_id
   type: STRING
-- mode: NULLABLE
-  name: connected_account_country
+- name: connected_account_country
   type: STRING
-- mode: NULLABLE
-  name: connected_account_id
+- name: connected_account_id
   type: STRING
-- mode: NULLABLE
-  name: connected_account_name
+- name: connected_account_name
   type: STRING
-- mode: NULLABLE
-  name: created
+- name: created
   type: TIMESTAMP
-- mode: NULLABLE
-  name: currency
+- name: currency
   type: STRING
-- mode: NULLABLE
-  name: customer_description
+- name: customer_description
   type: STRING
-- mode: NULLABLE
-  name: customer_email
+- name: customer_email
   type: STRING
-- mode: NULLABLE
-  name: customer_facing_amount
+- name: customer_facing_amount
   type: NUMERIC
-- mode: NULLABLE
-  name: customer_facing_currency
+- name: customer_facing_currency
   type: STRING
-- mode: NULLABLE
-  name: customer_id
+- name: customer_id
   type: STRING
-- mode: NULLABLE
-  name: customer_name
+- name: customer_name
   type: STRING
-- mode: NULLABLE
-  name: description
+- name: description
   type: STRING
-- mode: NULLABLE
-  name: dispute_reason
+- name: dispute_reason
   type: STRING
-- mode: NULLABLE
-  name: fee
+- name: fee
   type: NUMERIC
-- mode: NULLABLE
-  name: gross
+- name: gross
   type: NUMERIC
-- mode: NULLABLE
-  name: invoice_id
+- name: invoice_id
   type: STRING
-- mode: NULLABLE
-  name: net
+- name: net
   type: NUMERIC
-- mode: NULLABLE
-  name: payment_intent_id
+- name: payment_intent_id
   type: STRING
-- mode: NULLABLE
-  name: payment_method_type
+- name: payment_method_type
   type: STRING
-- mode: NULLABLE
-  name: reporting_category
+- name: reporting_category
   type: STRING
-- mode: NULLABLE
-  name: shipping_address_city
+- name: shipping_address_city
   type: STRING
-- mode: NULLABLE
-  name: shipping_address_country
+- name: shipping_address_country
   type: STRING
-- mode: NULLABLE
-  name: shipping_address_line1
+- name: shipping_address_line1
   type: STRING
-- mode: NULLABLE
-  name: shipping_address_line2
+- name: shipping_address_line2
   type: STRING
-- mode: NULLABLE
-  name: shipping_address_postal_code
+- name: shipping_address_postal_code
   type: STRING
-- mode: NULLABLE
-  name: shipping_address_state
+- name: shipping_address_state
   type: STRING
-- mode: NULLABLE
-  name: source_id
+- name: source_id
   type: STRING
-- mode: NULLABLE
-  name: statement_descriptor
+- name: statement_descriptor
   type: STRING
-- mode: NULLABLE
-  name: subscription_id
+- name: subscription_id
   type: STRING

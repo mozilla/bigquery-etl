@@ -9,3 +9,8 @@ workgroup_access:
   members:
   - workgroup:mozilla-confidential/data-viewers
   - workgroup:remote-settings/telescope
+  # Authorized views don't grant access to the persistent UDFs they call
+  # https://mozilla-hub.atlassian.net/browse/DENG-12077
+  - workgroup:dataplatform/cx-voc-report
+  # https://mozilla-hub.atlassian.net/browse/DENG-12058
+  - workgroup:dataplatform/pm-insights

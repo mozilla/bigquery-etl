@@ -1,0 +1,27 @@
+fields:
+- name: id
+  type: INT64
+- name: created_at
+  type: TIMESTAMP
+- name: subject
+  type: STRING
+- name: description
+  type: STRING
+- name: status
+  type: STRING
+- name: group_id
+  type: INT64
+- name: submitter_id
+  type: INT64
+- name: custom_product
+  type: STRING
+- name: custom_product_version
+  type: STRING
+- name: custom_appbot_star_rating
+  type: STRING
+- name: custom_category
+  type: STRING
+- name: custom_country
+  type: STRING
+- name: via_channel
+  type: STRING

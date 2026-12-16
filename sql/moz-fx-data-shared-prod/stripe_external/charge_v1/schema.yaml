@@ -1,175 +1,117 @@
 fields:
-- mode: NULLABLE
-  name: id
+- name: id
   type: STRING
-- mode: NULLABLE
-  name: _fivetran_synced
+- name: _fivetran_synced
   type: TIMESTAMP
-- mode: NULLABLE
-  name: amount
+- name: amount
   type: INTEGER
-- mode: NULLABLE
-  name: amount_refunded
+- name: amount_refunded
   type: INTEGER
-- mode: NULLABLE
-  name: application
+- name: application
   type: STRING
-- mode: NULLABLE
-  name: application_fee_amount
+- name: application_fee_amount
   type: INTEGER
-- mode: NULLABLE
-  name: balance_transaction_id
+- name: balance_transaction_id
   type: STRING
-- mode: NULLABLE
-  name: bank_account_id
+- name: bank_account_id
   type: STRING
-- mode: NULLABLE
-  name: billing_detail_address_country
+- name: billing_detail_address_country
   type: STRING
-- mode: NULLABLE
-  name: billing_detail_address_line_2
+- name: billing_detail_address_line_2
   type: STRING
-- mode: NULLABLE
-  name: billing_detail_address_postal_code
+- name: billing_detail_address_postal_code
   type: STRING
-- mode: NULLABLE
-  name: billing_detail_address_state
+- name: billing_detail_address_state
   type: STRING
-- mode: NULLABLE
-  name: billing_detail_phone
+- name: billing_detail_phone
   type: STRING
-- mode: NULLABLE
-  name: calculated_statement_descriptor
+- name: calculated_statement_descriptor
   type: STRING
-- mode: NULLABLE
-  name: captured
+- name: captured
   type: BOOLEAN
-- mode: NULLABLE
-  name: card_id
+- name: card_id
   type: STRING
-- mode: NULLABLE
-  name: connected_account_id
+- name: connected_account_id
   type: STRING
-- mode: NULLABLE
-  name: created
+- name: created
   type: TIMESTAMP
-- mode: NULLABLE
-  name: currency
+- name: currency
   type: STRING
-- mode: NULLABLE
-  name: customer_id
+- name: customer_id
   type: STRING
-- mode: NULLABLE
-  name: description
+- name: description
   type: STRING
-- mode: NULLABLE
-  name: destination
+- name: destination
   type: STRING
-- mode: NULLABLE
-  name: failure_code
+- name: failure_code
   type: STRING
-- mode: NULLABLE
-  name: failure_message
+- name: failure_message
   type: STRING
-- mode: NULLABLE
-  name: fraud_details_stripe_report
+- name: fraud_details_stripe_report
   type: STRING
-- mode: NULLABLE
-  name: fraud_details_user_report
+- name: fraud_details_user_report
   type: STRING
-- mode: NULLABLE
-  name: invoice_id
+- name: invoice_id
   type: STRING
-- mode: NULLABLE
-  name: metadata
+- name: metadata
   type: STRING
-- mode: NULLABLE
-  name: on_behalf_of
+- name: on_behalf_of
   type: STRING
-- mode: NULLABLE
-  name: outcome_network_status
+- name: outcome_network_status
   type: STRING
-- mode: NULLABLE
-  name: outcome_reason
+- name: outcome_reason
   type: STRING
-- mode: NULLABLE
-  name: outcome_risk_level
+- name: outcome_risk_level
   type: STRING
-- mode: NULLABLE
-  name: outcome_risk_score
+- name: outcome_risk_score
   type: INTEGER
-- mode: NULLABLE
-  name: outcome_seller_message
+- name: outcome_seller_message
   type: STRING
-- mode: NULLABLE
-  name: outcome_type
+- name: outcome_type
   type: STRING
-- mode: NULLABLE
-  name: paid
+- name: paid
   type: BOOLEAN
-- mode: NULLABLE
-  name: payment_intent_id
+- name: payment_intent_id
   type: STRING
-- mode: NULLABLE
-  name: payment_method_id
+- name: payment_method_id
   type: STRING
-- mode: NULLABLE
-  name: receipt_number
+- name: receipt_number
   type: STRING
-- mode: NULLABLE
-  name: refunded
+- name: refunded
   type: BOOLEAN
-- mode: NULLABLE
-  name: rule_rule
+- name: rule_rule
   type: STRING
-- mode: NULLABLE
-  name: shipping_address_city
+- name: shipping_address_city
   type: STRING
-- mode: NULLABLE
-  name: shipping_address_country
+- name: shipping_address_country
   type: STRING
-- mode: NULLABLE
-  name: shipping_address_line_1
+- name: shipping_address_line_1
   type: STRING
-- mode: NULLABLE
-  name: shipping_address_line_2
+- name: shipping_address_line_2
   type: STRING
-- mode: NULLABLE
-  name: shipping_address_postal_code
+- name: shipping_address_postal_code
   type: STRING
-- mode: NULLABLE
-  name: shipping_address_state
+- name: shipping_address_state
   type: STRING
-- mode: NULLABLE
-  name: shipping_carrier
+- name: shipping_carrier
   type: STRING
-- mode: NULLABLE
-  name: shipping_name
+- name: shipping_name
   type: STRING
-- mode: NULLABLE
-  name: shipping_phone
+- name: shipping_phone
   type: STRING
-- mode: NULLABLE
-  name: shipping_tracking_number
+- name: shipping_tracking_number
   type: STRING
-- mode: NULLABLE
-  name: source_id
+- name: source_id
   type: STRING
-- mode: NULLABLE
-  name: source_transfer
+- name: source_transfer
   type: STRING
-- mode: NULLABLE
-  name: statement_descriptor
+- name: statement_descriptor
   type: STRING
-- mode: NULLABLE
-  name: status
+- name: status
   type: STRING
-- mode: NULLABLE
-  name: transfer_data_destination
+- name: transfer_data_destination
   type: STRING
-- mode: NULLABLE
-  name: transfer_group
+- name: transfer_group
   type: STRING
-- mode: NULLABLE
-  name: transfer_id
+- name: transfer_id
   type: STRING

@@ -83,6 +83,5 @@ fields:
   new_name: annoyances
 - name: client_count
   type: INTEGER
-  mode: NULLABLE
   description: Clients with this row's combination that day. Diagnostic only. A client is
     counted once per row, so it doesn't add up across result types or days.

@@ -1,7 +1,5 @@
 fields:
-- mode: NULLABLE
-  name: UPDATED_AT
+- name: UPDATED_AT
   type: TIMESTAMP
-- mode: NULLABLE
-  name: EXTERNAL_ID
+- name: EXTERNAL_ID
   type: STRING

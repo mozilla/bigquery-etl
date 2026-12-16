@@ -1,58 +1,39 @@
 fields:
-- mode: NULLABLE
-  name: id
+- name: id
   type: STRING
-- mode: NULLABLE
-  name: _fivetran_synced
+- name: _fivetran_synced
   type: TIMESTAMP
-- mode: NULLABLE
-  name: active
+- name: active
   type: BOOLEAN
-- mode: NULLABLE
-  name: caption
+- name: caption
   type: STRING
-- mode: NULLABLE
-  name: created
+- name: created
   type: TIMESTAMP
-- mode: NULLABLE
-  name: description
+- name: description
   type: STRING
-- mode: NULLABLE
-  name: is_deleted
+- name: is_deleted
   type: BOOLEAN
-- mode: NULLABLE
-  name: metadata
+- name: metadata
   type: STRING
-- mode: NULLABLE
-  name: name
+- name: name
   type: STRING
-- mode: NULLABLE
-  name: package_dimensions_height
+- name: package_dimensions_height
   type: FLOAT
-- mode: NULLABLE
-  name: package_dimensions_length
+- name: package_dimensions_length
   type: FLOAT
-- mode: NULLABLE
-  name: package_dimensions_weight
+- name: package_dimensions_weight
   type: FLOAT
-- mode: NULLABLE
-  name: package_dimensions_width
+- name: package_dimensions_width
   type: FLOAT
-- mode: NULLABLE
-  name: shippable
+- name: shippable
   type: BOOLEAN
-- mode: NULLABLE
-  name: statement_descriptor
+- name: statement_descriptor
   type: STRING
-- mode: NULLABLE
-  name: type
+- name: type
   type: STRING
-- mode: NULLABLE
-  name: unit_label
+- name: unit_label
   type: STRING
-- mode: NULLABLE
-  name: updated
+- name: updated
   type: TIMESTAMP
-- mode: NULLABLE
-  name: url
+- name: url
   type: STRING

@@ -1,0 +1,33 @@
+fields:
+- name: submission_date
+  type: DATE
+- name: sample_id
+  type: INTEGER
+- name: client_id
+  type: STRING
+- name: country
+  type: STRING
+- name: days_since_seen
+  type: INTEGER
+- name: subsession_hours_sum
+  type: FLOAT
+- name: days_seen_bits
+  type: INTEGER
+- name: days_created_profile_bits
+  type: INTEGER
+- name: app_version
+  type: STRING
+- name: locale
+  type: STRING
+- name: active_addons
+  type: RECORD
+  mode: REPEATED
+  fields:
+  - name: addon_id
+    type: STRING
+  - name: name
+    type: STRING
+  - name: is_system
+    type: BOOLEAN
+  - name: foreign_install
+    type: BOOLEAN

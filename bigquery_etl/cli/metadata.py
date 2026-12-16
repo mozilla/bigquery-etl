@@ -283,7 +283,8 @@ def _update_dataset_metadata(retained_dataset_roles, dataset_info):
     "--add_managed_label",
     is_flag=True,
     default=False,
-    help='Add a label "managed" to published tables for lifecycle management',
+    help='Add a label "managed" to published tables (not views) for lifecycle management. '
+    "Views get the label during view deploy.",
 )
 def publish(
     name: str,

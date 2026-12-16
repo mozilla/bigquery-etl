@@ -80,7 +80,9 @@ def publish_metadata(
             # TODO: in the future we can consider updating the table expiration date based on deletion_date
         if metadata.monitoring and metadata.monitoring.enabled:
             table.labels["monitoring"] = "true"
-        if add_managed_label:
+        # Views get the label when their view.sql is deployed. Adding it here would
+        # label views that only have a metadata.yaml, like syndicated views with metadata overrides
+        if add_managed_label and table.table_type != "VIEW":
             table.labels[MANAGED_LABEL] = ""
 
         client.update_table(table, ["friendly_name", "description", "labels"])

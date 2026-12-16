@@ -106,6 +106,7 @@ v1_rows AS (
     SUM(IF(is_sponsored, impression_count, 0)) AS sponsored_content_impressions,
     -- small cards can be above the fold while ads are still partially below
     -- so filter out small card impressions to avoid double-counting inventory
+    -- this will also filter out cards with a NULL format
     SUM(IF(format != "small-card", impression_count, 0)) AS content_impressions,
     SUM(clicks_count) AS clicks_count,
     SUM(dismiss_count) AS dismiss_count,

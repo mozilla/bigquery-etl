@@ -6,6 +6,9 @@ description: |-
   Visit-level fields such as `newtab_visit_id` and position-level fields such as `position`,
   `format` and `is_sponsored` are not included.
 
+  Note that num_tiles_per_row is an appoximation based on the layout and either the screen
+  width (v1) or the maximum row number of the observed content squares (v2).
+
   The rows come from two tables, and rows from both with the same day, country, layout and
   `row_number` are summed:
   - `newtab_component_content_v1` is used for data for which
@@ -20,6 +23,8 @@ description: |-
     data from Firefox version 157 or later with a section layout, from 2026-12-01 onwards.
     `row_number` is the `section_position`. `num_tiles_per_row` is the largest `card_column`
     in the visit.
+
+  Note the change in the row number on 12/01/2026, which could cause discontinuities.
 
   Known limitation: the Firefox version used to choose a table comes from each table's own
   `app_version`. v1 has one row per version in a visit, while v2 keeps one version per visit.

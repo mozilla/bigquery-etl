@@ -71,6 +71,7 @@ SELECT
   Review_Text,
   Developer_Reply_Text,
   Review_Link,
+  _DATA_DATE,
   IFNULL(Review_Title, '') AS title_text,
   IFNULL(Review_Text, '') AS body_text
 FROM
@@ -246,6 +247,7 @@ MERGE INTO
       reviews_to_merge.Review_Text,
       reviews_to_merge.Developer_Reply_Text,
       reviews_to_merge.Review_Link,
+      reviews_to_merge._DATA_DATE,
       IF(
         IFNULL(LOWER(TRIM(reviews_llm.llm_result.review_summary_llm)), '') IN ('', 'null'),
         NULL,
@@ -457,6 +459,7 @@ THEN
     Star_Rating = source.Star_Rating,
     Developer_Reply_Text = source.Developer_Reply_Text,
     Review_Link = source.Review_Link,
+    _DATA_DATE = source._DATA_DATE,
     metadata.analysis_timestamp = CURRENT_TIMESTAMP()
 -- Incoming row without review_id, stored row without review_id with the same hash_id, incoming
 -- version is newer: update all fields except creation dates.
@@ -482,6 +485,7 @@ THEN
     Review_Text = source.Review_Text,
     Developer_Reply_Text = source.Developer_Reply_Text,
     Review_Link = source.Review_Link,
+    _DATA_DATE = source._DATA_DATE,
     metadata.analysis_timestamp = CURRENT_TIMESTAMP()
 -- Replace and inserts: insert the incoming row.
   WHEN NOT MATCHED
@@ -505,6 +509,7 @@ THEN
       Review_Text,
       Developer_Reply_Text,
       Review_Link,
+      _DATA_DATE,
       review_summary_llm,
       review_category_llm,
       review_language_llm,
@@ -532,6 +537,7 @@ THEN
       source.Review_Text,
       source.Developer_Reply_Text,
       source.Review_Link,
+      source._DATA_DATE,
       source.review_summary_llm,
       source.review_category_llm,
       source.review_language_llm,

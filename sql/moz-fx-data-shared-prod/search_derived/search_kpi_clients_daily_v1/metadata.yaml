@@ -29,12 +29,15 @@ description: |-
   click. A client missing from the table counted 0 that day. Bots and the version floor are
   flagged (is_bot, meets_population_rules), not filtered out.
 
-  The run fails if a clicked desktop result type has no row in kpi_component_map_v1, so a
-  new Suggest type can't silently fall out of the KPI. Two exceptions are excluded without a
-  row, and a #warn check lists them so they still get one: types starting with action_,
-  autofill_, intervention_, tip_ or restrict_keyword_ (families that are never search or
-  Suggest), and clicks from clients on nightly, aurora or beta (new types appear there first).
-  A map row overrides both. Mobile has no exceptions. It also fails if that day's
+  The run fails if at least 10 clients clicked a result type with no row in
+  kpi_component_map_v1, so a new Suggest type can't silently fall out of the KPI. Clicks on a
+  type fewer than 10 clients clicked fall out instead: on the 10 backfill days that failed on
+  this, 1 or 2 clients had clicked a corrupted type name (input_fiend, search_elgine), a NULL
+  type or a type only an unbranded build sends. Three more desktop exceptions are excluded
+  at any count: NULL types, types starting with action_, autofill_, intervention_, tip_ or
+  restrict_keyword_ (families that are never search or Suggest), and clicks from clients on
+  nightly, aurora or beta (new types appear there first). A map row overrides all of these. A
+  #warn check lists every unmapped desktop type clicked, so each still gets a row. It also fails if that day's
   urlbar_clients_daily_v1 partition is empty, if an app has no searches or no awesomebar
   events in that day's mobile sources, or if the map has overlapping rows.
 

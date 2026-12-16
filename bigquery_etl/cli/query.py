@@ -69,7 +69,11 @@ from ..deploy import (
     SkippedExternalDataException,
     deploy_table,
 )
-from ..deprecation.orphaned_tables import EXPIRATION_PERIOD, clean_orphaned_tables
+from ..deprecation.orphaned_tables import (
+    EXPIRATION_PERIOD,
+    MIN_TABLE_AGE,
+    clean_orphaned_tables,
+)
 from ..dryrun import DryRun, get_credentials, get_id_token
 from ..format_sql.format import skip_format
 from ..format_sql.formatter import reformat
@@ -502,7 +506,7 @@ def info(ctx, name, sql_dir, project_id):
 
 
 @query.command(
-    help="""Expire managed tables whose directory was deleted from the sql dir.
+    help=f"""Expire managed tables whose directory was deleted from the sql dir.
 
     This is the last step of deleting tables, and runs daily in Airflow, so it
     shouldn't need to be run manually. To delete a table, start with
@@ -512,7 +516,8 @@ def info(ctx, name, sql_dir, project_id):
 
     Each managed table without a directory gets an expiration --expiration-days
     from now and an orphaned_on label. If its directory comes back before it expires, both are
-    removed again. Tables that already have an expiration are left alone.
+    removed again. Tables that already have an expiration, or are under the
+    {MIN_TABLE_AGE}-day minimum age, are left alone.
 
     To keep an orphaned table without its directory, remove its managed label.
     Clearing the expiration alone doesn't work: the next run sets it again.

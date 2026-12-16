@@ -1,0 +1,209 @@
+---
+sources:
+  moz-fx-data-shared-prod.telemetry_stable.main_v5:
+    # test_week_before_glean's main pings, each a week later, so the only difference between the
+    # two tests is the switch.
+    #
+    # client-a's earlier ping: not its latest, so it makes no row, and its AuthenticAMD vendor
+    # would show if the CPU fill read it instead of the latest.
+    - submission_timestamp: "2027-02-02 09:00:00"
+      client_id: client-a
+      environment:
+        build:
+          architecture: x86-64
+        system:
+          os:
+            name: Windows_NT
+            version: '10.0'
+            windows_build_number: 22631
+          memory_mb: 8192
+          gfx:
+            adapters: []
+            monitors: []
+          cpu:
+            cores: 8
+            vendor: AuthenticAMD
+            name: Intel(R) Core(TM) i7-12700
+            speed_m_hz: 3600
+        addons:
+          active_plugins: []
+    # client-a's latest ping: dropped, since client-a counts from Glean, but its GenuineIntel
+    # vendor fills the one its Glean ping lacks.
+    - submission_timestamp: "2027-02-06 09:00:00"
+      client_id: client-a
+      environment:
+        build:
+          architecture: x86-64
+        system:
+          os:
+            name: Windows_NT
+            version: '10.0'
+            windows_build_number: 22631
+          memory_mb: 16384
+          is_wow64: false
+          gfx:
+            adapters:
+              - vendor_id: '0x10de'
+                device_id: '0x2484'
+            monitors:
+              - screen_width: 1920
+                screen_height: 1080
+          cpu:
+            cores: 8
+            vendor: GenuineIntel
+            name: Intel(R) Core(TM) i7-12700
+            speed_m_hz: 3600
+        addons:
+          active_plugins:
+            - name: Shockwave Flash
+    # client-b: dropped, since client-b counts from Glean this week; its CPU name, Apple M2, sets
+    # the vendor its Glean ping lacks.
+    - submission_timestamp: "2027-02-03 09:00:00"
+      client_id: client-b
+      environment:
+        build:
+          architecture: aarch64
+        system:
+          os:
+            name: Darwin
+            version: 23.4.0
+          memory_mb: 8192
+          gfx:
+            adapters:
+              - vendor_id: '0x106b'
+                device_id: '0x0001'
+            monitors:
+              - screen_width: 2560
+                screen_height: 1600
+          cpu:
+            cores: 8
+            name: Apple M2
+        addons:
+          active_plugins: []
+    # client-c: no metrics ping, so it stays on legacy, with the same row as the week before.
+    - submission_timestamp: "2027-02-07 23:00:00"
+      client_id: client-c
+      environment:
+        system:
+          gfx:
+            adapters: []
+            monitors: []
+        addons:
+          active_plugins: []
+    # client-d, on 2027-02-08, the day after the week; the query leaves it out.
+    - submission_timestamp: "2027-02-08 00:00:00"
+      client_id: client-d
+      environment:
+        build:
+          architecture: x86-64
+        system:
+          os:
+            name: Linux
+            version: 6.5.0
+          gfx:
+            adapters: []
+            monitors: []
+        addons:
+          active_plugins: []
+  moz-fx-data-shared-prod.firefox_desktop_stable.metrics_v1:
+    # test_week_before_glean's metrics pings, each a week later.
+    #
+    # client-a's ping: Firefox 140, so from this week client-a counts from Glean. It has only an
+    # OS name and a CPU speed, so its other dimensions show as missing.
+    - submission_timestamp: "2027-02-05 09:00:00"
+      client_info:
+        client_id: glean-client-a
+        app_display_version: '140.0'
+      metrics:
+        uuid:
+          legacy_telemetry_client_id: client-a
+        quantity:
+          system_cpu_speed: 4000
+        string:
+          system_os_name: Windows
+    # client-b's earlier ping; its later ping is chosen, so this 3000 doesn't count.
+    - submission_timestamp: "2027-02-01 09:00:00"
+      client_info:
+        client_id: glean-client-b
+        app_display_version: '140.0'
+      metrics:
+        uuid:
+          legacy_telemetry_client_id: client-b
+        quantity:
+          system_cpu_speed: 3000
+        string:
+          system_os_name: Darwin
+    # client-b's latest ping in the week, chosen: from this week client-b counts from Glean.
+    - submission_timestamp: "2027-02-06 09:00:00"
+      client_info:
+        client_id: glean-client-b
+        app_display_version: '140.0'
+      metrics:
+        uuid:
+          legacy_telemetry_client_id: client-b
+        quantity:
+          system_cpu_speed: 3500
+        string:
+          system_os_name: Darwin
+    # client-b's ping on 2027-02-08, the day after the week; the query leaves it out.
+    - submission_timestamp: "2027-02-08 00:00:00"
+      client_info:
+        client_id: glean-client-b
+        app_display_version: '140.0'
+      metrics:
+        uuid:
+          legacy_telemetry_client_id: client-b
+        quantity:
+          system_cpu_speed: 5000
+        string:
+          system_os_name: Darwin
+
+parameters:
+  - name: submission_date
+    type: DATE
+    value: '2027-02-01'
+
+expect:
+  # test_week_before_glean's clients a week later, the week of the switch: client-a and
+  # client-b now count from Glean, and client-c stays on legacy with the same row. These pings
+  # make no row:
+  #   - client-a's earlier main ping: not its latest.
+  #   - client-a's latest main ping and client-b's main ping: their clients count from Glean.
+  #   - glean-client-b's earlier ping: the same client as its later, chosen ping.
+  #   - client-d's main ping and glean-client-b's 2027-02-08 ping: outside the week.
+  #
+  # client-a, from its Glean ping: only an OS name and a CPU speed, so no browser_arch, OS
+  # version, memory, GPU, monitor or cores, and no Flash; its vendor comes from its latest main
+  # ping.
+  - date_from: 2027-02-01
+    date_to: 2027-02-08
+    os: Windows_NT-Other
+    memory_gb: 0
+    is_wow64: false
+    resolution: '0x0'
+    cpu_vendor: GenuineIntel
+    cpu_speed: '4.0'
+    has_flash: false
+    client_count: 1
+  # client-b, from its latest Glean ping: no browser_arch, OS version, memory, GPU, monitor or
+  # cores, Apple from its main ping's CPU name, and the Glean speed.
+  - date_from: 2027-02-01
+    date_to: 2027-02-08
+    os: Darwin-Other
+    memory_gb: 0
+    is_wow64: false
+    resolution: '0x0'
+    cpu_vendor: Apple
+    cpu_speed: '3.5'
+    has_flash: false
+    client_count: 1
+  # client-c, from its main ping, as legacy: the same row as the week before.
+  - date_from: 2027-02-01
+    date_to: 2027-02-08
+    os: Other-Other
+    memory_gb: 0
+    is_wow64: false
+    resolution: '0x0'
+    cpu_speed: Other
+    has_flash: false
+    client_count: 1

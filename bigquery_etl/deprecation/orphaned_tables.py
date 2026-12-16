@@ -25,6 +25,9 @@ SKIPPED_DATASET_SUFFIXES = ("_live", "_stable")
 MERGED_TREE_MARKER = ".private-bigquery-etl"
 # 30 day default expiration
 EXPIRATION_PERIOD = 30
+# min age (in days) of tables to expire. This is to prevent a potential race when
+# a new table is created between an image build and SQL generation completing.
+MIN_TABLE_AGE = 1
 
 
 def expected_tables(sql_dir: str, project: str) -> set[str]:
@@ -139,7 +142,10 @@ def clean_orphaned_tables(
                 found.append(table)
         # tables that already have expiration dates are not changed,
         # and skipping them means restore can clear expirations safely
-        to_expire = [t for t in found if t.expires is None]
+        unexpiring = [t for t in found if t.expires is None]
+        cutoff = now - timedelta(days=MIN_TABLE_AGE)
+        new = [t for t in unexpiring if t.created and t.created > cutoff]
+        to_expire = [t for t in unexpiring if not (t.created and t.created > cutoff)]
         # orphaned_on means this job set the expiration on an earlier run
         earlier = [t for t in found if t.expires and managed[_table_id(t)]]
         expiring = [t for t in found if t.expires and not managed[_table_id(t)]]
@@ -152,9 +158,15 @@ def clean_orphaned_tables(
                 f"Skipped {_table_id(table)}, which is already set to expire on "
                 f"{table.expires:%Y-%m-%d}"
             )
+        for table in new:
+            echo(
+                f"Skipped {_table_id(table)}, created on {table.created:%Y-%m-%d %H:%M} "
+                f"UTC, which is under the {MIN_TABLE_AGE}-day minimum age"
+            )
         skipped = (
-            f"Skipped {len(expiring)} that are already set to expire, and "
-            f"{len(earlier)} expiring from earlier runs."
+            f"Skipped {len(expiring)} that are already set to expire, {len(new)} newer "
+            f"than the {MIN_TABLE_AGE}-day min age, and {len(earlier)} expiring from "
+            "earlier runs."
         )
         if dry_run:
             for table in to_expire:

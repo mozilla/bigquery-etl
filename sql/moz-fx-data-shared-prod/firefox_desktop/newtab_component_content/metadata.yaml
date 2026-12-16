@@ -1,7 +1,8 @@
 friendly_name: Newtab Component-level Content Table
 description: |-
   Contains information about newtab content interactions, both organic and sponsored.
-  Each record represents a row of content (`row_number`) in a specific layout for a day and country.
+  Each record represents a row of content (`row_number`) in a specific layout
+  (indicated by `num_tiles_per_row` and `layout_type`) for a day and country.
   Visit-level fields such as `newtab_visit_id` and position-level fields such as `position`,
   `format` and `is_sponsored` are not included.
 

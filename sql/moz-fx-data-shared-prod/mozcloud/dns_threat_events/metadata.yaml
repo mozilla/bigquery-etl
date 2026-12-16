@@ -1,0 +1,25 @@
+friendly_name: DNS Threat Events
+description: |-
+  Cloud DNS Armor (Infoblox) findings of WARNING severity and above from the
+  MozCloud shared VPC host projects, streamed by log sinks into the
+  moz-fx-platform-mgmt-global project. Each row is one DNS query flagged as a
+  threat, with the query name, type, answer, source and threat details.
+  Partitions expire after one year.
+owners:
+- bkochendorfer@mozilla.com
+- wdawson@mozilla.com
+labels:
+  authorized: true
+  owner1: bkochendorfer
+  owner2: wdawson
+workgroup_access:
+- role: roles/bigquery.dataViewer
+  members:
+  - workgroup:finops/billingetl-bq-scheduled
+  - workgroup:fxa/fraud-bot
+  - workgroup:mozilla-confidential/data-viewers
+  - workgroup:platform/backstage-gke
+  - workgroup:platform/platform-tf
+references:
+  view.sql:
+  - moz-fx-data-shared-prod.dns_armor_syndicate.networksecurity_googleapis_com_dns_threat_events

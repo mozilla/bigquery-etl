@@ -4,6 +4,11 @@ description: |-
     from the newtab ping.  Each record represents a specific content position during a specific visit.
 
     Note that this is pulling data from the newtab ping and not the newtab_content ping
+
+    This table is still used by the `firefox_desktop.newtab_component_content` view, together
+    with `newtab_component_content_v2`. The view reads v1 when any of the following is true:
+    the date is before 2026-12-01, `section_position` is null, or the Firefox version is
+    below 157. Other rows come from v2, so this table must keep running.
 owners:
   - jsnyder@mozilla.com
 labels:
@@ -26,5 +31,4 @@ bigquery:
       - sample_id
       - client_id
       - newtab_visit_id
-    expiration_days: 775
   range_partitioning: null

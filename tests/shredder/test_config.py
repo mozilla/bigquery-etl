@@ -3,9 +3,11 @@ from pathlib import Path
 from unittest import mock
 
 import pytest
+import sqlglot
 from google.api_core.exceptions import NotFound
 from google.cloud import bigquery
 from google.cloud.bigquery import DatasetReference
+from sqlglot import exp
 
 from bigquery_etl.cli.utils import get_glean_app_id_to_app_name_mapping
 from bigquery_etl.schema import SCHEMA_FILE, Schema
@@ -934,8 +936,31 @@ def test_delete_target_fields_match_sources():
         )
 
 
+def _referenced_columns(field: str) -> list[str]:
+    """Return the column paths referenced by a delete target field.
+
+    A field is usually a column path but can be an expression over one, e.g.
+    TO_HEX(SHA256(LOWER(jsonPayload.fields.uid))).
+    """
+    expression = sqlglot.parse_one(field, read="bigquery")
+    return [
+        node.sql(dialect="bigquery")
+        for node in expression.walk()
+        if isinstance(node, (exp.Column, exp.Dot))
+        and not isinstance(node.parent, (exp.Column, exp.Dot))
+    ]
+
+
+def test_referenced_columns():
+    assert _referenced_columns("client_id") == ["client_id"]
+    assert _referenced_columns("a.b.c.d.e.f") == ["a.b.c.d.e.f"]
+    assert _referenced_columns("TO_HEX(SHA256(LOWER(jsonPayload.fields.uid)))") == [
+        "jsonPayload.fields.uid"
+    ]
+
+
 def test_delete_target_fields_exist_in_schema():
-    """Every field of a delete target is a column in the target's schema.yaml.
+    """Every column referenced by a delete target field is in the target's schema.yaml.
 
     Targets without a schema.yaml in sql/, e.g. stable tables, generated tables, and
     tables defined in private-bigquery-etl, aren't checked.
@@ -948,10 +973,15 @@ def test_delete_target_fields_exist_in_schema():
             continue
         schema = Schema.from_schema_file(schema_file, sql_dir=sql_dir)
         columns = field_paths(schema.schema.get("fields", []))
-        missing = [field for field in target.fields if field not in columns]
+        missing = [
+            column
+            for field in target.fields
+            for column in _referenced_columns(field)
+            if column not in columns
+        ]
         assert not missing, (
-            f"Delete target {target.project}.{target.table} has fields {missing} that "
-            f"aren't in {schema_file}"
+            f"Delete target {target.project}.{target.table} references columns "
+            f"{missing} that aren't in {schema_file}"
         )
 
 

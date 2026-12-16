@@ -1696,11 +1696,6 @@ fields:
       description: Number of stored journeys deleted because their memory no longer
         exists or was deleted by the user. Absent when the run failed before deleting
         finished.
-    - name: journeys_with_followups
-      type: INTEGER
-      description: Number of saved journeys that have at least one suggested follow-up
-        query. Only prompt versions that ask for follow-ups produce them. Absent when
-        no journey was generated to save.
     - name: last_install
       type: INTEGER
       description: hourse since the model was installed
@@ -1983,22 +1978,11 @@ fields:
         \ and 1 grapheme."
     - name: num_chars_out
       type: INTEGER
-      description: 'Depending on the type of event:
-
-        * Number of characters returned by the model
-
-        * Number of characters returned by the model. When the model was asked to
-        correct its first reply, the sum of the two replies.'
+      description: Number of characters returned by the model
     - name: num_chars_read
       type: INTEGER
-      description: 'Depending on the type of event:
-
-        * Number of characters sent to the model outside of the prompt template (page
-        content, focus and modification instructions)
-
-        * Number of characters sent to the model outside of the prompt template (page
-        content, focus, modification instructions and the correction request, if there
-        was one)'
+      description: Number of characters sent to the model outside of the prompt template
+        (page content, focus and modification instructions)
     - name: num_msections_audio_recvonly
       type: INTEGER
       description: The number of audio recvonly m-sections in the SDP.
@@ -3936,16 +3920,17 @@ fields:
         nothing_to_change, history_limit, empty_response, invalid_json, content_related,
         invalid_format, or generation_failed
 
-        * Canonical error code, or absent on success: no_content, canceled, page_load_failed,
-        page_not_found, page_not_editable, conversation_unavailable, pages_unreadable,
-        pages_access_denied, nothing_to_change, history_limit, empty_response, invalid_json,
-        content_related, invalid_format, or generation_failed
-
         * Canonical reason the flow ended. One of: "" on success; "invalid_query"
         when the assistant supplied no usable query; "config_error" when the endpoint
         or auth token was unavailable; "timeout" when the search request exceeded
         its deadline; "http_error" when the back-end returned a non-2xx status, whose
-        value is in http_s...'
+        value is in http_status; "network_error" when the request failed below the
+        HTTP layer; "retrieval_failed" for any other retrieval failure; "no_results"
+        when nothing usable survived processing; "internal_error" when the flow itself
+        threw, which is a client bug rather than a search failure. Never a free form
+        message.
+
+        * err...'
     - name: error_code
       type: STRING
       description: 'Depending on the type of event:
@@ -4066,8 +4051,8 @@ fields:
         the error object did not have a `name` property and it wasn''t detected as
         a "too much recursion" error.
 
-        * The kind of failure when outcome is error. One of: rate_limited (the model
-        service returned HTTP 429), transient (a retryable failure such as a t...'
+        * The kind of failure when outcome is error. One of: firefox_internal (an
+        exception in Firefox; maintenance makes no request to the model service)....'
     - name: errorName
       type: STRING
       description: 'Depending on the type of event:
@@ -5203,11 +5188,6 @@ fields:
 
         * Whether the user kept the value. One of: kept, edited, or cleared.
 
-        * How the run ended. One of: success (journeys were saved), no_memories (no
-        memory was left to process, either because none was eligible or because none
-        still had a linked browsing history page, so no model request was made), no_candidates
-        (generation returned no journeys), or error.
-
         * How the flow ended. One of: completed (the user signed in), abandoned (the
         user closed the sign-in tab or window without finishing), blocked (an account
         cannot be connected, so the sign-in page was never shown), or error (the flow
@@ -5218,7 +5198,12 @@ fields:
 
         * "deleted" if the user confirmed deleting, recorded when the deletion starts;
         "cancelled" if the user backed out with Cancel, the dialog''s close button
-        or Escape; "dis...'
+        or Escape; "dismissed" if the dialog closed without a choice, for example
+        from the Settings dialog''s close button or because its window closed.
+
+        * "deleted" if data was cleared, "cancelled" if the user explicitly backed
+        out with Cancel, "dismissed" if the confirmation panel was closed without
+        a choic...'
     - name: output_hash
       type: STRING
       description: SHA-256 of the greedy output. Analysts bucket users whose output
@@ -5759,11 +5744,6 @@ fields:
     - name: retime
       type: STRING
       description: Time for regular expression heuristics
-    - name: retry_reason
-      type: STRING
-      description: 'Why the model was asked to correct its first reply: invalid_json
-        or invalid_format. Absent when the model was not asked. With is_success, it
-        shows if the correction gave a valid page.'
     - name: retryCount
       type: STRING
       description: The number of lookup attempts before success.

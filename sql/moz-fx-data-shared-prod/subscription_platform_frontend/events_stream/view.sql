@@ -6,7 +6,6 @@ SELECT
   event_id,
   * EXCEPT (event_id),
   STRUCT(
-    STRUCT(LAX_BOOL(event_extra.has_active_subscription) AS `has_active_subscription`) AS `boolean`,
     STRUCT(
       JSON_VALUE(event_extra.action) AS `action`,
       JSON_VALUE(event_extra.eligibility_status) AS `eligibility_status`,
@@ -20,7 +19,6 @@ SELECT
       JSON_VALUE(event_extra.offering_id) AS `offering_id`,
       JSON_VALUE(event_extra.outcome) AS `outcome`,
       JSON_VALUE(event_extra.page_name) AS `page_name`,
-      JSON_VALUE(event_extra.product) AS `product`,
       JSON_VALUE(event_extra.referrer) AS `referrer`,
       JSON_VALUE(event_extra.step) AS `step`,
       JSON_VALUE(event_extra.title) AS `title`,

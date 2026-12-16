@@ -272,15 +272,6 @@ fields:
   type: RECORD
   description: Event extras, grouped by type.
   fields:
-  - name: boolean
-    type: RECORD
-    description: Boolean event extras.
-    fields:
-    - name: has_active_subscription
-      type: BOOLEAN
-      description: Whether the customer had at least one subscription listed in the
-        "Active subscriptions" or "Free trials" section of the subscription management
-        page (including Apple or Google in-app subscriptions) when they clicked.
   - name: string
     type: RECORD
     description: String event extras.
@@ -363,10 +354,6 @@ fields:
     - name: page_name
       type: STRING
       description: 'The page reached by the user. Allowed values: - management - payment_method'
-    - name: product
-      type: STRING
-      description: 'The product whose button was clicked. Allowed values: - vpn -
-        relay - mdn-plus'
     - name: referrer
       type: STRING
       description: 'Depending on the type of event:

@@ -1,0 +1,92 @@
+fields:
+- name: submission_timestamp
+  type: TIMESTAMP
+  mode: NULLABLE
+- name: client_id
+  type: STRING
+  mode: NULLABLE
+- name: environment
+  type: RECORD
+  mode: NULLABLE
+  fields:
+  - name: build
+    type: RECORD
+    mode: NULLABLE
+    fields:
+    - name: architecture
+      type: STRING
+      mode: NULLABLE
+  - name: system
+    type: RECORD
+    mode: NULLABLE
+    fields:
+    - name: os
+      type: RECORD
+      mode: NULLABLE
+      fields:
+      - name: name
+        type: STRING
+        mode: NULLABLE
+      - name: version
+        type: STRING
+        mode: NULLABLE
+      - name: windows_build_number
+        type: FLOAT
+        mode: NULLABLE
+    - name: memory_mb
+      type: FLOAT
+      mode: NULLABLE
+    - name: is_wow64
+      type: BOOLEAN
+      mode: NULLABLE
+    - name: gfx
+      type: RECORD
+      mode: NULLABLE
+      fields:
+      - name: adapters
+        type: RECORD
+        mode: REPEATED
+        fields:
+        - name: vendor_id
+          type: STRING
+          mode: NULLABLE
+        - name: device_id
+          type: STRING
+          mode: NULLABLE
+      - name: monitors
+        type: RECORD
+        mode: REPEATED
+        fields:
+        - name: screen_width
+          type: INTEGER
+          mode: NULLABLE
+        - name: screen_height
+          type: INTEGER
+          mode: NULLABLE
+    - name: cpu
+      type: RECORD
+      mode: NULLABLE
+      fields:
+      - name: cores
+        type: INTEGER
+        mode: NULLABLE
+      - name: vendor
+        type: STRING
+        mode: NULLABLE
+      - name: name
+        type: STRING
+        mode: NULLABLE
+      - name: speed_m_hz
+        type: FLOAT
+        mode: NULLABLE
+  - name: addons
+    type: RECORD
+    mode: NULLABLE
+    fields:
+    - name: active_plugins
+      type: RECORD
+      mode: REPEATED
+      fields:
+      - name: name
+        type: STRING
+        mode: NULLABLE

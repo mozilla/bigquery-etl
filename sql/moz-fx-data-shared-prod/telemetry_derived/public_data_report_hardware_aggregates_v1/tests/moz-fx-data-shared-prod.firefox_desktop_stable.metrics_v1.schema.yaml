@@ -1,0 +1,86 @@
+fields:
+- name: submission_timestamp
+  type: TIMESTAMP
+  mode: NULLABLE
+- name: document_id
+  type: STRING
+  mode: NULLABLE
+- name: client_info
+  type: RECORD
+  mode: NULLABLE
+  fields:
+  - name: client_id
+    type: STRING
+    mode: NULLABLE
+  - name: app_display_version
+    type: STRING
+    mode: NULLABLE
+  - name: architecture
+    type: STRING
+    mode: NULLABLE
+  - name: os
+    type: STRING
+    mode: NULLABLE
+  - name: os_version
+    type: STRING
+    mode: NULLABLE
+- name: metrics
+  type: RECORD
+  mode: NULLABLE
+  fields:
+  - name: uuid
+    type: RECORD
+    mode: NULLABLE
+    fields:
+    - name: legacy_telemetry_client_id
+      type: STRING
+      mode: NULLABLE
+  - name: quantity
+    type: RECORD
+    mode: NULLABLE
+    fields:
+    - name: system_cpu_speed
+      type: INTEGER
+      mode: NULLABLE
+    - name: system_os_windows_build_number
+      type: INTEGER
+      mode: NULLABLE
+    - name: system_memory
+      type: INTEGER
+      mode: NULLABLE
+    - name: system_cpu_physical_cores
+      type: INTEGER
+      mode: NULLABLE
+  - name: string
+    type: RECORD
+    mode: NULLABLE
+    fields:
+    - name: system_os_name
+      type: STRING
+      mode: NULLABLE
+    - name: system_os_version
+      type: STRING
+      mode: NULLABLE
+    - name: system_cpu_vendor
+      type: STRING
+      mode: NULLABLE
+    - name: system_cpu_name
+      type: STRING
+      mode: NULLABLE
+  - name: boolean
+    type: RECORD
+    mode: NULLABLE
+    fields:
+    - name: system_is_wow_64
+      type: BOOLEAN
+      mode: NULLABLE
+  - name: object
+    type: RECORD
+    mode: NULLABLE
+    fields:
+    - name: gfx_adapters
+      type: JSON
+      mode: NULLABLE
+    - name: gfx_monitors
+      type: JSON
+      mode: NULLABLE

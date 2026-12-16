@@ -1117,6 +1117,15 @@ NOT_SHREDDED: dict[str, str] = {
                 "org_mozilla_focus_nightly",
             )
         },
+        "ads_backend_stable.interaction_v1": (
+            "Data must be retained, see https://mozilla-hub.atlassian.net/browse/DENG-12108"
+        ),
+        "ads_backend_derived.events_stream_v1": (
+            "No events pings; tables empty as of 2027-01-10. See https://mozilla-hub.atlassian.net/browse/DENG-11870?focusedCommentId=1967931"
+        ),
+        "ads_backend_stable.events_v1": (
+            "No events pings; tables empty as of 2027-01-10. See https://mozilla-hub.atlassian.net/browse/DENG-11870?focusedCommentId=1967931"
+        ),
     }.items()
 }
 

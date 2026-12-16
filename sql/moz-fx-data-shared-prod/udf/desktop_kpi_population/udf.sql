@@ -24,10 +24,10 @@ RETURNS STRUCT<
 > AS (
   CASE
     -- R0b: rows copied from v2 for dates older than the client-level table's retention.
-    -- They have no facts. TODO: set the cutoff to the first date of the v3 rebuild. Choose
-    -- it at least 35 days after the oldest partition of profile_group_prior_profiles_v1
-    -- when the backfill starts, plus the expected backfill duration, because the group
-    -- rows for the first rebuilt dates expire first.
+    -- They have no facts. 2025-01-01 is the first date rebuilt from baseline_active_users_v1
+    -- (DENG-12092); earlier dates were copied from v2. It is 61 days after the oldest
+    -- partition of profile_group_prior_profiles_v1 when the copy was planned (2024-11-01), so
+    -- the group rows for the first rebuilt dates still exist when the rebuild runs.
     WHEN (
         launch_reason IS NULL
         OR last_active_age IS NULL
@@ -35,7 +35,7 @@ RETURNS STRUCT<
         OR automation_service IS NULL
         OR build_published IS NULL
       )
-      AND submission_date < DATE '2024-11-01'
+      AND submission_date < DATE '2025-01-01'
       THEN STRUCT(
           'pre_facts_history' AS population_class,
           'count' AS treatment,
@@ -81,15 +81,15 @@ SELECT
   -- R0b and R0a: rows without facts.
   mozfun.assert.equals(
     'R0b',
-    udf.desktop_kpi_population('2024-01-01', 'Linux', NULL, NULL, NULL, NULL, NULL).rule_id
+    udf.desktop_kpi_population('2024-12-31', 'Linux', NULL, NULL, NULL, NULL, NULL).rule_id
   ),
   mozfun.assert.equals(
     'R0a',
-    udf.desktop_kpi_population('2025-06-01', 'Linux', NULL, NULL, NULL, NULL, NULL).rule_id
+    udf.desktop_kpi_population('2025-01-01', 'Linux', NULL, NULL, NULL, NULL, NULL).rule_id
   ),
   mozfun.assert.equals(
     'count',
-    udf.desktop_kpi_population('2025-06-01', 'Linux', NULL, NULL, NULL, NULL, NULL).treatment
+    udf.desktop_kpi_population('2025-01-01', 'Linux', NULL, NULL, NULL, NULL, NULL).treatment
   ),
   -- R1 wins over R2.
   mozfun.assert.equals(

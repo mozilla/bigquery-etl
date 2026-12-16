@@ -1,0 +1,17 @@
+2026-12-16:
+  start_date: 2023-04-17
+  end_date: 2024-12-31
+  reason: DENG-12092 (https://mozilla-hub.atlassian.net/browse/DENG-12092) - copy v2 rows
+    with NULL facts for dates before 2025-01-01. These dates are past the retention of
+    baseline_active_users_v1, so v3 cannot be rebuilt for them. The KPI rules label the
+    rows pre_facts_history (R0b) and count them, so totals equal v2. Dates from 2025-01-01
+    get a managed backfill with shredder mitigation in a later entry.
+  watchers:
+  - phlee@mozilla.com
+  status: Initiate
+  custom_query_path: sql/moz-fx-data-shared-prod/firefox_desktop_derived/baseline_active_users_aggregates_v3/backfill_copy_v2.sql
+  shredder_mitigation: false
+  override_retention_limit: true
+  override_depends_on_past_end_date: false
+  override_depends_on_past_null_partition: false
+  ignore_partition_offset: false

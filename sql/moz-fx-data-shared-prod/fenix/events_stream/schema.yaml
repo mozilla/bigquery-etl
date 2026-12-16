@@ -422,6 +422,9 @@ fields:
 
         * The new enabled state the user attempted to set.
 
+        * The new state of the toggle. True when the user turned on saving security
+        codes.
+
         * The set value.
 
         * Whether power saving mode is now enabled.
@@ -432,10 +435,7 @@ fields:
 
         * The new state, true when saving security codes is on.
 
-        * The engine''s enablement value, true if enabled and false if disabled.
-
-        * The new state of the toggle. True when the user turned on saving security
-        codes.'
+        * The engine''s enablement value, true if enabled and false if disabled.'
     - name: engine_available
       type: BOOLEAN
       description: Whether the engine was available while ending this summarization.
@@ -1955,16 +1955,16 @@ fields:
         * The card in the prompt, with the same values as `card_status` in `credit_cards.save_prompt_shown`.
         `unknown` when the prompt could not check the card.
 
+        * The card in the prompt when the user saved the edits, with the same values
+        as `card_status` in `credit_cards.save_prompt_shown`: `new_card` for the Save
+        prompt, and `existing_card_without_cvv` or `existing_card_with_cvv` for the
+        Update prompt. `unknown` when the prompt could not check the card.
+
         * The card in the prompt. One of `new_card` (the card is not saved), `existing_card_without_cvv`
         (the card is saved without a security code), `existing_card_with_cvv` (the
         card is saved with a security code, for example when the user changed the
         security code after autofill) or `unknown` (the prompt could not check the
-        card).
-
-        * The card in the prompt when the user saved the edits, with the same values
-        as `card_status` in `credit_cards.save_prompt_shown`: `new_card` for the Save
-        prompt, and `existing_card_without_cvv` or `existing_card_with_cvv` for the
-        Update prompt. `unknown` when the prompt could not check the card.'
+        card).'
     - name: card_type
       type: STRING
       description: 'Depending on the type of event:

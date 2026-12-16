@@ -20,6 +20,9 @@ Dataset-level grants apply to every table in the dataset. The companion
 that is *not* already granted here, so effective access for a table is the
 union of its dataset's row in this table and its own row in that one.
 
+A dataset deleted mid-run (NotFound) is skipped; any other error reading a
+dataset stops the run immediately without writing a partial snapshot.
+
 Project- and org-level grants are not resolved. Shared logic lives in
 ``bigquery_etl.data_governance.workgroup_access``.
 """
@@ -27,12 +30,12 @@ Project- and org-level grants are not resolved. Shared logic lives in
 import argparse
 import logging
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
-from google.api_core.exceptions import GoogleAPICallError
 from google.cloud import bigquery
 
 from bigquery_etl.data_governance.workgroup_access import (
+    ResolutionErrors,
     access_columns,
     add_common_args,
     dataset_group_roles,
@@ -53,20 +56,12 @@ def resolve_for_dataset(
     project: str,
     dataset: str,
     collected_at: str,
-) -> Optional[dict[str, Any]]:
+) -> dict[str, Any]:
     """Resolve dataset-level data-role group access into a destination row.
 
-    Returns None when the dataset's access entries can't be read, so the caller
-    can skip it rather than record a misleading "no access" row.
+    API errors propagate so the caller can classify them.
     """
-    try:
-        grants = dataset_group_roles(
-            client, bigquery.DatasetReference(project, dataset)
-        )
-    except GoogleAPICallError as exc:
-        logger.warning(f"Dataset access read failed for {project}.{dataset}: {exc}")
-        return None
-
+    grants = dataset_group_roles(client, bigquery.DatasetReference(project, dataset))
     return {
         "source_project": project,
         "source_dataset": dataset,
@@ -103,19 +98,17 @@ def main() -> None:
         return
 
     rows = []
+    errors = ResolutionErrors()
     for dataset in datasets:
-        row = resolve_for_dataset(client, args.source_project, dataset, args.date)
-        if row is not None:
-            rows.append(row)
+        try:
+            rows.append(
+                resolve_for_dataset(client, args.source_project, dataset, args.date)
+            )
+        except Exception as exc:
+            # Raises ResolutionFailed on anything but NotFound.
+            errors.record(f"{args.source_project}.{dataset}", exc)
 
-    write_snapshot(
-        client,
-        rows,
-        args,
-        Path(__file__).parent,
-        enumerated=len(datasets),
-        skipped=len(datasets) - len(rows),
-    )
+    write_snapshot(client, rows, args, Path(__file__).parent, len(datasets), errors)
 
 
 if __name__ == "__main__":

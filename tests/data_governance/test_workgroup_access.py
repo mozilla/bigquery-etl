@@ -1,11 +1,17 @@
 """Tests for bigquery_etl.data_governance.workgroup_access."""
 
 import argparse
+import logging
+import runpy
+import sys
+import time
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
 
 import pytest
+from google.api_core.exceptions import Forbidden, NotFound, TooManyRequests
+from google.auth.exceptions import RefreshError
 
 from bigquery_etl.data_governance import workgroup_access as wa
 
@@ -163,16 +169,108 @@ def _args():
     )
 
 
+def test_resolution_errors_skips_not_found():
+    errors = wa.ResolutionErrors()
+    errors.record("p.ds.gone", NotFound("deleted"))
+    assert errors.not_found == ["p.ds.gone"]
+
+
+@pytest.mark.parametrize(
+    "exc",
+    [
+        Forbidden("no access"),
+        TooManyRequests("slow down"),
+        RefreshError("expired"),
+        KeyError("oops"),
+    ],
+)
+def test_resolution_errors_raises_immediately_on_real_failure(exc):
+    errors = wa.ResolutionErrors()
+    with pytest.raises(wa.ResolutionFailed, match="p.ds.bad") as raised:
+        errors.record("p.ds.bad", exc)
+    assert raised.value.__cause__ is exc
+    assert errors.not_found == []
+
+
+def test_write_snapshot_writes_when_only_not_found():
+    client = mock.Mock()
+    errors = wa.ResolutionErrors()
+    errors.record("p.ds.gone", NotFound("deleted"))
+    wa.write_snapshot(
+        client,
+        [{"source_dataset": "x"}],
+        _args(),
+        QUERY_DIRS / "dataset_workgroup_access_v1",
+        2,
+        errors,
+    )
+    client.load_table_from_json.assert_called_once()
+
+
+def test_summary_samples_long_not_found_lists(caplog):
+    errors = wa.ResolutionErrors()
+    for i in range(wa.SUMMARY_SAMPLE + 5):
+        errors.record(f"p.ds.t{i:02d}", NotFound("deleted"))
+    with caplog.at_level(logging.INFO):
+        errors.summarize(resolved=1, enumerated=wa.SUMMARY_SAMPLE + 6)
+    assert "... and 5 more" in caplog.text
+
+
+def _run_script(name, client, argv):
+    with mock.patch("google.cloud.bigquery.Client", return_value=client):
+        with mock.patch.object(
+            sys, "argv", ["query.py", "--date", "2026-12-16", *argv]
+        ):
+            runpy.run_path(str(QUERY_DIRS / name / "query.py"), run_name="__main__")
+
+
+def test_dataset_job_stops_at_first_failure():
+    client = mock.Mock()
+    client.list_datasets.return_value = [
+        SimpleNamespace(dataset_id=f"d{i:03d}") for i in range(100)
+    ]
+    client.get_dataset.side_effect = Forbidden("no access")
+    with pytest.raises(wa.ResolutionFailed, match="d000"):
+        _run_script("dataset_workgroup_access_v1", client, [])
+    assert client.get_dataset.call_count == 1
+    client.load_table_from_json.assert_not_called()
+
+
+def test_table_job_stops_early_and_cancels_queued_reads():
+    n_tables = 500
+    client = mock.Mock()
+    client.query.return_value.result.return_value = [
+        SimpleNamespace(table_schema="ds", table_name=f"t{i:03d}", table_type="VIEW")
+        for i in range(n_tables)
+    ]
+    client.get_dataset.return_value = SimpleNamespace(access_entries=[])
+
+    def get_iam_policy(ref):
+        if ref.table_id == "t000":
+            raise Forbidden("no access")
+        time.sleep(0.01)
+        return SimpleNamespace(bindings=[])
+
+    client.get_iam_policy.side_effect = get_iam_policy
+    with pytest.raises(wa.ResolutionFailed, match="ds.t000"):
+        _run_script("table_workgroup_access_v1", client, ["--max-workers", "2"])
+    # Only reads already running when the failure surfaced may finish.
+    assert client.get_iam_policy.call_count < n_tables // 10
+    client.load_table_from_json.assert_not_called()
+
+
 def test_write_snapshot_raises_when_nothing_resolved():
     client = mock.Mock()
+    errors = wa.ResolutionErrors()
+    errors.record("p.ds.gone", NotFound("deleted"))
     with pytest.raises(RuntimeError, match="resolved 0"):
-        wa.write_snapshot(client, [], _args(), Path("."), enumerated=5, skipped=5)
+        wa.write_snapshot(client, [], _args(), Path("."), 1, errors)
     client.load_table_from_json.assert_not_called()
 
 
 def test_write_snapshot_noop_when_nothing_enumerated():
     client = mock.Mock()
-    wa.write_snapshot(client, [], _args(), Path("."), enumerated=0, skipped=0)
+    wa.write_snapshot(client, [], _args(), Path("."), 0, wa.ResolutionErrors())
     client.load_table_from_json.assert_not_called()
 
 
@@ -187,7 +285,7 @@ def test_write_snapshot_uses_schema_and_clustering_files(query_dir, clustering):
     client = mock.Mock()
     rows = [{"source_dataset": "x"}]
     wa.write_snapshot(
-        client, rows, _args(), QUERY_DIRS / query_dir, enumerated=1, skipped=0
+        client, rows, _args(), QUERY_DIRS / query_dir, 1, wa.ResolutionErrors()
     )
 
     (loaded_rows, destination), kwargs = client.load_table_from_json.call_args

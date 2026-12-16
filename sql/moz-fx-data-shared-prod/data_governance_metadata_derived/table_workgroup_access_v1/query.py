@@ -27,6 +27,10 @@ Access resolution:
   union of its row here and its dataset's row there.
 * Project- and org-level grants are not resolved.
 
+Error handling: a table or dataset deleted mid-run (NotFound) is skipped; any
+other error reading a table's IAM policy or its dataset's grants stops the run
+immediately (queued reads are cancelled) without writing a partial snapshot.
+
 Shared logic lives in ``bigquery_etl.data_governance.workgroup_access``.
 """
 
@@ -34,12 +38,13 @@ import argparse
 import logging
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
-from google.api_core.exceptions import GoogleAPICallError
+from google.api_core.exceptions import NotFound
 from google.cloud import bigquery
 
 from bigquery_etl.data_governance.workgroup_access import (
+    ResolutionErrors,
     access_columns,
     add_common_args,
     dataset_group_roles,
@@ -84,7 +89,7 @@ def resolve_for_table(
     table_type: str,
     inherited: dict[str, int],
     collected_at: str,
-) -> Optional[dict[str, Any]]:
+) -> dict[str, Any]:
     """Resolve table-specific data-role group access into a destination row.
 
     ``inherited`` maps each group to the highest data-role rank its dataset
@@ -92,18 +97,12 @@ def resolve_for_table(
     only access specific to this table. When nothing is, the group arrays are
     empty rather than the row being dropped — every table gets a row.
 
-    Returns None when the table's IAM policy can't be read, so the caller can
-    skip it rather than record a misleading "no table-specific access" row.
+    API errors propagate so the caller can classify them.
     """
     table_ref = bigquery.TableReference(
         bigquery.DatasetReference(project, dataset), table
     )
-    try:
-        grants = table_group_roles(client, table_ref)
-    except GoogleAPICallError as exc:
-        logger.warning(f"IAM read failed for {project}.{dataset}.{table}: {exc}")
-        return None
-
+    grants = table_group_roles(client, table_ref)
     return {
         "source_project": project,
         "source_dataset": dataset,
@@ -153,10 +152,12 @@ def main() -> None:
         log_dry_run(tables, lambda t: f"{t[0]}.{t[1]} ({t[2]})")
         return
 
+    errors = ResolutionErrors()
+
     # Resolve dataset-level grants once per dataset (they apply to every table
     # in the dataset) so they can be subtracted from each table's own grants.
     dataset_inherited: dict[str, dict[str, int]] = {}
-    unreadable_datasets: set[str] = set()
+    deleted_datasets: set[str] = set()
     for dataset in sorted({d for d, _, _ in tables}):
         try:
             dataset_inherited[dataset] = highest_rank_by_group(
@@ -164,18 +165,14 @@ def main() -> None:
                     client, bigquery.DatasetReference(args.source_project, dataset)
                 )
             )
-        except GoogleAPICallError as exc:
-            logger.warning(f"Dataset IAM read failed for {dataset}: {exc}")
-            unreadable_datasets.add(dataset)
-
-    # Without the dataset's grants there is nothing to subtract, so every
-    # inherited grant would be misreported as table-specific. Skip instead.
-    if unreadable_datasets:
-        logger.warning(
-            f"Skipping all tables in {len(unreadable_datasets)} dataset(s) whose "
-            f"dataset-level grants could not be read: "
-            f"{', '.join(sorted(unreadable_datasets))}"
-        )
+        except NotFound as exc:
+            # A deleted dataset means its tables are gone too: skip them.
+            deleted_datasets.add(dataset)
+            for d, table, _ in tables:
+                if d == dataset:
+                    errors.record(f"{args.source_project}.{d}.{table}", exc)
+        except Exception as exc:
+            errors.record(f"{args.source_project}.{dataset} (dataset)", exc)
 
     rows: list[dict[str, Any]] = []
     with ThreadPoolExecutor(max_workers=args.max_workers) as executor:
@@ -191,26 +188,23 @@ def main() -> None:
                 args.date,
             ): (dataset, table)
             for dataset, table, table_type in tables
-            if dataset not in unreadable_datasets
+            if dataset not in deleted_datasets
         }
-        for future in as_completed(futures):
-            dataset, table = futures[future]
-            try:
-                row = future.result()
-            except Exception as e:
-                logger.error(f"Worker failed for {dataset}.{table}: {e}")
-                continue
-            if row is not None:
-                rows.append(row)
+        try:
+            for future in as_completed(futures):
+                dataset, table = futures[future]
+                try:
+                    rows.append(future.result())
+                except Exception as exc:
+                    # Raises ResolutionFailed on anything but NotFound.
+                    errors.record(f"{args.source_project}.{dataset}.{table}", exc)
+        except BaseException:
+            # Stop early: cancel the queued reads so leaving the `with` block
+            # waits only for the (at most max_workers) reads already running.
+            executor.shutdown(wait=False, cancel_futures=True)
+            raise
 
-    write_snapshot(
-        client,
-        rows,
-        args,
-        Path(__file__).parent,
-        enumerated=len(tables),
-        skipped=len(tables) - len(rows),
-    )
+    write_snapshot(client, rows, args, Path(__file__).parent, len(tables), errors)
 
 
 if __name__ == "__main__":

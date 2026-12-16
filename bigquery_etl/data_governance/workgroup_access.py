@@ -10,9 +10,11 @@ table.
 import argparse
 import datetime
 import logging
+import threading
 from pathlib import Path
 from typing import Any, Callable, Iterable, Optional
 
+from google.api_core.exceptions import NotFound
 from google.cloud import bigquery
 
 from bigquery_etl.metadata.parse_metadata import METADATA_FILE, Metadata
@@ -40,6 +42,8 @@ DATASET_ACCESS_ROLES = {
 }
 
 DRY_RUN_PREVIEW = 20
+# How many skipped/failed item names to include in summary log lines.
+SUMMARY_SAMPLE = 20
 
 
 def parse_workgroup(group_email: str) -> Optional[str]:
@@ -168,28 +172,76 @@ def log_dry_run(items: list, describe: Callable[[Any], str] = str) -> None:
         logger.info(f"  ... and {len(items) - DRY_RUN_PREVIEW} more")
 
 
+def _sample(items: list[str]) -> str:
+    shown = ", ".join(items[:SUMMARY_SAMPLE])
+    if len(items) > SUMMARY_SAMPLE:
+        shown += f", ... and {len(items) - SUMMARY_SAMPLE} more"
+    return shown
+
+
+class ResolutionFailed(RuntimeError):
+    """An item's access could not be resolved for a reason other than NotFound."""
+
+
+class ResolutionErrors:
+    """Thread-safe handling of errors raised while resolving items' access.
+
+    ``NotFound`` means the item was deleted between enumeration and the read,
+    which is expected in a long run: it is recorded, skipped and has no row.
+    Any other error (permission denied, retries exhausted, credentials, bugs)
+    is a real failure: ``record`` raises ``ResolutionFailed`` immediately so the
+    run stops before anything is written.
+    """
+
+    def __init__(self) -> None:
+        """Start with no recorded errors."""
+        self._lock = threading.Lock()
+        self.not_found: list[str] = []
+
+    def record(self, item: str, exc: BaseException) -> None:
+        """Skip ``item`` if ``exc`` is NotFound; otherwise raise ResolutionFailed."""
+        if not isinstance(exc, NotFound):
+            raise ResolutionFailed(
+                f"Failed to resolve {item}: {exc!r} — failing the task without "
+                f"writing a partial snapshot."
+            ) from exc
+        logger.info(f"Skipping {item}: deleted since enumeration ({exc})")
+        with self._lock:
+            self.not_found.append(item)
+
+    def summarize(self, resolved: int, enumerated: int) -> None:
+        """Log the outcome; raise if nothing resolved despite items existing."""
+        logger.info(
+            f"Resolved {resolved} of {enumerated}; skipped {len(self.not_found)} "
+            f"not found."
+        )
+        if self.not_found:
+            logger.info(f"Not found (skipped): {_sample(sorted(self.not_found))}")
+        if not resolved and enumerated:
+            raise RuntimeError(
+                f"Enumerated {enumerated} items but resolved 0 of them — failing "
+                f"the task."
+            )
+
+
 def write_snapshot(
     client: bigquery.Client,
     rows: list[dict[str, Any]],
     args: argparse.Namespace,
     query_dir: Path,
     enumerated: int,
-    skipped: int,
+    errors: ResolutionErrors,
 ) -> None:
     """Overwrite the run's collected_at partition with the resolved rows.
 
+    Logs the NotFound skips recorded in ``errors`` and raises, writing
+    nothing, if no rows resolved despite items existing. Real failures have
+    already stopped the run in ``ResolutionErrors.record``.
+
     The load schema comes from the query's schema.yaml and the clustering from
-    its metadata.yaml, so both match the deployed destination table. Raises when
-    nothing resolved despite items existing: a project-wide failure (expired
-    credentials, revoked permission) would otherwise log warnings and exit 0.
+    its metadata.yaml, so both match the deployed destination table.
     """
-    logger.info(f"Resolved {len(rows)} of {enumerated}; skipped {skipped}.")
-    if not rows and enumerated:
-        raise RuntimeError(
-            f"Enumerated {enumerated} items but resolved 0 of them "
-            f"(skipped {skipped}) — failing the task. Likely a credentials or "
-            f"permission issue."
-        )
+    errors.summarize(resolved=len(rows), enumerated=enumerated)
     if not rows:
         logger.warning("No rows produced; nothing to write.")
         return

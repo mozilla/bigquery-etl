@@ -21,47 +21,8 @@ WHERE
 
 #fail
 -- Every measure is a count, so none can be negative. A negative value means a bad counter got through
--- upstream, as on 2025-06-22 when one client's -2^31 + 9 Glean counter made Google tagged_sap negative.
-SELECT
-  IF(
-    COUNTIF(
-      sap < 0
-      OR tagged_sap < 0
-      OR tagged_follow_on < 0
-      OR search_with_ads < 0
-      OR ad_click < 0
-      OR organic < 0
-      OR ad_click_organic < 0
-      OR search_with_ads_organic < 0
-      OR monetizable_sap < 0
-      OR search_with_ads_serp < 0
-      OR ad_click_serp < 0
-    ) > 0,
-    ERROR(
-      FORMAT(
-        "%d rows for %t have a negative measure. See DENG-12138: a negative counter got through upstream.",
-        COUNTIF(
-          sap < 0
-          OR tagged_sap < 0
-          OR tagged_follow_on < 0
-          OR search_with_ads < 0
-          OR ad_click < 0
-          OR organic < 0
-          OR ad_click_organic < 0
-          OR search_with_ads_organic < 0
-          OR monetizable_sap < 0
-          OR search_with_ads_serp < 0
-          OR ad_click_serp < 0
-        ),
-        @submission_date
-      )
-    ),
-    NULL
-  )
-FROM
-  `{{ project_id }}.{{ dataset_id }}.{{ table_name }}`
-WHERE
-  submission_date = @submission_date;
+-- upstream (DENG-12138).
+{{ in_range(["sap", "tagged_sap", "tagged_follow_on", "search_with_ads", "ad_click", "organic", "ad_click_organic", "search_with_ads_organic", "monetizable_sap", "search_with_ads_serp", "ad_click_serp"], 0, none, "submission_date = @submission_date") }}
 
 #warn
 -- monetizable_sap is rewritten on partner_code, so a Google code the rule does not list counts as not

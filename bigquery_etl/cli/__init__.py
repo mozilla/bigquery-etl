@@ -30,6 +30,7 @@ from ..data_governance.cli import data_governance
 from ..dependency import dependency
 from ..docs import docs_
 from ..glam.cli import glam
+from ..shredder.cli import shredder
 from ..stripe import stripe_
 from ..subplat.apple import apple
 from ..util.common import (
@@ -70,6 +71,7 @@ def cli(prog_name=None):
         "check": check,
         "metadata": metadata,
         "monitoring": monitoring,
+        "shredder": shredder,
         "target": target,
     }
 

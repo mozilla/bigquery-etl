@@ -1378,12 +1378,12 @@ fields:
         Possible values are "device" (sent to specific device), "all_devices" (sent
         to all devices), or "manage_devices" (opened device management).
 
+        * The action taken on the page. Possible values are: `clicked`, `clicked_accept`,
+        `clicked_reject`, `clicked_more_options`, `expanded`, `submitted`.
+
         * The action selected by the user. Possible values are "device" (sent to specific
         device), "all_devices" (sent to all devices), or "manage_devices" (opened
         device management).
-
-        * The action taken on the page. Possible values are: `clicked`, `clicked_accept`,
-        `clicked_reject`, `clicked_more_options`, `expanded`, `submitted`.
 
         * How this click happened
 

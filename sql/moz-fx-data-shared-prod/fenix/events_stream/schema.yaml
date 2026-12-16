@@ -349,6 +349,9 @@ fields:
       type: BOOLEAN
       description: True if the selected credit card has a saved security code (CVV).
         This does not tell if the payment form had a security code field.
+    - name: card_number
+      type: BOOLEAN
+      description: True when the user changed the card number.
     - name: checked
       type: BOOLEAN
       description: 'Depending on the type of event:
@@ -419,6 +422,9 @@ fields:
 
         * The new enabled state the user attempted to set.
 
+        * The new state of the toggle. True when the user turned on saving security
+        codes.
+
         * The set value.
 
         * Whether power saving mode is now enabled.
@@ -433,6 +439,12 @@ fields:
     - name: engine_available
       type: BOOLEAN
       description: Whether the engine was available while ending this summarization.
+    - name: expiry_month
+      type: BOOLEAN
+      description: True when the user changed the expiry month.
+    - name: expiry_year
+      type: BOOLEAN
+      description: True when the user changed the expiry year.
     - name: filled
       type: BOOLEAN
       description: Whether the browser filled the login details for the user vs. typing
@@ -650,6 +662,9 @@ fields:
     - name: lang_tags_match
       type: BOOLEAN
       description: Whether the identified language matches the HTML lang attribute.
+    - name: name_on_card
+      type: BOOLEAN
+      description: True when the user changed the name on card.
     - name: no_connectivity
       type: BOOLEAN
       description: Whether Firefox considers the device offline (OS link bit is down).
@@ -715,6 +730,10 @@ fields:
     - name: saved
       type: BOOLEAN
       description: Indicates if the signature was saved.
+    - name: security_code
+      type: BOOLEAN
+      description: True when the user changed the security code. Clearing the security
+        code counts as a change.
     - name: sent_from_firefox_enabled
       type: BOOLEAN
       description: Indicates whether the sent from Firefox feature is enabled or not.
@@ -1936,6 +1955,11 @@ fields:
         * The card in the prompt, with the same values as `card_status` in `credit_cards.save_prompt_shown`.
         `unknown` when the prompt could not check the card.
 
+        * The card in the prompt when the user saved the edits, with the same values
+        as `card_status` in `credit_cards.save_prompt_shown`: `new_card` for the Save
+        prompt, and `existing_card_without_cvv` or `existing_card_with_cvv` for the
+        Update prompt. `unknown` when the prompt could not check the card.
+
         * The card in the prompt. One of `new_card` (the card is not saved), `existing_card_without_cvv`
         (the card is saved without a security code), `existing_card_with_cvv` (the
         card is saved with a security code, for example when the user changed the
@@ -2023,6 +2047,13 @@ fields:
         * credit card type result
 
         * Credit card type result'
+    - name: change
+      type: STRING
+      description: How the security code changed. One of `add` (the user added a new
+        card with a security code), `edit` (the user saved a saved card with a security
+        code that is different from the stored one, including a card that had no stored
+        security code) or `clear` (the user removed the stored security code of a
+        saved card).
     - name: changed
       type: STRING
       description: Comma-separated names of the fields both stores hold, with different

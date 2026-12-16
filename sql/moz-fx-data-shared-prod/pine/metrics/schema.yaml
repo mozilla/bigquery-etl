@@ -15623,7 +15623,7 @@ fields:
         granted by the storage access API, ''OpenerAfterUserInteraction'' = the storage
         access was granted due to the heuristic ''OpenerAfterUserInteraction'', ''Opener''
         = retired with the window.open heuristic, no longer recorded, ''Redirect''
-        = the storage access was granted due to the heuristic ''Redirect'', ''RedirectTracker''
+        = retired with the redirect heuristic, no longer recorded, ''RedirectTracker''
         = retired with the tracker redirect heuristic, no longer recorded.) Note,
         StorageGranted is used as a baseline measurement, which should be the sum
         of all other measurements. We also duplicate all data reported into a corresponding
@@ -19340,6 +19340,19 @@ fields:
         the document already had as many prefetches in flight as allowed. total_bytes_exceeded:
         a record was not fetched, or its fetch was cancelled, because the document''s
         prefetches had received as much data as allowed.
+
+        '
+    - name: browser_engagement_navigation_smartwindow_actions
+      type: RECORD
+      mode: REPEATED
+      fields:
+      - name: key
+        type: STRING
+      - name: value
+        type: INTEGER
+      description: 'The count of URI loads triggered from a search in the smart actions
+
+        toolbar.
 
         '
   - name: memory_distribution
@@ -43536,6 +43549,35 @@ fields:
             type: INTEGER
       description: 'Number of times an HTTP transaction was retried before it finished,
         labeled by the final outcome.
+
+        '
+    - name: networking_http_3_max_consecutive_ptos_by_reason
+      type: RECORD
+      mode: REPEATED
+      fields:
+      - name: key
+        type: STRING
+      - name: value
+        type: RECORD
+        fields:
+        - name: count
+          type: INTEGER
+          description: This was accidentally sent in the past and is now deprecated.
+            See https://bugzilla.mozilla.org/show_bug.cgi?id=1799509#c5
+        - name: sum
+          type: INTEGER
+        - name: values
+          type: RECORD
+          mode: REPEATED
+          fields:
+          - name: key
+            type: STRING
+          - name: value
+            type: INTEGER
+      description: 'The longest run of consecutive probe timeouts (PTOs) an established
+        HTTP/3 connection saw before each PTO stop reason, recorded once when the
+        connection is closed. 0 is never recorded: without a PTO there is no stop
+        reason.
 
         '
   - name: labeled_quantity

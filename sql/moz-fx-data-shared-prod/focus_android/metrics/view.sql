@@ -1990,7 +1990,8 @@ SELECT
       metrics.labeled_custom_distribution.netwerk_happy_eyeballs_connection_attempt_count,
       metrics.labeled_custom_distribution.netwerk_happy_eyeballs_connection_establishment_time,
       metrics.labeled_custom_distribution.netwerk_happy_eyeballs_last_answer_to_attempt,
-      metrics.labeled_custom_distribution.http_transaction_retry_count
+      metrics.labeled_custom_distribution.http_transaction_retry_count,
+      metrics.labeled_custom_distribution.networking_http_3_max_consecutive_ptos_by_reason
     ) AS `labeled_custom_distribution`,
     STRUCT(
       metrics.labeled_quantity.normandy_recipe_freshness,
@@ -4081,7 +4082,8 @@ SELECT
       metrics.labeled_custom_distribution.netwerk_happy_eyeballs_connection_attempt_count,
       metrics.labeled_custom_distribution.netwerk_happy_eyeballs_connection_establishment_time,
       metrics.labeled_custom_distribution.netwerk_happy_eyeballs_last_answer_to_attempt,
-      metrics.labeled_custom_distribution.http_transaction_retry_count
+      metrics.labeled_custom_distribution.http_transaction_retry_count,
+      metrics.labeled_custom_distribution.networking_http_3_max_consecutive_ptos_by_reason
     ) AS `labeled_custom_distribution`,
     STRUCT(
       metrics.labeled_quantity.normandy_recipe_freshness,
@@ -6172,7 +6174,8 @@ SELECT
       metrics.labeled_custom_distribution.netwerk_happy_eyeballs_connection_attempt_count,
       metrics.labeled_custom_distribution.netwerk_happy_eyeballs_connection_establishment_time,
       metrics.labeled_custom_distribution.netwerk_happy_eyeballs_last_answer_to_attempt,
-      metrics.labeled_custom_distribution.http_transaction_retry_count
+      metrics.labeled_custom_distribution.http_transaction_retry_count,
+      metrics.labeled_custom_distribution.networking_http_3_max_consecutive_ptos_by_reason
     ) AS `labeled_custom_distribution`,
     STRUCT(
       metrics.labeled_quantity.normandy_recipe_freshness,

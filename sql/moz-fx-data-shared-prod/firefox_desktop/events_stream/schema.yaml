@@ -1504,27 +1504,29 @@ fields:
 
         * how long it took to reach the step from start
 
+        * The largest gap between consecutive text updates within a model stream.
+
+        * The time from the original response request start to turn completion, including
+        engine and prompt preparation.
+
         * Total session duration in milliseconds.
 
         * How long the migration took (in milliseconds).
 
         * Milliseconds the menu was shown.
 
+        * The sum of the waits from preparing each request''s conversation snapshot
+        until Smart Window receives the first chunk containing generated text or a
+        fully assembled tool call.
+
         * Total time of the run from start to completion, including page extraction
         and the model call.
-
-        * The time from the original response request start to turn completion, including
-        engine and prompt preparation.
 
         * Milliseconds spent generating the widget''s files.
 
         * How long the attempt took, in milliseconds, including any model download.
 
-        * Milliseconds elapsed to reach the step from its start. For end_file_download_*
-        this is the time to download a single file; for end_download_* this is the
-        total time to download the whole model.
-
-        * Milliseconds from the start of the first file to the end of the l...'
+        * Millisecon...'
     - name: duration_ms
       type: INTEGER
       description: 'Depending on the type of event:
@@ -1821,6 +1823,11 @@ fields:
       description: Number of stored journeys deleted because their memory no longer
         exists or was deleted by the user. Absent when the run failed before deleting
         finished.
+    - name: journeys_with_followups
+      type: INTEGER
+      description: Number of saved journeys that have at least one suggested follow-up
+        query. Only prompt versions that ask for follow-ups produce them. Absent when
+        no journey was generated to save.
     - name: last_install
       type: INTEGER
       description: hourse since the model was installed
@@ -2062,6 +2069,10 @@ fields:
     - name: mode
       type: INTEGER
       description: Current TRR mode
+    - name: model_request_count
+      type: INTEGER
+      description: The number of requests issued by the chat model loop, including
+        follow-ups after tool execution. Excludes requests made inside tools.
     - name: models
       type: INTEGER
       description: Number of models in the list
@@ -2113,11 +2124,22 @@ fields:
         \ and 1 grapheme."
     - name: num_chars_out
       type: INTEGER
-      description: Number of characters returned by the model
+      description: 'Depending on the type of event:
+
+        * Number of characters returned by the model
+
+        * Number of characters returned by the model. When the model was asked to
+        correct its first reply, the sum of the two replies.'
     - name: num_chars_read
       type: INTEGER
-      description: Number of characters sent to the model outside of the prompt template
-        (page content, focus and modification instructions)
+      description: 'Depending on the type of event:
+
+        * Number of characters sent to the model outside of the prompt template (page
+        content, focus and modification instructions)
+
+        * Number of characters sent to the model outside of the prompt template (page
+        content, focus, modification instructions and the correction request, if there
+        was one)'
     - name: num_messages
       type: INTEGER
       description: Number of messages in that chat.
@@ -2257,13 +2279,13 @@ fields:
       type: INTEGER
       description: 'Depending on the type of event:
 
-        * Number of tokens generated
-
-        * The number of tokens generated, for text generation tasks.
-
         * The sum of backend completion tokens across chat model responses in the
         turn, including tool follow-up responses but excluding direct tool answer
-        streams. Omitted if any chat model response lacks completion-token usage.'
+        streams. Omitted if any chat model response lacks completion-token usage.
+
+        * Number of tokens generated
+
+        * The number of tokens generated, for text generation tasks.'
     - name: pc_negotiation_count
       type: INTEGER
       description: The number of completed Offer/Answer negotiations for the associated
@@ -3052,14 +3074,14 @@ fields:
 
         * Which action was clicked.
 
+        * The action taken on the page. Possible values are: `clicked`, `clicked_accept`,
+        `clicked_reject`, `clicked_more_options`, `expanded`, `submitted`.
+
         * The action selected by the user. Possible values are "device" (sent to specific
         device), "all_devices" (sent to all devices), or "manage_devices" (opened
         device management).
 
         * whether the user saved or canceled generating a label
-
-        * The action taken on the page. Possible values are: `clicked`, `clicked_accept`,
-        `clicked_reject`, `clicked_more_options`, `expanded`, `submitted`.
 
         * whether the user saved or canceled
 
@@ -4192,6 +4214,11 @@ fields:
         nothing_to_change, history_limit, empty_response, invalid_json, content_related,
         invalid_format, or generation_failed
 
+        * Canonical error code, or absent on success: no_content, canceled, page_load_failed,
+        page_not_found, page_not_editable, conversation_unavailable, pages_unreadable,
+        pages_access_denied, nothing_to_change, history_limit, empty_response, invalid_json,
+        content_related, invalid_format, or generation_failed
+
         * Error code if Undo was not successful
 
         * Error code if it''s not a successful response
@@ -4200,11 +4227,7 @@ fields:
 
         * Canonical reason the flow ended. One of: "" on success; "invalid_query"
         when the assistant supplied no usable query; "config_error" when the endpoint
-        or auth token was unavailable; "timeout" when the search request exceeded
-        its deadline; "http_error" when the back-end returned a non-2xx status, whose
-        value is in http_status; "network_error" when the request failed below the
-        HTTP layer; "retrieval_failed" for any other retrieval failure; "no_results"
-        when nothing usable survived proce...'
+        or auth token was unavailable; "ti...'
     - name: error_code
       type: STRING
       description: 'Depending on the type of event:
@@ -4332,8 +4355,8 @@ fields:
         the error object did not have a `name` property and it wasn''t detected as
         a "too much recursion" error.
 
-        * The kind of failure when outcome is error. One of: firefox_internal (an
-        exception in Firefox; maintenance makes no request to the model service)....'
+        * The kind of failure when outcome is error. One of: rate_limited (the model
+        service returned HTTP 429), transient (a retryable failure such as a t...'
     - name: errorName
       type: STRING
       description: 'Depending on the type of event:
@@ -5533,6 +5556,11 @@ fields:
 
         * Whether the user kept the value. One of: kept, edited, or cleared.
 
+        * How the run ended. One of: success (journeys were saved), no_memories (no
+        memory was left to process, either because none was eligible or because none
+        still had a linked browsing history page, so no model request was made), no_candidates
+        (generation returned no journeys), or error.
+
         * How the flow ended. One of: completed (the user signed in), abandoned (the
         user closed the sign-in tab or window without finishing), blocked (an account
         cannot be connected, so the sign-in page was never shown), or error (the flow
@@ -5543,12 +5571,7 @@ fields:
 
         * "deleted" if the user confirmed deleting, recorded when the deletion starts;
         "cancelled" if the user backed out with Cancel, the dialog''s close button
-        or Escape; "dismissed" if the dialog closed without a choice, for example
-        from the Settings dialog''s close button or because its window closed.
-
-        * "deleted" if data was cleared, "cancelled" if the user explicitly backed
-        out with Cancel, "dismissed" if the confirmation panel was closed without
-        a choic...'
+        or Escape; "dis...'
     - name: output_hash
       type: STRING
       description: SHA-256 of the greedy output. Analysts bucket users whose output
@@ -6113,6 +6136,11 @@ fields:
     - name: retime
       type: STRING
       description: Time for regular expression heuristics
+    - name: retry_reason
+      type: STRING
+      description: 'Why the model was asked to correct its first reply: invalid_json
+        or invalid_format. Absent when the model was not asked. With is_success, it
+        shows if the correction gave a valid page.'
     - name: retryCount
       type: STRING
       description: The number of lookup attempts before success.

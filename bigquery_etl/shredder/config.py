@@ -176,7 +176,7 @@ LEGACY_MOBILE_SOURCES = tuple(
         field="metrics.uuid.legacy_ids_client_id",
     )
     for product in (
-        # These apps send their pre-Glean core ping id in deletion requests
+        # These apps send their pre-Glean core ping id in Glean deletion requests
         "org_mozilla_ios_fennec",
         "org_mozilla_ios_firefox",
         "org_mozilla_ios_firefoxbeta",
@@ -384,7 +384,10 @@ DELETE_TARGETS: DeleteIndex = {
     client_id_target(
         table="telemetry_stable.first_shutdown_use_counter_v4"
     ): DESKTOP_SRC,
-    client_id_target(table="telemetry_stable.focus_event_v1"): DESKTOP_SRC,
+    DeleteTarget(
+        table="telemetry_stable.focus_event_v1",
+        field=LEGACY_MOBILE_IDS,
+    ): LEGACY_MOBILE_SOURCES,
     client_id_target(table="telemetry_stable.frecency_update_v4"): DESKTOP_SRC,
     client_id_target(table="telemetry_stable.health_v4"): DESKTOP_SRC,
     client_id_target(table="telemetry_stable.heartbeat_v4"): DESKTOP_SRC,

@@ -8,6 +8,8 @@
     get a managed backfill with shredder mitigation in a later entry.
   watchers:
   - phlee@mozilla.com
+  - loines@mozilla.com
+  - rbaffourawuah@mozilla.com
   status: Initiate
   custom_query_path: sql/moz-fx-data-shared-prod/firefox_desktop_derived/baseline_active_users_aggregates_v3/backfill_copy_v2.sql
   shredder_mitigation: false

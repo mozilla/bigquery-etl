@@ -1308,14 +1308,14 @@ fields:
       type: INTEGER
       description: 'Depending on the type of event:
 
-        * Milliseconds from mousedown to showing.
-
         * For scheduled runs, how long after the scheduled time the run started. A
         timer that fired on time reports close to zero. A run that was already overdue
         when its timer was armed, such as at browser start, reports the missed time
         plus about one second, because overdue timers are armed one second out. Larger
         values mostly measure time the browser was closed or asleep. Absent for manual
         runs and when the stored scheduled time could not be parsed.
+
+        * Milliseconds from mousedown to showing.
 
         * Milliseconds waiting on previous
 
@@ -1368,14 +1368,17 @@ fields:
       type: INTEGER
       description: 'Depending on the type of event:
 
-        * Engine creation time in milliseconds
-
         * Total time of the run from start to its terminal event, including page extraction
         and the model call.
+
+        * Engine creation time in milliseconds
 
         * Milliseconds the card stayed open
 
         * Time in ms to process the request
+
+        * The time from the original response request start to turn completion, including
+        engine and prompt preparation.
 
         * how long it took to reach the step from start
 
@@ -1385,21 +1388,20 @@ fields:
 
         * Milliseconds the menu was shown.
 
+        * The sum of the waits from preparing each request''s conversation snapshot
+        until Smart Window receives the first chunk containing generated text or a
+        fully assembled tool call.
+
+        * The largest gap between consecutive text updates within a model stream.
+
         * Total time of the run from start to completion, including page extraction
         and the model call.
-
-        * The time from the original response request start to turn completion, including
-        engine and prompt preparation.
 
         * Milliseconds spent generating the widget''s files.
 
         * How long the attempt took, in milliseconds, including any model download.
 
-        * Milliseconds elapsed to reach the step from its start. For end_file_download_*
-        this is the time to download a single file; for end_download_* this is the
-        total time to download the whole model.
-
-        * Milliseconds from the start of the first file to the end of the l...'
+        * Millisecon...'
     - name: duration_ms
       type: INTEGER
       description: 'Depending on the type of event:
@@ -1932,6 +1934,10 @@ fields:
     - name: mode
       type: INTEGER
       description: Current TRR mode
+    - name: model_request_count
+      type: INTEGER
+      description: The number of requests issued by the chat model loop, including
+        follow-ups after tool execution. Excludes requests made inside tools.
     - name: models
       type: INTEGER
       description: Number of models in the list
@@ -2116,13 +2122,13 @@ fields:
       type: INTEGER
       description: 'Depending on the type of event:
 
-        * Number of tokens generated
-
-        * The number of tokens generated, for text generation tasks.
-
         * The sum of backend completion tokens across chat model responses in the
         turn, including tool follow-up responses but excluding direct tool answer
-        streams. Omitted if any chat model response lacks completion-token usage.'
+        streams. Omitted if any chat model response lacks completion-token usage.
+
+        * Number of tokens generated
+
+        * The number of tokens generated, for text generation tasks.'
     - name: pc_negotiation_count
       type: INTEGER
       description: The number of completed Offer/Answer negotiations for the associated
@@ -5614,13 +5620,13 @@ fields:
 
         * An error code describing the failure.
 
-        * A code describing the reason the unenroll failed.
-
         * Why the run happened: manual (the user asked, which includes the automatic
         first check the chat card triggers right after creation), trigger_time (the
         schedule fired less than five minutes after the scheduled time) or delayed
         (the schedule fired five minutes or more late, mostly because the browser
         was closed or asleep).
+
+        * A code describing the reason the unenroll failed.
 
         * Why the validation failed. This will be one of the following reasons: -
         "invalid-recipe": the recipe failed schema validation; - "invalid-branch":
@@ -6081,6 +6087,9 @@ fields:
       type: STRING
       description: Only set for site permission add-on installs. The gated permission
         being granted by this install flow, currently one of "serial", "midi", "midi-sysex".
+    - name: size
+      type: STRING
+      description: The size picked. One of medium or large.
     - name: skip_reason
       type: STRING
       description: The reason why DoH request is failed

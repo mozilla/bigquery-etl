@@ -38,6 +38,8 @@ workgroup_access:
   members:
   - workgroup:mozilla-confidential/data-viewers
 references:
+  backfill_copy_v2.sql:
+  - moz-fx-data-shared-prod.firefox_desktop_derived.baseline_active_users_aggregates_v2
   checks.sql:
   - ..
   query.sql:

@@ -293,6 +293,12 @@ DELETE_TARGETS: DeleteIndex = {
     client_id_target(
         table="firefox_desktop_derived.desktop_engagement_clients_v1"
     ): DESKTOP_GLEAN_SRC,
+    # client_id is the Glean id; rows also carry legacy_telemetry_client_id.
+    # Deletions should happen regardless of which telemetry system the request came through.
+    DeleteTarget(
+        table="telemetry_derived.new_profile_segments_v1",
+        field=(CLIENT_ID, "legacy_telemetry_client_id"),
+    ): (DESKTOP_GLEAN_SRC, DESKTOP_SRC),
     client_id_target(
         table="ltv_derived.firefox_desktop_new_profile_ltv_v1"
     ): DESKTOP_SRC,

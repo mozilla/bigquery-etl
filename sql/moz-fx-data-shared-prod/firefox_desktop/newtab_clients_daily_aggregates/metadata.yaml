@@ -1,7 +1,7 @@
 friendly_name: Newtab Clients Daily Aggregates
 description: |-
-  A daily aggregation of newtab metrics.
-  The granularity is one row per submission_date
+  A daily aggregation of Firefox Desktop newtab metrics, one row per submission_date
+  for each combination of dimensions.
 owners:
 - gkatre@mozilla.com
 labels:
@@ -12,4 +12,4 @@ workgroup_access:
   - workgroup:mozilla-confidential/data-viewers
 references:
   view.sql:
-  - moz-fx-data-shared-prod.firefox_desktop_derived.newtab_clients_daily_aggregates_v2
+  - moz-fx-data-shared-prod.firefox_desktop_derived.newtab_clients_daily_aggregates_v3

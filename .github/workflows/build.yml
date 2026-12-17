@@ -294,7 +294,7 @@ jobs:
       fail-fast: false
       matrix:
         # Every minor version allowed by requires-python in pyproject.toml
-        python-version: ['3.11', '3.12', '3.13', '3.14']
+        python-version: ['3.11', '3.14']
     steps:
       - *checkout
       - name: Set up bqetl

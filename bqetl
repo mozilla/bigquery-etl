@@ -5,7 +5,7 @@ set -e
 # Absolute path this script is in
 SCRIPT_PATH="$( cd "$(dirname "$0")" >/dev/null 2>&1 ; pwd )"
 CMD=$1
-DEPRECATION_WARNING="** Python 3.11 support is deprecated in bigquery-etl and will be removed soon. Upgrade to 3.12 - 3.14 recommended. **"
+DEPRECATION_WARNING="** Python 3.11 support is deprecated in bigquery-etl and will be removed soon. Upgrade to 3.14 recommended. **"
 
 install_deps() {
     venv/bin/pip install --no-deps -r requirements.txt
@@ -18,14 +18,14 @@ if [ "$PWD" != "$SCRIPT_PATH" ]; then
 fi
 
 if ! command -v python3 &> /dev/null; then
-    echo "Please install Python (version >=3.11, <3.15 supported; 3.14 recommended)"
+    echo "Please install Python (version 3.14 recommended, 3.11 also supported)"
     exit 1
 fi
 
 if [ "$CMD" == "bootstrap" ]; then
-    # regex checks for Python 3.1[1-4], and then '.', so Python 3.11.* through 3.14.*
-    if [[ ! $(python3 --version) =~ ^Python\ 3\.1[1-4]\. ]]; then
-        echo "bqetl currently only works with Python >=3.11, <3.15 (3.14 recommended; you can use pyenv to install different versions of Python)"
+    # regex checks for Python 3.11 or 3.14 with a '.' at the end
+    if [[ ! $(python3 --version) =~ ^Python\ 3\.1[14]\. ]]; then
+        echo "bqetl currently only works with Python 3.11 and 3.14 (3.14 recommended; you can use pyenv to install different versions of Python)"
         exit 1
     elif [[ $(python3 --version) =~ ^Python\ 3\.11 ]]; then
         echo "$DEPRECATION_WARNING"
@@ -52,13 +52,19 @@ if [ ! -d "venv" ]; then
 fi
 
 if [ "$CMD" == "update" ]; then
-    install_deps
     if [[ $(venv/bin/python --version) =~ ^Python\ 3\.11 ]]; then
         echo
         echo "$DEPRECATION_WARNING"
         echo "Remove the venv ('rm -rf venv/') and rerun './bqetl bootstrap' after upgrading."
         echo
+    elif [[ $(venv/bin/python --version) =~ ^Python\ 3\.1[23] ]]; then
+        echo
+        echo "** $(venv/bin/python --version) is not supported in bigquery-etl, install Python 3.14 **"
+        echo "(you can use pyenv to install different version of Python)"
+        echo "Remove the venv ('rm -rf venv/') and rerun './bqetl bootstrap' after upgrading."
+        echo
     fi
+    install_deps
     echo "bqetl dependencies updated! It should now be ready for use."
     exit 0
 fi

@@ -10,7 +10,7 @@ sources:
     # these rows on its own.
     []
   moz-fx-data-shared-prod.firefox_desktop_stable.metrics_v1:
-    # One ping, one client, carrying three independent label cases. They are on different
+    # One ping, one client, carrying four independent label cases. They are on different
     # access points so they aggregate separately and each produces its own output rows.
     #
     # os, os_version and app_display_version are left null deliberately: the version and
@@ -96,6 +96,30 @@ sources:
           browser_search_withads_about_home:
             - key: "engine3:organic"
               value: 5
+          # CASE 4, negative values (DENG-12138). Glean counters can't be negative, but one
+          # client on 2025-06-22 sent -2^31 + 9. Each family carries one bad entry beside
+          # valid ones; the bad entries must contribute nothing while the valid ones add up
+          # as usual. codeE's only entry is negative, so codeE gets no row at all -- and,
+          # being dropped before ranking, it cannot take the ad counts from codeD either.
+          browser_search_content_contextmenu:
+            - key: "engine4:tagged:codeD"
+              value: 8
+            - key: "engine4:tagged-follow-on:codeD"
+              value: 1
+            - key: "engine4:organic:codeD"
+              value: -2147483639
+            - key: "engine4:tagged:codeE"
+              value: -2147483639
+          browser_search_withads_contextmenu:
+            - key: "engine4:tagged"
+              value: -2147483639
+            - key: "engine4:organic"
+              value: 3
+          browser_search_adclicks_contextmenu:
+            - key: "engine4:tagged"
+              value: 2
+            - key: "engine4:organic"
+              value: -2147483639
   moz-fx-data-shared-prod.revenue.monetization_blocking_addons:
     # Empty on purpose. No client here carries an addon, so has_adblocker_addon is FALSE on
     # every row by COALESCE rather than by the lookup missing.
@@ -107,14 +131,14 @@ parameters:
     value: "2026-08-13"
 
 expect:
-  # Five rows from one metrics ping. Columns absent from every row are absent because no
+  # Six rows from one metrics ping. Columns absent from every row are absent because no
   # side supplies them: the six that stay NULL on a legacy-only row -- is_default_browser,
   # sap_overridden_by_third_party, serp_ad_click_target, serp_ad_blocker_inferred,
   # sap_provider_id, sap_provider_name -- plus the app_* and os_* families, which the
   # fixture leaves null so this expectation stays on the label behaviour.
   # A NULL column is omitted rather than written as null; see test_sides/expect.yaml.
   #
-  # Spreading an anchor is safe here, and only here, because all five rows carry exactly
+  # Spreading an anchor is safe here, and only here, because all six rows carry exactly
   # the same key set -- they differ in the grain key and the seven legacy counters and in
   # nothing else. A merge cannot remove a key, so an anchor would be wrong the moment one
   # row needed a column NULL that another has populated. That is why test_sides/expect.yaml
@@ -221,3 +245,16 @@ expect:
     legacy_searches_organic_sum: 2
     legacy_searches_with_ads_tagged_sum: 0
     legacy_ad_clicks_tagged_sum: 0
+
+  # CASE 4, negative values dropped. Only the valid entries count: tagged 8, follow-on 1,
+  # withads organic 3, adclicks tagged 2. The negative organic, withads tagged and adclicks
+  # organic entries leave 0s, and codeE, whose only entry was negative, has no row.
+  - <<: *base
+    normalized_engine: Engine4
+    source: contextmenu
+    partner_code: codeD
+    legacy_searches_tagged_non_follow_on_sum: 8
+    legacy_searches_tagged_follow_on_sum: 1
+    legacy_searches_with_ads_tagged_sum: 0
+    legacy_searches_with_ads_organic_sum: 3
+    legacy_ad_clicks_tagged_sum: 2

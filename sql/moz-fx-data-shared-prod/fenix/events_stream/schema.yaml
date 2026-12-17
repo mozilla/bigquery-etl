@@ -570,6 +570,10 @@ fields:
       type: BOOLEAN
       description: If the error is due to wildcard trying to match reference ID label
         with hyphen at begin/end
+    - name: in_pip
+      type: BOOLEAN
+      description: Whether or not the tab was in picture-in-picture mode when it was
+        killed.
     - name: inPrivateBrowsing
       type: BOOLEAN
       description: True if IP Protection was started in a private browsing window.

@@ -1798,7 +1798,15 @@ SELECT
       metrics.rate.web_notification_show_safe_browsing_block,
       metrics.rate.javascript_self_hosted_cache_hits,
       metrics.rate.private_browsing_cleanup_error_rate,
-      metrics.rate.verification_used_cert_from_pkcs11_module
+      metrics.rate.verification_used_cert_from_pkcs11_module,
+      metrics.rate.tls_cert_chain_signature_ecdsa_p256,
+      metrics.rate.tls_cert_chain_signature_ecdsa_p384,
+      metrics.rate.tls_cert_chain_signature_ecdsa_p521,
+      metrics.rate.tls_cert_chain_signature_mldsa44,
+      metrics.rate.tls_cert_chain_signature_mldsa65,
+      metrics.rate.tls_cert_chain_signature_mldsa87,
+      metrics.rate.tls_cert_chain_signature_rsa_pkcs1,
+      metrics.rate.tls_cert_chain_signature_rsa_pss
     ) AS `rate`,
     STRUCT(metrics.uuid.legacy_ids_client_id) AS `uuid`,
     STRUCT(
@@ -2067,7 +2075,8 @@ SELECT
       metrics.dual_labeled_counter.dom_register_protocol_handler_calls,
       metrics.dual_labeled_counter.quotamanager_storage_init_corruption_error,
       metrics.dual_labeled_counter.network_ssl_token_resumption,
-      metrics.dual_labeled_counter.tls_signature_scheme
+      metrics.dual_labeled_counter.tls_signature_scheme,
+      metrics.dual_labeled_counter.update_status_error_code
     ) AS `dual_labeled_counter`,
     STRUCT(
       metrics.text2.xpi_database_late_load,

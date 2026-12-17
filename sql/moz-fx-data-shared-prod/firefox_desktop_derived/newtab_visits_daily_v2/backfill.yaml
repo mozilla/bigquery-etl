@@ -4,7 +4,7 @@
   reason: 'DENG-12126: re-run 2025-11-17, the single day missed getting populated with DENG-11856 columns added.'
   watchers:
   - gkaberere@mozilla.com
-  status: Initiate
+  status: Complete
   shredder_mitigation: false
 
 2026-11-26:

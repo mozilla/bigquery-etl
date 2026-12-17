@@ -1089,6 +1089,7 @@ SELECT
       JSON_VALUE(event_extra.silent) AS `silent`,
       JSON_VALUE(event_extra.site_category) AS `site_category`,
       JSON_VALUE(event_extra.site_permission) AS `site_permission`,
+      JSON_VALUE(event_extra.size) AS `size`,
       JSON_VALUE(event_extra.skip_reason) AS `skip_reason`,
       JSON_VALUE(event_extra.slug) AS `slug`,
       JSON_VALUE(event_extra.sort_key) AS `sort_key`,

@@ -1435,14 +1435,14 @@ fields:
 
         * Milliseconds from mousedown to showing.
 
-        * Milliseconds waiting on previous
-
         * For scheduled runs, how long after the scheduled time the run started. A
         timer that fired on time reports close to zero. A run that was already overdue
         when its timer was armed, such as at browser start, reports the missed time
         plus about one second, because overdue timers are armed one second out. Larger
         values mostly measure time the browser was closed or asleep. Absent for manual
         runs and when the stored scheduled time could not be parsed.
+
+        * Milliseconds waiting on previous
 
         * For scheduled runs, how long after the scheduled time the run started. A
         timer that fired on time reports close to zero. A run that was already overdue
@@ -1497,10 +1497,10 @@ fields:
 
         * Milliseconds the card stayed open
 
-        * Engine creation time in milliseconds
-
         * Total time of the run from start to its terminal event, including page extraction
         and the model call.
+
+        * Engine creation time in milliseconds
 
         * how long it took to reach the step from start
 
@@ -1851,10 +1851,10 @@ fields:
 
         * Time in ms to start processing the request
 
-        * Milliseconds to output first sentence
-
         * Time spent in the model call only, excluding page extraction and the account
         token fetch. Only present when the model call completed.
+
+        * Milliseconds to output first sentence
 
         * Time from response request start to the first rendered assistant character
 
@@ -2639,9 +2639,9 @@ fields:
       type: INTEGER
       description: 'Depending on the type of event:
 
-        * Number of tabs actually closed.
+        * Number of tabs the action affected successfully.
 
-        * Number of tabs the action affected successfully.'
+        * Number of tabs actually closed.'
     - name: tabs_approved
       type: INTEGER
       description: number of tabs the user saved from the suggestions
@@ -4221,13 +4221,14 @@ fields:
 
         * Error code if Undo was not successful
 
+        * Error code if the action was unsuccessful. auto_cancel when a pending confirmation
+        was followed by a new user prompt.
+
         * Error code if it''s not a successful response
 
         * Canonical chat error name, or empty on success
 
-        * Canonical reason the flow ended. One of: "" on success; "invalid_query"
-        when the assistant supplied no usable query; "config_error" when the endpoint
-        or auth token was unavailable; "ti...'
+        * Canonical reason the flow ended. One of: "" on success; "invalid...'
     - name: error_code
       type: STRING
       description: 'Depending on the type of event:
@@ -4770,6 +4771,9 @@ fields:
         * How the generation was requested: tab_list, tab_group, chat, or chat_followup
 
         * How the generation was requested: tab_list, tab_group, fxms, chat, or chat_followup
+
+        * How the generation was requested: tab_list, tab_group, fxms, toolbar, chat,
+        or chat_followup
 
         * How the modification was requested: chat, refresh, or chat_followup'
     - name: hresult
@@ -5979,15 +5983,15 @@ fields:
 
         * An error code describing the failure.
 
-        * The reason for the unenrollment
-
-        * A code describing the reason the unenroll failed.
-
         * Why the run happened: manual (the user asked, which includes the automatic
         first check the chat card triggers right after creation), trigger_time (the
         schedule fired less than five minutes after the scheduled time) or delayed
         (the schedule fired five minutes or more late, mostly because the browser
         was closed or asleep).
+
+        * The reason for the unenrollment
+
+        * A code describing the reason the unenroll failed.
 
         * What triggered the history display: ask or restore
 
@@ -6107,7 +6111,7 @@ fields:
         * "switch" when an existing tab was focused, "new" when a tab was opened,
         "error" when that attempt failed.
 
-        * The outcome of th...'
+        * Outcome of the ac...'
     - name: results
       type: STRING
       description: 'Depending on the type of event:
@@ -6471,6 +6475,9 @@ fields:
       type: STRING
       description: Only set for site permission add-on installs. The gated permission
         being granted by this install flow, currently one of "serial", "midi", "midi-sysex".
+    - name: size
+      type: STRING
+      description: The size picked. One of medium or large.
     - name: skip_reason
       type: STRING
       description: The reason why DoH request is failed
@@ -6629,15 +6636,15 @@ fields:
         * How the request was submitted: button, enter, follow-up, shortcuts, starter,
         or suggestion
 
+        * How the request was submitted: button, enter, follow-up, fxms, menu, resume,
+        retry, shortcuts, starter, suggestion, or toolbar. Messaging surfaces may
+        supply their own value instead of fxms
+
         * How the request was submitted: button, enter, follow-up, resume, retry,
         shortcuts, starter, or suggestion
 
         * How the request was submitted: button, enter, follow-up, menu, resume, retry,
-        shortcuts, starter, or suggestion
-
-        * How the request was submitted: button, enter, follow-up, fxms, menu, resume,
-        retry, shortcuts, starter, suggestion, or toolbar. Messaging surfaces may
-        supply their own value instead of fxms'
+        shortcuts, starter, or suggestion'
     - name: surface
       type: STRING
       description: 'Depending on the type of event:
@@ -6863,7 +6870,7 @@ fields:
         * What triggered the database consistency check. This is either "migration"
         or "startup".
 
-        * The entry point that re...'
+        * How the action was trig...'
     - name: triggers
       type: STRING
       description: List of trigger objects in a json string

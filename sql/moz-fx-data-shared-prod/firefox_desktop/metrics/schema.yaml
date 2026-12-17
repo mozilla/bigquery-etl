@@ -38694,6 +38694,9 @@ fields:
         This metric was generated to correspond to the Legacy Telemetry enumerated
         histogram UPDATE_STATUS_ERROR_CODE_COMPLETE_STAGE.
 
+        Superseded by update.status_error_code, which can distinguish codes at or
+        above 100.
+
         '
     - name: update_status_error_code_complete_startup
       type: RECORD
@@ -38717,6 +38720,9 @@ fields:
 
         This metric was generated to correspond to the Legacy Telemetry enumerated
         histogram UPDATE_STATUS_ERROR_CODE_COMPLETE_STARTUP.
+
+        Superseded by update.status_error_code, which can distinguish codes at or
+        above 100.
 
         '
     - name: update_status_error_code_partial_stage
@@ -38742,6 +38748,9 @@ fields:
         This metric was generated to correspond to the Legacy Telemetry enumerated
         histogram UPDATE_STATUS_ERROR_CODE_PARTIAL_STAGE.
 
+        Superseded by update.status_error_code, which can distinguish codes at or
+        above 100.
+
         '
     - name: update_status_error_code_partial_startup
       type: RECORD
@@ -38765,6 +38774,9 @@ fields:
 
         This metric was generated to correspond to the Legacy Telemetry enumerated
         histogram UPDATE_STATUS_ERROR_CODE_PARTIAL_STARTUP.
+
+        Superseded by update.status_error_code, which can distinguish codes at or
+        above 100.
 
         '
     - name: update_status_error_code_unknown_stage
@@ -38790,6 +38802,9 @@ fields:
         This metric was generated to correspond to the Legacy Telemetry enumerated
         histogram UPDATE_STATUS_ERROR_CODE_UNKNOWN_STAGE.
 
+        Superseded by update.status_error_code, which can distinguish codes at or
+        above 100.
+
         '
     - name: update_status_error_code_unknown_startup
       type: RECORD
@@ -38813,6 +38828,9 @@ fields:
 
         This metric was generated to correspond to the Legacy Telemetry enumerated
         histogram UPDATE_STATUS_ERROR_CODE_UNKNOWN_STARTUP.
+
+        Superseded by update.status_error_code, which can distinguish codes at or
+        above 100.
 
         '
     - name: places_annos_pages_count
@@ -42068,6 +42086,94 @@ fields:
         type: INTEGER
       description: 'How many successfully-built certificate chains used a certificate
         from a third-party PKCS#11 module.
+
+        '
+    - name: tls_cert_chain_signature_ecdsa_p256
+      type: RECORD
+      fields:
+      - name: denominator
+        type: INTEGER
+      - name: numerator
+        type: INTEGER
+      description: 'The proportion of certificate chain validations that used ECDSA
+        with P-256 in a certificate signature.
+
+        '
+    - name: tls_cert_chain_signature_ecdsa_p384
+      type: RECORD
+      fields:
+      - name: denominator
+        type: INTEGER
+      - name: numerator
+        type: INTEGER
+      description: 'The proportion of certificate chain validations that used ECDSA
+        with P-384 in a certificate signature.
+
+        '
+    - name: tls_cert_chain_signature_ecdsa_p521
+      type: RECORD
+      fields:
+      - name: denominator
+        type: INTEGER
+      - name: numerator
+        type: INTEGER
+      description: 'The proportion of certificate chain validations that used ECDSA
+        with P-521 in a certificate signature.
+
+        '
+    - name: tls_cert_chain_signature_mldsa44
+      type: RECORD
+      fields:
+      - name: denominator
+        type: INTEGER
+      - name: numerator
+        type: INTEGER
+      description: 'The proportion of certificate chain validations that used ML-DSA-44
+        in a certificate signature.
+
+        '
+    - name: tls_cert_chain_signature_mldsa65
+      type: RECORD
+      fields:
+      - name: denominator
+        type: INTEGER
+      - name: numerator
+        type: INTEGER
+      description: 'The proportion of certificate chain validations that used ML-DSA-65
+        in a certificate signature.
+
+        '
+    - name: tls_cert_chain_signature_mldsa87
+      type: RECORD
+      fields:
+      - name: denominator
+        type: INTEGER
+      - name: numerator
+        type: INTEGER
+      description: 'The proportion of certificate chain validations that used ML-DSA-87
+        in a certificate signature.
+
+        '
+    - name: tls_cert_chain_signature_rsa_pkcs1
+      type: RECORD
+      fields:
+      - name: denominator
+        type: INTEGER
+      - name: numerator
+        type: INTEGER
+      description: 'The proportion of certificate chain validations that used RSA-PKCS#1v1.5
+        in a certificate signature.
+
+        '
+    - name: tls_cert_chain_signature_rsa_pss
+      type: RECORD
+      fields:
+      - name: denominator
+        type: INTEGER
+      - name: numerator
+        type: INTEGER
+      description: 'The proportion of certificate chain validations that used RSA-PSS
+        in a certificate signature.
 
         '
   - name: string_list
@@ -49885,6 +49991,23 @@ fields:
         metrics ping carries the current count.
 
         '
+    - name: page_language_languages
+      type: RECORD
+      mode: REPEATED
+      fields:
+      - name: key
+        type: STRING
+      - name: value
+        type: INTEGER
+      description: 'The languages making up at least 5% of visited pages whose language
+        was confidently identified, each with the highest of 5, 10 or 30 (percent)
+        that its share reaches. Only common languages (en, zh, hi, es, fr, de, pl,
+        pt) are labeled by name. The language of the app locale, when not one of them,
+        is labeled "app_locale". Up to 3 other languages are labeled "other_1", "other_2"
+        and "other_3" by descending share. A value of 0 means a label recorded earlier
+        in the session is no longer reached.
+
+        '
   - name: labeled_memory_distribution
     type: RECORD
     fields:
@@ -51108,6 +51231,25 @@ fields:
       description: 'Outcome of opening the Sqlite.sys.mjs connections returned by
         PlacesUtils, that are retried a few times on failure. Recorded at most once
         per connection per session, not recorded during shutdown.
+
+        '
+    - name: update_status_error_code
+      type: RECORD
+      mode: REPEATED
+      fields:
+      - name: key
+        type: STRING
+      - name: value
+        type: RECORD
+        mode: REPEATED
+        fields:
+        - name: key
+          type: STRING
+        - name: value
+          type: INTEGER
+      description: 'Update: the number of failed updates, by patch type and update
+        phase, and by the status error code from update.status. Error codes that have
+        no label are recorded under `__other__`.
 
         '
   - name: text2

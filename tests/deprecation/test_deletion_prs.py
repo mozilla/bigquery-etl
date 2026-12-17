@@ -90,7 +90,7 @@ class TestReviewers:
     @pytest.mark.parametrize(
         "usernames, reviewers",
         [
-            ({}, ([], ["mozilla/dataplatform-wg"])),
+            ({}, ([], ["mozilla/dataplatform-developers-wg"])),
             ({"a@mozilla.com": "auser"}, (["auser"], [])),
         ],
     )
@@ -310,8 +310,8 @@ class TestOpenPrs:
         ) == ("chore: delete deprecated artifacts owned by b@mozilla.com\n")
         # reviewers are requested one per call, here only the fallback
         assert [c[-1] for c in gh.commands("api")] == [
-            "team_reviewers[]=dataplatform-wg",
-            "team_reviewers[]=dataplatform-wg",
+            "team_reviewers[]=dataplatform-developers-wg",
+            "team_reviewers[]=dataplatform-developers-wg",
         ]
         # PR b warns about a_v1's reference, though PR a deletes a_v1
         assert f"sql/{PROJECT}/d/a_v1/query.sql" in gh.bodies[1]
@@ -330,7 +330,7 @@ class TestOpenPrs:
         find_usernames.assert_called_once_with({"a@mozilla.com", "b@mozilla.com"})
         assert [c[-1] for c in gh.commands("api")] == [
             "reviewers[]=auser",
-            "team_reviewers[]=dataplatform-wg",  # b has no username
+            "team_reviewers[]=dataplatform-developers-wg",  # b has no username
         ]
         # the matched owner's email is replaced by the mention
         assert "Owners: @auser" in gh.bodies[0]
@@ -347,7 +347,7 @@ class TestOpenPrs:
         assert ok, output
         assert [c[-1] for c in gh.commands("api")] == [
             "reviewers[]=auser",
-            "team_reviewers[]=dataplatform-wg",
+            "team_reviewers[]=dataplatform-developers-wg",
         ]
         assert "Could not request a review from @auser: not a collaborator" in output
 
@@ -383,7 +383,7 @@ class TestOpenPrs:
 
         output = "\n".join(echoed)
         assert "Warning: Could not look up GitHub usernames: no access" in output
-        assert "Reviewers: mozilla/dataplatform-wg" in output
+        assert "Reviewers: mozilla/dataplatform-developers-wg" in output
         assert "No GitHub username found" not in output
 
     def test_other_repos_paths_go_to_the_log_not_the_pr(self, repo, private):

@@ -75,6 +75,7 @@ SELECT
       LAX_BOOL(event_extra.hit) AS `hit`,
       LAX_BOOL(event_extra.hls_decoder) AS `hls_decoder`,
       LAX_BOOL(event_extra.hyphen_compat) AS `hyphen_compat`,
+      LAX_BOOL(event_extra.in_pip) AS `in_pip`,
       LAX_BOOL(event_extra.inPrivateBrowsing) AS `inPrivateBrowsing`,
       LAX_BOOL(event_extra.is_addon_active) AS `is_addon_active`,
       LAX_BOOL(event_extra.is_background) AS `is_background`,

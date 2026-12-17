@@ -1,0 +1,287 @@
+# Checks that each fact column gets the right value, and that clients with the same
+# dimensions and facts are aggregated into one row. All cases are on 2026-11-30.
+sources:
+  moz-fx-data-shared-prod.firefox_desktop.baseline_active_users:
+    # Case A (two clients): Linux, launched with -profile, first seen yesterday, active
+    # today, no earlier profiles in the group, published build.
+    # Expect one row with count 2: argument-profile, '1', '0', none, yes.
+    - &linux_young
+      submission_date: 2026-11-30
+      client_id: a1
+      first_seen_date: 2026-11-29
+      days_since_desktop_active: 0
+      isp: Example ISP
+      app_build: "20261101000000"
+      first_seen_year: 2026
+      channel: release
+      app_name: Firefox Desktop
+      country: US
+      os: Linux
+      os_grouped: Linux
+      is_daily_user: true
+      is_weekly_user: true
+      is_monthly_user: true
+      is_dau: true
+      is_wau: true
+      is_mau: true
+    - <<: *linux_young
+      client_id: a2
+    # Case B: established Windows profile on BrowserStack. Its first_seen_v1 row is outside
+    # the join window, so its launch reason is not read.
+    # Expect: established, '28+', established, browserstack, yes.
+    - submission_date: 2026-11-30
+      client_id: b1
+      first_seen_date: 2024-01-01
+      days_since_desktop_active: 0
+      isp: BrowserStack
+      app_build: "20261101000000"
+      first_seen_year: 2024
+      channel: release
+      app_name: Firefox Desktop BrowserStack
+      country: US
+      os: Windows
+      os_grouped: Windows
+      is_daily_user: true
+      is_weekly_user: true
+      is_monthly_user: true
+      is_dau: true
+      is_wau: true
+      is_mau: true
+    # Case C: new Mac profile with no first_seen_v1 row, no profile group row, and a build
+    # that Mozilla did not publish.
+    # Expect: unknown, '0', missing, none, no.
+    - submission_date: 2026-11-30
+      client_id: c1
+      first_seen_date: 2026-11-30
+      days_since_desktop_active: 0
+      isp: Example ISP
+      app_build: "20990101000000"
+      first_seen_year: 2026
+      channel: release
+      app_name: Firefox Desktop
+      country: DE
+      os: Mac
+      os_grouped: Mac
+      is_daily_user: true
+      is_weekly_user: true
+      is_monthly_user: true
+      is_dau: true
+      is_wau: true
+      is_mau: true
+    # Case D: recent Linux profile that sent pings but was not desktop-active in the last
+    # 28 days, with another launch reason, 3 earlier profiles in its group, and no build ID.
+    # Expect: other, not_active, '2-5', none, unknown.
+    - submission_date: 2026-11-30
+      client_id: d1
+      first_seen_date: 2026-11-20
+      isp: Example ISP
+      first_seen_year: 2026
+      channel: release
+      app_name: Firefox Desktop
+      country: US
+      os: Linux
+      os_grouped: Linux
+      is_daily_user: true
+      is_weekly_user: true
+      is_monthly_user: true
+      is_dau: false
+      is_wau: false
+      is_mau: false
+    # Case E: Linux profile launched with -profile, last desktop-active 3 days after it was
+    # first seen, 7 earlier profiles in its group.
+    # Expect: argument-profile, '2-6', '6+', none, yes.
+    - submission_date: 2026-11-30
+      client_id: e1
+      first_seen_date: 2026-11-25
+      days_since_desktop_active: 2
+      isp: Example ISP
+      app_build: "20261101000000"
+      first_seen_year: 2026
+      channel: release
+      app_name: Firefox Desktop
+      country: US
+      os: Linux
+      os_grouped: Linux
+      is_daily_user: false
+      is_weekly_user: true
+      is_monthly_user: true
+      is_dau: false
+      is_wau: true
+      is_mau: true
+    # Case F: new Linux profile with a group table row but no group ID.
+    # Expect: other, '0', unknown, none, yes.
+    - submission_date: 2026-11-30
+      client_id: f1
+      first_seen_date: 2026-11-30
+      days_since_desktop_active: 0
+      isp: Example ISP
+      app_build: "20261101000000"
+      first_seen_year: 2026
+      channel: release
+      app_name: Firefox Desktop
+      country: FR
+      os: Linux
+      os_grouped: Linux
+      is_daily_user: true
+      is_weekly_user: true
+      is_monthly_user: true
+      is_dau: true
+      is_wau: true
+      is_mau: true
+  moz-fx-data-shared-prod.firefox_desktop_derived.baseline_clients_first_seen_v1:
+    - client_id: f1
+      first_seen_date: 2026-11-30
+      startup_profile_selection_reason_first: default
+    - client_id: a1
+      first_seen_date: 2026-11-29
+      startup_profile_selection_reason_first: argument-profile
+    - client_id: a2
+      first_seen_date: 2026-11-29
+      startup_profile_selection_reason_first: argument-profile
+    # Outside the join window: must not be used.
+    - client_id: b1
+      first_seen_date: 2024-01-01
+      startup_profile_selection_reason_first: argument-profile
+    - client_id: d1
+      first_seen_date: 2026-11-20
+      startup_profile_selection_reason_first: default
+    - client_id: e1
+      first_seen_date: 2026-11-25
+      startup_profile_selection_reason_first: argument-profile
+  moz-fx-data-shared-prod.firefox_desktop_derived.profile_group_prior_profiles_v1:
+    # No group ID: the row exists, with profile_group_id and prior_profiles NULL.
+    - first_seen_date: 2026-11-30
+      client_id: f1
+    - first_seen_date: 2026-11-29
+      client_id: a1
+      profile_group_id: group-a1
+      prior_profiles: 0
+    - first_seen_date: 2026-11-29
+      client_id: a2
+      profile_group_id: group-a2
+      prior_profiles: 0
+    - first_seen_date: 2026-11-20
+      client_id: d1
+      profile_group_id: group-d
+      prior_profiles: 3
+    - first_seen_date: 2026-11-25
+      client_id: e1
+      profile_group_id: group-e
+      prior_profiles: 7
+  moz-fx-data-shared-prod.telemetry.buildhub2:
+    - build:
+        build:
+          id: "20261101000000"
+parameters:
+  - name: submission_date
+    type: DATE
+    value: 2026-11-30
+expect:
+  - submission_date: 2026-11-30
+    first_seen_year: 2026
+    channel: release
+    app_name: Firefox Desktop
+    country: US
+    os: Linux
+    os_grouped: Linux
+    daily_users: 2
+    weekly_users: 2
+    monthly_users: 2
+    dau: 2
+    wau: 2
+    mau: 2
+    launch_reason: argument-profile
+    last_active_age: "1"
+    profile_group_prior_profiles: "0"
+    automation_service: none
+    build_published: "yes"
+  - submission_date: 2026-11-30
+    first_seen_year: 2024
+    channel: release
+    app_name: Firefox Desktop BrowserStack
+    country: US
+    os: Windows
+    os_grouped: Windows
+    daily_users: 1
+    weekly_users: 1
+    monthly_users: 1
+    dau: 1
+    wau: 1
+    mau: 1
+    launch_reason: established
+    last_active_age: 28+
+    profile_group_prior_profiles: established
+    automation_service: browserstack
+    build_published: "yes"
+  - submission_date: 2026-11-30
+    first_seen_year: 2026
+    channel: release
+    app_name: Firefox Desktop
+    country: DE
+    os: Mac
+    os_grouped: Mac
+    daily_users: 1
+    weekly_users: 1
+    monthly_users: 1
+    dau: 1
+    wau: 1
+    mau: 1
+    launch_reason: unknown
+    last_active_age: "0"
+    profile_group_prior_profiles: missing
+    automation_service: none
+    build_published: "no"
+  - submission_date: 2026-11-30
+    first_seen_year: 2026
+    channel: release
+    app_name: Firefox Desktop
+    country: US
+    os: Linux
+    os_grouped: Linux
+    daily_users: 1
+    weekly_users: 1
+    monthly_users: 1
+    dau: 0
+    wau: 0
+    mau: 0
+    launch_reason: other
+    last_active_age: not_active
+    profile_group_prior_profiles: 2-5
+    automation_service: none
+    build_published: unknown
+  - submission_date: 2026-11-30
+    first_seen_year: 2026
+    channel: release
+    app_name: Firefox Desktop
+    country: US
+    os: Linux
+    os_grouped: Linux
+    daily_users: 0
+    weekly_users: 1
+    monthly_users: 1
+    dau: 0
+    wau: 1
+    mau: 1
+    launch_reason: argument-profile
+    last_active_age: 2-6
+    profile_group_prior_profiles: 6+
+    automation_service: none
+    build_published: "yes"
+  - submission_date: 2026-11-30
+    first_seen_year: 2026
+    channel: release
+    app_name: Firefox Desktop
+    country: FR
+    os: Linux
+    os_grouped: Linux
+    daily_users: 1
+    weekly_users: 1
+    monthly_users: 1
+    dau: 1
+    wau: 1
+    mau: 1
+    launch_reason: other
+    last_active_age: "0"
+    profile_group_prior_profiles: unknown
+    automation_service: none
+    build_published: "yes"

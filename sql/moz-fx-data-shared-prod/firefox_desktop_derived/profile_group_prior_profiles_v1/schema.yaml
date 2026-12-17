@@ -1,0 +1,23 @@
+fields:
+- name: first_seen_date
+  type: DATE
+  mode: NULLABLE
+  description: Date when the profile was first seen, from baseline_clients_first_seen_v1.
+- name: client_id
+  type: STRING
+  mode: NULLABLE
+  description: Glean client ID of the profile.
+- name: profile_group_id
+  type: STRING
+  mode: NULLABLE
+  description: |-
+    Profile group ID reported on the profile's first day
+    (legacy_telemetry_profile_group_id in baseline_clients_first_seen_v1).
+    NULL when the profile reported no group ID.
+- name: prior_profiles
+  type: INTEGER
+  mode: NULLABLE
+  description: |-
+    Number of other profiles in the same profile group that were first seen on an
+    earlier date. Profiles first seen on the same day are not counted.
+    NULL when profile_group_id is NULL.

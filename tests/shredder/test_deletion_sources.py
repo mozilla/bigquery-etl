@@ -56,6 +56,23 @@ def test_configured_stable_table_uses_delete_targets():
     assert result == {table: {DESKTOP_SRC}}
 
 
+def test_configured_stable_table_app_view_is_expanded():
+    """An app-level view source on a stable table is expanded into channel tables."""
+    stable_table = "org_mozilla_tv_firefox_stable.events_v1"
+    table = f"{PROJECT}.telemetry_derived.fenix_events_v1"
+    stable_sources = {
+        f"{PROJECT}.{stable_table}": {
+            DeleteSource(table="fenix.deletion_request", field=GLEAN_CLIENT_ID)
+        }
+    }
+    with mock.patch(
+        "bigquery_etl.shredder.deletion_sources.get_stable_table_sources",
+        return_value=stable_sources,
+    ):
+        result = associated_deletions({table: {f"{PROJECT}.{stable_table}"}})
+    assert result == {table: {FENIX_SRC}}
+
+
 def test_glean_stable_table():
     """Glean stable tables map to their channel's deletion_request_v1 table."""
     stable_table = f"{PROJECT}.org_mozilla_firefox_stable.metrics_v1"

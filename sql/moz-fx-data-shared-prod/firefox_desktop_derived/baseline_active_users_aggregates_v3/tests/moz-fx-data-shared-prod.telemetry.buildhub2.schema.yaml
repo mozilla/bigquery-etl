@@ -1,0 +1,13 @@
+# Only the columns that baseline_active_users_aggregates_v3 reads.
+fields:
+- name: build
+  type: RECORD
+  mode: NULLABLE
+  fields:
+  - name: build
+    type: RECORD
+    mode: NULLABLE
+    fields:
+    - name: id
+      type: STRING
+      mode: NULLABLE

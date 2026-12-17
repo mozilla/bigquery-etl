@@ -324,6 +324,10 @@ legacy_exploded_cte AS (
     legacy_base_cte,
     UNNEST(legacy_base_cte.counter_sets) AS counter_set,
     UNNEST(counter_set.counters) AS counter
+  -- exclude negative values, as Glean counters can't be negative
+  WHERE
+    counter.value IS NULL
+    OR counter.value >= 0
 ),
 -- content carries partner_code, so it aggregates at the full grain directly
 legacy_content_agg_cte AS (

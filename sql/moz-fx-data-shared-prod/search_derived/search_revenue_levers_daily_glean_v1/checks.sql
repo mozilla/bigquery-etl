@@ -19,6 +19,11 @@ FROM
 WHERE
   submission_date = @submission_date;
 
+#fail
+-- Every measure is a count, so none can be negative. A negative value means a bad counter got through
+-- upstream (DENG-12138).
+{{ in_range(["sap", "tagged_sap", "tagged_follow_on", "search_with_ads", "ad_click", "organic", "ad_click_organic", "search_with_ads_organic", "monetizable_sap", "search_with_ads_serp", "ad_click_serp"], 0, none, "submission_date = @submission_date") }}
+
 #warn
 -- monetizable_sap is rewritten on partner_code, so a Google code the rule does not list counts as not
 -- monetized. Today about 96% of Google desktop SAP is monetizable; a drop below 90% means a new code

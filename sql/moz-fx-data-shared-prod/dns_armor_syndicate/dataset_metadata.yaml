@@ -1,0 +1,14 @@
+friendly_name: dns_armor_syndicate
+dataset_base_acl: syndicate
+description: dns_armor syndicate views
+user_facing: false
+labels: {}
+syndication:
+  prod:
+    syndicated_project: "moz-fx-platform-mgmt-global"
+    syndicated_dataset: "dns_armor"
+  administer_views: false
+workgroup_access:
+- role: roles/bigquery.dataViewer
+  members:
+  - workgroup:mozilla-confidential/data-viewers

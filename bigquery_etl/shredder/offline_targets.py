@@ -30,13 +30,18 @@ from bigquery_etl.shredder.config import (
 )
 
 SCHEMA_ID_URI_PREFIX = "moz://mozilla.org/schemas/"
+METADATA_FILE = "metadata.yaml"
+QUERY_FILE = "query.sql"
+SCRIPT_FILE = "script.sql"
+PYTHON_QUERY_FILE = "query.py"
 # a directory with one of these files is a view, not a table
 VIEW_FILES = {"view.sql", "materialized_view.sql"}
-# a directory with one of these files and no view file is a table. Tables written by
-# something outside the repo only have metadata.yaml or schema.yaml.
-METADATA_FILE = "metadata.yaml"
-TABLE_FILES = {"query.sql", "query.py", "script.sql", METADATA_FILE, SCHEMA_FILE}
-QUERY_FILE = "query.sql"
+# files that write a table. A multipart query has part files instead, see
+# is_query_part.
+QUERY_FILES = {QUERY_FILE, SCRIPT_FILE, PYTHON_QUERY_FILE}
+# a directory with one of these files or a query part, and no view file, is a table.
+# Tables written by something outside the repo only have metadata.yaml or schema.yaml.
+TABLE_FILES = QUERY_FILES | {METADATA_FILE, SCHEMA_FILE}
 # the dry run service is the bottleneck, so more workers don't help much
 DRY_RUN_PARALLELISM = 8
 
@@ -89,6 +94,11 @@ def _is_external_table(metadata_file: Path) -> bool:
     return isinstance(metadata, dict) and metadata.get("external_data") is not None
 
 
+def is_query_part(file_name: str) -> bool:
+    """Return whether a file is one part of a multipart query, e.g. part1.sql."""
+    return file_name.startswith("part") and file_name.endswith(".sql")
+
+
 def is_table_dir(table_dir: Path) -> bool:
     """Return whether a sql directory defines a table.
 
@@ -100,9 +110,7 @@ def is_table_dir(table_dir: Path) -> bool:
         return False
     if METADATA_FILE in file_names and _is_external_table(table_dir / METADATA_FILE):
         return False
-    return bool(file_names & TABLE_FILES) or any(
-        name.startswith("part") and name.endswith(".sql") for name in file_names
-    )
+    return bool(file_names & TABLE_FILES) or any(map(is_query_part, file_names))
 
 
 @dataclass
@@ -138,7 +146,7 @@ def normalize_table_ids(table_ids: Iterable[str], project: str) -> set[str]:
     return normalized
 
 
-def _dry_run_field_paths(
+def dry_run_field_paths(
     query_files: list[Path], sql_dir: Path
 ) -> list[tuple[frozenset[str], Optional[str]]]:
     """Return the field paths of each query's output from a dry run, and any error.
@@ -171,19 +179,36 @@ def _dry_run_field_paths(
         return list(pool.map(dry_run, query_files))
 
 
+def schema_field_paths(
+    table_dir: Path, sql_dir: Path
+) -> tuple[frozenset[str], Optional[str]]:
+    """Return the field paths in a table's schema.yaml, or why there are none."""
+    schema_file = table_dir / SCHEMA_FILE
+    if not schema_file.is_file():
+        return frozenset(), f"no {SCHEMA_FILE}"
+    try:
+        schema = Schema.from_schema_file(schema_file, sql_dir=sql_dir)
+    except Exception as e:
+        return frozenset(), f"{SCHEMA_FILE} could not be loaded: {e}"
+    return field_paths(schema.schema.get("fields", [])), None
+
+
 def derived_table_infos(
     sql_dir: Path,
     project: str,
     dataset_ids: Iterable[str],
     dry_run_tables: Collection[str] = (),
+    known_field_paths: Optional[Mapping[str, frozenset[str]]] = None,
 ) -> tuple[list[GleanTableInfo], dict[str, str]]:
     """Return metadata for the tables in the given datasets of a sql directory.
 
-    Field paths come from schema.yaml. Tables in dry_run_tables (dataset.table) whose
-    schema.yaml is missing or can't be loaded get them from a dry run of query.sql
-    instead. Tables whose columns can't be determined are returned with no field
-    paths, and with the reason in the second return value.
+    Field paths come from schema.yaml. Tables whose schema.yaml is missing or can't be
+    loaded use known_field_paths (project.dataset.table) if they're in it, or get them
+    from a dry run of query.sql if they're in dry_run_tables (dataset.table). Tables
+    whose columns can't be determined are returned with no field paths, and with the
+    reason in the second return value.
     """
+    known_field_paths = known_field_paths or {}
     infos: list[GleanTableInfo] = []
     unresolved: dict[str, str] = {}
     to_dry_run: list[tuple[int, Path, str]] = []
@@ -195,20 +220,10 @@ def derived_table_infos(
             if not table_dir.is_dir() or not is_table_dir(table_dir):
                 continue
             table_id = f"{dataset_id}.{table_dir.name}"
-            paths: frozenset[str] = frozenset()
-            reason = None
-            schema_file = table_dir / SCHEMA_FILE
-            if schema_file.is_file():
-                try:
-                    schema = Schema.from_schema_file(schema_file, sql_dir=sql_dir)
-                except Exception as e:
-                    reason = f"{SCHEMA_FILE} could not be loaded: {e}"
-                else:
-                    paths = field_paths(schema.schema.get("fields", []))
-            else:
-                reason = f"no {SCHEMA_FILE}"
-
-            if reason is not None:
+            paths, reason = schema_field_paths(table_dir, sql_dir)
+            if reason is not None and f"{project}.{table_id}" in known_field_paths:
+                paths = known_field_paths[f"{project}.{table_id}"]
+            elif reason is not None:
                 query_file = table_dir / QUERY_FILE
                 if table_id not in dry_run_tables:
                     unresolved[table_id] = f"{reason}, not in dry_run_tables"
@@ -222,7 +237,7 @@ def derived_table_infos(
                 )
             )
 
-    results = _dry_run_field_paths([path for _, path, _ in to_dry_run], sql_dir)
+    results = dry_run_field_paths([path for _, path, _ in to_dry_run], sql_dir)
     for (index, _, reason), (paths, error) in zip(to_dry_run, results):
         info = infos[index]
         if error is None:
@@ -238,6 +253,7 @@ def find_glean_targets_offline(
     schemas: Optional[Collection[SchemaFile]] = None,
     channel_to_app_name: Optional[Mapping[str, str]] = None,
     dry_run_tables: Collection[str] = (),
+    known_field_paths: Optional[Mapping[str, frozenset[str]]] = None,
 ) -> OfflineGleanTargets:
     """Return Glean targets like find_glean_targets does, without BigQuery.
 
@@ -249,7 +265,10 @@ def find_glean_targets_offline(
     Tables in dry_run_tables (dataset.table or project.dataset.table) whose
     schema.yaml is missing or can't be loaded are dry run to get their columns. Dry
     running every such table takes several minutes, so pass only the tables whose
-    targets are needed, e.g. the ones changed in a PR.
+    targets are needed, e.g. the ones changed in a PR. known_field_paths gives columns
+    already known, e.g. from an earlier dry run, by project.dataset.table. They're
+    used for tables without a usable schema.yaml so those aren't dry run again, and
+    tables in other projects are ignored.
     """
     if schemas is None:
         schemas = get_stable_table_schemas()
@@ -262,7 +281,7 @@ def find_glean_targets_offline(
 
     def load_derived_tables(dataset_ids: list[str]) -> list[GleanTableInfo]:
         infos, dataset_unresolved = derived_table_infos(
-            sql_dir, project, dataset_ids, dry_run_tables
+            sql_dir, project, dataset_ids, dry_run_tables, known_field_paths
         )
         unresolved.update(dataset_unresolved)
         return infos

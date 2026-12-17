@@ -126,7 +126,13 @@ def get_associated_deletions(
     if deletion_request_tables is None:
         deletion_request_tables = get_deletion_request_tables()
 
-    known_stable_table_sources = get_stable_table_sources()
+    # expanded like configured sources are, so an app-level view source on a stable
+    # table matches the per-channel tables it's compared with
+    app_channels = app_name_to_channels(channel_to_app_name)
+    known_stable_table_sources = {
+        table: expand_sources(sources, app_channels, deletion_request_tables)
+        for table, sources in get_stable_table_sources().items()
+    }
 
     # stable and derived dataset -> additional deletion requests table
     additional_deletion_requests: dict[str, str] = {}

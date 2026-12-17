@@ -1,12 +1,16 @@
 from multiprocessing.pool import ThreadPool
+from pathlib import Path
 from unittest import mock
 
 import pytest
+import sqlglot
 from google.api_core.exceptions import NotFound
 from google.cloud import bigquery
 from google.cloud.bigquery import DatasetReference
+from sqlglot import exp
 
 from bigquery_etl.cli.utils import get_glean_app_id_to_app_name_mapping
+from bigquery_etl.schema import SCHEMA_FILE, Schema
 from bigquery_etl.shredder.config import (
     CLIENT_ID,
     DELETE_TARGETS,
@@ -929,6 +933,55 @@ def test_delete_target_fields_match_sources():
         assert field_count == source_count, (
             f"Invalid delete target for {target.table}: number of fields in target "
             f"(found {field_count}) must match number of sources (found {source_count})"
+        )
+
+
+def _referenced_columns(field: str) -> list[str]:
+    """Return the column paths referenced by a delete target field.
+
+    A field is usually a column path but can be an expression over one, e.g.
+    TO_HEX(SHA256(LOWER(jsonPayload.fields.uid))).
+    """
+    expression = sqlglot.parse_one(field, read="bigquery")
+    return [
+        node.sql(dialect="bigquery")
+        for node in expression.walk()
+        if isinstance(node, (exp.Column, exp.Dot))
+        and not isinstance(node.parent, (exp.Column, exp.Dot))
+    ]
+
+
+def test_referenced_columns():
+    assert _referenced_columns("client_id") == ["client_id"]
+    assert _referenced_columns("a.b.c.d.e.f") == ["a.b.c.d.e.f"]
+    assert _referenced_columns("TO_HEX(SHA256(LOWER(jsonPayload.fields.uid)))") == [
+        "jsonPayload.fields.uid"
+    ]
+
+
+def test_delete_target_fields_exist_in_schema():
+    """Every column referenced by a delete target field is in the target's schema.yaml.
+
+    Targets without a schema.yaml in sql/, e.g. stable tables, generated tables, and
+    tables defined in private-bigquery-etl, aren't checked.
+    """
+    sql_dir = Path("sql")
+    for target in DELETE_TARGETS:
+        schema_file = sql_dir / target.project / target.dataset_id / target.table_id
+        schema_file /= SCHEMA_FILE
+        if not schema_file.is_file():
+            continue
+        schema = Schema.from_schema_file(schema_file, sql_dir=sql_dir)
+        columns = field_paths(schema.schema.get("fields", []))
+        missing = [
+            column
+            for field in target.fields
+            for column in _referenced_columns(field)
+            if column not in columns
+        ]
+        assert not missing, (
+            f"Delete target {target.project}.{target.table} references columns "
+            f"{missing} that aren't in {schema_file}"
         )
 
 

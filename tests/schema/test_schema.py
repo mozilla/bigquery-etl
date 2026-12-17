@@ -85,41 +85,31 @@ class TestQuerySchema:
 
         schema_1_yaml = dedent("""
             fields:
-            - mode: NULLABLE
-              name: submission_date
+            - name: submission_date
               type: DATE
-            - mode: NULLABLE
-              name: client_id
+            - name: client_id
               type: STRING
             - fields:
-              - mode: NULLABLE
-                name: campaign
+              - name: campaign
                 type: STRING
-              - mode: NULLABLE
-                name: content
+              - name: content
                 type: STRING
-              mode: NULLABLE
               name: attribution
               type: RECORD
             """)
 
         schema_2_yaml = dedent("""
             fields:
-            - mode: NULLABLE
-              name: client_id
+            - name: client_id
               type: STRING
-            - mode: NULLABLE
-              name: submission_date
+            - name: submission_date
               type: DATE
             - fields:
-              - mode: NULLABLE
-                name: content
+              - name: content
                 type: STRING
                 description: "Cool content"
-              - mode: NULLABLE
-                name: campaign
+              - name: campaign
                 type: STRING
-              mode: NULLABLE
               name: attribution
               type: RECORD
             """)
@@ -133,15 +123,13 @@ class TestQuerySchema:
     def test_schemas_unequal_attributes(self):
         schema_1_yaml = dedent("""
             fields:
-            - mode: NULLABLE
-              name: submission_date
+            - name: submission_date
               type: DATE
             """)
 
         schema_2_yaml = dedent("""
             fields:
-            - mode: NULLABLE
-              name: submission_date
+            - name: submission_date
               type: INTEGER
             """)
 
@@ -154,18 +142,15 @@ class TestQuerySchema:
     def test_schemas_unequal_fields(self):
         schema_1_yaml = dedent("""
             fields:
-            - mode: NULLABLE
-              name: submission_date
+            - name: submission_date
               type: DATE
-            - mode: NULLABLE
-              name: client_id
+            - name: client_id
               type: STRING
             """)
 
         schema_2_yaml = dedent("""
             fields:
-            - mode: NULLABLE
-              name: client_id
+            - name: client_id
               type: STRING
             """)
 
@@ -179,8 +164,7 @@ class TestQuerySchema:
         schema_1_yaml = dedent("""
             fields:
             - fields:
-              - mode: NULLABLE
-                name: multiprocess_compatible
+              - name: multiprocess_compatible
                 type: BOOLEAN
             mode: REPEATED
             name: active_addons
@@ -190,8 +174,7 @@ class TestQuerySchema:
         schema_2_yaml = dedent("""
             fields:
             - fields:
-              - mode: NULLABLE
-                name: multiprocess
+              - name: multiprocess
                 type: BOOLEAN
             mode: REPEATED
             name: active_addons
@@ -207,16 +190,14 @@ class TestQuerySchema:
     def test_schemas_different_descriptions(self):
         schema_1_yaml = dedent("""
             fields:
-            - mode: NULLABLE
-              name: submission_date
+            - name: submission_date
               description: "The submission_date"
               type: DATE
             """)
 
         schema_2_yaml = dedent("""
             fields:
-            - mode: NULLABLE
-              name: submission_date
+            - name: submission_date
               description: "Date of the submission"
               type: DATE
             """)
@@ -227,21 +208,53 @@ class TestQuerySchema:
         assert schema_1.equal(schema_2) is True
         assert schema_2.equal(schema_1) is True
 
+    def test_schemas_omitted_mode(self):
+        """An omitted `mode` is equivalent to an explicit NULLABLE one."""
+        schema_1_yaml = dedent("""
+            fields:
+            - name: submission_date
+              type: DATE
+            - name: client_info
+              type: RECORD
+              fields:
+              - name: app_build
+                type: STRING
+            """)
+
+        schema_2_yaml = dedent("""
+            fields:
+            - name: submission_date
+              type: DATE
+              mode: NULLABLE
+            - name: client_info
+              type: RECORD
+              mode: NULLABLE
+              fields:
+              - name: app_build
+                type: STRING
+                mode: NULLABLE
+            """)
+
+        schema_1 = Schema.from_json(yaml.safe_load(schema_1_yaml))
+        schema_2 = Schema.from_json(yaml.safe_load(schema_2_yaml))
+
+        assert schema_1.equal(schema_2)
+        assert schema_2.equal(schema_1)
+        assert schema_1.compatible(schema_2)
+        assert schema_2.compatible(schema_1)
+
     def test_schemas_compatible(self):
         schema_1_yaml = dedent("""
             fields:
-            - mode: NULLABLE
-              name: submission_date
+            - name: submission_date
               type: DATE
             """)
 
         schema_2_yaml = dedent("""
             fields:
-            - mode: NULLABLE
-              name: submission_date
+            - name: submission_date
               type: DATE
-            - mode: NULLABLE
-              name: client_id
+            - name: client_id
               type: STRING
             """)
 
@@ -254,20 +267,15 @@ class TestQuerySchema:
     def test_merge_empty_schema(self):
         schema_yaml = dedent("""
             fields:
-            - mode: NULLABLE
-              name: submission_date
+            - name: submission_date
               type: DATE
-            - mode: NULLABLE
-              name: client_id
+            - name: client_id
               type: STRING
             - fields:
-              - mode: NULLABLE
-                name: campaign
+              - name: campaign
                 type: STRING
-              - mode: NULLABLE
-                name: content
+              - name: content
                 type: STRING
-              mode: NULLABLE
               name: attribution
               type: RECORD
             """)
@@ -289,41 +297,31 @@ class TestQuerySchema:
     def test_merge_compatible_schemas(self):
         schema_1_yaml = dedent("""
             fields:
-            - mode: NULLABLE
-              name: submission_date
+            - name: submission_date
               type: DATE
-            - mode: NULLABLE
-              name: client_id
+            - name: client_id
               type: STRING
             - fields:
-              - mode: NULLABLE
-                name: campaign
+              - name: campaign
                 type: STRING
-              - mode: NULLABLE
-                name: content
+              - name: content
                 type: STRING
-              mode: NULLABLE
               name: attribution
               type: RECORD
             """)
 
         schema_2_yaml = dedent("""
             fields:
-            - mode: NULLABLE
-              name: submission_date
+            - name: submission_date
               type: DATE
-            - mode: NULLABLE
-              name: sample_id
+            - name: sample_id
               type: INTEGER
             - fields:
-              - mode: NULLABLE
-                name: description
+              - name: description
                 type: STRING
-              - mode: NULLABLE
-                name: content
+              - name: content
                 description: "Content description"
                 type: STRING
-              mode: NULLABLE
               name: attribution
               type: RECORD
             """)
@@ -343,16 +341,14 @@ class TestQuerySchema:
     def test_merge_different_descriptions(self):
         schema_1_yaml = dedent("""
             fields:
-            - mode: NULLABLE
-              name: submission_date
+            - name: submission_date
               description: "The submission_date"
               type: DATE
             """)
 
         schema_2_yaml = dedent("""
             fields:
-            - mode: NULLABLE
-              name: submission_date
+            - name: submission_date
               description: "Date of the submission"
               type: DATE
             """)
@@ -365,8 +361,7 @@ class TestQuerySchema:
 
         schema_1_yaml = dedent("""
             fields:
-            - mode: NULLABLE
-              name: submission_date
+            - name: submission_date
               type: DATE
             """)
 
@@ -374,6 +369,119 @@ class TestQuerySchema:
         schema_1.merge(schema_2)
 
         assert schema_1.schema["fields"][0]["description"] == "Date of the submission"
+
+    def test_merge_descriptions_for_fields_without_mode(self):
+        """BigQuery omits `mode` for nullable fields in some responses (e.g. nested fields of a deployed view).
+        Descriptions must still get merged into those fields, which is how view schemas are deployed.
+        """
+        schema_1_yaml = dedent("""
+            fields:
+            - name: submission_date
+              type: DATE
+            - name: client_info
+              type: RECORD
+              fields:
+              - name: app_build
+                type: STRING
+            """)
+
+        schema_2_yaml = dedent("""
+            fields:
+            - name: submission_date
+              type: DATE
+              mode: NULLABLE
+              description: "The submission_date"
+            - name: client_info
+              type: RECORD
+              mode: NULLABLE
+              description: "The client_info"
+              fields:
+              - name: app_build
+                type: STRING
+                mode: NULLABLE
+                description: "The build identifier"
+            """)
+
+        schema_1 = Schema.from_json(yaml.safe_load(schema_1_yaml))
+        schema_2 = Schema.from_json(yaml.safe_load(schema_2_yaml))
+        schema_1.merge(
+            schema_2,
+            attributes=["description"],
+            add_missing_fields=False,
+            ignore_missing_fields=True,
+        )
+
+        fields = schema_1.schema["fields"]
+        assert fields[0]["description"] == "The submission_date"
+        assert fields[1]["description"] == "The client_info"
+        assert fields[1]["fields"][0]["description"] == "The build identifier"
+
+    def test_compare_descriptions(self):
+        schema_1_yaml = dedent("""
+            fields:
+            - name: submission_date
+              type: DATE
+              description: "The submission_date"
+            """)
+
+        # A differing description.
+        schema_2_yaml = dedent("""
+            fields:
+            - name: submission_date
+              type: DATE
+              description: "Date of the submission"
+            """)
+
+        # No description at all, like a dry run schema.
+        schema_3_yaml = dedent("""
+            fields:
+            - name: submission_date
+              type: DATE
+            """)
+
+        schema_1 = Schema.from_json(yaml.safe_load(schema_1_yaml))
+        schema_2 = Schema.from_json(yaml.safe_load(schema_2_yaml))
+        schema_3 = Schema.from_json(yaml.safe_load(schema_3_yaml))
+
+        # Descriptions are ignored by default, including by `compatible()`.
+        assert schema_1.equal(schema_2)
+        assert schema_1.equal(schema_3)
+        assert schema_3.equal(schema_1)
+        assert schema_1.compatible(schema_3)
+        assert schema_3.compatible(schema_1)
+
+        # Descriptions are compared when `compare_descriptions` is true.
+        assert schema_1.equal(schema_1, compare_descriptions=True)
+        assert not schema_1.equal(schema_2, compare_descriptions=True)
+        assert not schema_1.equal(schema_3, compare_descriptions=True)
+        assert not schema_3.equal(schema_1, compare_descriptions=True)
+
+    def test_compare_nested_descriptions(self):
+        schema_1_yaml = dedent("""
+            fields:
+            - name: client_info
+              type: RECORD
+              fields:
+              - name: app_build
+                type: STRING
+                description: "The build identifier"
+            """)
+
+        schema_2_yaml = dedent("""
+            fields:
+            - name: client_info
+              type: RECORD
+              fields:
+              - name: app_build
+                type: STRING
+            """)
+
+        schema_1 = Schema.from_json(yaml.safe_load(schema_1_yaml))
+        schema_2 = Schema.from_json(yaml.safe_load(schema_2_yaml))
+
+        assert schema_1.equal(schema_2)
+        assert not schema_1.equal(schema_2, compare_descriptions=True)
+        assert not schema_2.equal(schema_1, compare_descriptions=True)
 
     def test_bigquery_conversion(self):
         bq_schema = [
@@ -411,18 +519,14 @@ class TestQuerySchema:
 
         schema_yaml = dedent("""
             fields:
-            - mode: NULLABLE
-              name: submission_date
+            - name: submission_date
               type: DATE
-            - mode: NULLABLE
-              name: client_id
+            - name: client_id
               type: STRING
             - fields:
-              - mode: NULLABLE
-                name: campaign
+              - name: campaign
                 type: STRING
                 description: attribution campaign
-              mode: NULLABLE
               name: attribution
               type: RECORD
             """)
@@ -445,6 +549,44 @@ class TestQuerySchema:
                 ),
             ),
         )
+
+    def test_to_yaml_omits_nullable_mode(self):
+        schema = Schema.from_json(
+            {
+                "fields": [
+                    {"name": "a", "type": "STRING", "mode": "NULLABLE"},
+                    {"name": "b", "type": "STRING", "mode": "REQUIRED"},
+                    {"name": "c", "type": "STRING"},
+                    {
+                        "name": "d",
+                        "type": "RECORD",
+                        "mode": "REPEATED",
+                        "fields": [
+                            {"name": "e", "type": "INTEGER", "mode": "NULLABLE"}
+                        ],
+                    },
+                ]
+            }
+        )
+        expected = dedent("""\
+            fields:
+            - name: a
+              type: STRING
+            - name: b
+              type: STRING
+              mode: REQUIRED
+            - name: c
+              type: STRING
+            - name: d
+              type: RECORD
+              mode: REPEATED
+              fields:
+              - name: e
+                type: INTEGER
+            """)
+        assert schema.to_yaml() == expected
+        # The in-memory schema is left unchanged.
+        assert schema.schema["fields"][0]["mode"] == "NULLABLE"
 
 
 def test_generate_compatible_select_expression():

@@ -1,28 +1,20 @@
 fields:
-- mode: NULLABLE
-  name: date
+- name: date
   type: DATE
   description: !include-field-description
     field: date
     file: bigquery_etl/schema/firefox_accounts_derived.yaml
-- mode: NULLABLE
-  name: category
+- name: category
   type: STRING
-- mode: NULLABLE
-  name: count
+- name: count
   type: INTEGER
-- mode: NULLABLE
-  name: usage
+- name: usage
   type: FLOAT
-- mode: NULLABLE
-  name: usage_unit
+- name: usage_unit
   type: STRING
-- mode: NULLABLE
-  name: price
+- name: price
   type: FLOAT
-- mode: NULLABLE
-  name: price_unit
+- name: price_unit
   type: STRING
-- mode: NULLABLE
-  name: description
+- name: description
   type: STRING

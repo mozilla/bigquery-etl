@@ -1,19 +1,13 @@
 fields:
-- mode: NULLABLE
-  name: Project
+- name: Project
   type: STRING
-- mode: NULLABLE
-  name: Model
+- name: Model
   type: STRING
-- mode: NULLABLE
-  name: '# Explores'
+- name: '# Explores'
   type: INTEGER
-- mode: NULLABLE
-  name: '# Unused Explores'
+- name: '# Unused Explores'
   type: INTEGER
-- mode: NULLABLE
-  name: Query Count
+- name: Query Count
   type: INTEGER
-- mode: NULLABLE
-  name: submission_date
+- name: submission_date
   type: DATE

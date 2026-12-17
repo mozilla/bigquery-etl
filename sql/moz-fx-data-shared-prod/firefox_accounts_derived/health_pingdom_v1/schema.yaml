@@ -1,25 +1,17 @@
 fields:
-  - mode: NULLABLE
-    name: avgresponse
+  - name: avgresponse
     type: INTEGER
-  - mode: NULLABLE
-    name: downtime
+  - name: downtime
     type: INTEGER
-  - mode: NULLABLE
-    name: starttime
+  - name: starttime
     type: TIMESTAMP
-  - mode: NULLABLE
-    name: unmonitored
+  - name: unmonitored
     type: INTEGER
-  - mode: NULLABLE
-    name: uptime
+  - name: uptime
     type: INTEGER
-  - mode: NULLABLE
-    name: project
+  - name: project
     type: STRING
-  - mode: NULLABLE
-    name: fuzzy_uptime_percent
+  - name: fuzzy_uptime_percent
     type: FLOAT
-  - mode: NULLABLE
-    name: unmonitored_percent
+  - name: unmonitored_percent
     type: FLOAT

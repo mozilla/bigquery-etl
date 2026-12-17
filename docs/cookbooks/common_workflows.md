@@ -4,9 +4,11 @@ This is a quick guide of how to perform common workflows in bigquery-etl using t
 
 For any workflow, the bigquery-etl repositiory needs to be locally available, for example by cloning the repository, and the `bqetl` CLI needs to be installed by running `./bqetl bootstrap`.
 
+AI coding agents working in this repository must follow the additional restrictions in [AGENTS.md](https://github.com/mozilla/bigquery-etl/blob/main/AGENTS.md), including using only allow-listed non-prod `--target`s and impersonating the sandbox service account for `query run`, `deploy`, and `query backfill` commands.
+
 ## Adding a new scheduled query
 
-The [Creating derived datasets tutorial](https://mozilla.github.io/bigquery-etl/cookbooks/creating_a_derived_dataset/) provides a more detailed guide on creating scheduled queries.
+The [Creating derived datasets tutorial](https://mozilla.github.io/bigquery-etl/cookbooks/creating_a_derived_dataset/) provides a more detailed guide on creating scheduled queries. For testing changes against a personal or shared development environment before opening a PR, see the [Development workflows](https://mozilla.github.io/bigquery-etl/cookbooks/development_workflows/) cookbook.
 
 1. Run `./bqetl query create <dataset>.<table>_<version>`
    1. Specify the desired destination dataset and table name for `<dataset>.<table>_<version>`
@@ -27,9 +29,7 @@ The [Creating derived datasets tutorial](https://mozilla.github.io/bigquery-etl/
 1. Merge pull-request
 1. Table deploys happen on a nightly cadence through the [`bqetl_artifact_deployment` Airflow DAG](https://workflow.telemetry.mozilla.org/dags/bqetl_artifact_deployment/grid)
    * Clear the most recent DAG run once a new version of bigquery-etl has been deployed to create new datasets earlier
-1. Backfill data
-   * Option 1: via Airflow interface
-   * Option 2: `./bqetl query backfill --project-id <project id> <dataset>.<table>_<version>`
+1. Backfill data by following the [Backfilling a table](https://mozilla.github.io/bigquery-etl/cookbooks/backfilling_a_table/) cookbook, which uses a `backfill.yaml` file, `./bqetl backfill create`, and a two-PR staged-swap process (staging table validation followed by a completion PR to swap in the data)
 
 ## Update an existing query
 
@@ -42,6 +42,24 @@ The [Creating derived datasets tutorial](https://mozilla.github.io/bigquery-etl/
 1. Merge pull-request
 1. Table deploys (including schema changes) happen on a nightly cadence through the [`bqetl_artifact_deployment` Airflow DAG](https://workflow.telemetry.mozilla.org/dags/bqetl_artifact_deployment/grid)
    * Clear the most recent DAG run once a new version of bigquery-etl has been deployed to apply changes earlier
+
+## Deprecating and deleting a table
+
+1. Run `./bqetl metadata deprecate <dataset>.<table>_<version>` to set `deprecated: true` and a `deletion_date` (3 months from today by default) in `metadata.yaml`
+   * The command offers to show downstream lineage from DataHub and to deprecate downstream tables and views
+1. Open a PR with the changes, and get it reviewed and merged
+   * Permissions on the table are removed so it can no longer be queried. ETL still runs so data is populated and downstream artifacts are not affected.
+1. The table stops being deployed on its `deletion_date`. From the next day, it's reported in the `#dataops-alerts` Slack channel until it's removed
+1. Run `./bqetl metadata delete <dataset>.<table>_<version>` to delete the table's directory, including its tests
+   * The table itself is not deleted from BigQuery
+   * Use `--force` if the `deletion_date` hasn't passed yet
+   * The command lists other files that still reference the table. Update them in the same PR
+   * (coming soon) The PR will be created automatically, so this step will be to just (modify as necessary and) approve and merge the PR.
+1. Open a PR with the deletion, and get it reviewed and merged
+1. Delete the table in BigQuery.
+   * (coming soon) Airflow will automatically detect when managed artifacts are deleted in [private-]bigquery-etl and set a 30-day expiration policy so data automatically expires.
+
+To keep a deprecated table for longer, move its `deletion_date` forward instead.
 
 ## Formatting SQL
 

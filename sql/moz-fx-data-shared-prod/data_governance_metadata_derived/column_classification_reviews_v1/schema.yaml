@@ -1,0 +1,49 @@
+fields:
+- name: run_id
+  type: STRING
+  mode: REQUIRED
+  description: >-
+    Identifier of the classification pipeline run whose classification was
+    reviewed. Together with source_project, source_dataset, source_table and
+    column_name, identifies the reviewed row in column_classifications_v1.
+- name: source_project
+  type: STRING
+  mode: REQUIRED
+  description: GCP project of the classified table.
+- name: source_dataset
+  type: STRING
+  mode: REQUIRED
+  description: BigQuery dataset of the classified table.
+- name: source_table
+  type: STRING
+  mode: REQUIRED
+  description: Table name (without project or dataset).
+- name: column_name
+  type: STRING
+  mode: REQUIRED
+  description: Field path using dot notation for nested fields (e.g. client_info.app_channel).
+- name: reviewer
+  type: STRING
+  mode: REQUIRED
+  description: Email address of the person who submitted the review.
+- name: reviewed_at
+  type: TIMESTAMP
+  mode: REQUIRED
+  description: Timestamp when the review was submitted.
+- name: review_status
+  type: STRING
+  mode: REQUIRED
+  description: >-
+    approved | rejected | corrected - the reviewer's verdict on the
+    classification. corrected means the reviewer supplied a replacement label
+    in corrected_primary_label.
+- name: corrected_primary_label
+  type: STRING
+  mode: NULLABLE
+  description: >-
+    Taxonomy label supplied by the reviewer to replace the classified
+    primary_label. Only populated when review_status is corrected.
+- name: comment
+  type: STRING
+  mode: NULLABLE
+  description: Free-text explanation from the reviewer.

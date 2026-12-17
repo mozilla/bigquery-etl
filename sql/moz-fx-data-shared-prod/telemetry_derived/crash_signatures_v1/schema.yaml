@@ -14,7 +14,6 @@ fields:
     field: document_id
 - name: signature
   type: STRING
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: signature

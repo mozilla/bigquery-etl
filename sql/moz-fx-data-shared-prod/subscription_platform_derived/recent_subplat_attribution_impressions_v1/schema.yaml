@@ -1,73 +1,61 @@
 fields:
 - name: flow_id
   type: STRING
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/subscription_platform_derived/subscription_platform_derived.yaml
     field: flow_id
 - name: flow_started_at
   type: TIMESTAMP
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/subscription_platform_derived/subscription_platform_derived.yaml
     field: flow_started_at
 - name: impression_at
   type: TIMESTAMP
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/subscription_platform_derived/subscription_platform_derived.yaml
     field: impression_at
 - name: event_type
   type: STRING
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/subscription_platform_derived/subscription_platform_derived.yaml
     field: event_type
 - name: entrypoint
   type: STRING
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/subscription_platform_derived/subscription_platform_derived.yaml
     field: entrypoint
 - name: entrypoint_experiment
   type: STRING
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/subscription_platform_derived/subscription_platform_derived.yaml
     field: entrypoint_experiment
 - name: entrypoint_variation
   type: STRING
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/subscription_platform_derived/subscription_platform_derived.yaml
     field: entrypoint_variation
 - name: utm_campaign
   type: STRING
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/subscription_platform_derived/subscription_platform_derived.yaml
     field: utm_campaign
 - name: utm_content
   type: STRING
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/subscription_platform_derived/subscription_platform_derived.yaml
     field: utm_content
 - name: utm_medium
   type: STRING
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/subscription_platform_derived/subscription_platform_derived.yaml
     field: utm_medium
 - name: utm_source
   type: STRING
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/subscription_platform_derived/subscription_platform_derived.yaml
     field: utm_source
 - name: utm_term
   type: STRING
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/subscription_platform_derived/subscription_platform_derived.yaml
     field: utm_term

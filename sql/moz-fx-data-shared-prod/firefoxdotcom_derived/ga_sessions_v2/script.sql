@@ -468,6 +468,19 @@ MERGE INTO
           ).string_value,
           '?'
         )[OFFSET(0)] AS page_location,
+        REGEXP_EXTRACT(
+          (
+            SELECT
+              `value`
+            FROM
+              UNNEST(event_params)
+            WHERE
+              key = 'page_location'
+            LIMIT
+              1
+          ).string_value,
+          r'[?&]redirect_source=([^&#?]*)'
+        ) AS redirect_source_raw,
         event_timestamp
       FROM
         `moz-fx-data-marketing-prod.analytics_489412379.events_2*` all_events_with_entrances
@@ -486,6 +499,7 @@ MERGE INTO
         ga_client_id,
         ga_session_id,
         page_location,
+        redirect_source_raw,
         event_timestamp
       FROM
         landing_page_by_session_staging
@@ -611,7 +625,12 @@ MERGE INTO
       session_attrs.distinct_experiment_branches_from_event_params,
       session_attrs.first_gad_campaignid_from_event_params,
       session_attrs.distinct_gad_campaignid_from_event_params,
-      session_attrs.engaged_session
+      session_attrs.engaged_session,
+      --Same normalization as plausible_derived.sessions_metrics_v1: lowercase, trailing dots removed, and only short plain values (letters, digits, dot, underscore, hyphen, up to 64 characters) are kept.
+      REGEXP_EXTRACT(
+        LOWER(RTRIM(lndg_pg.redirect_source_raw, '.')),
+        r'^([a-z0-9._-]{1,64})$'
+      ) AS redirect_source
     FROM
       all_ga_client_id_ga_session_ids_with_new_events_in_last_3_days sessions_to_update
     LEFT JOIN
@@ -711,7 +730,8 @@ THEN
       distinct_experiment_branches_from_event_params,
       first_gad_campaignid_from_event_params,
       distinct_gad_campaignid_from_event_params,
-      engaged_session
+      engaged_session,
+      redirect_source
     )
   VALUES
     (
@@ -777,7 +797,8 @@ THEN
       S.distinct_experiment_branches_from_event_params,
       S.first_gad_campaignid_from_event_params,
       S.distinct_gad_campaignid_from_event_params,
-      S.engaged_session
+      S.engaged_session,
+      S.redirect_source
     )
   WHEN MATCHED
 THEN
@@ -845,4 +866,5 @@ THEN
     T.distinct_experiment_branches_from_event_params = S.distinct_experiment_branches_from_event_params,
     T.first_gad_campaignid_from_event_params = S.first_gad_campaignid_from_event_params,
     T.distinct_gad_campaignid_from_event_params = S.distinct_gad_campaignid_from_event_params,
-    T.engaged_session = S.engaged_session
+    T.engaged_session = S.engaged_session,
+    T.redirect_source = S.redirect_source

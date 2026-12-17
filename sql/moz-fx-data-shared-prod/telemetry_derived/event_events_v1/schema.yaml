@@ -1,61 +1,51 @@
 fields:
 - name: submission_date
   type: DATE
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: submission_date
 - name: document_id
   type: STRING
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: document_id
 - name: client_id
   type: STRING
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: client_id
 - name: normalized_channel
   type: STRING
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: normalized_channel
 - name: country
   type: STRING
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: country
 - name: locale
   type: STRING
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: locale
 - name: app_name
   type: STRING
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: app_name
 - name: app_version
   type: STRING
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: app_version
 - name: os
   type: STRING
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: os
 - name: os_version
   type: STRING
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: os_version
@@ -68,89 +58,74 @@ fields:
   fields:
   - name: key
     type: STRING
-    mode: NULLABLE
     description: !include-field-description
       file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
       field: key
   - name: value
     type: RECORD
-    mode: NULLABLE
     description: !include-field-description
       file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
       field: value
     fields:
     - name: branch
       type: STRING
-      mode: NULLABLE
       description: !include-field-description
         file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
         field: branch
     - name: enrollment_id
       type: STRING
-      mode: NULLABLE
     - name: type
       type: STRING
-      mode: NULLABLE
       description: !include-field-description
         file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
         field: type
 - name: sample_id
   type: INTEGER
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: sample_id
 - name: session_id
   type: STRING
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: session_id
 - name: session_start_time
   type: TIMESTAMP
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: session_start_time
 - name: subsession_id
   type: STRING
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: subsession_id
 - name: timestamp
   type: TIMESTAMP
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: timestamp
 - name: event_timestamp
   type: INTEGER
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: event_timestamp
 - name: event_category
   type: STRING
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: event_category
 - name: event_method
   type: STRING
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: event_method
 - name: event_object
   type: STRING
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: event_object
 - name: event_string_value
   type: STRING
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: event_string_value
@@ -163,79 +138,66 @@ fields:
   fields:
   - name: key
     type: STRING
-    mode: NULLABLE
     description: !include-field-description
       file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
       field: key
   - name: value
     type: STRING
-    mode: NULLABLE
     description: !include-field-description
       file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
       field: value
 - name: event_process
   type: STRING
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: event_process
 - name: build_id
   type: STRING
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: build_id
 - name: build_architecture
   type: STRING
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: build_architecture
 - name: profile_creation_date
   type: FLOAT
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: profile_creation_date
 - name: is_default_browser
   type: BOOLEAN
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: is_default_browser
 - name: attribution_source
   type: STRING
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: attribution_source
 - name: attribution_dltoken
   type: STRING
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: attribution_dltoken
 - name: system_is_wow64
   type: BOOLEAN
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: system_is_wow64
 - name: system_memory_mb
   type: FLOAT
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: system_memory_mb
 - name: city
   type: STRING
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: city
 - name: profile_group_id
   type: STRING
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: profile_group_id

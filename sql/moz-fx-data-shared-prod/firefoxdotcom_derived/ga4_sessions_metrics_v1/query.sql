@@ -1,4 +1,4 @@
--- Daily rollup of firefox.com sessions from ga_sessions_v2 by landing page, country, device and traffic source.
+-- Daily rollup of firefox.com sessions from ga_sessions_v2 by landing page, country, device, traffic source, redirect source, browser and OS.
 WITH sessions AS (
   SELECT
     landing_screen,
@@ -9,6 +9,9 @@ WITH sessions AS (
     manual_campaign_name AS campaign,
     ad_crosschannel_default_channel_group AS channel_group,
     ad_crosschannel_source_platform AS ad_platform,
+    redirect_source,
+    browser,
+    os,
     engaged_session,
     had_download_event,
     firefox_desktop_downloads,
@@ -87,6 +90,9 @@ classified AS (
     campaign,
     channel_group,
     ad_platform,
+    redirect_source,
+    browser,
+    os,
     engaged_session,
     had_download_event,
     firefox_desktop_downloads,
@@ -113,7 +119,10 @@ SELECT
   COUNTIF(had_download_event) AS sessions_with_download,
   COALESCE(SUM(firefox_desktop_downloads), 0) AS firefox_desktop_downloads,
   COALESCE(SUM(pageviews), 0) AS total_pageviews,
-  COALESCE(SUM(time_on_site), 0) AS total_time_on_site_seconds
+  COALESCE(SUM(time_on_site), 0) AS total_time_on_site_seconds,
+  redirect_source,
+  browser,
+  os
 FROM
   classified
 GROUP BY
@@ -128,4 +137,7 @@ GROUP BY
   medium,
   campaign,
   channel_group,
-  ad_platform
+  ad_platform,
+  redirect_source,
+  browser,
+  os

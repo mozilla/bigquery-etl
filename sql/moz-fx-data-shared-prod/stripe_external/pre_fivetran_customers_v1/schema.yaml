@@ -1,22 +1,15 @@
 fields:
-- mode: NULLABLE
-  name: id
+- name: id
   type: STRING
-- mode: NULLABLE
-  name: address_country
+- name: address_country
   type: STRING
-- mode: NULLABLE
-  name: address_postal_code
+- name: address_postal_code
   type: STRING
-- mode: NULLABLE
-  name: address_state
+- name: address_state
   type: STRING
-- mode: NULLABLE
-  name: created
+- name: created
   type: TIMESTAMP
-- mode: NULLABLE
-  name: is_deleted
+- name: is_deleted
   type: BOOLEAN
-- mode: NULLABLE
-  name: metadata
+- name: metadata
   type: STRING

@@ -1,0 +1,26 @@
+friendly_name: Column Classification Reviews
+description: |-
+  Human reviews of the column classifications in
+  `data_governance_metadata_derived.column_classifications_v1`. One row per
+  review: a reviewer approves, rejects, or corrects the classification produced
+  by a given pipeline run for a given column. Reviews are append-only, so the
+  full review history is kept; the most recent review of a column is the one
+  in effect.
+
+  Not scheduled; rows are inserted by the data governance review app when users
+  submit reviews.
+
+  Unpartitioned and never expires, as reviews are a low-volume audit record.
+owners:
+- akomarzewski@mozilla.com
+- cmorales@mozilla.com
+bigquery:
+  clustering:
+    fields:
+    - source_dataset
+    - source_table
+    - column_name
+workgroup_access:
+- role: roles/bigquery.dataEditor
+  members:
+  - workgroup:dataplatform/classification-review

@@ -1,0 +1,5 @@
+fields:
+- name: ticket_id
+  type: INT64
+- name: tag
+  type: STRING

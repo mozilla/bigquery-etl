@@ -1,65 +1,45 @@
 fields:
-- mode: NULLABLE
-  name: submission_timestamp
+- name: submission_timestamp
   type: TIMESTAMP
-- mode: NULLABLE
-  name: normalized_app_id
+- name: normalized_app_id
   type: STRING
-- mode: NULLABLE
-  name: metadata
+- name: metadata
   type: RECORD
   fields:
-  - mode: NULLABLE
-    name: geo
+  - name: geo
     type: RECORD
     fields:
-    - mode: NULLABLE
-      name: city
+    - name: city
       type: STRING
-    - mode: NULLABLE
-      name: country
+    - name: country
       type: STRING
-  - mode: NULLABLE
-    name: user_agent
+  - name: user_agent
     type: RECORD
     fields:
-    - mode: NULLABLE
-      name: browser
+    - name: browser
       type: STRING
-    - mode: NULLABLE
-      name: os
+    - name: os
       type: STRING
-    - mode: NULLABLE
-      name: version
+    - name: version
       type: STRING
-- mode: NULLABLE
-  name: client_info
+- name: client_info
   type: RECORD
   fields:
-  - mode: NULLABLE
-    name: client_id
+  - name: client_id
     type: STRING
-  - mode: NULLABLE
-    name: user_id
+  - name: user_id
     type: STRING
-  - mode: NULLABLE
-    name: app_build
+  - name: app_build
     type: STRING
-  - mode: NULLABLE
-    name: locale
+  - name: locale
     type: STRING
-  - mode: NULLABLE
-    name: os
+  - name: os
     type: STRING
-  - mode: NULLABLE
-    name: os_version
+  - name: os_version
     type: STRING
-- mode: NULLABLE
-  name: event
+- name: event
   type: STRING
-- mode: NULLABLE
-  name: event_timestamp
+- name: event_timestamp
   type: TIMESTAMP
-- mode: NULLABLE
-  name: event_extra
+- name: event_extra
   type: JSON

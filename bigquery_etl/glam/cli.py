@@ -4,9 +4,9 @@ import os
 from pathlib import Path
 
 import rich_click as click
-import yaml
 from google.cloud import bigquery
 
+from ..schema import Schema
 from ..util.common import block_coding_agents
 from .utils import get_schema, run
 
@@ -199,9 +199,8 @@ def update_schemas(project, dataset, src_dataset):
     for path in sql_root.glob("*"):
         print(f"fetching schema for {path.name}")
         # we can update the schema with the development version of the schema
-        schema = dict(fields=get_schema(f"{src_dataset}.{path.name}", project))
-        with (path / "schema.yaml").open("w") as fp:
-            yaml.dump(schema, fp)
+        schema = Schema(dict(fields=get_schema(f"{src_dataset}.{path.name}", project)))
+        schema.to_yaml_file(path / "schema.yaml")
 
 
 if __name__ == "__main__":

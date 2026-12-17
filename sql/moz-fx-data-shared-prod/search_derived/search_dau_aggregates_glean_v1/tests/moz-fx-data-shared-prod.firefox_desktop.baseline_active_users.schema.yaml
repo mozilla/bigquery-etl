@@ -1,0 +1,17 @@
+fields:
+- name: submission_date
+  type: DATE
+- name: sample_id
+  type: INTEGER
+- name: client_id
+  type: STRING
+- name: country
+  type: STRING
+- name: channel
+  type: STRING
+- name: is_dau
+  type: BOOLEAN
+- name: app_name
+  type: STRING
+- name: os
+  type: STRING

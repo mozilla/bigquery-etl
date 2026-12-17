@@ -1,0 +1,35 @@
+friendly_name: Newtab Component-level Content Table
+description: |-
+    Contains information about content impressions, inventory and interactions, both organic
+    and sponsored, from the newtab ping. Each record represents a specific content position
+    during a specific visit.
+
+    Derived from `content_position_components` in `newtab_visits_daily_v2`.
+    `inventory_count` counts impressions that were in an ad eligible position
+    (`is_ad_eligible_position`). Positions are identified by `section_position` rather than
+    a computed row number.
+
+    Only Firefox version 157 and later (`app_version >= 157`) is included.
+owners:
+  - jsnyder@mozilla.com
+labels:
+  application: newtab
+  incremental: true
+  schedule: daily
+  dag: bqetl_newtab
+  owner1: jsnyder
+  table_type: client_level
+scheduling:
+  dag_name: bqetl_newtab
+bigquery:
+  time_partitioning:
+    type: day
+    field: submission_date
+    require_partition_filter: true
+  clustering:
+    fields:
+      - country
+      - sample_id
+      - client_id
+      - newtab_visit_id
+  range_partitioning: null

@@ -5,5 +5,4 @@ fields:
   description: One-character Canadian postal district code.
 - name: province_code
   type: STRING
-  mode: NULLABLE
   description: Two-character Canadian province/territory code (if any).

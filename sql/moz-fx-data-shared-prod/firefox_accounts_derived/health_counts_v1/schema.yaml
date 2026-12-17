@@ -1,16 +1,12 @@
 fields:
-- mode: NULLABLE
-  name: date
+- name: date
   type: TIMESTAMP
   description: !include-field-description
     field: date
     file: bigquery_etl/schema/firefox_accounts_derived.yaml
-- mode: NULLABLE
-  name: type
+- name: type
   type: STRING
-- mode: NULLABLE
-  name: state
+- name: state
   type: STRING
-- mode: NULLABLE
-  name: count
+- name: count
   type: INTEGER

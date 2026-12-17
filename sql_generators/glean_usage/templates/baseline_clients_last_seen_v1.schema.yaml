@@ -7,8 +7,7 @@ fields:
 - name: days_active_bits
   type: INTEGER
 {% if app_name == "firefox_desktop" %}
-- mode: NULLABLE
-  name: days_desktop_active_bits
+- name: days_desktop_active_bits
   type: INTEGER
   description: This represents the official definition of "active user" for desktop
 {% endif %}
@@ -83,97 +82,74 @@ fields:
 - name: is_new_profile
   type: BOOLEAN
   description: Indicates if the submission date is the same as the client's first seen date.
-- mode: NULLABLE
-  name: isp
+- name: isp
   type: STRING
   description: The name of the internet service provider associated with the client's IP address.
-- mode: NULLABLE
-  name: distribution_id
+- name: distribution_id
   type: STRING
   description: The distribution id associated with the install of Firefox.
-- mode: NULLABLE
-  name: geo_subdivision
+- name: geo_subdivision
   type: STRING
   description: First major country subdivision, typically a state, province, or county based on IP address.
-- mode: NULLABLE
-  name: profile_group_id
+- name: profile_group_id
   type: STRING
   description: A UUID uniquely identifying the profile group, not shared with other telemetry data.
-- mode: NULLABLE
-  name: install_source
+- name: install_source
   type: STRING
-- mode: NULLABLE
-  name: windows_build_number
+- name: windows_build_number
   type: INTEGER
   description: The optional Windows build number, reported by Windows (e.g. 22000) and not set for other platforms.
-- mode: NULLABLE
-  name: browser_engagement_uri_count
+- name: browser_engagement_uri_count
   type: INTEGER
   description: |-
     The number of total non-unique http(s) URIs visited, including page reloads, after the session has been restored on the client's last seen date, if in last 28 days.
-- mode: NULLABLE
-  name: browser_engagement_active_ticks
+- name: browser_engagement_active_ticks
   type: INTEGER
   description: |-
     The number of five-second intervals ('ticks') the user was considered 'active' on the client's last seen date, if in last 28 days.
-- mode: NULLABLE
-  name: legacy_telemetry_client_id
+- name: legacy_telemetry_client_id
   type: STRING
   description: A unique identifier (UUID) for the client, based on legacy telemetry data.
-- mode: NULLABLE
-  name: is_default_browser
+- name: is_default_browser
   type: BOOLEAN
   description: A flag indicating whether the browser is set as the default browser on the client side.
-- mode: NULLABLE
-  name: attribution
+- name: attribution
   type: RECORD
   fields:
-  - mode: NULLABLE
-    name: campaign
+  - name: campaign
     type: STRING
     description: The attribution campaign (e.g. 'mozilla-org').
-  - mode: NULLABLE
-    name: content
+  - name: content
     type: STRING
     description: The attribution content (e.g. 'firefoxview').
-  - mode: NULLABLE
-    name: medium
+  - name: medium
     type: STRING
     description: The attribution medium (e.g. 'organic' for a search engine).
-  - mode: NULLABLE
-    name: source
+  - name: source
     type: STRING
     description: The attribution source (e.g. 'google-play').
-  - mode: NULLABLE
-    name: term
+  - name: term
     type: STRING
     description: The attribution term (e.g. 'browser with developer tools for android').
-- mode: NULLABLE
-  name: distribution
+- name: distribution
   type: RECORD
   fields:
-  - mode: NULLABLE
-    name: name
+  - name: name
     type: STRING
     description: The distribution name (e.g. 'MozillaOnline').
-- mode: NULLABLE
-  name: attribution_dltoken
+- name: attribution_dltoken
   type: STRING
   description: Unique token created at Firefox download time.
-- mode: NULLABLE
-  name: attribution_dlsource
+- name: attribution_dlsource
   type: STRING
   description: Identifier that indicates where installations of Firefox originate.
-- mode: NULLABLE
-  name: attribution_experiment
+- name: attribution_experiment
   type: STRING
   description: Name/id of the enrolled funnel experiment.
-- mode: NULLABLE
-  name: attribution_variation
+- name: attribution_variation
   type: STRING
   description: Name/id of the variation cohort used in the enrolled funnel experiment.
-- mode: NULLABLE
-  name: attribution_ua
+- name: attribution_ua
   type: STRING
   description: Identifier derived from the user agent downloading the installer.
 - mode: REPEATED
@@ -206,7 +182,6 @@ fields:
   description: Days Visited 1 URI Bits
 - name: active_hours_sum
   type: FLOAT
-  mode: NULLABLE
   description: |-
     Sum of the client's active hours on the most recent date the client was last seen in the last 28 days
 {%- if app_name == "firefox_desktop" %}
@@ -217,28 +192,22 @@ fields:
 - name: startup_profile_selection_reason_first
   type: STRING
   description: How the profile was selected during startup
-- mode: NULLABLE
-  name: distribution_version
+- name: distribution_version
   type: STRING
   description: pref distribution.version, null on failure
-- mode: NULLABLE
-  name: distributor
+- name: distributor
   type: STRING
   description: pref app.distributor, null on failure
-- mode: NULLABLE
-  name: distributor_channel
+- name: distributor_channel
   type: STRING
   description: pref app.distributor.channel, null on failure
-- mode: NULLABLE
-  name: distribution_partner_id
+- name: distribution_partner_id
   type: STRING
   description: pref mozilla.partner.id, null on failure
-- mode: NULLABLE
-  name: attribution_msclkid
+- name: attribution_msclkid
   type: STRING
   description: Unique token created at Firefox download time using the Microsoft Store.
-- mode: NULLABLE
-  name: policies_is_enterprise
+- name: policies_is_enterprise
   type: BOOLEAN
   description: |-
     Attempt to determine if the user is an enterprise user based on various signals.

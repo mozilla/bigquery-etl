@@ -1,0 +1,62 @@
+# Initialization: all history in one pass. Each profile gets the same value that the
+# daily run would give it on its first day.
+is_init: true
+sources:
+  moz-fx-data-shared-prod.firefox_desktop_derived.baseline_clients_first_seen_v1:
+    # Group G: two profiles on 12-01, one on 12-05, two on 12-20, one on 12-25.
+    - client_id: a
+      first_seen_date: 2026-12-01
+      legacy_telemetry_profile_group_id: group-g
+    - client_id: b
+      first_seen_date: 2026-12-01
+      legacy_telemetry_profile_group_id: group-g
+    - client_id: c
+      first_seen_date: 2026-12-05
+      legacy_telemetry_profile_group_id: group-g
+    - client_id: d1
+      first_seen_date: 2026-12-20
+      legacy_telemetry_profile_group_id: group-g
+    - client_id: d2
+      first_seen_date: 2026-12-20
+      legacy_telemetry_profile_group_id: group-g
+    - client_id: later
+      first_seen_date: 2026-12-25
+      legacy_telemetry_profile_group_id: group-g
+    # No group ID.
+    - client_id: e
+      first_seen_date: 2026-12-20
+    # Group H: the first profile in its group.
+    - client_id: f
+      first_seen_date: 2026-12-20
+      legacy_telemetry_profile_group_id: group-h
+expect:
+  - first_seen_date: 2026-12-01
+    client_id: a
+    profile_group_id: group-g
+    prior_profiles: 0
+  - first_seen_date: 2026-12-01
+    client_id: b
+    profile_group_id: group-g
+    prior_profiles: 0
+  - first_seen_date: 2026-12-05
+    client_id: c
+    profile_group_id: group-g
+    prior_profiles: 2
+  - first_seen_date: 2026-12-20
+    client_id: d1
+    profile_group_id: group-g
+    prior_profiles: 3
+  - first_seen_date: 2026-12-20
+    client_id: d2
+    profile_group_id: group-g
+    prior_profiles: 3
+  - first_seen_date: 2026-12-25
+    client_id: later
+    profile_group_id: group-g
+    prior_profiles: 5
+  - first_seen_date: 2026-12-20
+    client_id: e
+  - first_seen_date: 2026-12-20
+    client_id: f
+    profile_group_id: group-h
+    prior_profiles: 0

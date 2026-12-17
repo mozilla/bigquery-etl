@@ -1,36 +1,30 @@
 fields:
-- mode: NULLABLE
-  name: attribution_campaign
+- name: attribution_campaign
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: attribution_campaign
-- mode: NULLABLE
-  name: attribution_content
+- name: attribution_content
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: attribution_content
-- mode: NULLABLE
-  name: attribution_experiment
+- name: attribution_experiment
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: attribution_experiment
-- mode: NULLABLE
-  name: attribution_medium
+- name: attribution_medium
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: attribution_medium
-- mode: NULLABLE
-  name: attribution_source
+- name: attribution_source
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: attribution_source
-- mode: NULLABLE
-  name: attribution_variation
+- name: attribution_variation
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
@@ -38,113 +32,94 @@ fields:
 - description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: adjust_network
-  mode: NULLABLE
   name: adjust_network
   type: STRING
 - description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: install_source
-  mode: NULLABLE
   name: install_source
   type: STRING
-- mode: NULLABLE
-  name: city
+- name: city
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: city
-- mode: NULLABLE
-  name: country
+- name: country
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: country
-- mode: NULLABLE
-  name: first_seen_year
+- name: first_seen_year
   type: INTEGER
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: first_seen_year
-- mode: NULLABLE
-  name: is_default_browser
+- name: is_default_browser
   type: BOOLEAN
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: is_default_browser
-- mode: NULLABLE
-  name: app_name
+- name: app_name
   type: STRING
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: app_name
-- mode: NULLABLE
-  name: submission_date
+- name: submission_date
   type: DATE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: submission_date
-- mode: NULLABLE
-  name: dau
+- name: dau
   type: INTEGER
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: dau
-- mode: NULLABLE
-  name: wau
+- name: wau
   type: INTEGER
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: wau
-- mode: NULLABLE
-  name: mau
+- name: mau
   type: INTEGER
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: mau
-- mode: NULLABLE
-  name: new_profiles
+- name: new_profiles
   type: INTEGER
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: new_profiles
-- mode: NULLABLE
-  name: ad_clicks
+- name: ad_clicks
   type: INTEGER
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: ad_clicks
-- mode: NULLABLE
-  name: organic_search_count
+- name: organic_search_count
   type: INTEGER
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: organic_search_count
-- mode: NULLABLE
-  name: search_count
+- name: search_count
   type: INTEGER
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: search_count
-- mode: NULLABLE
-  name: search_with_ads
+- name: search_with_ads
   type: INTEGER
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: search_with_ads
-- mode: NULLABLE
-  name: uri_count
+- name: uri_count
   type: INTEGER
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: uri_count
-- mode: NULLABLE
-  name: active_hours
+- name: active_hours
   type: FLOAT
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: active_hours
-- mode: NULLABLE
-  name: attributed
+- name: attributed
   type: BOOLEAN
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
@@ -152,6 +127,5 @@ fields:
 - description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: qdau_desktop
-  mode: NULLABLE
   name: qdau_desktop
   type: INTEGER

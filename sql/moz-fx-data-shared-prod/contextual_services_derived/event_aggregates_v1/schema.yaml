@@ -1,49 +1,33 @@
 fields:
-- mode: NULLABLE
-  name: submission_date
+- name: submission_date
   type: DATE
-- mode: NULLABLE
-  name: source
+- name: source
   type: STRING
-- mode: NULLABLE
-  name: event_type
+- name: event_type
   type: STRING
-- mode: NULLABLE
-  name: form_factor
+- name: form_factor
   type: STRING
-- mode: NULLABLE
-  name: country
+- name: country
   type: STRING
-- mode: NULLABLE
-  name: subdivision1
+- name: subdivision1
   type: STRING
-- mode: NULLABLE
-  name: advertiser
+- name: advertiser
   type: STRING
-- mode: NULLABLE
-  name: release_channel
+- name: release_channel
   type: STRING
-- mode: NULLABLE
-  name: position
+- name: position
   type: INTEGER
-- mode: NULLABLE
-  name: provider
+- name: provider
   type: STRING
-- mode: NULLABLE
-  name: match_type
+- name: match_type
   type: STRING
-- mode: NULLABLE
-  name: normalized_os
+- name: normalized_os
   type: STRING
-- mode: NULLABLE
-  name: suggest_data_sharing_enabled
+- name: suggest_data_sharing_enabled
   type: BOOLEAN
-- mode: NULLABLE
-  name: event_count
+- name: event_count
   type: INTEGER
-- mode: NULLABLE
-  name: user_count
+- name: user_count
   type: INTEGER
-- mode: NULLABLE
-  name: query_type
+- name: query_type
   type: STRING

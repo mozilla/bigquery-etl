@@ -1,14 +1,12 @@
 fields:
-- mode: NULLABLE
-  name: submission_date
+- name: submission_date
   type: DATE
   description: |
     Used for partitioning in BigQuery and
     represents the date partition processed
     by BQETL.
 
-- mode: NULLABLE
-  name: event_timestamp
+- name: event_timestamp
   type: TIMESTAMP
   description: |
     Timestamp when the last recorded event
@@ -16,23 +14,20 @@ fields:
     can be older or the same in comparison
     to submission_date.
 
-- mode: NULLABLE
-  name: user_id
+- name: user_id
   type: STRING
   description: |
     36-char long hash randomly assigned when the account
     is created
 
-- mode: NULLABLE
-  name: service
+- name: service
   type: STRING
   description: |
     The service identifier. For Sync it may be empty or sync.
     For OAuth reliers it is their hex client id.
     Example: sync
 
-- mode: NULLABLE
-  name: device_id
+- name: device_id
   type: STRING
   description: |
     This DOES NOT correspond to a physical device! Everytime a user logs out and back
@@ -45,98 +40,84 @@ fields:
     then we use uuid.v4() to generate a new unique value and assign it to deviceId flow session.
     _devide_id generation: https://github.com/mozilla/fxa/blob/main/packages/fxa-content-server/app/scripts/models/flow.js#L61-L69_
 
-- mode: NULLABLE
-  name: os_name
+- name: os_name
   type: STRING
   description: |
     Name of the operating system the device was using.
     E.g. Android
 
-- mode: NULLABLE
-  name: flow_id
+- name: flow_id
   type: STRING
   description: |
     The flow identifier. A randomly-generated opaque id.
 
-- mode: NULLABLE
-  name: event_type
+- name: event_type
   type: STRING
   description: |
     Type of the FxA event recorded.
 
-- mode: NULLABLE
-  name: country
+- name: country
   type: STRING
   description: |
     2 char string representing the country where the device was located.
 
-- mode: NULLABLE
-  name: language
+- name: language
   type: STRING
   description:
     Language settings used by the device.
 
-- mode: NULLABLE
-  name: entrypoint
+- name: entrypoint
   type: STRING
   description: !include-field-description
     field: entrypoint
     file: bigquery_etl/schema/firefox_accounts_derived.yaml
 
-- mode: NULLABLE
-  name: utm_term
+- name: utm_term
   type: STRING
   description: !include-field-description
     field: utm_term
     file: bigquery_etl/schema/firefox_accounts_derived.yaml
     append: Not stored if the DNT request header was 1.
 
-- mode: NULLABLE
-  name: utm_medium
+- name: utm_medium
   type: STRING
   description: !include-field-description
     field: utm_medium
     file: bigquery_etl/schema/firefox_accounts_derived.yaml
     append: Not stored if the DNT request header was 1.
 
-- mode: NULLABLE
-  name: utm_source
+- name: utm_source
   type: STRING
   description: !include-field-description
     field: utm_source
     file: bigquery_etl/schema/firefox_accounts_derived.yaml
     append: Not stored if the DNT request header was 1.
 
-- mode: NULLABLE
-  name: utm_campaign
+- name: utm_campaign
   type: STRING
   description: !include-field-description
     field: utm_campaign
     file: bigquery_etl/schema/firefox_accounts_derived.yaml
     append: Not stored if the DNT request header was 1.
 
-- mode: NULLABLE
-  name: utm_content
+- name: utm_content
   type: STRING
   description: !include-field-description
     field: utm_content
     file: bigquery_etl/schema/firefox_accounts_derived.yaml
     append: Not stored if the DNT request header was 1.
 
-- mode: NULLABLE
-  name: ua_version
+- name: ua_version
   type: STRING
   description: |
     The user's browser version.
 
-- mode: NULLABLE
-  name: ua_browser
+- name: ua_browser
   type: STRING
   description: |
     The user's web browser, e.g. 'Firefox' or 'Chrome'.
 
-- mode: NULLABLE
-  name: days_seen_bits
+- name: days_seen_bits
   type: INTEGER
   description: |
     Represents specific device's activity over the last 28 days.

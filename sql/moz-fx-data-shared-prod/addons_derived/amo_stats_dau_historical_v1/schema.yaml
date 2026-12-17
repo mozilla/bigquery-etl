@@ -1,15 +1,12 @@
 fields:
-- mode: NULLABLE
-  name: submission_date
+- name: submission_date
   type: DATE
   description: The date when the telemetry ping is received on the server side.
 - name: addon_id
   type: STRING
-  mode: NULLABLE
   description: Unique identifier of an addon.
 - name: dau
   type: INTEGER
-  mode: NULLABLE
   description: The number of daily active users.
 - name: dau_by_addon_version
   type: RECORD
@@ -18,11 +15,9 @@ fields:
   fields:
   - name: key
     type: STRING
-    mode: NULLABLE
     description: Addon version.
   - name: value
     type: INTEGER
-    mode: NULLABLE
     description: DAU count for the corresponding addon version.
 - name: dau_by_app_version
   type: RECORD
@@ -31,11 +26,9 @@ fields:
   fields:
   - name: key
     type: STRING
-    mode: NULLABLE
     description: App version.
   - name: value
     type: INTEGER
-    mode: NULLABLE
     description: DAU count for the corresponding app version.
 - name: dau_by_fenix_build
   type: RECORD
@@ -44,11 +37,9 @@ fields:
   fields:
   - name: key
     type: STRING
-    mode: NULLABLE
     description: Build identifier.
   - name: value
     type: INTEGER
-    mode: NULLABLE
     description: DAU count for the corresponding fenix build.
 - name: dau_by_locale
   type: RECORD
@@ -57,11 +48,9 @@ fields:
   fields:
   - name: key
     type: STRING
-    mode: NULLABLE
     description: locale.
   - name: value
     type: INTEGER
-    mode: NULLABLE
     description: DAU count for the corresponding locale.
 - name: dau_by_country
   type: RECORD
@@ -70,11 +59,9 @@ fields:
   fields:
   - name: key
     type: STRING
-    mode: NULLABLE
     description: Country.
   - name: value
     type: INTEGER
-    mode: NULLABLE
     description: DAU count for the corresponding country.
 - name: dau_by_app_os
   type: RECORD
@@ -83,9 +70,7 @@ fields:
   fields:
   - name: key
     type: STRING
-    mode: NULLABLE
     description: OS.
   - name: value
     type: INTEGER
-    mode: NULLABLE
     description: DAU count for the corresponding os.

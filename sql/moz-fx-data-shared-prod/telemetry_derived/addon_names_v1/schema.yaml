@@ -1,15 +1,12 @@
 fields:
 - name: addon_id
   type: STRING
-  mode: NULLABLE
   description: !include-field-description
     file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
     field: addon_id
 - name: addon_name
   type: STRING
-  mode: NULLABLE
   description: Name of the add-on.
 - name: occurrences
   type: INTEGER
-  mode: NULLABLE
   description: Number of occurrences of the add-on.

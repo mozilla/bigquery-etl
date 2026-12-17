@@ -1,0 +1,7 @@
+fields:
+- name: document_id
+  type: INT64
+- name: reviewed
+  type: TIMESTAMP
+- name: is_approved
+  type: BOOL

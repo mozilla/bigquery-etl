@@ -1,67 +1,45 @@
 fields:
-- mode: NULLABLE
-  name: id
+- name: id
   type: STRING
-- mode: NULLABLE
-  name: _fivetran_synced
+- name: _fivetran_synced
   type: TIMESTAMP
-- mode: NULLABLE
-  name: address_country
+- name: address_country
   type: STRING
-- mode: NULLABLE
-  name: address_postal_code
+- name: address_postal_code
   type: STRING
-- mode: NULLABLE
-  name: address_state
+- name: address_state
   type: STRING
-- mode: NULLABLE
-  name: bank_account_id
+- name: bank_account_id
   type: STRING
-- mode: NULLABLE
-  name: default_card_id
+- name: default_card_id
   type: STRING
-- mode: NULLABLE
-  name: invoice_settings_footer
+- name: invoice_settings_footer
   type: STRING
-- mode: NULLABLE
-  name: metadata
+- name: metadata
   type: STRING
-- mode: NULLABLE
-  name: shipping_carrier
+- name: shipping_carrier
   type: STRING
-- mode: NULLABLE
-  name: shipping_tracking_number
+- name: shipping_tracking_number
   type: STRING
-- mode: NULLABLE
-  name: source_id
+- name: source_id
   type: STRING
-- mode: NULLABLE
-  name: tax_info_tax_id
+- name: tax_info_tax_id
   type: STRING
-- mode: NULLABLE
-  name: tax_info_type
+- name: tax_info_type
   type: STRING
-- mode: NULLABLE
-  name: tax_info_verification_status
+- name: tax_info_verification_status
   type: STRING
-- mode: NULLABLE
-  name: tax_info_verification_verified_name
+- name: tax_info_verification_verified_name
   type: STRING
-- mode: NULLABLE
-  name: is_deleted
+- name: is_deleted
   type: BOOLEAN
-- mode: NULLABLE
-  name: tax_exempt
+- name: tax_exempt
   type: STRING
-- mode: NULLABLE
-  name: created
+- name: created
   type: TIMESTAMP
-- mode: NULLABLE
-  name: shipping_address_postal_code
+- name: shipping_address_postal_code
   type: STRING
-- mode: NULLABLE
-  name: shipping_address_state
+- name: shipping_address_state
   type: STRING
-- mode: NULLABLE
-  name: shipping_address_country
+- name: shipping_address_country
   type: STRING

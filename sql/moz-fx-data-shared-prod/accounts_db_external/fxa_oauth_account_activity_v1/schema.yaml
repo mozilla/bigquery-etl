@@ -1,0 +1,14 @@
+fields:
+- name: userId
+  type: STRING
+  description: userId in hexadecimal format.
+- name: clientId
+  type: STRING
+  description: clientId in hexadecimal format.
+- name: scopeId
+  type: INTEGER
+  description: Foreign key to the `scopes` table.
+- name: firstSeenAt
+  type: TIMESTAMP
+- name: lastSeenAt
+  type: TIMESTAMP

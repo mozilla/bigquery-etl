@@ -1,0 +1,53 @@
+# DataHub upstreams each table must keep. Extra upstreams are allowed, so a
+# new source in the SQL doesn't fail the check; update this file only when a
+# listed upstream is removed from the SQL.
+moz-fx-data-shared-prod.relay_backend_derived.events_stream_v1:
+  upstreams:
+  - moz-fx-data-shared-prod.relay_backend.events
+moz-fx-data-shared-prod.glam_derived.events_stream_v1:
+  upstreams:
+  - moz-fx-data-shared-prod.glam.events
+moz-fx-data-shared-prod.subscription_platform_derived.stripe_logical_subscriptions_history_v1:
+  upstreams:
+  - moz-fx-data-shared-prod.stripe_external.card_v1
+  - moz-fx-data-shared-prod.stripe_external.charge_v1
+  - moz-fx-data-shared-prod.stripe_external.coupon_v1
+  - moz-fx-data-shared-prod.stripe_external.invoice_discount_v2
+  - moz-fx-data-shared-prod.stripe_external.invoice_line_item_v1
+  - moz-fx-data-shared-prod.stripe_external.invoice_v1
+  - moz-fx-data-shared-prod.stripe_external.payment_method_card_v1
+  - moz-fx-data-shared-prod.stripe_external.payment_method_v1
+  - moz-fx-data-shared-prod.stripe_external.promotion_code_v1
+  - moz-fx-data-shared-prod.stripe_external.refund_v1
+  - moz-fx-data-shared-prod.subscription_platform_derived.services_v1
+  - moz-fx-data-shared-prod.subscription_platform_derived.stripe_subscriptions_history_v2
+moz-fx-data-shared-prod.addons_derived.fenix_addons_by_client_v1:
+  upstreams:
+  - moz-fx-data-shared-prod.org_mozilla_fenix.metrics
+  - moz-fx-data-shared-prod.org_mozilla_fenix_nightly.metrics
+  - moz-fx-data-shared-prod.org_mozilla_fennec_aurora.metrics
+  - moz-fx-data-shared-prod.org_mozilla_firefox.metrics
+  - moz-fx-data-shared-prod.org_mozilla_firefox_beta.metrics
+moz-fx-data-shared-prod.braze_external.changed_products_sync_v2:
+  upstreams:
+  - moz-fx-data-shared-prod.braze_derived.products_v2
+# public_bigquery tables are written to mozilla-public-data; the
+# shared-prod table is a view over it.
+mozilla-public-data.telemetry_derived.ssl_ratios_v1:
+  upstreams:
+  - moz-fx-data-shared-prod.telemetry_stable.main_v5
+moz-fx-data-shared-prod.telemetry_derived.ssl_ratios_v1:
+  upstreams:
+  - mozilla-public-data.telemetry_derived.ssl_ratios_v1
+# Generated from the list of Glean apps, so the exact upstreams change often.
+moz-fx-data-shared-prod.monitoring_derived.event_monitoring_aggregates_v1:
+  min_upstreams: 55
+# Added by hand in DataHub on 2026-11-30: ingestion drops the BigQuery copy
+# jobs that fill these tables, and any SQL write into them (e.g. shredder)
+# replaces the upstream list.
+moz-fx-data-shared-prod.telemetry_stable.main_v5:
+  upstreams:
+  - moz-fx-data-shared-prod.telemetry_live.main_v5
+moz-fx-data-shared-prod.firefox_desktop_stable.metrics_v1:
+  upstreams:
+  - moz-fx-data-shared-prod.firefox_desktop_live.metrics_v1

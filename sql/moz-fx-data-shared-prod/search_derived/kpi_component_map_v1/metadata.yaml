@@ -1,0 +1,34 @@
+friendly_name: Search KPI Component Map
+description: |-
+  Which address bar result types count toward the search KPI, and as which component. One
+  row per raw result type and platform per period of validity (effective_from to
+  effective_to).
+
+  search_kpi_clients_daily_v1 joins urlbar_clients_daily_v1 to this table on result_type and
+  submission_date to split Suggest clicks into suggest_sponsored, suggest_nonsponsored and
+  ai_chat; everything else is excluded.
+
+  A new result type added as excluded changes no component, so it gets effective_from
+  1970-01-01, keeps the platform's current definition_version and needs no backfill.
+
+  Definition changes apply forward only, and the KPI tables are not backfilled for them
+  (search_kpi_daily_v1's description says why). To change the definition, including to
+  correct a type that was mapped wrong or to count a new type:
+  - Add a row with definition_version set to the current max + 1 and effective_from set to
+    the first day not yet built, usually the next run's date.
+  - If the row replaces one, set the old row's effective_to to that same date. Don't edit or
+    backdate rows already in effect.
+  Days before effective_from keep the old definition, and definition_version shows where it
+  changed.
+
+  android and ios rows use the mobile events' own names: the provider or card_type extra on
+  Fenix's click events, and the type extra on iOS's search_result_tap.
+
+  The desktop rows cover the raw result types clicked or shown in a 1% sample of urlbar_events_v2 since
+  2024-09, those clicked by anyone from 2026-10-13 to 2026-10-26, every name known to
+  mozfun.norm.result_type_to_product_name, and the result types in Firefox's urlbar
+  metrics.yaml. Truncated result-type fragments that are shown but never clicked are left
+  out. Rarer types will turn up in the backfill; add a row for each.
+owners:
+- data-search-wg@mozilla.com
+require_column_descriptions: true

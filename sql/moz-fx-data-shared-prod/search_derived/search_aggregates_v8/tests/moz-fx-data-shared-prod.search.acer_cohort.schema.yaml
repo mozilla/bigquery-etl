@@ -1,0 +1,3 @@
+fields:
+- name: client_id
+  type: STRING

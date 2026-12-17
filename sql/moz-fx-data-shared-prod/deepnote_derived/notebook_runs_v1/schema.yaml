@@ -1,0 +1,25 @@
+fields:
+- name: run_id
+  type: STRING
+  description: Deepnote run ID.
+- name: workspace_id
+  type: STRING
+  description: Deepnote workspace ID.
+- name: project_id
+  type: STRING
+  description: Deepnote project ID.
+- name: notebook_id
+  type: STRING
+  description: Deepnote notebook ID.
+- name: status
+  type: STRING
+  description: "Run status: pending, running, success, error, internal_error or stopped."
+- name: created_at
+  type: TIMESTAMP
+  description: Time the run was created.
+- name: completed_at
+  type: TIMESTAMP
+  description: Time the run completed; null while it is still running.
+- name: last_seen_at
+  type: TIMESTAMP
+  description: Last time the run was returned by the API.

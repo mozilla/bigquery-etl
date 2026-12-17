@@ -197,6 +197,14 @@ Without this flag, `--skip-existing` will skip schema updates for queries that a
 - Views that only select from legacy telemetry data should be assigned a `legacy: true` label.
 - Views that are output from code in `sql_generators/` should be assigned a `sql_generator` label set to the name of the generator.
 
+## Query/View Schemas
+
+- Special [schema includes syntax](./schema_includes.md) can be used in `schema.yaml` files to include content from:
+  - stable table schemas (i.e. telemetry tables in `*_stable` datasets)
+  - `schema.yaml` files for tables or views
+  - arbitrary YAML files (e.g. [`bigquery_etl/schema/global.yaml`](https://github.com/mozilla/bigquery-etl/blob/main/bigquery_etl/schema/global.yaml), or a shared dataset-level YAML file under `sql/<project>/<dataset>/`)
+- The `mode` attributes for nullable fields can be omitted from `schema.yaml` files since fields are nullable by default.
+
 ## UDFs
 
 - Should limit the number of [expression subqueries] to avoid: `BigQuery error in query operation: Resources exceeded during query execution: Not enough resources for query planning - too many subqueries or query is too complex.`

@@ -7,10 +7,8 @@ fields:
     mode: REQUIRED
   - name: reason_created
     type: STRING
-    mode: NULLABLE
   - name: reason_resolved
     type: STRING
-    mode: NULLABLE
   - name: resolved
     type: TIMESTAMP
     mode: REQUIRED
@@ -19,7 +17,6 @@ fields:
     mode: REQUIRED
   - name: started
     type: TIMESTAMP
-    mode: NULLABLE
   - name: state
     type: STRING
     mode: REQUIRED
@@ -28,7 +25,5 @@ fields:
     mode: REQUIRED
   - name: worker_group
     type: STRING
-    mode: NULLABLE
   - name: worker_id
     type: STRING
-    mode: NULLABLE

@@ -55,5 +55,5 @@ repos:
     language: system
     entry: ./venv/bin/mypy --ignore-missing-imports --scripts-are-modules
     types_or: [python, pyi]
-    exclude: sql/.+/.+/.+/query\.py$
+    exclude: ^sql/[^/]+/[^/]+/[^/]+/(query\.py|tests/.+\.py)$
     require_serial: true

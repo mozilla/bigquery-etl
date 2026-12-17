@@ -1,34 +1,23 @@
 fields:
-- mode: NULLABLE
-  name: id
+- name: id
   type: STRING
-- mode: NULLABLE
-  name: invoice_id
+- name: invoice_id
   type: STRING
-- mode: NULLABLE
-  name: _fivetran_synced
+- name: _fivetran_synced
   type: TIMESTAMP
-- mode: NULLABLE
-  name: checkout_session
+- name: checkout_session
   type: STRING
-- mode: NULLABLE
-  name: coupon_id
+- name: coupon_id
   type: STRING
-- mode: NULLABLE
-  name: customer_id
+- name: customer_id
   type: STRING
-- mode: NULLABLE
-  name: end
+- name: end
   type: TIMESTAMP
-- mode: NULLABLE
-  name: invoice_item_id
+- name: invoice_item_id
   type: STRING
-- mode: NULLABLE
-  name: promotion_code
+- name: promotion_code
   type: STRING
-- mode: NULLABLE
-  name: start
+- name: start
   type: TIMESTAMP
-- mode: NULLABLE
-  name: subscription_id
+- name: subscription_id
   type: STRING

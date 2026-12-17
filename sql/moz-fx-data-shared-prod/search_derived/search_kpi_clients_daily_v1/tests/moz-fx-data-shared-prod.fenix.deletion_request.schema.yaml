@@ -1,0 +1,8 @@
+fields:
+- name: submission_timestamp
+  type: TIMESTAMP
+- name: client_info
+  type: RECORD
+  fields:
+  - name: client_id
+    type: STRING

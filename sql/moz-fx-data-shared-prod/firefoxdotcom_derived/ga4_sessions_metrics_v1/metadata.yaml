@@ -1,7 +1,9 @@
 friendly_name: GA4 Sessions Metrics V1
 description: >-
-  Daily aggregate of firefox.com sessions from ga_sessions_v2 by landing page, country, device and
-  traffic source. Counts and sums only: compute rates after summing, e.g. bounce rate is 1 -
+  Daily aggregate of firefox.com sessions from ga_sessions_v2 by landing page, country, device,
+  traffic source, redirect source (the vanity URL the session entered through, e.g. mozilla-org; use
+  it for the vanity-URL split instead of raw GA4 hits), browser and OS (names only, no versions).
+  Counts and sums only: compute rates after summing, e.g. bounce rate is 1 -
   SUM(engaged_sessions) / SUM(sessions).
 
 
@@ -26,8 +28,8 @@ labels:
   table_type: aggregate
 scheduling:
   dag_name: bqetl_ga4_firefoxdotcom
-  date_partition_parameter: submission_date
-  date_partition_offset: -3
+  partition_parameter: submission_date
+  partition_offset: -3d
 bigquery:
   time_partitioning:
     type: day

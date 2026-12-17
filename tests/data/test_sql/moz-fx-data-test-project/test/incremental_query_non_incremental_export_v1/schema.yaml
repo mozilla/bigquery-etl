@@ -1,10 +1,7 @@
 fields:
-- mode: NULLABLE
-  name: d
+- name: d
   type: DATE
-- mode: NULLABLE
-  name: a
+- name: a
   type: STRING
-- mode: NULLABLE
-  name: b
+- name: b
   type: INTEGER

@@ -1,0 +1,16 @@
+fields:
+- name: build
+  type: RECORD
+  fields:
+  - name: build
+    type: RECORD
+    fields:
+    - name: date
+      type: TIMESTAMP
+  - name: target
+    type: RECORD
+    fields:
+    - name: channel
+      type: STRING
+    - name: version
+      type: STRING

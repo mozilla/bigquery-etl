@@ -1,22 +1,18 @@
 fields: !flatten-lists
 - name: id
   type: STRING
-  mode: NULLABLE
   description: |-
     Revised changelog ID.
 - name: timestamp
   type: TIMESTAMP
-  mode: NULLABLE
   description: |-
     When the change ostensibly occurred.
 - name: created_at
   type: TIMESTAMP
-  mode: NULLABLE
   description: |-
     When the revised changelog record was created.
 - name: type
   type: STRING
-  mode: NULLABLE
   description: |-
     Type of revised changelog.
 
@@ -24,7 +20,6 @@ fields: !flatten-lists
     * "synthetic_..." indicates the changelog was synthesized based on other available data.
 - name: apple_subscriptions_changelog_id
   type: STRING
-  mode: NULLABLE
   description: |-
     ID of the `apple_subscriptions_changelog_v1` record this changelog was derived from.
 - !include-fields

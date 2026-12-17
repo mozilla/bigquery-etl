@@ -1,0 +1,46 @@
+fields:
+- name: submission_date
+  type: DATE
+  description: Date (UTC).
+- name: workspace_id
+  type: STRING
+  description: Deepnote workspace ID.
+- name: project_id
+  type: STRING
+  description: Deepnote project ID.
+- name: notebook_id
+  type: STRING
+  description: Deepnote notebook ID; null for project-level events.
+- name: channel
+  type: STRING
+  description: ui for actions in the Deepnote UI, api for actions through the API/MCP.
+- name: events
+  type: INTEGER
+  description: All audit log activity events.
+- name: views
+  type: INTEGER
+  description: Views of the project/notebook, run or block, incl. API/MCP reads.
+- name: edits
+  type: INTEGER
+  description: Notebook, block and file edits.
+- name: executions
+  type: INTEGER
+  description: Notebook executions (notebook_executed events).
+- name: hardware_starts
+  type: INTEGER
+  description: Machine starts and restarts.
+- name: exports
+  type: INTEGER
+  description: File, dataframe and project exports.
+- name: active_users
+  type: INTEGER
+  description: Distinct users with any activity (not additive across rows).
+- name: active_users_sketch
+  type: BYTES
+  description: HLL++ sketch of active users; HLL_COUNT.MERGE to count distinct users across rows.
+- name: viewers
+  type: INTEGER
+  description: Distinct users viewing (not additive across rows).
+- name: editors
+  type: INTEGER
+  description: Distinct users editing or executing (not additive across rows).

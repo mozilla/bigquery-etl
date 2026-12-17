@@ -16,7 +16,6 @@ fields:
   mode: REQUIRED
 - name: partition_id
   type: STRING
-  mode: NULLABLE
 - name: deleted_row_count
   type: INT64
   mode: REQUIRED

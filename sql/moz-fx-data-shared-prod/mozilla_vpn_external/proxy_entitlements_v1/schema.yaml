@@ -1,0 +1,10 @@
+fields:
+- name: uid
+  type: INTEGER
+  description: Guardian users.id of the entitled account.
+- name: created_at
+  type: TIMESTAMP
+  description: When the entitlement was created.
+- name: limited_bandwidth
+  type: BOOLEAN
+  description: Whether the entitlement is bandwidth limited.

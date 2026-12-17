@@ -645,7 +645,7 @@ def _warn_other_references(other: dict[Path, dict[str, list[Path]]] | None) -> N
     their managed, deprecated tables and views whose deletion_date has passed.
     Owners are mentioned and requested as reviewers: teams, and email owners
     whose GitHub username is in PMO.
-    GitHub adds CODEOWNERS, and mozilla/dataplatform-wg is requested if no one
+    GitHub adds CODEOWNERS, and mozilla/dataplatform-developers-wg is requested if no one
     else can be. If PMO can't be queried, the dry run warns and other runs fail
     before changing any PR.
 

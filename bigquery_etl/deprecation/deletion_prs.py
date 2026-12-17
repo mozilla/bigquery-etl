@@ -31,7 +31,7 @@ from bigquery_etl.util.common import block_coding_agents
 
 BASE_BRANCH = "main"
 BRANCH_PREFIX = "bqetl-auto/delete-deprecated/"
-FALLBACK_TEAM = "mozilla/dataplatform-wg"
+FALLBACK_TEAM = "mozilla/dataplatform-developers-wg"
 PEOPLE_TABLE = "moz-fx-data-shared-prod.mozcloud.person_api_staff_members"
 MARKER = re.compile(r"<!-- bqetl-deletion: (\w+) -->")
 COMMIT_PREFIX = "chore: delete deprecated artifacts owned by "

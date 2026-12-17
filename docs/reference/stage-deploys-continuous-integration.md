@@ -54,6 +54,8 @@ Files (for example ones with changes) that should be deployed to stage need to b
 * (optional) `--remove-updated-artifacts` removes artifact files that have been deployed from the "prod" folders. This ensures that tests don't run on outdated or undeployed artifacts.
 * Coding agents (automated AI agents) may only run `stage deploy` against an allow-listed dev project (e.g. `moz-fx-data-proto`), as configured via `coding_agents.dev_project_allowlist` in `bqetl_project.yaml`, while impersonating a sandbox service account.
 
+For broader target-based development workflows (e.g. `--target dev`, shared sandbox service account impersonation), see [Development Workflows](../cookbooks/development_workflows.md).
+
 Deployed stage artifacts can be deleted from `moz-fx-data-integration-tests` by running:
 
 ```

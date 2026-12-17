@@ -94,7 +94,7 @@ class TestReviewers:
             ({"a@mozilla.com": "auser"}, (["auser"], [])),
         ],
     )
-    def test_falls_back_to_dataplatform_wg(self, tmp_path, usernames, reviewers):
+    def test_falls_back_to_team(self, tmp_path, usernames, reviewers):
         assert get_reviewers([artifact(tmp_path, "t_v1")], usernames) == reviewers
 
 

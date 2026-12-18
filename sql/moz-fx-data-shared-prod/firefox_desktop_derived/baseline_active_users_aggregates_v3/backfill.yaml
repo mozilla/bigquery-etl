@@ -6,7 +6,8 @@
     The managed tool fails on v3's NUMERIC dimensions. Residual rows (profiles deleted
     after v2 was written) keep v2's counts, with NULL facts and NULL activity_segment.
     Totals over every v2 dimension except activity_segment equal v2. Must process
-    2025-01-01 before 2027-01-18, when the group partitions it needs expire.
+    2025-01-01 before 2027-01-11, when the first group partitions in its 35-day join
+    window (from 2024-11-27) expire.
   watchers:
   - phlee@mozilla.com
   - loines@mozilla.com
@@ -22,12 +23,11 @@
 2026-12-16:
   start_date: 2023-04-17
   end_date: 2024-12-31
-  reason: DENG-12092 (https://mozilla-hub.atlassian.net/browse/DENG-12092) - copy
-    v2 rows with NULL facts for dates before 2025-01-01. These dates are past the
-    retention of baseline_active_users_v1, so v3 cannot be rebuilt for them. The KPI
-    rules label the rows pre_facts_history (R0b) and count them, so totals equal v2.
-    Dates from 2025-01-01 get a managed backfill with shredder mitigation in a later
-    entry.
+  reason: DENG-12092 (https://mozilla-hub.atlassian.net/browse/DENG-12092) - copy v2 rows
+    with NULL facts for dates before 2025-01-01. These dates are past the retention of
+    baseline_active_users_v1, so v3 cannot be rebuilt for them. The KPI rules label the
+    rows pre_facts_history (R0b) and count them, so totals equal v2. Dates from 2025-01-01
+    are rebuilt by backfill_shredder_mitigation.sql in a later entry.
   watchers:
   - phlee@mozilla.com
   - loines@mozilla.com

@@ -7,12 +7,14 @@ description: |-
   build_published). udf.desktop_kpi_population uses these facts to decide which rows
   count toward the KPI; see the view firefox_desktop.kpi_active_users_aggregates.
 
-  Initial backfill, in order:
-  1. Dates older than the retention of baseline_active_users_v1 are copied from v2 with
-     NULL facts (custom query, shredder_mitigation: false).
-  2. The shredder_mitigation label is set to true.
-  3. The remaining dates get a managed backfill with shredder_mitigation against v2, so
-     that totals over v2's dimensions stay equal to v2.
+  Initial backfill (DENG-12092):
+  1. 2023-04-17 to 2024-12-31, older than the retention of baseline_active_users_v1, are
+     copied from v2 with NULL facts (backfill_copy_v2.sql).
+  2. 2025-01-01 to 2026-12-14 are rebuilt with a hand-written shredder-mitigation query
+     against v2 (backfill_shredder_mitigation.sql). Residual rows for deleted profiles have
+     NULL facts and NULL activity_segment, and totals over every v2 dimension except
+     activity_segment equal v2. The managed tool is not used, because it fails on NUMERIC
+     dimensions, so the shredder_mitigation label stays false.
 owners:
 - phlee@mozilla.com
 labels:

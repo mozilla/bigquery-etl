@@ -291,8 +291,6 @@ class ParsedRoutine(RawRoutine):
 
 def read_routine_dir(*project_dirs):
     """Read contents of routine dirs into dict of RawRoutine instances."""
-    global raw_routines
-
     if not project_dirs:
         project_dirs = (ConfigLoader.get("default", "sql_dir"),)
 

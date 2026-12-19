@@ -18,7 +18,7 @@ inputs:
       version it resolved (the python-version output), because the venv cache key
       includes it.
     required: false
-    default: '3.11'
+    default: '3.14'
   save-cache:
     description: Save the venv to the cache after building it on a cache miss
     required: false

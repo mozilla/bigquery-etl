@@ -3,35 +3,17 @@
 Enumerates every table and view in ``moz-fx-data-shared-prod`` via
 region-scoped ``INFORMATION_SCHEMA.TABLES`` and, for each one, reads its IAM
 policy to collect the GROUP members (not users or service accounts) that hold
-``roles/bigquery.dataViewer``, ``roles/bigquery.dataEditor`` or
-``roles/bigquery.dataOwner``. Each group email is parsed to a workgroup name
-where possible
+Bigquery Data [Viewer|Editor|Owner] on the table. Each group email is parsed
+to a workgroup name where possible
 (``gcp-wg-ads--data-viewers@firefox.gcp.mozilla.com`` -> ``ads/data-viewers``).
 
 Writes one row per table to ``table_workgroup_access_v1`` in
 ``data_governance_metadata_derived``, overwriting the run's ``collected_at``
 date partition. Each run is a full snapshot of table-level access.
 
-Access resolution:
-
-* ``get_iam_policy`` on a table returns only bindings set directly on that
-  table; grants inherited from the dataset (or project) level do NOT appear
-  there. This job reports only what is **specific to the table**: the
-  directly-granted (group, role) pairs minus those whose group the dataset
-  already grants the same or a higher role (dataViewer < dataEditor <
-  dataOwner; dataset grants are resolved once per dataset). Tables with nothing
-  table-specific still get a row, with empty ``google_groups``/``workgroups``/
-  ``group_roles``.
-* Dataset-level access is inventoried separately by
-  ``dataset_workgroup_access_v1``, so effective access for a table is the
-  union of its row here and its dataset's row there.
-* Project- and org-level grants are not resolved.
-
 Error handling: a table or dataset deleted mid-run (NotFound) is skipped; any
 other error reading a table's IAM policy or its dataset's grants stops the run
 immediately (queued reads are cancelled) without writing a partial snapshot.
-
-Shared logic lives in ``bigquery_etl.data_governance.workgroup_access``.
 """
 
 import argparse

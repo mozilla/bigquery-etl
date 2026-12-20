@@ -1,9 +1,8 @@
 # table_workgroup_access_v1
 
 Per-table inventory of **table-specific** BigQuery **Data Viewer**, **Data
-Editor**, and **Data Owner** (`roles/bigquery.dataViewer`,
-`roles/bigquery.dataEditor`, `roles/bigquery.dataOwner`) **group** grants
-across every table and view in `moz-fx-data-shared-prod`.
+Editor**, and **Data Owner** **group** grants across every table and view in
+`moz-fx-data-shared-prod`.
 
 One row per table, produced weekly by [`query.py`](query.py) as part of the
 `bqetl_data_governance_metadata` DAG. Each run is a full snapshot written to the
@@ -37,37 +36,6 @@ are just empty:
 BigQuery cannot store a NULL `ARRAY`, so "nothing specific to this table" reads
 back as an **empty array** rather than NULL — filter with
 `ARRAY_LENGTH(google_groups) > 0`.
-
-Whether the mozilla-confidential data-viewers workgroup has read access is
-recorded per dataset, on
-[`dataset_workgroup_access_v1`](../dataset_workgroup_access_v1/README.md).
-
-## Access resolution
-
-`get_iam_policy` on a table returns only bindings set **directly** on that
-table; grants inherited from the dataset or project level do not appear there.
-Dataset-level grants are resolved once per dataset (via the dataset's access
-entries) purely so they can be subtracted here — they are inventoried in their
-own right by
-[`dataset_workgroup_access_v1`](../dataset_workgroup_access_v1/README.md).
-
-Effective read access for a table is therefore the union of the two tables:
-
-```sql
-SELECT
-  tbl.source_dataset,
-  tbl.source_table,
-  ARRAY_CONCAT(ds.workgroups, tbl.workgroups) AS workgroups,
-FROM
-  `moz-fx-data-shared-prod.data_governance_metadata_derived.table_workgroup_access_v1` AS tbl
-JOIN
-  `moz-fx-data-shared-prod.data_governance_metadata_derived.dataset_workgroup_access_v1` AS ds
-  USING (source_project, source_dataset, collected_at)
-```
-
-If a dataset's own grants cannot be read, every table in it is skipped rather
-than recorded — otherwise inherited grants would be misreported as
-table-specific. Project- and org-level grants are not resolved.
 
 ## Running manually
 

@@ -1,16 +1,12 @@
 friendly_name: Table Workgroup Access
 description: |-
-  Per-table inventory of table-specific BigQuery Data Viewer, Data Editor, and
-  Data Owner (roles/bigquery.dataViewer, dataEditor, dataOwner) group grants
-  for every table and view in moz-fx-data-shared-prod. One row per table,
-  listing the Google groups (and parsed workgroup names) granted a data role
-  directly on the table beyond what its dataset already grants, and the role
-  each holds. Tables with nothing table-specific still get a row, with empty
-  google_groups/workgroups/group_roles.
+  Per-table inventory of table-specific BigQuery workgroup read access for
+  every table and view in moz-fx-data-shared-prod, restricted to the most recent
+  collected_at (the latest partition of the underlying table).
 
-  Dataset-level grants are inventoried separately by dataset_workgroup_access_v1,
-  so effective read access for a table is the union of its row here and its
-  dataset's row there.
+  Tables with nothing table-specific still appear, with empty
+  google_groups/workgroups. See dataset_workgroup_access for the dataset-level
+  grants that also apply
 
   Produced weekly by a self-contained Python job that reads each table's IAM
   policy. Each run overwrites its own collected_at date partition.

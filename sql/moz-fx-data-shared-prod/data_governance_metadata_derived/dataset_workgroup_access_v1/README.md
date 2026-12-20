@@ -1,9 +1,8 @@
 # dataset_workgroup_access_v1
 
 Per-dataset inventory of **dataset-level** BigQuery **Data Viewer**, **Data
-Editor**, and **Data Owner** (`roles/bigquery.dataViewer`,
-`roles/bigquery.dataEditor`, `roles/bigquery.dataOwner`) **group** grants
-across every dataset in `moz-fx-data-shared-prod`.
+Editor**, and **Data Owner** **group** grants across every dataset in
+`moz-fx-data-shared-prod`.
 
 One row per dataset, produced weekly by [`query.py`](query.py) as part of the
 `bqetl_data_governance_metadata` DAG. Each run is a full snapshot written to the
@@ -32,30 +31,13 @@ Dataset-level grants apply to every table in the dataset, so they are recorded
 once here rather than repeated on every table.
 [`table_workgroup_access_v1`](../table_workgroup_access_v1/README.md) records
 only the access set **directly** on a table that is not already granted at the
-dataset level. Effective read access for a table is the union of the two:
-
-```sql
-SELECT
-  tbl.source_dataset,
-  tbl.source_table,
-  ARRAY_CONCAT(ds.workgroups, tbl.workgroups) AS workgroups,
-FROM
-  `moz-fx-data-shared-prod.data_governance_metadata_derived.table_workgroup_access_v1` AS tbl
-JOIN
-  `moz-fx-data-shared-prod.data_governance_metadata_derived.dataset_workgroup_access_v1` AS ds
-  USING (source_project, source_dataset, collected_at)
-```
-
-Project- and org-level grants are not resolved by either job.
+dataset level. The view `table_effective_access` gives the combination of the two.
 
 ## Running manually
 
 ```bash
 # full project snapshot for a given date
 python query.py --date 2026-07-24
-
-# enumerate what would be inventoried, no writes
-python query.py --date 2026-07-24 --dry-run
 ```
 
 The job makes one `datasets.get` call per dataset, so a full run is quick — far

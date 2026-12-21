@@ -64,7 +64,7 @@ smart_open==6.4.0
 sqlglot==28.5.0
 sqlparse==0.6.1
 stripe==6.4.0
-symbolic==12.16.3
+symbolic==13.9.0
 siggen==2.2.20241029
 tomli==2.5.0 # for backwards compatibility with python < 3.11
 types-python-dateutil==2.9.0.20261116

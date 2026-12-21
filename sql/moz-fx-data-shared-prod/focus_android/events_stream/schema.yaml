@@ -2919,10 +2919,6 @@ fields:
       type: STRING
       description: For preference_rollout recipes, the state of the rollout that had
         been applied previously.
-    - name: principal_type
-      type: STRING
-      description: The type of principal that was received. Expected values for this
-        field are NullPtr SystemPrincipal ExpandedPrincipal ContentPrincipal Unknown
     - name: principalType
       type: STRING
       description: The type of principal that was received. Expected values for this

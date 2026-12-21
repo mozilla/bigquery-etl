@@ -665,10 +665,10 @@ fields:
       type: BOOLEAN
       description: 'Depending on the type of event:
 
-        * Whether this was the final write at shutdown, to sessionstore.jsonlz4, rather
-        than a write to recovery.jsonlz4
+        * Whether this was the final write at shutdown
 
-        * Whether this was the final write at shutdown'
+        * Whether this was the final write at shutdown, to sessionstore.jsonlz4, rather
+        than a write to recovery.jsonlz4'
     - name: is_first_run
       type: BOOLEAN
       description: True the first time memories are generated for a user.
@@ -842,6 +842,9 @@ fields:
     - name: reader_mode
       type: BOOLEAN
       description: Whether reader mode text was used.
+    - name: receive_push_messages
+      type: BOOLEAN
+      description: True when this run was started with --receive-push-messages.
     - name: recovered
       type: BOOLEAN
       description: 'Depending on the type of event:
@@ -2477,9 +2480,9 @@ fields:
       type: INTEGER
       description: 'Depending on the type of event:
 
-        * Number of tabs actually closed.
+        * Number of tabs the action affected successfully.
 
-        * Number of tabs the action affected successfully.'
+        * Number of tabs actually closed.'
     - name: tabs_approved
       type: INTEGER
       description: number of tabs the user saved from the suggestions
@@ -3279,6 +3282,11 @@ fields:
         * The nsresult name reported by IOUtils, such as "NS_ERROR_FILE_NO_DEVICE_SPACE",
         or else the name of the DOMException or JS error the step failed with
 
+        * The nsresult name reported by IOUtils, such as "NS_ERROR_FILE_NO_DEVICE_SPACE",
+        or else the name of the DOMException or JS error the step failed with. "out_of_memory"
+        if the step ran out of memory, or the type of the thrown value (such as "string")
+        if it had no name
+
         * The interruption cause, `system_transient` or `system_permanent`.'
     - name: cc_csc
       type: STRING
@@ -3371,9 +3379,6 @@ fields:
       type: STRING
       description: Local wall clock time the monitor checks at, as zero padded HH:MM.
         Only present for daily and weekly schedules.
-    - name: choice
-      type: STRING
-      description: The GDPR choice. The value could be "Accept", "Reject" or "Custom".
     - name: clean
       type: STRING
       description: What we saw of the clean session file, one of "present", "absent"
@@ -3508,12 +3513,12 @@ fields:
 
         * JSON-encoded array of the component types in the generated page, in the
         order they are used, each formatted as component_layout (or just component
-        when it has no layout). An empty array on failure.
+        when it has no layout). These are the types that the model sent. An empty
+        array on failure.
 
         * JSON-encoded array of the component types in the generated page, in the
         order they are used, each formatted as component_layout (or just component
-        when it has no layout). These are the types that the model sent. An empty
-        array on failure.'
+        when it has no layout). An empty array on failure.'
     - name: computed
       type: STRING
       description: String that contains a comma-separated list of the final field
@@ -4467,6 +4472,9 @@ fields:
 
         * How the generation was requested: tab_list, tab_group, fxms, chat, or chat_followup
 
+        * How the generation was requested: tab_list, tab_group, fxms, toolbar, chat,
+        or chat_followup
+
         * How the modification was requested: chat, refresh, or chat_followup'
     - name: hresult
       type: STRING
@@ -5011,9 +5019,7 @@ fields:
 
         * Error name (e.g. TypeError, SyntaxError, or a custom Error name)
 
-        * name result
-
-        * Name of the shadowed property that was accessed.'
+        * name result'
     - name: networkID
       type: STRING
       description: 'Depending on the type of event:
@@ -5438,13 +5444,27 @@ fields:
     - name: previous_model
       type: STRING
       description: The model that was previously selected
+    - name: previous_push_run
+      type: STRING
+      description: 'Set when a --receive-push-messages run without a window happened
+        since the last run with one. Describes the most recent such run: "quit" if
+        it reached quit-application, "incomplete" otherwise.'
     - name: previous_shutdown
       type: STRING
-      description: How the previous session ended, according to the Crash Monitor
-        checkpoints. One of "clean" (the final session write completed), "final_state_write_incomplete"
+      description: 'Depending on the type of event:
+
+        * How the previous session ended, according to the Crash Monitor checkpoints.
+        One of "clean" (the final session write completed), "final_state_write_incomplete"
         (checkpoints were found but the final session write never completed, as after
         a crash) or "no_checkpoints" (there was no readable checkpoints file, as for
         a new profile).
+
+        * How the previous session ended, according to the Crash Monitor checkpoints.
+        One of "clean" (the final session write completed), "final_state_write_incomplete"
+        (checkpoints were found but the final session write never completed, as after
+        a crash) or "no_checkpoints" (there was no readable checkpoints file, as for
+        a new profile). Ignores runs that kept the previous checkpoints, such as --receive-push-messages
+        runs that opened no window.'
     - name: previous_version
       type: STRING
       description: The version that was previously installed. For a successful update,
@@ -5550,7 +5570,7 @@ fields:
 
         * Current provider id.
 
-        * Which p...'
+        * The pro...'
     - name: provider_id
       type: STRING
       description: The identifier of the search engine provider that is being used
@@ -5659,11 +5679,7 @@ fields:
         from
     - name: region
       type: STRING
-      description: 'Depending on the type of event:
-
-        * Number of times a region was selected
-
-        * The region where the GDPR consent is made. This is based on the IP location.'
+      description: Number of times a region was selected
     - name: remotetype
       type: STRING
       description: Information about the remoteType in which we triggered the load
@@ -5732,11 +5748,13 @@ fields:
         * "switch" when an existing tab was focused, "new" when a tab was opened,
         "error" when that attempt failed.
 
+        * Outcome of the action: success, partial_success, no_match, cancelled, or
+        error.
+
         * Undo result: success, partial_success, or error
 
         * The outcome of the attempt to pin, values include: - `success_pinned`: The
-        pin request was affirmed by the user. - `success_rejected`: The pin request
-        was rejected by the user...'
+        pin request was af...'
     - name: results
       type: STRING
       description: 'Depending on the type of event:
@@ -5884,9 +5902,6 @@ fields:
     - name: search
       type: STRING
       description: State of the search toggle, one of on, off or absent.
-    - name: search_domain
-      type: STRING
-      description: The Google search domain where the GDPR choice was made.
     - name: search_engine_default_id
       type: STRING
       description: The telemetry id of the search engine. Reflects `search.engine.default.engine_id`.
@@ -6209,11 +6224,11 @@ fields:
         failed, permissions_prompt, completed, site_warning, site_blocked,install_disabled_warning,
         download_started, download_completed, download_failed
 
-        * start / cancel / error / complete
-
         * The first step of the write that failed, one of "make_backups_dir", "move_clean",
         "migrate_legacy_clean", "write_clean", "write_recovery", "stat", "copy_upgrade_backup",
         "list_backups", "remove_old_backup" or "unknown"
+
+        * start / cancel / error / complete
 
         * step and description of opt-in screen interaction
 
@@ -6239,15 +6254,15 @@ fields:
         * How the request was submitted: button, enter, follow-up, shortcuts, starter,
         or suggestion
 
+        * How the request was submitted: button, enter, follow-up, fxms, menu, resume,
+        retry, shortcuts, starter, suggestion, or toolbar. Messaging surfaces may
+        supply their own value instead of fxms
+
         * How the request was submitted: button, enter, follow-up, resume, retry,
         shortcuts, starter, or suggestion
 
         * How the request was submitted: button, enter, follow-up, menu, resume, retry,
-        shortcuts, starter, or suggestion
-
-        * How the request was submitted: button, enter, follow-up, fxms, menu, resume,
-        retry, shortcuts, starter, suggestion, or toolbar. Messaging surfaces may
-        supply their own value instead of fxms'
+        shortcuts, starter, or suggestion'
     - name: surface
       type: STRING
       description: 'Depending on the type of event:
@@ -6456,15 +6471,15 @@ fields:
         * The reason why this confirmation was triggered. Values: [cp-connectivity,
         pref-change, context-init, retry, failed-lookups]
 
+        * How the action was triggered: tab_mention or description.
+
         * The entry point that requested the launch. One of: switch, menu, keyboard_shortcut,
         startup, settings, bedrock, asrouter, or other. Messaging surfaces may supply
         their own value instead of asrouter
 
         * The reason the Smart Window was opened. One of: switch, menu, new_window,
         open_browser, undo_close, keyboard_shortcut, settings, bedrock, asrouter,
-        or other. Messaging surfaces may supply their own value instead of asrouter
-
-        * The caus...'
+        or other. Messaging surfac...'
     - name: triggers
       type: STRING
       description: List of trigger objects in a json string

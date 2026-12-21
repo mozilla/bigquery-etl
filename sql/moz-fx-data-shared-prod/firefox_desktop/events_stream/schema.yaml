@@ -544,16 +544,16 @@ fields:
 
         * Whether the user is signed in to their Firefox Account
 
-        * Whether the user is signed in to their Firefox Account when the launch is
-        requested. False means the launch sends the user through the sign-in flow
-        first
-
         * Whether a verified Mozilla account is signed in when the launch is requested.
         Reflects the Mozilla account only, so it is false by default for guest users;
         see auth_provider
 
         * Whether a verified Mozilla account is signed in. Reflects the Mozilla account
-        only, so it is false by default for guest users; see auth_provider'
+        only, so it is false by default for guest users; see auth_provider
+
+        * Whether the user is signed in to their Firefox Account when the launch is
+        requested. False means the launch sends the user through the sign-in flow
+        first'
     - name: generation_triggered
       type: BOOLEAN
       description: True when the scheduler found enough new evidence to generate memories.
@@ -722,10 +722,10 @@ fields:
       type: BOOLEAN
       description: 'Depending on the type of event:
 
-        * Whether this was the final write at shutdown, to sessionstore.jsonlz4, rather
-        than a write to recovery.jsonlz4
+        * Whether this was the final write at shutdown
 
-        * Whether this was the final write at shutdown'
+        * Whether this was the final write at shutdown, to sessionstore.jsonlz4, rather
+        than a write to recovery.jsonlz4'
     - name: is_first_run
       type: BOOLEAN
       description: True the first time memories are generated for a user.
@@ -924,6 +924,9 @@ fields:
     - name: reader_mode
       type: BOOLEAN
       description: Whether reader mode text was used.
+    - name: receive_push_messages
+      type: BOOLEAN
+      description: True when this run was started with --receive-push-messages.
     - name: recomputed
       type: BOOLEAN
       description: False for the first set of suggestions offered for a window, true
@@ -2620,12 +2623,12 @@ fields:
 
         * Number of tabs open in the window.
 
+        * Number of tabs in the open windows of the session that was loaded, as read
+        from the file. Unset if no session could be loaded.
+
         * Number of tabs restored
 
         * The number of tabs in the group when it was created
-
-        * Number of tabs in the open windows of the session that was loaded, as read
-        from the file. Unset if no session could be loaded.
 
         * Number of open tabs included as context.
 
@@ -3498,6 +3501,11 @@ fields:
         * The nsresult name reported by IOUtils, such as "NS_ERROR_FILE_NO_DEVICE_SPACE",
         or else the name of the DOMException or JS error the step failed with
 
+        * The nsresult name reported by IOUtils, such as "NS_ERROR_FILE_NO_DEVICE_SPACE",
+        or else the name of the DOMException or JS error the step failed with. "out_of_memory"
+        if the step ran out of memory, or the type of the thrown value (such as "string")
+        if it had no name
+
         * The interruption cause, `system_transient` or `system_permanent`.'
     - name: cc_csc
       type: STRING
@@ -3746,12 +3754,12 @@ fields:
 
         * JSON-encoded array of the component types in the generated page, in the
         order they are used, each formatted as component_layout (or just component
-        when it has no layout). An empty array on failure.
+        when it has no layout). These are the types that the model sent. An empty
+        array on failure.
 
         * JSON-encoded array of the component types in the generated page, in the
         order they are used, each formatted as component_layout (or just component
-        when it has no layout). These are the types that the model sent. An empty
-        array on failure.'
+        when it has no layout). An empty array on failure.'
     - name: computed
       type: STRING
       description: String that contains a comma-separated list of the final field
@@ -4775,6 +4783,9 @@ fields:
         * How the generation was requested: tab_list, tab_group, fxms, toolbar, chat,
         or chat_followup
 
+        * How the generation was requested: tab_list, tab_group, fxms, toolbar, chat,
+        chat_followup, or digest
+
         * How the modification was requested: chat, refresh, or chat_followup'
     - name: hresult
       type: STRING
@@ -5621,7 +5632,11 @@ fields:
         while the model does not classify the page yet.'
     - name: pane
       type: STRING
-      description: Identifier for the page (paneGeneral, paneSearchResults, etc).
+      description: 'Depending on the type of event:
+
+        * Identifier for the page (paneGeneral, paneSearchResults, etc).
+
+        * Identifier for the page (paneSync, paneSearchResults, etc).'
     - name: panel
       type: STRING
       description: Sidebar panel is currently open if any.
@@ -5794,13 +5809,27 @@ fields:
     - name: previous_model
       type: STRING
       description: The model that was previously selected
+    - name: previous_push_run
+      type: STRING
+      description: 'Set when a --receive-push-messages run without a window happened
+        since the last run with one. Describes the most recent such run: "quit" if
+        it reached quit-application, "incomplete" otherwise.'
     - name: previous_shutdown
       type: STRING
-      description: How the previous session ended, according to the Crash Monitor
-        checkpoints. One of "clean" (the final session write completed), "final_state_write_incomplete"
+      description: 'Depending on the type of event:
+
+        * How the previous session ended, according to the Crash Monitor checkpoints.
+        One of "clean" (the final session write completed), "final_state_write_incomplete"
         (checkpoints were found but the final session write never completed, as after
         a crash) or "no_checkpoints" (there was no readable checkpoints file, as for
         a new profile).
+
+        * How the previous session ended, according to the Crash Monitor checkpoints.
+        One of "clean" (the final session write completed), "final_state_write_incomplete"
+        (checkpoints were found but the final session write never completed, as after
+        a crash) or "no_checkpoints" (there was no readable checkpoints file, as for
+        a new profile). Ignores runs that kept the previous checkpoints, such as --receive-push-messages
+        runs that opened no window.'
     - name: previous_version
       type: STRING
       description: The version that was previously installed. For a successful update,
@@ -6392,9 +6421,9 @@ fields:
       type: STRING
       description: 'Depending on the type of event:
 
-        * One of * `disabled` * `optional` * `required`
-
         * Identifier for the setting.
+
+        * One of * `disabled` * `optional` * `required`
 
         * The newly selected HTTPS-Only Mode setting for the site: "on", "off" or
         "off-temporarily".'

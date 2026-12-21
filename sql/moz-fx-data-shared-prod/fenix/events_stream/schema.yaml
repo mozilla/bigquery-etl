@@ -768,7 +768,10 @@ fields:
         * Whether unenrolling from all Firefox Labs completed without error. False
         when the user cancelled the dialog without restoring or an issue occurred.
 
-        * Whether the Google Lens search produced a result that was shown to the user.'
+        * Whether the Google Lens search produced a result that was shown to the user.
+
+        * Whether Google Lens returned a result to open: true only when the upload
+        request got a 2xx response that redirected to a results page.'
     - name: success
       type: BOOLEAN
       description: 'Depending on the type of event:
@@ -1108,9 +1111,15 @@ fields:
         with, e.g. 401, 429, 500. Set only for a run that got one.
     - name: http_status_code
       type: INTEGER
-      description: The HTTP status code of the Google Lens image upload request, when
-        available. Null when no such request was made, or when the shown result came
-        from the by-URL fallback rather than the client-side upload.
+      description: 'Depending on the type of event:
+
+        * The HTTP status code of the Google Lens image upload request, when available.
+        Null when no such request was made, or when the shown result came from the
+        by-URL fallback rather than the client-side upload.
+
+        * The HTTP status code of the Google Lens image upload request. Null when
+        that request got no response: the image could not be read, decoded or downloaded,
+        or the upload hit a network error or timeout.'
     - name: httpStatus
       type: INTEGER
       description: HTTP status returned by the Guardian enrollment endpoint, or 0
@@ -1336,8 +1345,6 @@ fields:
       type: INTEGER
       description: 'Depending on the type of event:
 
-        * The tile placement (1-based)
-
         * The 1-based position of the item after being hidden: in the top-level hidden
         items list (ignoring the items inside a hidden More), or among the items inside
         the hidden More that the app can show when moved into a hidden More.
@@ -1351,6 +1358,8 @@ fields:
 
         * The flat 1-based position of the item among the shown items after being
         shown again (where More counts as an entry followed by its shown sub-items).
+
+        * The tile placement (1-based)
 
         * The position of the clicked recent site suggestion.
 
@@ -1443,6 +1452,8 @@ fields:
       type: INTEGER
       description: 'Depending on the type of event:
 
+        * The number of tabs added to the group.
+
         * The number of selected tabs bookmarked.
 
         * The number of selected tabs closed.
@@ -1453,7 +1464,7 @@ fields:
 
         * The number of tabs in the shared tab group.
 
-        * The number of tabs added to the group.
+        * The number of tabs moved to the group.
 
         * Number of tabs the user chose for this action.'
     - name: tab_cpu_hundredths
@@ -1618,6 +1629,10 @@ fields:
     type: RECORD
     description: String event extras.
     fields:
+    - name: access_point
+      type: STRING
+      description: 'Where the change was made from. One of: tabs_tray, browser_menu,
+        contextual_menu, group_strip.'
     - name: account_state
       type: STRING
       description: 'Depending on the type of event:
@@ -2651,7 +2666,13 @@ fields:
 
         * Any extra information about the card clicked.
 
-        * Any extra information about the card displayed.'
+        * Any extra information about the card displayed.
+
+        * Sub-position on the bar. Populated only for `source = url_bar` on the home
+        and browser surfaces, where it is one of: browser_start, page_start, page_end,
+        browser_end. Not populated for the buttons shown while the address bar is
+        in edit mode: search_engine_selector, clear, microphone, qr_code, lens and
+        lens_qr. For the `search_engine_selected` item it instead ...'
     - name: failed_step
       type: STRING
       description: 'The step a failed attempt was at: model-download, model-cache
@@ -2832,7 +2853,18 @@ fields:
         in the section (shown or hidden), or the id of the item it was inside of (`more`).
 
         * Where the item was before being shown again: the section id (`tools`) when
-        at the hidden top level, or the id of the hidden item it was inside of (`more`).'
+        at the hidden top level, or the id of the hidden item it was inside of (`more`).
+
+        * Where the item was before being hidden: the section id (`tools` or `tabs_controls`)
+        when directly in the section, or the id of the item it was inside of (`more`).
+
+        * Where the item was before being hidden: the section id (`tools`, `accounts_and_settings`
+        or `tabs_controls`) when directly in the section, or the id of the item it
+        was inside of (`more`).
+
+        * Where the item was before the move: the section id (`tools` or `tabs_controls`)
+        when directly in the section (shown or hidden), or the id of the item it was
+        inside of (...'
     - name: from_language
       type: STRING
       description: 'Depending on the type of event:
@@ -2911,7 +2943,10 @@ fields:
         (the screen shows it collapsed), and an item the user hid on its own is listed.
         Each name is one of: bookmark, find_in_page, desktop_site, extensions, more,
         translate, summarize_page, move_to_normal_tabs, report_broken_site, shortcut,
-        add_to_home_screen, tab_group, open_in_app, save_as_pdf, print.'
+        add_to_home_screen, tab_group, open_in_app, save_as_pdf, print.
+
+        * Comma separated names of the items the user removed from the menu, from
+        top to bottom, top level ...'
     - name: hidden_sections
       type: STRING
       description: 'Comma separated names of the sections marked as hidden in the
@@ -3045,13 +3080,11 @@ fields:
         qr_code, home, reader_mode, microphone, open_in_fenix, close, site_custom,
         search_engine_selector, search_engine_selected, translate, summarize.
 
-        * A string containing the name of the shortcut the user selected. These items
-        include: new_tab, share, bookmark, translate, homepage, back
-
-        * A string containing the name of the shortcut the user selected. These items
-        include: new_tab, share, bookmark, translate, homepage, back, none.
-
-        * The name of the item that could not be moved. One ...'
+        * A string containing the name of the button the user tapped. These items
+        include: navigate_back, navigate_back_long_press, navigate_forward, navigate_forward_long_press,
+        add_new_tab, add_new_private_tab, tab_counter, tab_counter_long_press, menu,
+        share, clear, refresh, stop, add_bookmark, edit_bookmark, security_indicator,
+        qr_code, ho...'
     - name: item_preference_key
       type: STRING
       description: The preference key of the setting clicked on.
@@ -3362,7 +3395,10 @@ fields:
         of `shown_items` are inside More and which are directly in the section. Each
         name is one of: bookmark, find_in_page, desktop_site, extensions, more, translate,
         summarize_page, move_to_normal_tabs, report_broken_site, shortcut, add_to_home_screen,
-        tab_group, open_in_app, save_as_pdf, print.'
+        tab_group, open_in_app, save_as_pdf, print.
+
+        * Comma separated names of the shown items inside More, from top to bottom
+        (empty if none). Only More has items inside ...'
     - name: name
       type: STRING
       description: 'Depending on the type of event:
@@ -3803,16 +3839,16 @@ fields:
         * The reason why process has exited. See ApplicationExitInfo for the reason
         values.
 
+        * Why the move was refused. One of: `inside_item`, when an item that has to
+        stay directly in the section (today only Extensions) was dropped inside another
+        item (today only More); or `last_shown_item`, when the last item shown in
+        the menu was dragged over the hidden items, which is when the message appears
+        (at most once per drag, also when the user then drags it back and drops it
+        where it was), or was hidden with an accessibility action.
+
         * caught-exception, uncaught-exception, pausing, debugger-statement or breakpoint.
 
-        * A string that identifies the reason for resetting the storage.local IndexedDB
-        database. e.g. - "ObjectStoreNotFound": (The IndexedDB instance is missing
-        the expected ObjectStorage name). - "RejectedClear:ERROR_NAME": (The storage.local.clear
-        method has hit an unexpected error while iterating over the database keys,
-        ERROR_NAME is either a DOMException error name or "OtherError" in case of
-        non-DOMException errors).
-
-        * A string that identifies ...'
+        * A ...'
     - name: record_type
       type: STRING
       description: 'Depending on the type of event:
@@ -3966,6 +4002,11 @@ fields:
 
         * The id of the section whose items are edited. One of: tools.
 
+        * The id of the section whose items are edited. One of: tools, tabs_controls.
+
+        * The id of the section whose items are edited. One of: tools, accounts_and_settings,
+        tabs_controls.
+
         * The name of the moved section. One of: page_controls, reader_view, vpn,
         tools, library, accounts_and_settings, tabs_controls, quit.'
     - name: selected_total
@@ -4083,7 +4124,9 @@ fields:
         More (1-based placement by position). More is listed even when none of its
         items is shown. Each name is one of: bookmark, find_in_page, desktop_site,
         extensions, more, translate, summarize_page, move_to_normal_tabs, report_broken_site,
-        shortcut, add_to_home_screen, tab_group, open_in_app, save_as_pdf, print.'
+        shortcut, add_to_home_screen, tab_group, open_in_app, save_as_pdf, print.
+
+        * Comma separated names of the items the screen lists as shown, from top to...'
     - name: shown_sections
       type: STRING
       description: 'Comma separated names of the sections marked as showing in the
@@ -4398,7 +4441,19 @@ fields:
         in the section (shown or hidden), or the id of the item it is inside of (`more`).
 
         * Where the item is after being shown again: the section id (`tools`) when
-        directly in the section, or the id of the item it was moved into (`more`).'
+        directly in the section, or the id of the item it was moved into (`more`).
+
+        * Where the item is after being hidden: the section id (`tools` or `tabs_controls`)
+        when at the hidden top level, or the id of the hidden item it was moved into
+        (`more`).
+
+        * Where the item is after being hidden: the section id (`tools`, `accounts_and_settings`
+        or `tabs_controls`) when at the hidden top level, or the id of the hidden
+        item it was moved into (`more`).
+
+        * Where the item is after the move: the section id (`tools` or `tabs_controls`)
+        when directly in the section (shown or hidden), or the id of the item it is
+        inside ...'
     - name: to_language
       type: STRING
       description: 'Depending on the type of event:
@@ -4579,6 +4634,9 @@ fields:
 
         * The search widget variant the user tapped. Possible values are: `search_bar`,
         `search_bar_actions`, `bar_compact` or `legacy`.
+
+        * The search widget variant the user tapped. Possible values are: `search_bar_actions`,
+        `bar_compact` or `legacy`. The `search_bar` variant has no Google Lens button.
 
         * The search widget variant the user added. Possible values are: `search_bar`,
         `search_bar_actions`, `bar_compact` or `legacy`.'

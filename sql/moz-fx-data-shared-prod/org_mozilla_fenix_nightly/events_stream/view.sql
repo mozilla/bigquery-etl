@@ -313,6 +313,7 @@ SELECT
       LAX_INT64(event_extra.words_removed) AS `words_removed`
     ) AS `quantity`,
     STRUCT(
+      JSON_VALUE(event_extra.access_point) AS `access_point`,
       JSON_VALUE(event_extra.account_state) AS `account_state`,
       JSON_VALUE(event_extra.acFieldName) AS `acFieldName`,
       JSON_VALUE(event_extra.action) AS `action`,

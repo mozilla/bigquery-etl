@@ -9601,6 +9601,18 @@ fields:
       type: STRING
       description: Whether a page contains super() in the extends clause of a class
         nested in a derived class constructor
+    - name: use_counter2_permissionspolicyheader_document
+      type: STRING
+      description: Whether a document uses a Permissions-Policy header
+    - name: use_counter2_permissionspolicyheader_page
+      type: STRING
+      description: Whether a page uses a Permissions-Policy header
+    - name: use_counter2_permissionspolicynonemptyallowattribute_document
+      type: STRING
+      description: Whether a document uses a non-empty iframe allow attribute
+    - name: use_counter2_permissionspolicynonemptyallowattribute_page
+      type: STRING
+      description: Whether a page uses a non-empty iframe allow attribute
   - name: processes
     type: RECORD
     fields:
@@ -19107,6 +19119,18 @@ fields:
           type: STRING
           description: Whether a page contains super() in the extends clause of a
             class nested in a derived class constructor
+        - name: use_counter2_permissionspolicyheader_document
+          type: STRING
+          description: Whether a document uses a Permissions-Policy header
+        - name: use_counter2_permissionspolicyheader_page
+          type: STRING
+          description: Whether a page uses a Permissions-Policy header
+        - name: use_counter2_permissionspolicynonemptyallowattribute_document
+          type: STRING
+          description: Whether a document uses a non-empty iframe allow attribute
+        - name: use_counter2_permissionspolicynonemptyallowattribute_page
+          type: STRING
+          description: Whether a page uses a non-empty iframe allow attribute
 - name: sample_id
   type: INTEGER
   description: Hashed version of client_id (if present) useful for partitioning; ranges

@@ -16,9 +16,21 @@ RUN pip install --no-deps -r requirements.txt && \
 
 FROM google/cloud-sdk:${GOOGLE_CLOUD_SDK_VERSION}-alpine AS google-cloud-sdk
 
+# GitHub CLI apt repo (https://github.com/cli/cli/blob/trunk/docs/install_linux.md)
+FROM base AS gh-apt-repo
+RUN apt-get update -qqy && apt-get install -qqy curl \
+  && mkdir -p -m 755 /etc/apt/keyrings \
+  && curl -fsSL -o /etc/apt/keyrings/githubcli-archive-keyring.gpg https://cli.github.com/packages/githubcli-archive-keyring.gpg \
+  && chmod go+r /etc/apt/keyrings/githubcli-archive-keyring.gpg \
+  && echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" \
+    > /etc/apt/sources.list.d/github-cli.list
+
 FROM base
-# add bash for entrypoint
-RUN mkdir -p /usr/share/man/man1 && apt-get update -qqy && apt-get install -qqy bash git jq
+COPY --from=gh-apt-repo /etc/apt/keyrings/githubcli-archive-keyring.gpg /etc/apt/keyrings/
+COPY --from=gh-apt-repo /etc/apt/sources.list.d/github-cli.list /etc/apt/sources.list.d/
+# add bash for entrypoint; libatomic1 is required by the node binary bundled with playwright;
+# gh is for open-deletion-prs, unpinned so it gets fixes
+RUN mkdir -p /usr/share/man/man1 && apt-get update -qqy && apt-get install -qqy bash git jq libatomic1 gh
 COPY --from=google-cloud-sdk /google-cloud-sdk /google-cloud-sdk
 ENV PATH=/google-cloud-sdk/bin:$PATH
 COPY --from=python-deps /usr/local /usr/local

@@ -47,7 +47,7 @@ from bigquery_etl.deprecation import (
     split_references,
     tracked_files,
 )
-from bigquery_etl.deprecation.deletion_prs import DeletionPrs
+from bigquery_etl.deprecation.deletion_prs import DeletionPrs, find_github_usernames
 from bigquery_etl.metadata.parse_metadata import (
     DATASET_METADATA_FILE,
     DatasetMetadata,
@@ -68,6 +68,7 @@ from bigquery_etl.metadata.validate_metadata import (
 )
 
 from ..cli.utils import (
+    billing_project_option,
     flush_stdin,
     parallelism_option,
     paths_matching_name_pattern,
@@ -283,7 +284,8 @@ def _update_dataset_metadata(retained_dataset_roles, dataset_info):
     "--add_managed_label",
     is_flag=True,
     default=False,
-    help='Add a label "managed" to published tables for lifecycle management',
+    help='Add a label "managed" to published tables (not views) for lifecycle management. '
+    "Views get the label during view deploy.",
 )
 def publish(
     name: str,
@@ -641,8 +643,11 @@ def _warn_other_references(other: dict[Path, dict[str, list[Path]]] | None) -> N
     help="""
     Open one PR per owner (uses first owner if there are multiple) that deletes
     their managed, deprecated tables and views whose deletion_date has passed.
-    Reviews are requested from team owners, or mozilla/dataplatform-wg if there
-    are none, and GitHub adds CODEOWNERS. Email owners are listed in the PR.
+    Owners are mentioned and requested as reviewers: teams, and email owners
+    whose GitHub username is in PMO.
+    GitHub adds CODEOWNERS, and mozilla/dataplatform-developers-wg is requested if no one
+    else can be. If PMO can't be queried, the dry run warns and other runs fail
+    before changing any PR.
 
     Open PRs are updated when their artifacts change or they conflict with main,
     and closed when none of their artifacts are due any more. A PR closed without
@@ -675,14 +680,22 @@ def _warn_other_references(other: dict[Path, dict[str, list[Path]]] | None) -> N
     "Can be repeated. Doesn't touch other owners' PRs.",
 )
 @reference_repo_option
+@billing_project_option()
 def open_deletion_prs(
     sql_dir: str,
     dry_run: bool,
     owners: tuple[str, ...],
     reference_repos: tuple[str, ...],
+    billing_project: str | None,
 ) -> None:
     """Open PRs that delete managed, past-due deprecated artifacts."""
-    prs = DeletionPrs(sql_dir, owners, [Path(r) for r in reference_repos])
+    find_usernames = partial(find_github_usernames, billing_project=billing_project)
+    prs = DeletionPrs(
+        sql_dir,
+        owners,
+        [Path(r) for r in reference_repos],
+        find_usernames=find_usernames,
+    )
     if dry_run:
         prs.dry_run(date.today())
     elif not prs.run(date.today()):

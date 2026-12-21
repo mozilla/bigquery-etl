@@ -56,6 +56,7 @@ jobs:
       deploy: ${{ steps.set-flags.outputs.deploy }}
       validate-sql: ${{ steps.set-flags.outputs.validate-sql }}
       validate-bqetl: ${{ steps.set-flags.outputs.validate-bqetl }}
+      validate-docker: ${{ steps.set-flags.outputs.validate-docker }}
     steps:
       - &checkout-with-history
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
@@ -102,16 +103,30 @@ jobs:
             requirements.in
             .github/workflows/**
           base_sha: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+      - id: changed-files-docker
+        uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96  # v47.0.6
+        with:
+          files: |
+            Dockerfile
+            .dockerignore
+            requirements.txt
+            pyproject.toml
+            script/entrypoint
+            .github/workflows/build.yml
+            .bigqueryrc
+          base_sha: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
       - name: Decide which jobs to run
         id: set-flags
         env:
           VALIDATE_ROUTINES: ${{ steps.changed-files-routines.outputs.any_changed }}
           VALIDATE_SQL: ${{ steps.changed-files-sql.outputs.any_changed }}
           VALIDATE_BQETL: ${{ steps.changed-files-bqetl.outputs.any_changed }}
+          VALIDATE_DOCKER: ${{ steps.changed-files-docker.outputs.any_changed }}
         run: |
           echo "validate-routines=$VALIDATE_ROUTINES" >> $GITHUB_OUTPUT
           echo "validate-sql=$VALIDATE_SQL" >> $GITHUB_OUTPUT
           echo "validate-bqetl=$VALIDATE_BQETL" >> $GITHUB_OUTPUT
+          echo "validate-docker=$VALIDATE_DOCKER" >> $GITHUB_OUTPUT
           if [[ "$GITHUB_REF" == "refs/heads/main" ]]; then
             echo "deploy=true" >> $GITHUB_OUTPUT
           else
@@ -150,6 +165,19 @@ jobs:
           # hashFiles('requirements.txt') so a branch that changes deps lands in
           # its own entry rather than overwriting main's.
           save-cache: true
+
+  validate-docker-build:
+    name: Validate Docker Build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    needs: [decide-runs]
+    if: needs.decide-runs.outputs.validate-docker == 'true'
+    steps:
+      - *checkout
+      # check for build errors
+      - name: Build the Docker image
+        run: docker build .
 
   verify-requirements:
     name: Verify Requirements
@@ -202,7 +230,7 @@ jobs:
     if: needs.decide-runs.outputs.validate-sql == 'true' || github.event_name == 'pull_request'
     permissions:
       contents: read
-      pull-requests: write  # to request @mozilla/dataplatform-wg review
+      pull-requests: write  # to request @mozilla/dataplatform-developers-wg review
     uses: ./.github/workflows/flag-sensitive-flows.yml
     with:
       python-version: ${{ needs.build.outputs.python-version }}

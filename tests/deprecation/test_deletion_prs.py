@@ -3,7 +3,7 @@ import shutil
 import subprocess
 from datetime import date
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
 import click
 import pytest
@@ -14,7 +14,8 @@ from bigquery_etl.deprecation.deletion_prs import (
     Batch,
     DeletionPrs,
     body_marker,
-    get_review_teams,
+    find_github_usernames,
+    get_reviewers,
     owner_slug,
     plan_action,
     pr_body,
@@ -74,19 +75,49 @@ def test_owner_slug(owner, slug):
     assert owner_slug(owner) == slug
 
 
-class TestReviewTeams:
-    def test_team_owners_normalized_and_deduplicated(self, tmp_path):
+class TestReviewers:
+    def test_owners_normalized_and_deduplicated(self, tmp_path):
         artifacts = [
-            artifact(tmp_path, "a_v1", owners=["a@mozilla.com", "mozilla/team"]),
-            artifact(tmp_path, "b_v1", owners=["@mozilla/Team", "mozilla/other"]),
+            artifact(tmp_path, "a_v1", owners=["A@mozilla.com", "mozilla/team"]),
+            artifact(tmp_path, "b_v1", owners=["@mozilla/Team", "a@mozilla.com"]),
         ]
 
-        assert get_review_teams(artifacts) == ["mozilla/team", "mozilla/other"]
+        assert get_reviewers(artifacts, {"a@mozilla.com": "auser"}) == (
+            ["auser"],
+            ["mozilla/team"],
+        )
 
-    def test_falls_back_to_dataplatform_wg(self, tmp_path):
-        assert get_review_teams([artifact(tmp_path, "t_v1")]) == [
-            "mozilla/dataplatform-wg"
+    @pytest.mark.parametrize(
+        "usernames, reviewers",
+        [
+            ({}, ([], ["mozilla/dataplatform-developers-wg"])),
+            ({"a@mozilla.com": "auser"}, (["auser"], [])),
+        ],
+    )
+    def test_falls_back_to_team(self, tmp_path, usernames, reviewers):
+        assert get_reviewers([artifact(tmp_path, "t_v1")], usernames) == reviewers
+
+
+class TestFindGithubUsernames:
+    def test_matches_primary_and_alternate_emails(self):
+        rows = [
+            {"email": "a@mozilla.com", "alternate_emails": [], "github_username": "al"},
+            {
+                "email": "b@mozilla.com",
+                "alternate_emails": ["b@firefox.gcp.mozilla.com"],
+                "github_username": "bl",
+            },
         ]
+        emails = {"a@mozilla.com", "b@firefox.gcp.mozilla.com", "c@mozilla.com"}
+        with patch("bigquery_etl.deprecation.deletion_prs.bigquery.Client") as client:
+            client.return_value.query.return_value.result.return_value = rows
+
+            usernames = find_github_usernames(emails, billing_project="billing")
+
+        assert usernames == {"a@mozilla.com": "al", "b@firefox.gcp.mozilla.com": "bl"}
+        client.assert_called_once_with(project="billing")
+        config = client.return_value.query.call_args.kwargs["job_config"]
+        assert config.query_parameters[0].values == sorted(emails)
 
 
 def marker(*names, deletion_date=date(2026, 1, 1)):
@@ -126,7 +157,7 @@ class TestPrBody:
         private = tmp_path / "private-bigquery-etl"
         other = {private: {f"{PROJECT}.d.t_v1": [Path("sql/secret_v1/query.sql")]}}
 
-        body = pr_body(batch, references, tmp_path, other)
+        body = pr_body(batch, references, tmp_path, other, {})
         to_fix, kept = body.split("Don't edit these")
 
         assert f"| `{PROJECT}.d.t_v1` | 2026-01-01 | `sql/{PROJECT}/d/t_v1` |" in body
@@ -147,21 +178,24 @@ class TestPrBody:
         add_artifact(tmp_path, "t_v1")
         batch = Batch("a@mozilla.com", [artifact(tmp_path, "t_v1")])
 
-        assert "Other repos weren't searched" in pr_body(batch, {}, tmp_path, {})
+        assert "Other repos weren't searched" in pr_body(batch, {}, tmp_path, {}, {})
 
 
 class FakeGitHub:
     """Stands in for the gh CLI, with a list of open PRs."""
 
-    def __init__(self, open_prs=()):
+    def __init__(self, open_prs=(), rejected_reviewers=()):
         self.open_prs = [
             {"isCrossRepository": False, "body": "", **pr} for pr in open_prs
         ]
+        self.rejected_reviewers = set(rejected_reviewers)
         self.calls = []
         self.bodies = []
 
     def __call__(self, args, input=None):
         self.calls.append(args)
+        if args[:2] == ["api", "--method"] and args[-1] in self.rejected_reviewers:
+            raise subprocess.CalledProcessError(1, args, stderr="not a collaborator")
         # PRs are only opened and closed in origin's repo
         assert "--repo" not in args or args[args.index("--repo") + 1] == REPO
         if input is not None:
@@ -276,14 +310,81 @@ class TestOpenPrs:
         ) == ("chore: delete deprecated artifacts owned by b@mozilla.com\n")
         # reviewers are requested one per call, here only the fallback
         assert [c[-1] for c in gh.commands("api")] == [
-            "team_reviewers[]=dataplatform-wg",
-            "team_reviewers[]=dataplatform-wg",
+            "team_reviewers[]=dataplatform-developers-wg",
+            "team_reviewers[]=dataplatform-developers-wg",
         ]
         # PR b warns about a_v1's reference, though PR a deletes a_v1
         assert f"sql/{PROJECT}/d/a_v1/query.sql" in gh.bodies[1]
         # back on the original branch, with nothing deleted there
         assert git(repo, "rev-parse", "--abbrev-ref", "HEAD") == "feature\n"
         assert (repo / "sql" / PROJECT / "d" / "a_v1").exists()
+
+    def test_owners_with_usernames_are_reviewers(self, repo):
+        gh = FakeGitHub()
+        find_usernames = MagicMock(return_value={"a@mozilla.com": "auser"})
+
+        ok, output = run(repo, gh, find_usernames=find_usernames)
+
+        assert ok, output
+        # one lookup for all batches
+        find_usernames.assert_called_once_with({"a@mozilla.com", "b@mozilla.com"})
+        assert [c[-1] for c in gh.commands("api")] == [
+            "reviewers[]=auser",
+            "team_reviewers[]=dataplatform-developers-wg",  # b has no username
+        ]
+        # the matched owner's email is replaced by the mention
+        assert "Owners: @auser" in gh.bodies[0]
+        assert "a@mozilla.com" not in gh.bodies[0]
+
+    def test_falls_back_to_team_when_no_owner_can_be_requested(self, repo):
+        gh = FakeGitHub(rejected_reviewers={"reviewers[]=auser"})
+        find_usernames = MagicMock(return_value={"a@mozilla.com": "auser"})
+
+        ok, output = run(
+            repo, gh, find_usernames=find_usernames, owners=["a@mozilla.com"]
+        )
+
+        assert ok, output
+        assert [c[-1] for c in gh.commands("api")] == [
+            "reviewers[]=auser",
+            "team_reviewers[]=dataplatform-developers-wg",
+        ]
+        assert "Could not request a review from @auser: not a collaborator" in output
+
+    def test_requests_every_reviewer_after_one_works(self, repo):
+        gh = FakeGitHub()
+        prs = DeletionPrs(str(repo / "sql"), echo=print, gh=gh)
+        prs.repo = REPO
+
+        prs._request_reviewers(1, ["user1", "user2"], [])
+
+        assert [c[-1] for c in gh.commands("api")] == [
+            "reviewers[]=user1",
+            "reviewers[]=user2",
+        ]
+
+    def test_failed_username_lookup_stops_the_run(self, repo):
+        gh = FakeGitHub()
+
+        with pytest.raises(click.ClickException, match="no access"):
+            run(repo, gh, find_usernames=MagicMock(side_effect=Exception("no access")))
+
+        assert not gh.commands("pr", "create")
+        assert git(repo, "rev-parse", "--abbrev-ref", "HEAD") == "feature\n"
+
+    def test_dry_run_warns_when_usernames_cant_be_looked_up(self, repo):
+        echoed = []
+        find_usernames = MagicMock(side_effect=Exception("no access"))
+        prs = DeletionPrs(
+            str(repo / "sql"), echo=echoed.append, find_usernames=find_usernames
+        )
+
+        prs.dry_run(TODAY)
+
+        output = "\n".join(echoed)
+        assert "Warning: Could not look up GitHub usernames: no access" in output
+        assert "Reviewers: mozilla/dataplatform-developers-wg" in output
+        assert "No GitHub username found" not in output
 
     def test_other_repos_paths_go_to_the_log_not_the_pr(self, repo, private):
         gh = FakeGitHub()

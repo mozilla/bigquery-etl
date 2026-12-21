@@ -14,9 +14,9 @@ fields:
     field: browser_arch
 - name: os
   type: STRING
-  description: !include-field-description
-    file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
-    field: os
+  description: Operating system name and version, joined by '-'. Linux and Darwin keep the kernel's major version plus a literal
+    '.x', such as 'Darwin-23.x' (macOS 14). Windows 10.0 builds 20000 to 29999 keep the first digit plus a literal 'xxxx', so
+    'Windows_NT-10.0.2xxxx' includes Windows 11 and Windows Server 2022. A missing part is 'Other'.
 - name: memory_gb
   type: INTEGER
   description: !include-field-description
@@ -40,9 +40,7 @@ fields:
   description: The display screen resolution of the client's primary monitor (e.g., '1920x1080').
 - name: cpu_cores
   type: INTEGER
-  description: !include-field-description
-    file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
-    field: cpu_cores
+  description: The number of physical CPU cores on the client device.
 - name: cpu_vendor
   type: STRING
   description: !include-field-description
@@ -55,9 +53,8 @@ fields:
     field: cpu_speed
 - name: has_flash
   type: BOOLEAN
-  description: !include-field-description
-    file: sql/moz-fx-data-shared-prod/telemetry_derived/telemetry_derived.yaml
-    field: has_flash
+  description: Whether the Shockwave Flash plugin was active on the client. From the week of 2027-02-01, clients counted from
+    Glean are FALSE, since Glean has no Flash source, so FALSE there means no source, not that Flash is absent.
 - name: client_count
   type: INTEGER
   description: !include-field-description

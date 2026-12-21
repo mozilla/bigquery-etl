@@ -35,7 +35,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      pull-requests: write  # to request @mozilla/dataplatform-wg review + comment
+      pull-requests: write  # to request @mozilla/dataplatform-developers-wg review + comment
     environment:
       name: dev
       deployment: false
@@ -170,7 +170,7 @@ jobs:
           # on requesting review / commenting while the PR is a draft. The caller's
           # ready_for_review trigger re-runs this and posts once it's marked ready.
           if [ "$code" -eq 2 ] && [ -n "$PR" ] && [ "$deferred" != "true" ]; then
-            # The @mozilla/dataplatform-wg mention in the comment below is the
+            # The @mozilla/dataplatform-developers-wg mention in the comment below is the
             # reliable notification. Also try to add the team to the Reviewers
             # box, but this is best-effort: the repo-scoped Actions GITHUB_TOKEN
             # can't resolve an org team as a reviewer (needs read:org, which the
@@ -178,7 +178,7 @@ jobs:
             # secret with read:org would make it work.
             gh api --method POST \
               "repos/$REPO/pulls/$PR/requested_reviewers" \
-              -f "team_reviewers[]=dataplatform-wg" \
+              -f "team_reviewers[]=dataplatform-developers-wg" \
               || echo "Note: could not add the team to the Reviewers box with the" \
                       "Actions token; the @mention in the comment notifies them."
             # Upsert a single advisory comment (marker-keyed) so re-runs on each
@@ -186,7 +186,7 @@ jobs:
             body="$(mktemp)"
             {
               echo "$marker"
-              echo "⚠️ **Sensitive-data flow detected** — cc @mozilla/dataplatform-wg, please review."
+              echo "⚠️ **Sensitive-data flow detected** — cc @mozilla/dataplatform-developers-wg, please review."
               echo
               echo "A changed query reads restricted / workgroup-gated data and writes it to a more broadly readable destination that no team owns:"
               echo
@@ -215,7 +215,7 @@ jobs:
                 || echo "Could not post comment"
             fi
           elif [ "$code" -eq 2 ]; then
-            echo "::notice::Sensitive-data flow(s) detected; deferring @mozilla/dataplatform-wg review (draft PR, or no PR to comment on)."
+            echo "::notice::Sensitive-data flow(s) detected; deferring @mozilla/dataplatform-developers-wg review (draft PR, or no PR to comment on)."
           elif [ -n "$existing" ]; then
             # An earlier push flagged a flow this one no longer has, so drop the
             # stale advisory.

@@ -33,6 +33,7 @@ first_day AS (
     -- A wider window than 28 days, in case the first_seen_date here and in
     -- baseline_active_users differ by a few days.
     first_seen_date >= DATE_SUB(@submission_date, INTERVAL 35 DAY)
+    AND first_seen_date <= @submission_date
 ),
 profile_groups AS (
   SELECT
@@ -42,6 +43,7 @@ profile_groups AS (
     `moz-fx-data-shared-prod.firefox_desktop_derived.profile_group_prior_profiles_v1`
   WHERE
     first_seen_date >= DATE_SUB(@submission_date, INTERVAL 35 DAY)
+    AND first_seen_date <= @submission_date
 ),
 clients AS (
   SELECT

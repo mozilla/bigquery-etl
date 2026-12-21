@@ -7,13 +7,16 @@
 --   1. new_rows: v3 rebuilt from baseline_active_users_v1. This CTE chain is a copy of
 --      query.sql; keep the two the same while this backfill is open.
 --   2. Sum new_rows and v2 to v2's dimensions WITHOUT activity_segment, and compare each cell.
---   3. Where v2 is higher, add a residual row with that cell's dimensions, the difference in
---      each count, activity_segment NULL, and NULL facts. These are profiles deleted after v2
---      was written; the KPI rules label them deleted_unattributed (R0a) and count them.
+--   3. Where v2 is higher, add residual rows with the difference in each count and NULL
+--      facts. These are profiles deleted after v2 was written; the KPI rules label them
+--      deleted_unattributed (R0a) and count them. If no activity_segment in the cell is
+--      higher in the rebuild, there is one residual row per activity_segment, with v2's
+--      activity_segment. Otherwise (a "mixed" cell) there is one residual row with
+--      activity_segment NULL.
 --   4. If any cell is higher in the rebuild than in v2, the query fails with ERROR(), as the
 --      managed tool's checks would. Nothing is written for that date.
 -- Result: on every date, v3 summed to any of v2's dimensions except activity_segment equals
--- v2 exactly.
+-- v2 exactly. Outside mixed cells, it also equals v2 with activity_segment.
 --
 -- Why activity_segment is left out: on most dates about 1,000 MAU (0.0005%) are in a
 -- different activity_segment in baseline_active_users_v1 today than when v2 was written.
@@ -42,6 +45,7 @@ first_day AS (
     -- A wider window than 28 days, in case the first_seen_date here and in
     -- baseline_active_users differ by a few days.
     first_seen_date >= DATE_SUB(@submission_date, INTERVAL 35 DAY)
+    AND first_seen_date <= @submission_date
 ),
 profile_groups AS (
   SELECT
@@ -51,6 +55,7 @@ profile_groups AS (
     `moz-fx-data-shared-prod.firefox_desktop_derived.profile_group_prior_profiles_v1`
   WHERE
     first_seen_date >= DATE_SUB(@submission_date, INTERVAL 35 DAY)
+    AND first_seen_date <= @submission_date
 ),
 clients AS (
   SELECT
@@ -410,6 +415,280 @@ violations AS (
     OR dau < 0
     OR wau < 0
     OR mau < 0
+),
+new_full AS (
+  SELECT
+    TO_JSON_STRING(
+      STRUCT(
+        submission_date,
+        first_seen_year,
+        channel,
+        app_name,
+        country,
+        city,
+        locale,
+        os,
+        os_grouped,
+        os_version,
+        os_version_major,
+        os_version_minor,
+        os_version_build,
+        windows_build_number,
+        app_version,
+        app_version_major,
+        app_version_minor,
+        app_version_patch_revision,
+        app_version_is_major_release,
+        is_default_browser,
+        distribution_id,
+        attribution_medium,
+        attribution_source,
+        policies_is_enterprise,
+        activity_segment
+      )
+    ) AS full_cell,
+    TO_JSON_STRING(
+      STRUCT(
+        submission_date,
+        first_seen_year,
+        channel,
+        app_name,
+        country,
+        city,
+        locale,
+        os,
+        os_grouped,
+        os_version,
+        os_version_major,
+        os_version_minor,
+        os_version_build,
+        windows_build_number,
+        app_version,
+        app_version_major,
+        app_version_minor,
+        app_version_patch_revision,
+        app_version_is_major_release,
+        is_default_browser,
+        distribution_id,
+        attribution_medium,
+        attribution_source,
+        policies_is_enterprise
+      )
+    ) AS cell,
+    submission_date,
+    first_seen_year,
+    channel,
+    app_name,
+    country,
+    city,
+    locale,
+    os,
+    os_grouped,
+    os_version,
+    os_version_major,
+    os_version_minor,
+    os_version_build,
+    windows_build_number,
+    app_version,
+    app_version_major,
+    app_version_minor,
+    app_version_patch_revision,
+    app_version_is_major_release,
+    is_default_browser,
+    distribution_id,
+    attribution_medium,
+    attribution_source,
+    policies_is_enterprise,
+    activity_segment,
+    SUM(daily_users) AS daily_users,
+    SUM(weekly_users) AS weekly_users,
+    SUM(monthly_users) AS monthly_users,
+    SUM(dau) AS dau,
+    SUM(wau) AS wau,
+    SUM(mau) AS mau,
+  FROM
+    new_rows
+  GROUP BY
+    submission_date,
+    first_seen_year,
+    channel,
+    app_name,
+    country,
+    city,
+    locale,
+    os,
+    os_grouped,
+    os_version,
+    os_version_major,
+    os_version_minor,
+    os_version_build,
+    windows_build_number,
+    app_version,
+    app_version_major,
+    app_version_minor,
+    app_version_patch_revision,
+    app_version_is_major_release,
+    is_default_browser,
+    distribution_id,
+    attribution_medium,
+    attribution_source,
+    policies_is_enterprise,
+    activity_segment
+),
+prev_full AS (
+  SELECT
+    TO_JSON_STRING(
+      STRUCT(
+        submission_date,
+        first_seen_year,
+        channel,
+        app_name,
+        country,
+        city,
+        locale,
+        os,
+        os_grouped,
+        os_version,
+        os_version_major,
+        os_version_minor,
+        os_version_build,
+        windows_build_number,
+        app_version,
+        app_version_major,
+        app_version_minor,
+        app_version_patch_revision,
+        app_version_is_major_release,
+        is_default_browser,
+        distribution_id,
+        attribution_medium,
+        attribution_source,
+        policies_is_enterprise,
+        activity_segment
+      )
+    ) AS full_cell,
+    TO_JSON_STRING(
+      STRUCT(
+        submission_date,
+        first_seen_year,
+        channel,
+        app_name,
+        country,
+        city,
+        locale,
+        os,
+        os_grouped,
+        os_version,
+        os_version_major,
+        os_version_minor,
+        os_version_build,
+        windows_build_number,
+        app_version,
+        app_version_major,
+        app_version_minor,
+        app_version_patch_revision,
+        app_version_is_major_release,
+        is_default_browser,
+        distribution_id,
+        attribution_medium,
+        attribution_source,
+        policies_is_enterprise
+      )
+    ) AS cell,
+    submission_date,
+    first_seen_year,
+    channel,
+    app_name,
+    country,
+    city,
+    locale,
+    os,
+    os_grouped,
+    os_version,
+    os_version_major,
+    os_version_minor,
+    os_version_build,
+    windows_build_number,
+    app_version,
+    app_version_major,
+    app_version_minor,
+    app_version_patch_revision,
+    app_version_is_major_release,
+    is_default_browser,
+    distribution_id,
+    attribution_medium,
+    attribution_source,
+    policies_is_enterprise,
+    activity_segment,
+    SUM(daily_users) AS daily_users,
+    SUM(weekly_users) AS weekly_users,
+    SUM(monthly_users) AS monthly_users,
+    SUM(dau) AS dau,
+    SUM(wau) AS wau,
+    SUM(mau) AS mau,
+  FROM
+    `moz-fx-data-shared-prod.firefox_desktop_derived.baseline_active_users_aggregates_v2`
+  WHERE
+    submission_date = @submission_date
+  GROUP BY
+    submission_date,
+    first_seen_year,
+    channel,
+    app_name,
+    country,
+    city,
+    locale,
+    os,
+    os_grouped,
+    os_version,
+    os_version_major,
+    os_version_minor,
+    os_version_build,
+    windows_build_number,
+    app_version,
+    app_version_major,
+    app_version_minor,
+    app_version_patch_revision,
+    app_version_is_major_release,
+    is_default_browser,
+    distribution_id,
+    attribution_medium,
+    attribution_source,
+    policies_is_enterprise,
+    activity_segment
+),
+full_compared AS (
+  SELECT
+    prev_full.* EXCEPT (cell, daily_users, weekly_users, monthly_users, dau, wau, mau),
+    COALESCE(prev_full.cell, new_full.cell) AS cell,
+    prev_full.full_cell IS NULL AS only_in_rebuild,
+    prev_full.daily_users - COALESCE(new_full.daily_users, 0) AS daily_users,
+    prev_full.weekly_users - COALESCE(new_full.weekly_users, 0) AS weekly_users,
+    prev_full.monthly_users - COALESCE(new_full.monthly_users, 0) AS monthly_users,
+    prev_full.dau - COALESCE(new_full.dau, 0) AS dau,
+    prev_full.wau - COALESCE(new_full.wau, 0) AS wau,
+    prev_full.mau - COALESCE(new_full.mau, 0) AS mau,
+  FROM
+    prev_full
+  FULL OUTER JOIN
+    new_full
+    USING (full_cell)
+),
+-- Coarse cells where at least one activity_segment is higher in the rebuild than in v2.
+-- These get one residual row with activity_segment NULL. All other cells keep v2's
+-- activity_segment in their residual rows.
+mixed_cells AS (
+  SELECT DISTINCT
+    cell,
+  FROM
+    full_compared
+  WHERE
+    only_in_rebuild
+    OR daily_users < 0
+    OR weekly_users < 0
+    OR monthly_users < 0
+    OR dau < 0
+    OR wau < 0
+    OR mau < 0
 )
 SELECT
   *
@@ -433,37 +712,91 @@ WHERE
   )
 UNION ALL
 SELECT
-  submission_date,
-  first_seen_year,
-  channel,
-  app_name,
-  country,
-  city,
-  locale,
-  os,
-  os_grouped,
-  os_version,
-  os_version_major,
-  os_version_minor,
-  os_version_build,
-  windows_build_number,
-  app_version,
-  app_version_major,
-  app_version_minor,
-  app_version_patch_revision,
-  app_version_is_major_release,
-  is_default_browser,
-  distribution_id,
+  full_compared.submission_date,
+  full_compared.first_seen_year,
+  full_compared.channel,
+  full_compared.app_name,
+  full_compared.country,
+  full_compared.city,
+  full_compared.locale,
+  full_compared.os,
+  full_compared.os_grouped,
+  full_compared.os_version,
+  full_compared.os_version_major,
+  full_compared.os_version_minor,
+  full_compared.os_version_build,
+  full_compared.windows_build_number,
+  full_compared.app_version,
+  full_compared.app_version_major,
+  full_compared.app_version_minor,
+  full_compared.app_version_patch_revision,
+  full_compared.app_version_is_major_release,
+  full_compared.is_default_browser,
+  full_compared.distribution_id,
+  full_compared.activity_segment,
+  full_compared.attribution_medium,
+  full_compared.attribution_source,
+  full_compared.daily_users,
+  full_compared.weekly_users,
+  full_compared.monthly_users,
+  full_compared.dau,
+  full_compared.wau,
+  full_compared.mau,
+  full_compared.policies_is_enterprise,
+  CAST(NULL AS STRING) AS launch_reason,
+  CAST(NULL AS STRING) AS last_active_age,
+  CAST(NULL AS STRING) AS profile_group_prior_profiles,
+  CAST(NULL AS STRING) AS automation_service,
+  CAST(NULL AS STRING) AS build_published,
+FROM
+  full_compared
+LEFT JOIN
+  mixed_cells
+  USING (cell)
+WHERE
+  mixed_cells.cell IS NULL
+  AND NOT full_compared.only_in_rebuild
+  AND (
+    full_compared.daily_users > 0
+    OR full_compared.weekly_users > 0
+    OR full_compared.monthly_users > 0
+    OR full_compared.dau > 0
+    OR full_compared.wau > 0
+    OR full_compared.mau > 0
+  )
+UNION ALL
+SELECT
+  compared.submission_date,
+  compared.first_seen_year,
+  compared.channel,
+  compared.app_name,
+  compared.country,
+  compared.city,
+  compared.locale,
+  compared.os,
+  compared.os_grouped,
+  compared.os_version,
+  compared.os_version_major,
+  compared.os_version_minor,
+  compared.os_version_build,
+  compared.windows_build_number,
+  compared.app_version,
+  compared.app_version_major,
+  compared.app_version_minor,
+  compared.app_version_patch_revision,
+  compared.app_version_is_major_release,
+  compared.is_default_browser,
+  compared.distribution_id,
   CAST(NULL AS STRING) AS activity_segment,
-  attribution_medium,
-  attribution_source,
-  daily_users,
-  weekly_users,
-  monthly_users,
-  dau,
-  wau,
-  mau,
-  policies_is_enterprise,
+  compared.attribution_medium,
+  compared.attribution_source,
+  compared.daily_users,
+  compared.weekly_users,
+  compared.monthly_users,
+  compared.dau,
+  compared.wau,
+  compared.mau,
+  compared.policies_is_enterprise,
   CAST(NULL AS STRING) AS launch_reason,
   CAST(NULL AS STRING) AS last_active_age,
   CAST(NULL AS STRING) AS profile_group_prior_profiles,
@@ -471,6 +804,16 @@ SELECT
   CAST(NULL AS STRING) AS build_published,
 FROM
   compared
+INNER JOIN
+  mixed_cells
+  USING (cell)
 WHERE
-  NOT only_in_rebuild
-  AND (daily_users > 0 OR weekly_users > 0 OR monthly_users > 0 OR dau > 0 OR wau > 0 OR mau > 0)
+  NOT compared.only_in_rebuild
+  AND (
+    compared.daily_users > 0
+    OR compared.weekly_users > 0
+    OR compared.monthly_users > 0
+    OR compared.dau > 0
+    OR compared.wau > 0
+    OR compared.mau > 0
+  )

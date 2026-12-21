@@ -1,0 +1,23 @@
+friendly_name: Table Workgroup Access
+description: |-
+  Per-table inventory of table-specific BigQuery workgroup read access for
+  every table and view in moz-fx-data-shared-prod, restricted to the most recent
+  collected_at (the latest partition of the underlying table).
+
+  Tables with nothing table-specific still appear, with empty
+  google_groups/workgroups. See dataset_workgroup_access for the dataset-level
+  grants that also apply
+owners:
+- cmorales@mozilla.com
+labels:
+  authorized: true
+  owner1: cmorales
+workgroup_access:
+- role: roles/bigquery.dataViewer
+  members:
+  - workgroup:dataplatform/classification-review
+  - workgroup:mozilla-confidential/data-viewers
+references:
+  view.sql:
+  - moz-fx-data-shared-prod.data_governance_metadata_derived.table_workgroup_access_v1
+  - moz-fx-data-shared-prod.mozcloud.workgroups

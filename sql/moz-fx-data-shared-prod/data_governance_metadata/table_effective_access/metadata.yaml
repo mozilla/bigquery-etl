@@ -1,0 +1,20 @@
+friendly_name: Table Effective Access
+description: |-
+  Per-table effective BigQuery workgroup read access for every table and view in
+  moz-fx-data-shared-prod, as of the most recent collected_at. One row per table,
+  combining the grants its dataset gives (dataset_workgroup_access) with those
+  set directly on the table (table_workgroup_access).
+owners:
+- cmorales@mozilla.com
+labels:
+  authorized: true
+  owner1: cmorales
+workgroup_access:
+- role: roles/bigquery.dataViewer
+  members:
+  - workgroup:dataplatform/classification-review
+  - workgroup:mozilla-confidential/data-viewers
+references:
+  view.sql:
+  - moz-fx-data-shared-prod.data_governance_metadata.dataset_workgroup_access
+  - moz-fx-data-shared-prod.data_governance_metadata.table_workgroup_access

@@ -95,11 +95,11 @@ def pytest_configure(config):
     config.addinivalue_line("markers", "routine: mark routine tests.")
 
 
-def pytest_collect_file(parent, path):
+def pytest_collect_file(parent, file_path):
     """Collect non-python query tests."""
-    if "tests/data" not in str(path.dirpath()):
-        if path.basename in (UDF_FILE, PROCEDURE_FILE):
-            return RoutineFile.from_parent(parent, fspath=path)
+    if "tests/data" not in str(file_path.parent):
+        if file_path.name in (UDF_FILE, PROCEDURE_FILE):
+            return RoutineFile.from_parent(parent, path=file_path)
 
 
 class RoutineFile(pytest.File):

@@ -1,11 +1,10 @@
 friendly_name: Dataset Workgroup Access
 description: |-
   Per-dataset inventory of dataset-level BigQuery group grants for every dataset in
-  moz-fx-data-shared-prod, restricted to the most recent collected_at (the
-  latest partition of the underlying table). One row per dataset, listing the
-  Google groups (and workgroups, enriched with sponsor/managers/owners) with
-  read access and a flag for whether the mozilla-confidential data-viewers
-  workgroup is among them.
+  moz-fx-data-shared-prod, partitioned by collected_at (date the query ran). One
+  row per (dataset, collected_at), listing the Google groups and workgroups with
+  read access and a flag for whether the mozilla-confidential data-viewers workgroup
+  is among them.
 
   Dataset-level grants apply to every table in the dataset; table_workgroup_access
   covers access set on individual tables beyond these.

@@ -1,0 +1,84 @@
+fields:
+- name: submission_date
+  type: DATE
+  description: Day the event was received in the newtab ping
+- name: sample_id
+  type: INTEGER
+  description: Hashed version of client_id (0-99). Useful for distribution analysis
+- name: client_id
+  type: STRING
+  description: Unique ID for the client installation.
+- name: newtab_visit_id
+  type: STRING
+  description: The id of newtab visit
+- name: app_version
+  type: INTEGER
+  description: Firefox Desktop major version
+- name: country
+  type: STRING
+  description: country where the newtab event is reported
+- name: section_position
+  type: INTEGER
+  description: For the section layout, the 0-indexed position of the section. Null for the grid layout
+- name: is_section_followed
+  type: BOOLEAN
+  description: Indicates if position is in a section that is followed
+- name: layout_name
+  type: STRING
+  description: Layout of the section containing this content (e.g. '7-double-row-2-ad'). NULL when not reported.
+- name: card_column
+  type: INTEGER
+  description: The 1-based grid column (1-4) the card occupied; NULL when not reported.
+- name: position
+  type: INTEGER
+  description: 0-indexed ordinal position of the content element
+- name: experiments
+  type: RECORD
+  mode: REPEATED
+  description: Array of experiments to associate with each visit
+  fields:
+  - name: key
+    type: STRING
+  - name: value
+    type: RECORD
+    fields:
+    - name: branch
+      type: STRING
+    - name: extra
+      type: RECORD
+      fields:
+      - name: type
+        type: STRING
+      - name: enrollment_id
+        type: STRING
+- name: is_sponsored
+  type: BOOLEAN
+  description: indicates whether or not story in position is sponsored (TRUE) or organic (FALSE)
+- name: format
+  type: STRING
+  description: >
+    Format of the content. Possible responses are "spoc", "rectangle" (for ads) "billboard", "leaderboard",
+     "small-card", "medium-card", "large-card" (for organic content).
+- name: is_ad_eligible_position
+  type: BOOLEAN
+  description: >-
+    Whether the card was in a position that can hold a sponsored story, as reported on its
+    impression. NULL when unknown (no impression, or Firefox before 157).
+- name: impression_count
+  type: INTEGER
+  description: Number of impressions for position
+- name: inventory_count
+  type: INTEGER
+  description: Number of impressions that were in an ad eligible position (is_ad_eligible_position is TRUE). 0 otherwise.
+- name: clicks_count
+  type: INTEGER
+  description: Number of clicks for position
+- name: dismiss_count
+  type: INTEGER
+  description: Number of dismissals for position
+- name: thumbs_up_count
+  type: INTEGER
+  description: Number of thumbs up interactions for position
+- name: thumbs_down_count
+  type: INTEGER
+  description: Number of thumbs down interactions for position

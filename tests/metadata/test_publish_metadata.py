@@ -43,6 +43,28 @@ class TestPublishMetadata(object):
 
     @patch("google.cloud.bigquery.Client")
     @patch("google.cloud.bigquery.Table")
+    def test_publish_metadata_managed_label_skips_views(
+        self, mock_bigquery_table, mock_bigquery_client
+    ):
+        mock_bigquery_table().table_type = "VIEW"
+        mock_bigquery_client().get_table.return_value = mock_bigquery_table()
+        metadata = Metadata.from_file(METADATA_FILE)
+
+        publish_metadata(
+            mock_bigquery_client(),
+            "test_project",
+            "test_dataset",
+            "test_view",
+            metadata,
+            add_managed_label=True,
+        )
+
+        labels = mock_bigquery_client().update_table.call_args[0][0].labels
+        assert "managed" not in labels
+        assert labels["owner1"] == "test"
+
+    @patch("google.cloud.bigquery.Client")
+    @patch("google.cloud.bigquery.Table")
     def test_publish_metadata(self, mock_bigquery_table, mock_bigquery_client):
         mock_bigquery_client().get_table.return_value = mock_bigquery_table()
 

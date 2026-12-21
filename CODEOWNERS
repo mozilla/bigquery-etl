@@ -1,12 +1,12 @@
-# require @mozilla/dataplatform-wg review for everything else
-* @mozilla/dataplatform-wg
+# require @mozilla/dataplatform-developers-wg review for everything else
+* @mozilla/dataplatform-developers-wg
 
 # do not require review from data platform for the following files and directories
 /sql/
 dags.yaml
 
 # require review on datasets, otherwise permissions could be changed without review
-**/dataset_metadata.yaml @mozilla/dataplatform-wg
+**/dataset_metadata.yaml @mozilla/dataplatform-developers-wg
 
 # These datasets are subject to the additional change control procedures
 # described in https://docs.google.com/document/d/1TTJi4ht7NuzX6BPG_KTr6omaZg70cEpxe9xlpfnHj9k/
@@ -35,3 +35,7 @@ dags.yaml
 /sql/moz-fx-data-shared-prod/monitoring_derived/jobs_by_organization_v1 @mozilla/gcp-wg
 # OKR
 /sql/moz-fx-data-shared-prod/firefox_desktop_derived/resurrection_week_2_retention_v1 @mozilla/kpi_table_reviewers
+# Glean
+/sql_generators/telemetry_health/ @mozilla/glean
+/sql/moz-fx-data-shared-prod/monitoring*/telemetry_health* @mozilla/glean
+/sql/moz-fx-data-shared-prod/monitoring*/glean_per_metric_logical_bytes_stored* @mozilla/glean

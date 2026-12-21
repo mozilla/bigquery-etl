@@ -332,7 +332,7 @@ def sensitivity(paths, sql_dir, codeowners, as_json):
     readable destination that the source's readers don't already cover.
 
     Advisory and read-only: exits 2 when there are ungated flows so CI can
-    request @mozilla/dataplatform-wg review; it never blocks a merge.
+    request @mozilla/dataplatform-developers-wg review; it never blocks a merge.
     """
     findings = check_paths(list(paths), sql_dir, codeowners_file=codeowners)
     ungated = [f for f in findings if f.get("gated") is False]
@@ -347,7 +347,7 @@ def sensitivity(paths, sql_dir, codeowners, as_json):
         click.echo(
             f"::warning::{n} sensitive-data flow(s) widen read access beyond the "
             "source's authorized readers and aren't owned by any team. Requesting "
-            "@mozilla/dataplatform-wg review (advisory — this check does not "
+            "@mozilla/dataplatform-developers-wg review (advisory — this check does not "
             "block).",
             err=True,
         )

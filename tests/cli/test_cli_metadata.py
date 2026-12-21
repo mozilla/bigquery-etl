@@ -2752,13 +2752,17 @@ class TestOpenDeletionPrs:
         return tmp_path
 
     def test_dry_run_is_the_default_and_only_prints(self, repo):
-        with patch("bigquery_etl.deprecation.deletion_prs.DeletionPrs.run") as run:
+        with (
+            patch("bigquery_etl.deprecation.deletion_prs.DeletionPrs.run") as run,
+            patch("bigquery_etl.cli.metadata.find_github_usernames", return_value={}),
+        ):
             result = CliRunner().invoke(
                 open_deletion_prs, [f"--sql-dir={repo / 'sql'}"]
             )
 
         assert result.exit_code == 0, result.output
         assert not run.called
+        assert "No GitHub username found for: a@mozilla.com" in result.output
         assert "owned by a@mozilla.com" in result.output
         assert "bqetl-auto/delete-deprecated/a" in result.output
         assert "moz-fx-data-shared-prod.d.past_v1" in result.output

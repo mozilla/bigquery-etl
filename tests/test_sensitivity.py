@@ -169,7 +169,7 @@ class TestFlowCheck:
 class TestCodeowners:
     def _codeowners(self, tmp_path):
         (tmp_path / "CODEOWNERS").write_text(
-            "* @mozilla/dataplatform-wg\n"
+            "* @mozilla/dataplatform-developers-wg\n"
             "/sql/\n"  # explicitly unowned
             f"/sql/{PROJECT}/owned_derived/** @mozilla/team\n"
         )

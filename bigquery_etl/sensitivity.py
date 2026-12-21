@@ -438,7 +438,7 @@ def format_findings(findings: List[Dict]) -> str:
     lines = []
     for (source, dest), f in sorted(pairs.items()):
         gate = (
-            "needs Data Platform (@mozilla/dataplatform-wg) review"
+            "needs Data Platform (@mozilla/dataplatform-developers-wg) review"
             if not f["gated"]
             else f"already reviewed by {', '.join(f['owners'])}"
         )

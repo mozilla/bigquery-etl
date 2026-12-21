@@ -230,9 +230,9 @@ beautifulsoup4==4.15.0 \
 betterproto==1.2.5 \
     --hash=sha256:74a3ab34646054f674d236d1229ba8182dc2eae86feb249b8590ef496ce9803d
     # via bigeye-sdk
-bigeye-sdk==0.11.23 \
-    --hash=sha256:dbe757f346027436b70ab78170c6d9e7f4d7acc2f3f43875c675085b9cae2a4e \
-    --hash=sha256:e75b609e560642e4ca2e1d4969a1f62ed9dd22efbbe41918ceb55df09c7f603f
+bigeye-sdk==0.11.24 \
+    --hash=sha256:0e2c2111142a7e20438f9e9bbf49ec0949c064300b2269a79d368a37788c9eec \
+    --hash=sha256:9e2125c06a6e1dbcaa410edba0c1c696b1811a671c0816b8e7e154b5e0229c6f
     # via -r requirements.in
 black==26.12.0 \
     --hash=sha256:0a52be82b6744a0bfb14712ce94e293ddabd9c2d714de61cc8aaff1b4021dccc \
@@ -658,9 +658,9 @@ fsspec==2026.9.0 \
     --hash=sha256:0f08147951c8cb31d844c3547d631053b127863b60be04cf06e121333ee0e2fe \
     --hash=sha256:8dd6e646e99ea382bd85f97a45e6b526a442d79423a7dc673f1e2756d05fcb5f
     # via gcsfs
-gcsfs==2026.10.1 \
-    --hash=sha256:037e7e1fa695f12719eeb778be6453085dce0ecd8b17ef1dbeecbbce05fa3b60 \
-    --hash=sha256:ebdd435946894c47b17a2e4ac2d5f2832e8cde520e227db65d9b901c01fd7d28
+gcsfs==2026.12.0 \
+    --hash=sha256:7c5efd941bb69081b1f3fd4417713ff7c6a6ebf70ee7b2bba7ab971585a06557 \
+    --hash=sha256:94ef8ca91c5e9da34eb5c2272e121c63c47ac908fcb53dadd3c6bf0ede867ac2
     # via -r requirements.in
 ghp-import==2.1.0 \
     --hash=sha256:8337dd7b50877f163d4c0289bc1f1c7f127550241988d568c1db512c4324a619 \
@@ -692,9 +692,9 @@ google-api-core[grpc]==2.30.3 \
     #   google-cloud-dlp
     #   google-cloud-storage
     #   google-cloud-storage-control
-google-auth[pyopenssl,requests]==2.63.3 \
-    --hash=sha256:20de3285321a509e1497a5bc7e75f35f0bce0fe47f751345b1d2a929d79ea6f0 \
-    --hash=sha256:88963208be0f9c55f54dd7901cbad9c99665be28ef8876a943a8fbaa4e540a4c
+google-auth[pyopenssl,requests]==2.63.5 \
+    --hash=sha256:bfe8f0e09f8e58e8e4c84cb05852a6ec7cfc41f843700b5ff79f3fd77e06914f \
+    --hash=sha256:f3f9ca7647419e331d8e3683f4347afc0ef55e7d1f7e7d350de3291fa8dfaf42
     # via
     #   -r requirements.in
     #   gcsfs
@@ -712,9 +712,9 @@ google-auth-oauthlib==0.8.0 \
     --hash=sha256:40cc612a13c3336d5433e94e2adb42a0c88f6feb6c55769e44500fc70043a576 \
     --hash=sha256:81056a310fb1c4a3e5a7e1a443e1eb96593c6bbc55b26c0261e4d3295d3e6593
     # via gcsfs
-google-cloud-bigquery==3.47.1 \
-    --hash=sha256:b8ff7ecdb16a3897fceaa972b164ee772a303442fb413e65703ce8d378e54db2 \
-    --hash=sha256:f1affd88fa5822674af9f20a36ded054d693e0973e34fba142ff4dd9917be7c0
+google-cloud-bigquery==3.47.2 \
+    --hash=sha256:5d888b9b04bb8390b78ab4ea684033900988d5b88ae297175cfad0040f223cc1 \
+    --hash=sha256:5e97f395dc0721b6e2b2fcadebfe7bc3bb8a44dc5afd333e1ebde45a70668dde
     # via -r requirements.in
 google-cloud-bigquery-storage[fastavro]==2.44.0 \
     --hash=sha256:2ef3b22e4fecd367ad6d0dc5c2167a676e6913b78c932fb5259a211e0a35a42b \
@@ -734,15 +734,15 @@ google-cloud-dlp==3.40.0 \
     --hash=sha256:ba99d17d9b2e95b00d1c30e5dd82e755538353ac46e93ef01db4fb616ad0e0ef \
     --hash=sha256:f2a42ab5c59a14f487b2c6e2a9d4c090c6a8bd2f58c5fbb0387dcfe9fb2beae7
     # via -r requirements.in
-google-cloud-storage==3.17.3 \
-    --hash=sha256:33c18ec306f75c8e7f2e82b560849dd5d33bc5732ca2158531518fdcf8465ab9 \
-    --hash=sha256:521afd82fe5e4b160fa1a884e3dad60fa3b557e9fe2068f2951e4f5b0a5e0603
+google-cloud-storage==3.18.1 \
+    --hash=sha256:8183cf425375554640bfa42e5af2017f416cabf04998d79603ca892bbea31eb4 \
+    --hash=sha256:d75c8222b753427ee46e9d57277e0fea27be2934b6e6be2ebd90600c98a43401
     # via
     #   -r requirements.in
     #   gcsfs
-google-cloud-storage-control==1.8.0 \
-    --hash=sha256:1a3179438f82fc49b2ad3d4674d737164bd6a51e0a9b545a9ec7e7d118b8bee0 \
-    --hash=sha256:e77f1365667e9cf8b6fbb0fc0de725a6045ee4b42220c3e6f863adace6c4033f
+google-cloud-storage-control==1.17.0 \
+    --hash=sha256:b49f4d9e2d43e18cc6760e37a99ff5d9f674f4532e43e6d84fa69ec194c82bbb \
+    --hash=sha256:ed313e855d0d65810181ab9134882b474d5f7583c13dca723765aa0e993127a4
     # via gcsfs
 google-crc32c==1.9.1 \
     --hash=sha256:0064698c7e3610f6ddbe957095891bea4b17cc74a72fa0f080c91938eb823f90 \
@@ -779,9 +779,9 @@ google-crc32c==1.9.1 \
     # via
     #   google-cloud-storage
     #   google-resumable-media
-google-genai==3.7.0 \
-    --hash=sha256:8f445472589610ee47dbb59f8dc27b43a5dcb14940053f3d393662c8f2d0ea09 \
-    --hash=sha256:a376900506b6482b25ef9c30b83106c3bdb89bdeaea27f580af635b310df4319
+google-genai==3.9.0 \
+    --hash=sha256:959cf5e51d1efd1546d689b764a59a01149ce64264bbfc08289de05035e48b44 \
+    --hash=sha256:d5366ff26f7849b3c3eaa65b3f2bc9ae8c0c81fee23ed4c1d1dc9e3e5cb9fae9
     # via -r requirements.in
 google-resumable-media==2.7.2 \
     --hash=sha256:3ce7551e9fe6d99e9a126101d2536612bb73486721951e9562fee0f90c6ababa \
@@ -1325,8 +1325,8 @@ more-itertools==10.4.0 \
     --hash=sha256:0f7d9f83a0a8dcfa8a2694a770590d98a67ea943e3d9f5298309a484758c4e27 \
     --hash=sha256:fe0e63c4ab068eac62410ab05cccca2dc71ec44ba8ef29916a0090df061cf923
     # via jaraco-classes
-mozilla-metric-config-parser==2026.11.16 \
-    --hash=sha256:e754f172d293649f5dc2e1db8e1c705dfa91f722a569370a33aa050f88343c3d
+mozilla-metric-config-parser==2026.12.2 \
+    --hash=sha256:12c9f16b5c40a08ea1743bf4fd3f01496187a4a14721736e2cdd624cb2131007
     # via -r requirements.in
 mozilla-nimbus-schemas==2024.9.3 \
     --hash=sha256:5e1196637308fb0241a209eee027a436e986fc6220ad416eebb06b7162e226bc \
@@ -1629,21 +1629,23 @@ platformdirs==4.14.9 \
     #   black
     #   mkdocs-get-deps
     #   virtualenv
-playwright==1.65.3 \
-    --hash=sha256:2456d6192714c6ac74157beb1db37e37d760b7da087ccdd9cdd265fda3000542 \
-    --hash=sha256:3d74faa13cd55a6021c79ec9c2c8e9dbc42d0189d0da33934b62ecee4c5b9ca1 \
-    --hash=sha256:679ef01e2b5af0d46338945614abb1d9243bba6c89a541ea1683140f25582cb4 \
-    --hash=sha256:ab3661382c10e654ac9fb5623958d8d349d1971e078ee9ac58fe78f19395413f \
-    --hash=sha256:ca342de62a57ebb7576bbe0d26474ffcd6b28473d7a33b90f38f1ae331852c59 \
-    --hash=sha256:ca8d8dd27d678b2beea9bde3dc3819f7e461848ea197eb5578c006bc9d2f91a8 \
-    --hash=sha256:e1615b0858acfc20ca2b81bfdb74a0792a5e614889f296300d222446a55a77bf \
-    --hash=sha256:eace3b4f17ff65d44c2460b1abdbc01e8722b0680527ef6c0055ef2175b8947e \
-    --hash=sha256:fbe0fd38372d3ca749f5d0b9fabfc4d7219312e22221d2f3c89bd0ba4ad144bf
+playwright==1.66.0 \
+    --hash=sha256:0b773e958dd5361820a4743b6f045ba7ac5c5fa2f18319170a7f2c72bae5ac8c \
+    --hash=sha256:105f31249b7033963135601b312c7433389845bd2cabbd73e2f5fd6e2b3e67f3 \
+    --hash=sha256:1a1a3616a0212d5bba360e695d46d26364c1d02c972169cf2efd268dd83e5431 \
+    --hash=sha256:1c761e39d5b665e38d99abf939781ea41d4d23a18c161683816c353d9726a143 \
+    --hash=sha256:48746d5da5a39902c83afb07e0cb800ce056cfcfeccf184f828114202f0e0594 \
+    --hash=sha256:7e5dc3ecbe73242f85dc0379dcb18f39938a9ab2463cc960662bd7cd3becaf7d \
+    --hash=sha256:a4e42c37b75ba20e0944d1256b80a6e7157a409aa7bd6d9c43c82d7d8c9e255c \
+    --hash=sha256:b54c2f7908be95aa443ff74fd1c0f842ca87b0bef008652c339e5ae27e48bf9d \
+    --hash=sha256:fcc49836e79b31e96d8b91e7bd4059d56f74e16640a146f818a10e623a1185ee
     # via -r requirements.in
 pluggy==1.5.0 \
     --hash=sha256:2cffa88e94fdc978c4c574f15f9e59b7f4201d439195c3715ca9e2486f1d0cf1 \
     --hash=sha256:44e1ad92c8ca002de6377e165f3e0f1be63266ab4d554740532335b9d75ea669
-    # via pytest
+    # via
+    #   pytest
+    #   pytest-xdist
 polyfactory==2.8.1 \
     --hash=sha256:2b947f6ae8df96cfbca0ba94a573a885e4291eb893c3eb5daa7c1efa3385834e \
     --hash=sha256:3f7525ffa6736181cf746d3c30063a953e6b566aec07e8b7268f52913a2838dd
@@ -1770,6 +1772,7 @@ proto-plus==1.29.0 \
     --hash=sha256:8acd070469a7aaf43f440b022ef9757c8cac1a9f866e933f59ae98669ddc6c8b \
     --hash=sha256:cfb4e62ad7e13dd18f346cabbda00cab39930d36a05791fd81ddb074d6ee884f
     # via
+    #   gcsfs
     #   google-api-core
     #   google-cloud-bigquery-storage
     #   google-cloud-datacatalog-lineage
@@ -2128,9 +2131,9 @@ pytest-rerunfailures==16.7 \
     --hash=sha256:6956ddfb65ca1d07e7e3d99e2c5359d82300f4cb062e6049563bd2c106f72d5c \
     --hash=sha256:edf1886209c2b7dafe35b5bf1708d6ec40ccf6c6b357f0f02807efcec0204c99
     # via -r requirements.in
-pytest-xdist==3.8.0 \
-    --hash=sha256:202ca578cfeb7370784a8c33d6d05bc6e13b4f25b5053c30a152269fd10f0b88 \
-    --hash=sha256:7e578125ec9bc6050861aa93f2d59f1d8d085595d6551c2c90b6f4fad8d3a9f1
+pytest-xdist==3.9.0 \
+    --hash=sha256:be6fc4abb8221993f209b7b10ff02a00c98c42b14cf891b917bd56910ac2d1c8 \
+    --hash=sha256:e382b84c0dbd00d6183b03ca2e10a1f39778e0fadc9f36a50096417bbb577186
     # via -r requirements.in
 python-dateutil==2.8.2 \
     --hash=sha256:0123cacc1627ae19ddf3c27a5de5bd67ee4586fbdd6440d9748f8abb483d3e86 \

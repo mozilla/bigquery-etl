@@ -10,3 +10,7 @@ syntax:
 @sql(../../norm/examples/fenix_app_info.sql)
 -->
 
+Note: For the current `google_ads_derived.campaigns_v2` table, campaign-name
+parsing has moved to the newer, network-agnostic `udf.marketing_parse_campaign_name`
+rather than this UDF, which is now mainly used for the legacy `campaigns_v1` path.
+

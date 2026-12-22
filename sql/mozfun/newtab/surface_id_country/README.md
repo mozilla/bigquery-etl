@@ -8,3 +8,5 @@ For tables:
 
 - `moz-fx-data-shared-prod.firefox_desktop_*.newtab_v1`
 - `moz-fx-data-shared-prod.firefox_desktop_*.newtab_content_v1`
+
+As of 2025-09-16, the `newtab-content` ping was rolled out to all users, so most content-recommendation data now flows primarily through `newtab_content_v1`; `newtab_content_items_daily_combined_v1` combines data from both the `newtab` and `newtab-content` pings for historical continuity.

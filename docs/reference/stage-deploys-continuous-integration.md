@@ -28,9 +28,11 @@ Deploying artifacts to stage follows the following steps:
     * The deploy is executed in the order of: UDFs, views, tables
     * UDFs and views get deployed in a way that ensures that the right order of deployments (e.g. dependencies need to be deployed before the views referencing them)
 6. Once the deploy has been completed, the CI will use these staged artifacts to run its tests
+    * This is done via a reusable [`test-sql.yml`](https://github.com/mozilla/bigquery-etl/blob/main/.github/workflows/test-sql.yml) workflow, which downloads the staged artifacts, authenticates to the stage project, and runs the SQL tests
 7. After checks have succeeded, the deployed artifacts [will be removed from stage](https://github.com/mozilla/bigquery-etl/blob/69c0c1d5fca6d7a50455552c30a331751ef2442b/.circleci/config.yml#L577)
-    * By default the table expiration is set to 1 hour
+    * By default the table expiration is set to 12 hours
     * This step will also automatically remove any tables and datasets that got previously deployed, are older than an hour but haven't been removed (for example due to some CI check failing)
+    * Cleanup is now performed via the reusable [`reset-stage-env.yml`](https://github.com/mozilla/bigquery-etl/blob/main/.github/workflows/reset-stage-env.yml) workflow, which runs `bqetl --target stage target clean` instead of the CircleCI step linked above
 
 After CI checks have passed and the pull-request has been approved, changes can be merged to `main`. Once a new version of bigquery-etl has been published the changes can be deployed to production through the [`bqetl_artifact_deployment` Airflow DAG](https://workflow.telemetry.mozilla.org/dags/bqetl_artifact_deployment), which also supports a `generate_sql` parameter to optionally run SQL generation as part of the deployment. For more information on artifact deployments to production see: https://docs.telemetry.mozilla.org/concepts/pipeline/artifact_deployment.html
 
@@ -51,6 +53,8 @@ Files (for example ones with changes) that should be deployed to stage need to b
 * `--copy-sql-to-tmp-dir` copies SQL stored in `sql/` to a temporary folder. Reference updates and any other modifications required to run the stage deploy will be performed in this temporary directory. This is an optional parameter. If not specified, changes get applied to the files directly and can be reverted, for example, by running `git checkout -- sql/`
 * (optional) `--remove-updated-artifacts` removes artifact files that have been deployed from the "prod" folders. This ensures that tests don't run on outdated or undeployed artifacts.
 * Coding agents (automated AI agents) may only run `stage deploy` against an allow-listed dev project (e.g. `moz-fx-data-proto`), as configured via `coding_agents.dev_project_allowlist` in `bqetl_project.yaml`, while impersonating a sandbox service account.
+
+For broader target-based development workflows (e.g. `--target dev`, shared sandbox service account impersonation), see [Development Workflows](../cookbooks/development_workflows.md).
 
 Deployed stage artifacts can be deleted from `moz-fx-data-integration-tests` by running:
 

@@ -6,7 +6,6 @@ import os.path
 import re
 from functools import partial
 from multiprocessing.pool import ThreadPool
-from pathlib import Path
 
 import pytest
 import yaml
@@ -33,22 +32,24 @@ def pytest_configure(config):
     config.addinivalue_line("markers", "sql: mark sql tests.")
 
 
-def pytest_collect_file(parent, path):
+def pytest_collect_file(parent, file_path):
     """Collect `tests/test_*.yaml` files in ETL/view directories."""
     if (
-        path.dirpath().basename == "tests"
-        and path.basename.startswith("test_")
-        and path.ext == ".yaml"
+        file_path.parent.name == "tests"
+        and file_path.name.startswith("test_")
+        and file_path.suffix == ".yaml"
     ):
-        return SqlTest.from_parent(parent, fspath=path)
+        return SqlTest.from_parent(parent, path=file_path)
 
 
 class SqlTest(pytest.Item, pytest.File):
     """Test a SQL query."""
 
-    def __init__(self, fspath, parent):
+    def __init__(self, *, parent, path, fspath=None, **kw):
         """Initialize."""
-        super().__init__(fspath, parent)
+        # Item and File share a constructor here: the first positional argument
+        # is the legacy fspath, so pass None and give the pathlib path instead.
+        super().__init__(None, parent, path=path, **kw)
         self._nodeid += "::SQL"
         self.add_marker("sql")
 
@@ -58,9 +59,9 @@ class SqlTest(pytest.Item, pytest.File):
 
     def reportinfo(self):
         """Set report title to `{project}.{dataset}.{table}:{test}`."""
-        project, dataset, table = self.fspath.strpath.split(os.path.sep)[-5:-2]
+        project, dataset, table = self.path.parts[-5:-2]
         return super().reportinfo()[:2] + (
-            f"{project}.{dataset}.{table}:{self.fspath.purebasename}",
+            f"{project}.{dataset}.{table}:{self.path.stem}",
         )
 
     def repr_failure(self, excinfo):
@@ -77,7 +78,7 @@ class SqlTest(pytest.Item, pytest.File):
 
     def runtest(self):
         """Run."""
-        test_file = Path(self.fspath)
+        test_file = self.path
         tests_dir, query_dir, dataset_dir, project_dir, sql_dir = test_file.parents[:5]
         test_name = test_file.stem
         query_name = query_dir.name

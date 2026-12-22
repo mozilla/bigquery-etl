@@ -230,7 +230,7 @@ jobs:
     if: needs.decide-runs.outputs.validate-sql == 'true' || github.event_name == 'pull_request'
     permissions:
       contents: read
-      pull-requests: write  # to request @mozilla/dataplatform-wg review
+      pull-requests: write  # to request @mozilla/dataplatform-developers-wg review
     uses: ./.github/workflows/flag-sensitive-flows.yml
     with:
       python-version: ${{ needs.build.outputs.python-version }}

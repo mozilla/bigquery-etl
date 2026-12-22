@@ -5,12 +5,17 @@
 --
 -- Rebuilt over a rolling 13-month window so late-arriving updates
 -- (full_resolution status flips, CSAT survey responses, reopens) flow through.
+--
+-- First-reply SLA: each ticket carries the target from its applied Zendesk SLA
+-- policy (latest ticket_sla_policy row), using the policy version in force at
+-- ticket_created_at and the ticket's current priority. See schema.yaml for details.
 WITH tickets_in_window AS (
   SELECT
     t.id AS ticket_id,
     t.created_at AS ticket_created_at,
     DATE(t.created_at) AS ticket_created_date,
     t.status,
+    t.priority,
     t.group_id,
     t.assignee_id,
     t.custom_product,
@@ -111,6 +116,88 @@ reopens AS (
   GROUP BY
     ticket_id
 ),
+-- SLA policy applied to each ticket. ticket_sla_policy gets a new row every time
+-- Zendesk (re)applies a policy (e.g. on priority change), so a ticket can have
+-- several rows. Use the most recently applied one, the policy Zendesk currently
+-- measures the ticket against; ties broken on sla_policy_id for determinism.
+ticket_policy AS (
+  SELECT
+    tsp.ticket_id,
+    tsp.sla_policy_id
+  FROM
+    `moz-fx-data-shared-prod.zendesk_syndicate.ticket_sla_policy` AS tsp
+  JOIN
+    tickets_in_window AS tw
+    ON tw.ticket_id = tsp.ticket_id
+  QUALIFY
+    ROW_NUMBER() OVER (
+      PARTITION BY
+        tsp.ticket_id
+      ORDER BY
+        tsp.policy_applied_at DESC,
+        tsp.sla_policy_id DESC
+    ) = 1
+),
+-- Current title per policy, so a policy keeps one label across renames.
+-- _fivetran_deleted is not filtered: Fivetran marks every superseded version of a
+-- policy as deleted, and those versions are needed for point-in-time targets.
+sla_policy_titles AS (
+  SELECT
+    id AS sla_policy_id,
+    title AS sla_policy_title
+  FROM
+    `moz-fx-data-shared-prod.zendesk_syndicate.sla_policy_history`
+  QUALIFY
+    ROW_NUMBER() OVER (PARTITION BY id ORDER BY updated_at DESC) = 1
+),
+-- Policy version in force when the ticket was created: the latest version with
+-- updated_at <= ticket_created_at. Tickets created before a policy's first recorded
+-- version fall back to that earliest version.
+ticket_policy_version AS (
+  SELECT
+    tp.ticket_id,
+    tp.sla_policy_id,
+    h.updated_at AS sla_policy_version_updated_at
+  FROM
+    ticket_policy AS tp
+  JOIN
+    tickets_in_window AS tw
+    ON tw.ticket_id = tp.ticket_id
+  JOIN
+    `moz-fx-data-shared-prod.zendesk_syndicate.sla_policy_history` AS h
+    ON h.id = tp.sla_policy_id
+  QUALIFY
+    ROW_NUMBER() OVER (
+      PARTITION BY
+        tp.ticket_id
+      ORDER BY
+        h.updated_at <= tw.ticket_created_at DESC,
+        IF(h.updated_at <= tw.ticket_created_at, h.updated_at, NULL) DESC,
+        h.updated_at ASC
+    ) = 1
+),
+-- first_reply_time target for the ticket's priority within that policy version.
+-- Missing when the policy defines no first_reply_time metric (e.g. Add-on Support)
+-- or none for this priority (including NULL priority).
+first_reply_target AS (
+  SELECT
+    tpv.ticket_id,
+    m.target AS target_minutes,
+    m.business_hours
+  FROM
+    ticket_policy_version AS tpv
+  JOIN
+    tickets_in_window AS tw
+    ON tw.ticket_id = tpv.ticket_id
+  JOIN
+    `moz-fx-data-shared-prod.zendesk_syndicate.sla_policy_metric_history` AS m
+    ON m.sla_policy_id = tpv.sla_policy_id
+    AND m.sla_policy_updated_at = tpv.sla_policy_version_updated_at
+    AND m.metric = 'first_reply_time'
+    AND m.priority = tw.priority
+  QUALIFY
+    ROW_NUMBER() OVER (PARTITION BY tpv.ticket_id ORDER BY m.index) = 1
+),
 -- Active schedule for business-hours math. ticket_schedule (Enterprise-only) isn't in
 -- this dataset, so a single schedule applies to all tickets.
 -- Map Zendesk's friendly time-zone label to a DST-aware IANA zone for DATETIME().
@@ -165,6 +252,30 @@ ticket_events AS (
     ON tw.ticket_id = tfs.ticket_id
   WHERE
     tfs.full_resolution_at IS NOT NULL
+  UNION ALL
+  -- SLA clock for open tickets with a business-hours first-reply target and no
+  -- reply yet: business minutes elapsed as of this run, used to flag tickets
+  -- already past target as breached.
+  SELECT
+    tw.ticket_id,
+    tw.ticket_created_at,
+    CURRENT_TIMESTAMP(),
+    'sla_clock'
+  FROM
+    tickets_in_window AS tw
+  JOIN
+    first_reply_target AS frt
+    ON tw.ticket_id = frt.ticket_id
+  LEFT JOIN
+    first_agent_reply AS far
+    ON tw.ticket_id = far.ticket_id
+  LEFT JOIN
+    ticket_full_solved AS tfs
+    ON tw.ticket_id = tfs.ticket_id
+  WHERE
+    frt.business_hours
+    AND far.first_reply_at IS NULL
+    AND tfs.full_resolution_at IS NULL
 ),
 -- Convert ticket times into the schedule's local time zone. schedule.start_time/end_time
 -- are minutes-from-Sunday-midnight in the schedule's own TZ, not UTC.
@@ -440,7 +551,21 @@ SELECT
     OR COALESCE(g.name, '') IN ('Sumo Test', 'VPN QA')
     OR tt.ticket_id IS NOT NULL
   ) AS is_excluded_from_sla,
-  CURRENT_TIMESTAMP() AS etl_timestamp
+  CURRENT_TIMESTAMP() AS etl_timestamp,
+  -- First-reply SLA. New columns are appended so the schema change is additive.
+  tw.priority,
+  tp.sla_policy_id,
+  spt.sla_policy_title,
+  tpv.sla_policy_version_updated_at,
+  IF(frt.business_hours, frt.target_minutes, NULL) AS first_reply_sla_target_business_minutes,
+  sla.first_reply_sla_status,
+  CASE
+    sla.first_reply_sla_status
+    WHEN 'Met'
+      THEN TRUE
+    WHEN 'Breached'
+      THEN FALSE
+  END AS is_first_reply_sla_met
 FROM
   tickets_in_window AS tw
 LEFT JOIN
@@ -475,3 +600,46 @@ LEFT JOIN
 LEFT JOIN
   `moz-fx-data-shared-prod.zendesk_syndicate.user` AS assignee
   ON tw.assignee_id = assignee.id
+LEFT JOIN
+  ticket_policy AS tp
+  ON tw.ticket_id = tp.ticket_id
+LEFT JOIN
+  sla_policy_titles AS spt
+  ON tp.sla_policy_id = spt.sla_policy_id
+LEFT JOIN
+  ticket_policy_version AS tpv
+  ON tw.ticket_id = tpv.ticket_id
+LEFT JOIN
+  first_reply_target AS frt
+  ON tw.ticket_id = frt.ticket_id
+LEFT JOIN
+  business_event_times AS clk
+  ON tw.ticket_id = clk.ticket_id
+  AND clk.event_type = 'sla_clock'
+-- Status against the business-hours target (calendar-hour targets, used only by a
+-- test policy, are treated as no target):
+--   Met / Breached       - replied; first reply business minutes <= / > target
+--   Breached             - no reply, and business minutes to resolution (or to this
+--                          run, if still open) already exceed target
+--   Solved without reply - resolved within target without a public agent reply
+--   Pending              - open, unreplied, still within target
+--   No target            - no applied policy, or no first_reply_time target for
+--                          the ticket's priority in that policy
+CROSS JOIN
+  UNNEST(
+    [
+      STRUCT(
+        CASE
+          WHEN NOT COALESCE(frt.business_hours, FALSE)
+            THEN 'No target'
+          WHEN fr.event_at IS NOT NULL
+            THEN IF(fr.business_minutes <= frt.target_minutes, 'Met', 'Breached')
+          WHEN COALESCE(res.business_minutes, clk.business_minutes) > frt.target_minutes
+            THEN 'Breached'
+          WHEN res.event_at IS NOT NULL
+            THEN 'Solved without reply'
+          ELSE 'Pending'
+        END AS first_reply_sla_status
+      )
+    ]
+  ) AS sla

@@ -1,0 +1,30 @@
+friendly_name: Table Workgroup Access
+description: |-
+  Per-table inventory of table-specific BigQuery workgroup read access for
+  every table and view in moz-fx-data-shared-prod, partitioned by collected_at
+  (date the query was run).
+
+  Tables with nothing table-specific still appear, with empty
+  google_groups/workgroups. See dataset_workgroup_access for the dataset-level
+  grants that also apply.
+
+  Produced weekly by a self-contained Python job that reads each table's IAM
+  policy. Each run overwrites its own collected_at date partition.
+labels:
+  incremental: true
+owners:
+- cmorales@mozilla.com
+scheduling:
+  dag_name: bqetl_data_governance_metadata
+  arguments: [
+    "--date", "{{ data_interval_end | ds }}",
+  ]
+bigquery:
+  time_partitioning:
+    type: day
+    field: collected_at
+    require_partition_filter: false
+  clustering:
+    fields:
+    - source_dataset
+    - source_table

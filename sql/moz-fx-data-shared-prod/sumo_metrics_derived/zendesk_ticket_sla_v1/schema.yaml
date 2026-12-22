@@ -89,3 +89,57 @@ fields:
 - name: etl_timestamp
   type: TIMESTAMP
   description: Timestamp when this snapshot was loaded into BigQuery.
+- name: priority
+  type: STRING
+  mode: NULLABLE
+  description: |
+    Current Zendesk ticket priority: 'urgent', 'high', 'normal' or 'low'. NULL when
+    unset. Selects the first-reply SLA target within the applied policy.
+- name: sla_policy_id
+  type: INTEGER
+  mode: NULLABLE
+  description: |
+    Zendesk SLA policy applied to the ticket. When ticket_sla_policy has several rows
+    for a ticket (Zendesk re-applies a policy on updates such as a priority change),
+    the most recently applied row is used, ties broken on the highest sla_policy_id.
+    NULL when no policy was applied.
+- name: sla_policy_title
+  type: STRING
+  mode: NULLABLE
+  description: |
+    Current title of sla_policy_id (latest version in sla_policy_history), e.g.
+    'Mozilla Support SLA'. Filter on this to report a single policy.
+- name: sla_policy_version_updated_at
+  type: TIMESTAMP
+  mode: NULLABLE
+  description: |
+    updated_at of the policy version used for the target: the latest version with
+    updated_at <= ticket_created_at, or the policy's earliest version for tickets
+    created before it. Tickets keep the targets in force when they were created,
+    even if the policy changes later.
+- name: first_reply_sla_target_business_minutes
+  type: INTEGER
+  mode: NULLABLE
+  description: |
+    first_reply_time target, in business minutes, for the ticket's priority in the
+    policy version above. NULL when there is no applied policy, the policy has no
+    first_reply_time target for this priority, or the target is in calendar hours
+    (only used by a test policy).
+- name: first_reply_sla_status
+  type: STRING
+  mode: NULLABLE
+  description: |
+    First-reply SLA outcome against first_reply_sla_target_business_minutes:
+    - 'Met' - replied within target (first_reply_time_business_minutes <= target)
+    - 'Breached' - replied after target, or no reply and business minutes to
+      resolution (or to this run, if still open) already exceed target
+    - 'Solved without reply' - resolved within target without a public agent reply
+    - 'Pending' - open, unreplied, still within target as of this run
+    - 'No target' - no applicable business-hours first-reply target
+- name: is_first_reply_sla_met
+  type: BOOLEAN
+  mode: NULLABLE
+  description: |
+    TRUE when first_reply_sla_status = 'Met', FALSE when 'Breached', otherwise NULL.
+    Unreplied tickets already past target count as FALSE; pending tickets and
+    tickets solved without a reply within target are NULL (not SLA-eligible).

@@ -10,10 +10,21 @@ description: |
   - First Contact Resolution / one-touch flag (is_one_touch)
   - CSAT survey response and rating_category
   - Reopen count and resolution status
+  - First-reply SLA target and met/breached status (sla_policy_*, priority,
+    first_reply_sla_*, is_first_reply_sla_met)
 
   Business minutes are computed against Zendesk's "Mozilla Support Hours" schedule
   (Mon-Fri 8AM-5PM CT, DST-aware) with holidays subtracted via schedule_holiday.
   Mirrors Zendesk's UI calculation and Fivetran's reference query.
+
+  First-reply SLA targets come from Zendesk SLA policies (zendesk_syndicate
+  ticket_sla_policy, sla_policy_history, sla_policy_metric_history). Every applied
+  policy is kept; filter on sla_policy_title to report one (e.g. 'Mozilla Support
+  SLA'). Each ticket uses its most recently applied policy, the policy version in
+  force at ticket creation, and its current priority. Tickets with no policy or no
+  first_reply_time target have first_reply_sla_status = 'No target'. Unreplied open
+  tickets are measured against the time of the daily run, so 'Pending' can flip
+  to 'Breached' on later runs.
 
   Late-arriving updates: full_resolution_at, rating_category, and reopen_count can
   change weeks after a ticket is created (status flips, late survey responses).

@@ -13,10 +13,13 @@ syndication:
     - group
     - schedule
     - schedule_holiday
+    - sla_policy_history
+    - sla_policy_metric_history
     - ticket
     - ticket_comment
     - ticket_csat_survey
     - ticket_field_history
+    - ticket_sla_policy
     - ticket_tag
     - user
   administer_views: false

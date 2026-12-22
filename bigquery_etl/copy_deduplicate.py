@@ -283,7 +283,7 @@ def _run_deduplication_query(
         except BadRequest as e:
             if num_retries <= 0:
                 raise
-            logging.warning("Encountered bad request, retrying: ", e)
+            logging.warning("Encountered bad request, retrying: %s", e)
             return _run_deduplication_query(
                 client, sql, live_table, stable_table, job_config, num_retries - 1
             )

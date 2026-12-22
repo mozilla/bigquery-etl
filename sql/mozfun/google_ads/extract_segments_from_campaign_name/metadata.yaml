@@ -1,2 +1,5 @@
-description: Extract Segments from a campaign name. Includes region, country_code, and language. Includes dedicated parsing branches for several product campaign-naming conventions (e.g. Firefox UAC, Monitor Plus, Pocket, Fakespot, VPN).
+description: >-
+  Extract Segments from a campaign name. Includes region, country_code, and language.
+  Includes dedicated parsing branches for several product campaign-naming conventions
+  (e.g. Firefox UAC, Monitor Plus, Pocket, Fakespot, VPN).
 friendly_name: Extract Segments From Campaign Name

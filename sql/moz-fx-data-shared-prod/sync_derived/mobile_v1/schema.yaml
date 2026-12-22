@@ -31,3 +31,11 @@ fields:
   type: FLOAT
 - name: submission_date
   type: DATE
+- name: failure_counts
+  mode: REPEATED
+  type: RECORD
+  fields:
+  - name: count
+    type: INTEGER
+  - name: failure_code
+    type: STRING

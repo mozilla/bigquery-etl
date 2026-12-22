@@ -4,14 +4,23 @@ description: "Ticket-level SLA snapshot for SUMO Zendesk support tickets.\n\nGra
   Single source of truth for:\n- First Reply Time (TTFR) \u2014 calendar and business\
   \ minutes\n- Full Resolution Time (FRT) \u2014 calendar and business minutes\n-\
   \ First Contact Resolution / one-touch flag (is_one_touch)\n- CSAT survey response\
-  \ and rating_category\n- Reopen count and resolution status\n\nBusiness minutes\
-  \ are computed against Zendesk's \"Mozilla Support Hours\" schedule\n(Mon-Fri 8AM-5PM\
-  \ CT, DST-aware) with holidays subtracted via schedule_holiday.\nMirrors Zendesk's\
-  \ UI calculation and Fivetran's reference query.\n\nLate-arriving updates: full_resolution_at,\
-  \ rating_category, and reopen_count can\nchange weeks after a ticket is created\
-  \ (status flips, late survey responses).\nThis table is rebuilt non-incrementally\
-  \ over a rolling 13-month window so those\nchanges flow through without manual partition\
-  \ rewrites.\n\nFilter dimensions:\n- product (mapped via mozfun.customer_experience.normalize_product)\n\
+  \ and rating_category\n- Reopen count and resolution status\n- First-reply SLA target\
+  \ and met/breached status (sla_policy_*, priority,\n  first_reply_sla_*, is_first_reply_sla_met)\n\
+  \nBusiness minutes are computed against Zendesk's \"Mozilla Support Hours\" schedule\n\
+  (Mon-Fri 8AM-5PM CT, DST-aware) with holidays subtracted via schedule_holiday.\n\
+  Mirrors Zendesk's UI calculation and Fivetran's reference query.\n\nFirst-reply\
+  \ SLA targets come from Zendesk SLA policies (zendesk_syndicate\nticket_sla_policy,\
+  \ sla_policy_history, sla_policy_metric_history). Every applied\npolicy is kept;\
+  \ filter on sla_policy_title to report one (e.g. 'Mozilla Support\nSLA'). Each ticket\
+  \ uses its most recently applied policy, the policy version in\nforce at ticket\
+  \ creation, and its current priority. Tickets with no policy or no\nfirst_reply_time\
+  \ target have first_reply_sla_status = 'No target'. Unreplied open\ntickets are\
+  \ measured against the time of the daily run, so 'Pending' can flip\nto 'Breached'\
+  \ on later runs.\n\nLate-arriving updates: full_resolution_at, rating_category,\
+  \ and reopen_count can\nchange weeks after a ticket is created (status flips, late\
+  \ survey responses).\nThis table is rebuilt non-incrementally over a rolling 13-month\
+  \ window so those\nchanges flow through without manual partition rewrites.\n\nFilter\
+  \ dimensions:\n- product (mapped via mozfun.customer_experience.normalize_product)\n\
   - ticket_group (Appbot - English / Appbot - Non-English / All Other Tickets)\n-\
   \ automation_category (automation / human-handled, with reopens reclassified)\n\
   - is_excluded_from_sla \u2014 true for Appbot non-English, Sumo Test / VPN QA groups,\n\
@@ -53,9 +62,12 @@ references:
   - moz-fx-data-shared-prod.zendesk_syndicate.group
   - moz-fx-data-shared-prod.zendesk_syndicate.schedule
   - moz-fx-data-shared-prod.zendesk_syndicate.schedule_holiday
+  - moz-fx-data-shared-prod.zendesk_syndicate.sla_policy_history
+  - moz-fx-data-shared-prod.zendesk_syndicate.sla_policy_metric_history
   - moz-fx-data-shared-prod.zendesk_syndicate.ticket
   - moz-fx-data-shared-prod.zendesk_syndicate.ticket_comment
   - moz-fx-data-shared-prod.zendesk_syndicate.ticket_csat_survey
   - moz-fx-data-shared-prod.zendesk_syndicate.ticket_field_history
+  - moz-fx-data-shared-prod.zendesk_syndicate.ticket_sla_policy
   - moz-fx-data-shared-prod.zendesk_syndicate.ticket_tag
   - moz-fx-data-shared-prod.zendesk_syndicate.user

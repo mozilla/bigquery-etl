@@ -4,7 +4,10 @@ description: |
   zendesk_ticket_sla_v1. Resolved-ticket KPIs (FCR, CSAT, TRT) are attributed
   to the ticket's resolution date and mirror Zendesk Explore.
 
-  Grain: resolved_date x ticket_created_date x product x automation_category.
+  Grain: resolved_date x ticket_created_date x product x automation_category x
+  sla_policy_title x priority. (sla_policy_title and priority were added for
+  first-reply SLA reporting; aggregate with SUM, as all metric columns are
+  additive.)
 
   Tickets where is_excluded_from_sla = TRUE in the base table are filtered out
   (Appbot non-English, Sumo Test / VPN QA groups, %test% tags). Unresolved
@@ -19,6 +22,7 @@ description: |
     CSAT %       = SUM(satisfied_surveys)                    / NULLIF(SUM(rated_surveys),     0) * 100
     Avg TTFR min = SUM(first_reply_business_minutes_sum)     / NULLIF(SUM(replied_tickets),   0)
     Avg TRT min  = SUM(full_resolution_business_minutes_sum) / NULLIF(SUM(tickets_resolved), 0)
+    First reply SLA % = SUM(first_reply_sla_met_tickets) / NULLIF(SUM(first_reply_sla_eligible_tickets), 0) * 100
 
   KPI definitions:
   - FCR: one-touch tickets (resolved with fewer than two agent replies) divided
@@ -31,6 +35,14 @@ description: |
     excluded from the average via replied_tickets.
   - TRT (Total Resolution Time): business minutes between ticket creation and
     full resolution (last 'solved' timestamp, falling back to 'closed').
+  - First reply SLA: tickets whose first reply came within the business-hours
+    first_reply_time target of their Zendesk SLA policy and priority, divided by
+    eligible tickets (replied, plus unreplied tickets already past target).
+    first_reply_sla_pending_tickets counts open, unreplied tickets still within
+    target. Counts cover every policy; filter sla_policy_title (e.g. 'Mozilla
+    Support SLA') to report one. Tickets with no applied policy have
+    sla_policy_title NULL; tickets with no applicable target add zero eligible
+    tickets. Attribute by ticket_created_date.
 owners:
 - phlee@mozilla.com
 - mozilla/customer_experience

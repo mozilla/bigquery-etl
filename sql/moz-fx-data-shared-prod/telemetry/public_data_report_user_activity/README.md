@@ -1,6 +1,6 @@
 # public_data_report_user_activity
 
-The weekly user activity figures data.firefox.com's new user activity pages will read: legacy weeks from `telemetry_derived.public_data_report_user_activity_v1` before the boundary, and Glean weeks from `telemetry_derived.public_data_report_user_activity_glean_v1` from it.
+The weekly user activity figures for data.firefox.com's user activity pages: legacy weeks from `telemetry_derived.public_data_report_user_activity_v1` before the boundary, and Glean weeks from `telemetry_derived.public_data_report_user_activity_glean_v1` from it.
 
 ## Grain
 
@@ -16,7 +16,7 @@ One row per week and country name, plus a `Worldwide` row per week. `submission_
 
 ## How to read the values
 
-- Figures are unsuppressed: MAU counts every client, and the other figures come from the 1% sample. The new user activity export may apply small-count suppression.
+- Figures are unsuppressed: MAU counts all clients, not a sample, and the other figures come from the 1% sample. The user activity export in `firefox-public-data-report-etl` may apply small-count suppression.
 - On Glean weeks, five of the six legacy-only figures are `NULL`, and `top_addons` is empty.
 - MAU steps at the boundary: Glean weeks count Desktop clients from Glean, and add MozillaOnline to Desktop and mobile, where legacy weeks count Desktop from legacy telemetry and leave MozillaOnline out.
 - Top languages count different clients on each side: on legacy weeks, shares of all clients seen in the week, leaving out any client with 24 or more subsession hours that day as an outlier, with a missing locale ranked like any other; on Glean weeks, full locales among weekly active clients with a locale.
@@ -29,11 +29,11 @@ One row per week and country name, plus a `Worldwide` row per week. `submission_
 
 ## Downstream
 
-The new user activity export in the `firefox_public_data_report` DAG will read it and write the new directory's `fxhealth.json` and `webusage.json`.
+The `user_activity_glean` command in `firefox-public-data-report-etl` reads this view and writes `fxhealth.json` and `webusage.json` to `public-data-report/user_activity_v3/`, in the `firefox_public_data_report` DAG.
 
 ## Runs
 
-A view, so it has no schedule. The boundary is a date literal in `view.sql`: moving it later rolls back the switch, through the legacy table's last week, 2027-03-29.
+A view, so it has no schedule. The boundary is a date literal in `view.sql`: moving it later rolls back the switch, as far as the legacy table's last week.
 
 ## History
 

@@ -13,7 +13,7 @@
   - phlee@mozilla.com
   - loines@mozilla.com
   - rbaffourawuah@mozilla.com
-  status: Initiate
+  status: Complete
   custom_query_path: sql/moz-fx-data-shared-prod/firefox_desktop_derived/baseline_active_users_aggregates_v3/backfill_shredder_mitigation_2025_01_14.sql
   shredder_mitigation: false
   override_retention_limit: false

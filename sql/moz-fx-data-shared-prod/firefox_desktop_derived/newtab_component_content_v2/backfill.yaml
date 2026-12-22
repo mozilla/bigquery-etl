@@ -1,0 +1,13 @@
+2026-12-22:
+  start_date: 2026-10-01
+  end_date: 2026-12-16
+  reason: Initial backfill of newtab_component_content_v2 from 2026-10-01 so the newtab_component_content
+    view can use v2 data for section rows on Firefox 157+.
+  watchers:
+  - jsnyder@mozilla.com
+  status: Initiate
+  shredder_mitigation: false
+  override_retention_limit: false
+  override_depends_on_past_end_date: false
+  override_depends_on_past_null_partition: false
+  ignore_partition_offset: false

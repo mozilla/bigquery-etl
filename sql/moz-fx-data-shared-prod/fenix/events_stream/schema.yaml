@@ -3632,6 +3632,11 @@ fields:
         * Comma delimited list of approved permissions.
 
         * Comma delimited list of permissions to approve.'
+    - name: placement
+      type: STRING
+      description: 'Which homepage search bar was tapped. Possible values are: `toolbar`
+        or `middle`. A tap on the middle search bar while it is pinned to the top
+        of the homepage counts as `middle`. Not set when `source` is `BROWSER`.'
     - name: platform
       type: STRING
       description: 'Depending on the type of event:

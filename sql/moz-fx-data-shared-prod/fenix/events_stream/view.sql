@@ -678,6 +678,7 @@ SELECT
       JSON_VALUE(event_extra.pc_id) AS `pc_id`,
       JSON_VALUE(event_extra.permission_type) AS `permission_type`,
       JSON_VALUE(event_extra.permissions) AS `permissions`,
+      JSON_VALUE(event_extra.placement) AS `placement`,
       JSON_VALUE(event_extra.platform) AS `platform`,
       JSON_VALUE(event_extra.playback_speed_end) AS `playback_speed_end`,
       JSON_VALUE(event_extra.playback_type) AS `playback_type`,

@@ -497,18 +497,18 @@ fields:
       type: BOOLEAN
       description: 'Depending on the type of event:
 
-        * Whether the user is signed in to their Firefox Account
-
-        * Whether the user is signed in to their Firefox Account when the launch is
-        requested. False means the launch sends the user through the sign-in flow
-        first
-
         * Whether a verified Mozilla account is signed in when the launch is requested.
         Reflects the Mozilla account only, so it is false by default for guest users;
         see auth_provider
 
+        * Whether the user is signed in to their Firefox Account
+
         * Whether a verified Mozilla account is signed in. Reflects the Mozilla account
-        only, so it is false by default for guest users; see auth_provider'
+        only, so it is false by default for guest users; see auth_provider
+
+        * Whether the user is signed in to their Firefox Account when the launch is
+        requested. False means the launch sends the user through the sign-in flow
+        first'
     - name: generation_triggered
       type: BOOLEAN
       description: True when the scheduler found enough new evidence to generate memories.
@@ -4475,6 +4475,9 @@ fields:
         * How the generation was requested: tab_list, tab_group, fxms, toolbar, chat,
         or chat_followup
 
+        * How the generation was requested: tab_list, tab_group, fxms, toolbar, chat,
+        chat_followup, or digest
+
         * How the modification was requested: chat, refresh, or chat_followup'
     - name: hresult
       type: STRING
@@ -5274,7 +5277,11 @@ fields:
         while the model does not classify the page yet.'
     - name: pane
       type: STRING
-      description: Identifier for the page (paneGeneral, paneSearchResults, etc).
+      description: 'Depending on the type of event:
+
+        * Identifier for the page (paneGeneral, paneSearchResults, etc).
+
+        * Identifier for the page (paneSync, paneSearchResults, etc).'
     - name: panel
       type: STRING
       description: Sidebar panel is currently open if any.

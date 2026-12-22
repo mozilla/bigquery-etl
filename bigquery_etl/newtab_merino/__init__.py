@@ -79,7 +79,7 @@ def export_newtab_merino_table_to_gcs(
 
         # Verify that job was successful
         if extract_job.state != "DONE":
-            log.error("Export failed with errors:", extract_job.errors)
+            log.error("Export failed with errors: %s", extract_job.errors)
             error_counter += 1
 
         # Initialize the storage client

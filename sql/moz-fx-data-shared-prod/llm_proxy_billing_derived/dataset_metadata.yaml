@@ -1,0 +1,10 @@
+friendly_name: LLM Proxy Billing
+description: Monthly Vertex AI and Mistral Model Garden billing for LLM Proxy projects.
+dataset_base_acl: derived_restricted
+user_facing: false
+labels: {}
+workgroup_access:
+- role: roles/bigquery.dataViewer
+  members:
+  - workgroup:llm-proxy/developers
+  - workgroup:llm-proxy/cost-reporting

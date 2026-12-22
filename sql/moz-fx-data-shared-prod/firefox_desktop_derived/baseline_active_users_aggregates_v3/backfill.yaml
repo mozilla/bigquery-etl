@@ -1,3 +1,25 @@
+2026-12-22:
+  start_date: 2025-01-14
+  end_date: 2025-02-09
+  reason: DENG-12092 (https://mozilla-hub.atlassian.net/browse/DENG-12092) - the 27 dates
+    that the 2026-12-18 entry stopped with ERROR(). v2 was written from an older state of
+    baseline_clients_last_seen_v1 in which inactive clients last active on or after
+    2025-01-13 carried different geo, locale and version values, so about 14k MAU per date
+    are in different cells than in the rebuild. This query compares at a coarser grain and
+    keeps v2's dimensions on all residual rows. Totals and coarse cells equal v2. Must run
+    before 2027-01-24, when the first group partitions in its 35-day join window (from
+    2024-12-10) expire.
+  watchers:
+  - phlee@mozilla.com
+  - loines@mozilla.com
+  - rbaffourawuah@mozilla.com
+  status: Initiate
+  custom_query_path: sql/moz-fx-data-shared-prod/firefox_desktop_derived/baseline_active_users_aggregates_v3/backfill_shredder_mitigation_2025_01_14.sql
+  shredder_mitigation: false
+  override_retention_limit: false
+  override_depends_on_past_end_date: false
+  override_depends_on_past_null_partition: false
+  ignore_partition_offset: false
 2026-12-18:
   start_date: 2025-01-01
   end_date: 2026-12-14
@@ -12,7 +34,7 @@
   - phlee@mozilla.com
   - loines@mozilla.com
   - rbaffourawuah@mozilla.com
-  status: Initiate
+  status: Complete
   custom_query_path: sql/moz-fx-data-shared-prod/firefox_desktop_derived/baseline_active_users_aggregates_v3/backfill_shredder_mitigation.sql
   shredder_mitigation: false
   override_retention_limit: false

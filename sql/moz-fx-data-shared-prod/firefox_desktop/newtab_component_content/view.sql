@@ -74,9 +74,13 @@ v1_with_row_number AS (
             -- include layout_type in the partition because some visits
             -- have both grid and section layouts, presumably because they occured
             -- during the transition between the two
+            -- country and submission_date make the partition more robust, and let
+            -- date filters on the view reach the underlying table
             PARTITION BY
               newtab_visit_id,
-              layout_type
+              layout_type,
+              country,
+              submission_date
             ORDER BY
               position
             -- do not include row in sum, because the last element in the row will
@@ -135,7 +139,12 @@ v1_visit_inventory AS (
       IF(sponsored_content_impressions > 1, sponsored_content_impressions, 1),
       0
     ) AS raw_inventory,
-    SUM(sponsored_content_impressions) OVER (PARTITION BY newtab_visit_id) > 0 AS any_sponsored,
+    SUM(sponsored_content_impressions) OVER (
+      PARTITION BY
+        newtab_visit_id,
+        country,
+        submission_date
+    ) > 0 AS any_sponsored,
   FROM
     v1_rows
 ),
@@ -209,7 +218,13 @@ v2_with_tiles_per_row AS (
   SELECT
     *,
     -- the widest column used in the visit is the number of tiles in a row
-    MAX(card_column) OVER (PARTITION BY newtab_visit_id, layout_type) AS num_tiles_per_row,
+    MAX(card_column) OVER (
+      PARTITION BY
+        newtab_visit_id,
+        layout_type,
+        country,
+        submission_date
+    ) AS num_tiles_per_row,
   FROM
     v2_with_layout
 ),

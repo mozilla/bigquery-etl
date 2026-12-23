@@ -36,7 +36,7 @@ Deploying artifacts to stage follows the following steps:
 7. After checks have succeeded, the deployed artifacts [will be removed from stage](https://github.com/mozilla/bigquery-etl/blob/69c0c1d5fca6d7a50455552c30a331751ef2442b/.circleci/config.yml#L577)
     * By default the table expiration is set to 12 hours
     * This step will also automatically remove any tables and datasets that got previously deployed, are older than an hour but haven't been removed (for example due to some CI check failing)
-    * Cleanup is now performed via the reusable [`reset-stage-env.yml`](https://github.com/mozilla/bigquery-etl/blob/main/.github/workflows/reset-stage-env.yml) workflow, which runs `bqetl --target stage target clean` instead of the CircleCI step linked above
+    * Cleanup is now performed via the reusable [`reset-stage-env.yml`](https://github.com/mozilla/bigquery-etl/blob/main/.github/workflows/reset-stage-env.yml) workflow, which runs `bqetl --target stage --run-id "${GITHUB_RUN_ID}" target clean --yes` to delete the stage datasets created by that run, instead of the CircleCI step linked above
 
 After CI checks have passed and the pull-request has been approved, changes can be merged to `main`. Once a new version of bigquery-etl has been published the changes can be deployed to production through the [`bqetl_artifact_deployment` Airflow DAG](https://workflow.telemetry.mozilla.org/dags/bqetl_artifact_deployment), which also supports a `generate_sql` parameter to optionally run SQL generation as part of the deployment. For more information on artifact deployments to production see: https://docs.telemetry.mozilla.org/concepts/pipeline/artifact_deployment.html
 

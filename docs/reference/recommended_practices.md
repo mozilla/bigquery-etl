@@ -224,7 +224,7 @@ Without this flag, `--skip-existing` will skip schema updates for queries that a
     all functions in `udf/*.sql` are part of the `udf` dataset
     - The final syntax for creating a function in a file will look like
       `CREATE OR REPLACE FUNCTION <dir_name>.<file_name>`
-  - We provide tooling in `scripts/publish_persistent_udfs` for
+  - We provide tooling in `bigquery_etl/routine/publish_routines.py` for
     publishing these UDFs to BigQuery
     - Changes made to UDFs need to be published manually in order for the
       dry run CI task to pass

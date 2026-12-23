@@ -261,6 +261,12 @@ Without this flag, `--skip-existing` will skip schema updates for queries that a
 - Should be documented and reviewed by a peer using a
   [new bug](https://bugzilla.mozilla.org/enter_bug.cgi) that describes
   the context that required the backfill and the command or script used.
+- Backfills are managed through a `backfill.yaml` file in the query directory
+  (add an entry by editing it or running `bqetl backfill create`) and a PR
+  - After the PR is merged, processing starts automatically and writes to a staging table
+  - After validating the staged data, open a second PR that sets the entry's status to `Complete`
+    to swap the staged data into production, or to `Cancelled` to abandon the backfill
+  - See the [backfilling a table cookbook](../cookbooks/backfilling_a_table.md) for details
 - Frequent backfills should be avoided
   - Backfills may increase storage costs for a table for 90 days by moving
     data from long-term storage to short-term storage and requiring a production snapshot.

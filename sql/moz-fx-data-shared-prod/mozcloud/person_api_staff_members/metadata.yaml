@@ -15,6 +15,7 @@ labels:
 workgroup_access:
 - role: roles/bigquery.dataViewer
   members:
+  - workgroup:bugzilla/gha-bugzilla
   - workgroup:finops/billingetl-bq-scheduled
   - workgroup:mozilla-confidential/data-viewers
   - workgroup:platform/access-events

@@ -254,6 +254,8 @@ Without this flag, `--skip-existing` will skip schema updates for queries that a
         mozfun.assert.equals(udf.distribution_model_ga_metrics(), 'helloworld');
   ```
 - Should use `SQL` over `js` for performance
+- Stored procedures are also supported; they are defined in a `stored_procedure.sql` file in a
+  `<project>/<dataset>/<name>/` directory, analogous to `udf.sql`
 - UDFs are interpreted as [Jinja](https://jinja.palletsprojects.com/en/3.1.x/) templates, so it is possible to use Jinja statements and expressions
 - Public UDFs live in the `mozfun` project (`sql/mozfun/<namespace>/`), organised in namespaces such as
   `stats`, `norm`, `hist` and `json`

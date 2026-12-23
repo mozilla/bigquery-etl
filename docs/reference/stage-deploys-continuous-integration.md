@@ -15,6 +15,7 @@ Deploying artifacts to stage follows the following steps:
     * This CI step runs after the `generate-sql` CI step to ensure that checks will also be executed on generated queries and to ensure `schema.yaml` files have been automatically created for queries.
 2. The `bqetl` CLI has a command to run stage deploys, which is called in the CI: `./bqetl stage deploy --dataset-suffix=$CIRCLE_SHA1 $FILE_PATHS`
     * `--dataset-suffix` will result in the artifacts being deployed to datasets that are suffixed by the current commit hash. This is to prevent any conflicts when deploying changes for the same artifacts in parallel and helps with debugging deployed artifacts.
+    * With the `stage` target in `.github/bqetl_targets.ci.yaml` used by GitHub Actions, datasets are named `<branch>_<commit>[_<run_id>]` and table names are prefixed with `<project>__<dataset>__`.
 3. For every artifacts that gets deployed to stage all dependencies need to be determined and deployed to the stage environment as well since the stage environment doesn't have access to production. Before these artifacts get actually deployed, they need to be determined first by traversing artifact definitions.
     * Determining dependencies is only relevant for UDFs and views. For queries, available `schema.yaml` files will simply be deployed.
     * For UDFs, if a UDF does call another UDF then this UDF needs to be deployed to stage as well.

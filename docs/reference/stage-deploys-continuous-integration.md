@@ -32,6 +32,7 @@ Deploying artifacts to stage follows the following steps:
     * UDFs and views get deployed in a way that ensures that the right order of deployments (e.g. dependencies need to be deployed before the views referencing them)
 6. Once the deploy has been completed, the CI will use these staged artifacts to run its tests
     * This is done via a reusable [`test-sql.yml`](https://github.com/mozilla/bigquery-etl/blob/main/.github/workflows/test-sql.yml) workflow, which downloads the staged artifacts, authenticates to the stage project, and runs the SQL tests
+    * `deploy-changes-to-stage` uploads a `staged-generated-sql` artifact containing `sql/` and `tests/`. `test-sql.yml`, `dry-run-sql.yml` and `validate-views.yml` download it and replace the repository's `sql/` and `tests/` with it before running. These workflows are reusable and are also called from `mozilla/private-bigquery-etl`.
 7. After checks have succeeded, the deployed artifacts [will be removed from stage](https://github.com/mozilla/bigquery-etl/blob/69c0c1d5fca6d7a50455552c30a331751ef2442b/.circleci/config.yml#L577)
     * By default the table expiration is set to 12 hours
     * This step will also automatically remove any tables and datasets that got previously deployed, are older than an hour but haven't been removed (for example due to some CI check failing)

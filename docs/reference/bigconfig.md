@@ -123,6 +123,7 @@ Many of the metric properies are self explanatory. There are a couple we'd like 
 - `schedule_frequency` - for many metrics we set it to `0 minutes` interval to prevent it from running on a schedule. For example, most metrics we only want to run after the dataset is updated so we have Airflow trigger the run manually
 - `lookback` - allows us to specify a time window for how much data should be included in a metric run
 - `rct_overrides` - allows us to overwrite which field is used to apply a lookback/date filter when running the metric
+- metric naming - metrics with `[fail]` in the name block downstream Airflow tasks; setting `blocking: true` in `metadata.yaml` switches freshness and volume to the `freshness_fail` and `volume_fail` saved metrics
 
 If the configuration of a saved_metric is not quite exactly as we want it we can still reference it in another bigConfig file and overwrite the values by specifying the key and the value we want to use. Here's an example:
 

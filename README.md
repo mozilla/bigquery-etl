@@ -14,7 +14,7 @@ For more information, see [https://mozilla.github.io/bigquery-etl/](https://mozi
 ### Prerequisites
 - **Pyenv** (optional) Recommended if you want to install different versions of Python, see instructions [here](https://github.com/pyenv/pyenv#basic-github-checkout). After the installation of pyenv, make sure that your terminal app is [configured to run the shell as a login shell](https://github.com/pyenv/pyenv/wiki/MacOS-login-shell).
 - **Homebrew** (not required, but useful for Mac) - Follow the instructions [here](https://brew.sh/) to install Homebrew on your Mac.
-- **Python 3.11** - (see [this guide](https://docs.python-guide.org/starting/install3/osx/) for instructions if you're on a Mac and haven't installed anything other than the default system Python).
+- **Python 3.11 - 3.14** (3.14 recommended) - (see [this guide](https://docs.python-guide.org/starting/install3/osx/) for instructions if you're on a Mac and haven't installed anything other than the default system Python).
 
 ### GCP CLI tools
 

@@ -211,6 +211,10 @@ class TestCopyDeduplicate:
         assert result.exit_code == 0
         # 4 tables listed in mock_list_live_tables.return_value
         assert len(captured_calls) == 4
+        # Calls are captured from ThreadPool workers in completion order; restore input order
+        captured_calls.sort(
+            key=lambda call: mock_list_live_tables.return_value.index(call[2])
+        )
 
         partition = submission_date.replace("-", "")
 

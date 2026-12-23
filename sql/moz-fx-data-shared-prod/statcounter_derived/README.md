@@ -60,7 +60,7 @@ Each table subdirectory must include a `README.md` with a Schema table (columns,
 
 In production, Airflow invokes each `query.py` directly on the scheduled date. The steps below are for local development and backfill only.
 
-Requires Python 3.11. To set up a local environment:
+Requires Python >=3.11, <3.15 (3.14 recommended). To set up a local environment:
 
 ``` text
 cd sql/moz-fx-data-shared-prod/statcounter_derived

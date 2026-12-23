@@ -12,7 +12,7 @@ Follow the [Quick Start](https://github.com/mozilla/bigquery-etl#quick-start) to
 
 `bqetl` can be configured via the `bqetl_project.yaml` file. See [Configuration](https://mozilla.github.io/bigquery-etl/reference/configuration/) to find available configuration options.
 
-Targets for dev environments are configured in `bqetl_targets.yaml`. `bqetl --target <target> target clean` removes target deployments; it requires `--target` and at least one of `--older-than`, `--branch`, `--run-id` or `--all`, supports `--dry-run` and `--yes`, and is blocked for coding agents.
+Targets for dev environments are configured in `bqetl_targets.yaml`. `bqetl --target <target> target clean` removes target deployments; it requires `--target` and at least one of `--older-than`, `--branch`, `--run-id` or `--all`, supports `--dry-run` and `--yes`.
 
 ## Commands
 

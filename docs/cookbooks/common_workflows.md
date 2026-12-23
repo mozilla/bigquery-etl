@@ -28,7 +28,6 @@ The [Creating derived datasets tutorial](https://mozilla.github.io/bigquery-etl/
 1. PR gets reviewed and eventually approved
 1. Merge pull-request
 1. Table deploys are triggered on merges to `main` through the [`bqetl_artifact_deployment` Airflow DAG](https://workflow.telemetry.mozilla.org/dags/bqetl_artifact_deployment/grid)
-   * Clear the most recent DAG run once a new version of bigquery-etl has been deployed to create new datasets earlier
 1. Backfill data by following the [Backfilling a table](https://mozilla.github.io/bigquery-etl/cookbooks/backfilling_a_table/) cookbook, which uses a `backfill.yaml` file, `./bqetl backfill create`, and a two-PR staged-swap process (staging table validation followed by a completion PR to swap in the data)
 
 ## Update an existing query
@@ -41,7 +40,6 @@ The [Creating derived datasets tutorial](https://mozilla.github.io/bigquery-etl/
 1. PR reviewed and approved
 1. Merge pull-request
 1. Table deploys (including schema changes) are triggered on merges to `main` through the [`bqetl_artifact_deployment` Airflow DAG](https://workflow.telemetry.mozilla.org/dags/bqetl_artifact_deployment/grid)
-   * Clear the most recent DAG run once a new version of bigquery-etl has been deployed to apply changes earlier
 
 ## Deprecating and deleting a table
 
@@ -54,7 +52,8 @@ The [Creating derived datasets tutorial](https://mozilla.github.io/bigquery-etl/
    * The table itself is not deleted from BigQuery
    * Use `--force` if the `deletion_date` hasn't passed yet
    * The command lists other files that still reference the table. Update them in the same PR
-   * `./bqetl metadata open-deletion-prs` can open these deletion PRs automatically, one per first owner, on branches named `bqetl-auto/delete-deprecated/<owner>`, and request review from the owners. In that case, modify as necessary and approve and merge the PR.
+   * `./bqetl metadata open-deletion-prs` can open these deletion PRs, one per first owner, and request review from the owners. It only prints what it would do unless `--no-dry-run` is passed.
+   * (coming soon) The PRs will be created automatically on a schedule, so this step will be to just (modify as necessary and) approve and merge the PR.
 1. Open a PR with the deletion, and get it reviewed and merged
 1. Delete the table in BigQuery.
    * (coming soon) Airflow will automatically detect when managed artifacts are deleted in [private-]bigquery-etl and set a 30-day expiration policy so data automatically expires.
@@ -123,7 +122,6 @@ Adding a new field to a table schema also means that the field has to propagate 
    * [x] Make sure all dry runs are successful.
 1. Merge pull-request.
 1. Table deploys are triggered on merges to `main` through the [`bqetl_artifact_deployment` Airflow DAG](https://workflow.telemetry.mozilla.org/dags/bqetl_artifact_deployment/grid)
-   * Clear the most recent DAG run once a new version of bigquery-etl has been deployed to apply changes earlier
 
 The following is an example to update a new field in `telemetry_derived.clients_daily_v6`
 
@@ -141,7 +139,6 @@ The following is an example to update a new field in `telemetry_derived.clients_
 1. PR is reviewed and approved.
 1. Merge pull-request.
 1. Table deploys are triggered on merges to `main` through the [`bqetl_artifact_deployment` Airflow DAG](https://workflow.telemetry.mozilla.org/dags/bqetl_artifact_deployment/grid)
-   * Clear the most recent DAG run once a new version of bigquery-etl has been deployed to apply changes earlier
 
 ## Remove a field from a table schema
 
@@ -173,7 +170,6 @@ Internal UDFs are usually only used by specific queries. If your UDF might be us
 5. Open a PR
 6. PR gets reviewed and approved and merged
 1. UDF deploys are triggered on merges to `main` through the [`bqetl_artifact_deployment` Airflow DAG](https://workflow.telemetry.mozilla.org/dags/bqetl_artifact_deployment/grid)
-   * Clear the most recent DAG run once a new version of bigquery-etl has been deployed to apply changes earlier
 
 ## Adding a stored procedure
 

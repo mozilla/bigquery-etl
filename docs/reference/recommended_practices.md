@@ -203,8 +203,8 @@ Without this flag, `--skip-existing` will skip schema updates for queries that a
   - stable table schemas (i.e. telemetry tables in `*_stable` datasets)
   - `schema.yaml` files for tables or views
   - arbitrary YAML files (e.g. [`bigquery_etl/schema/global.yaml`](https://github.com/mozilla/bigquery-etl/blob/main/bigquery_etl/schema/global.yaml), or a shared dataset-level YAML file under `sql/<project>/<dataset>/`)
-- Includes are written with the `!include-field` and `!include-fields` tags, which accept optional
-  overrides; `file:` paths are relative to the repo root (see [schema includes](./schema_includes.md))
+- Includes are written with tags such as `!include-field`, `!include-fields`, `!include-field-description`
+  and `!include`; `file:` paths are relative to the repo root (see [schema includes](./schema_includes.md))
 - The `mode` attributes for nullable fields can be omitted from `schema.yaml` files since fields are nullable by default.
 
 ## UDFs

@@ -678,6 +678,9 @@ fields:
     - name: outcome
       type: STRING
       description: 'Whether the retry without PRF succeeded: "success" or "failure".'
+    - name: page
+      type: STRING
+      description: 'Which footer the user was on: ''auth'' or ''settings''.'
     - name: ppa
       type: STRING
       description: passkeyPlatformAuthenticator support
@@ -733,6 +736,9 @@ fields:
         not duplicated here.
 
         * Whether capability API was available and query succeeded'
+    - name: theme
+      type: STRING
+      description: 'The picked theme: ''system'', ''light'' or ''dark''.'
     - name: title
       type: STRING
       description: 'Depending on the type of event:

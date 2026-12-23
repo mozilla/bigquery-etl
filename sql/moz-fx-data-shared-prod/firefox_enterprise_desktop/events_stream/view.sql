@@ -67,6 +67,7 @@ SELECT
       LAX_BOOL(event_extra.has_form_action_origin) AS `has_form_action_origin`,
       LAX_BOOL(event_extra.has_ftp_origin) AS `has_ftp_origin`,
       LAX_BOOL(event_extra.has_http_realm) AS `has_http_realm`,
+      LAX_BOOL(event_extra.has_label) AS `has_label`,
       LAX_BOOL(event_extra.has_non_http_origin) AS `has_non_http_origin`,
       LAX_BOOL(event_extra.has_origin) AS `has_origin`,
       LAX_BOOL(event_extra.has_punycode_form_action_origin) AS `has_punycode_form_action_origin`,

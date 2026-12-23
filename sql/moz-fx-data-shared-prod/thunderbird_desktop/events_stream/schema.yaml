@@ -396,6 +396,10 @@ fields:
     - name: has_http_realm
       type: BOOLEAN
       description: Whether the login includes a http realm
+    - name: has_label
+      type: BOOLEAN
+      description: Whether the card that was filled has a label. Only recorded while
+        credit card labels are available. Never the label itself or its length.
     - name: has_non_http_origin
       type: BOOLEAN
       description: Whether the login to add/modify/remove has an origin or form_action_origin

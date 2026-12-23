@@ -614,6 +614,10 @@ fields:
     - name: has_http_realm
       type: BOOLEAN
       description: Whether the login includes a http realm
+    - name: has_label
+      type: BOOLEAN
+      description: Whether the card that was filled has a label. Only recorded while
+        credit card labels are available. Never the label itself or its length.
     - name: has_non_http_origin
       type: BOOLEAN
       description: Whether the login to add/modify/remove has an origin or form_action_origin
@@ -4842,6 +4846,12 @@ fields:
       type: STRING
       description: The inference method. Possible values are `autocomplete`, `fathom`,
         `regex-heuristic`, or `update-heuristic`.
+    - name: inference_backend
+      type: STRING
+      description: 'Where the model requests of the run were sent. One of: mlpa (Mozilla''s
+        cloud model service), custom (a custom model endpoint the user configured),
+        or on_device (a model running locally in Firefox). Absent when the run made
+        no model request.'
     - name: init_error
       type: STRING
       description: The name of the error thrown while preparing the session, if one
@@ -4939,7 +4949,9 @@ fields:
 
         * The menu item picked. One of share_feedback or about.
 
-        * Which entry was clicked, e.g., settings.'
+        * Which entry was clicked, e.g., settings.
+
+        * Which entry was clicked, e.g., settings, turn_off.'
     - name: judge_model
       type: STRING
       description: Model used as the judge to evaluate the conversation
@@ -5567,26 +5579,24 @@ fields:
 
         * success or prefetch or error
 
-        * "ready", "unavailable", or "error".
-
-        * Whether the user kept the value. One of: kept, edited, or cleared.
-
         * How the run ended. One of: success (journeys were saved), no_memories (no
         memory was left to process, either because none was eligible or because none
         still had a linked browsing history page, so no model request was made), no_candidates
         (generation returned no journeys), or error.
 
+        * "ready", "unavailable", or "error".
+
+        * Whether the user kept the value. One of: kept, edited, or cleared.
+
+        * How the run ended: success (memories were saved), no_sessions (no session
+        was left to process, either because there was no usable activity or because
+        all of it was filtered, so no model request was made), no_candidates (generation
+        returned no memories), all_filtered (the filter dropped every candidate),
+        or error. A failure to read browsing history is recorded as error even though
+        the run continues with chats.
+
         * How the flow ended. One of: completed (the user signed in), abandoned (the
-        user closed the sign-in tab or window without finishing), blocked (an account
-        cannot be connected, so the sign-in page was never shown), or error (the flow
-        threw)
-
-        * How the run ended: success, error, aborted or limited. aborted: the caller
-        aborted the run. limited: a service refused it with HTTP 429.
-
-        * "deleted" if the user confirmed deleting, recorded when the deletion starts;
-        "cancelled" if the user backed out with Cancel, the dialog''s close button
-        or Escape; "dis...'
+        user closed the sign-in tab or window without finishing...'
     - name: output_hash
       type: STRING
       description: SHA-256 of the greedy output. Analysts bucket users whose output

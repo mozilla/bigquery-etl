@@ -54,7 +54,7 @@ The [Creating derived datasets tutorial](https://mozilla.github.io/bigquery-etl/
    * The table itself is not deleted from BigQuery
    * Use `--force` if the `deletion_date` hasn't passed yet
    * The command lists other files that still reference the table. Update them in the same PR
-   * (coming soon) The PR will be created automatically, so this step will be to just (modify as necessary and) approve and merge the PR.
+   * `./bqetl metadata open-deletion-prs` can open these deletion PRs automatically, one per first owner, on branches named `bqetl-auto/delete-deprecated/<owner>`, and request review from the owners. In that case, modify as necessary and approve and merge the PR.
 1. Open a PR with the deletion, and get it reviewed and merged
 1. Delete the table in BigQuery.
    * (coming soon) Airflow will automatically detect when managed artifacts are deleted in [private-]bigquery-etl and set a 30-day expiration policy so data automatically expires.

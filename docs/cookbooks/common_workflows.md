@@ -27,7 +27,7 @@ The [Creating derived datasets tutorial](https://mozilla.github.io/bigquery-etl/
 1. Create a pull request
 1. PR gets reviewed and eventually approved
 1. Merge pull-request
-1. Table deploys happen on a nightly cadence through the [`bqetl_artifact_deployment` Airflow DAG](https://workflow.telemetry.mozilla.org/dags/bqetl_artifact_deployment/grid)
+1. Table deploys are triggered on merges to `main` through the [`bqetl_artifact_deployment` Airflow DAG](https://workflow.telemetry.mozilla.org/dags/bqetl_artifact_deployment/grid)
    * Clear the most recent DAG run once a new version of bigquery-etl has been deployed to create new datasets earlier
 1. Backfill data by following the [Backfilling a table](https://mozilla.github.io/bigquery-etl/cookbooks/backfilling_a_table/) cookbook, which uses a `backfill.yaml` file, `./bqetl backfill create`, and a two-PR staged-swap process (staging table validation followed by a completion PR to swap in the data)
 
@@ -40,7 +40,7 @@ The [Creating derived datasets tutorial](https://mozilla.github.io/bigquery-etl/
 1. Open PR with changes
 1. PR reviewed and approved
 1. Merge pull-request
-1. Table deploys (including schema changes) happen on a nightly cadence through the [`bqetl_artifact_deployment` Airflow DAG](https://workflow.telemetry.mozilla.org/dags/bqetl_artifact_deployment/grid)
+1. Table deploys (including schema changes) are triggered on merges to `main` through the [`bqetl_artifact_deployment` Airflow DAG](https://workflow.telemetry.mozilla.org/dags/bqetl_artifact_deployment/grid)
    * Clear the most recent DAG run once a new version of bigquery-etl has been deployed to apply changes earlier
 
 ## Deprecating and deleting a table
@@ -122,7 +122,7 @@ Adding a new field to a table schema also means that the field has to propagate 
 1. Find and run again the [CI pipeline](https://github.com/mozilla/bigquery-etl/actions) for the PR.
    * [x] Make sure all dry runs are successful.
 1. Merge pull-request.
-1. Table deploys happen on a nightly cadence through the [`bqetl_artifact_deployment` Airflow DAG](https://workflow.telemetry.mozilla.org/dags/bqetl_artifact_deployment/grid)
+1. Table deploys are triggered on merges to `main` through the [`bqetl_artifact_deployment` Airflow DAG](https://workflow.telemetry.mozilla.org/dags/bqetl_artifact_deployment/grid)
    * Clear the most recent DAG run once a new version of bigquery-etl has been deployed to apply changes earlier
 
 The following is an example to update a new field in `telemetry_derived.clients_daily_v6`
@@ -140,7 +140,7 @@ The following is an example to update a new field in `telemetry_derived.clients_
 1. Open a PR with these changes.
 1. PR is reviewed and approved.
 1. Merge pull-request.
-1. Table deploys happen on a nightly cadence through the [`bqetl_artifact_deployment` Airflow DAG](https://workflow.telemetry.mozilla.org/dags/bqetl_artifact_deployment/grid)
+1. Table deploys are triggered on merges to `main` through the [`bqetl_artifact_deployment` Airflow DAG](https://workflow.telemetry.mozilla.org/dags/bqetl_artifact_deployment/grid)
    * Clear the most recent DAG run once a new version of bigquery-etl has been deployed to apply changes earlier
 
 ## Remove a field from a table schema
@@ -172,7 +172,7 @@ Internal UDFs are usually only used by specific queries. If your UDF might be us
    * Before running the tests, you need to [setup the access to the Google Cloud API](https://mozilla.github.io/bigquery-etl/cookbooks/testing/).
 5. Open a PR
 6. PR gets reviewed and approved and merged
-1. UDF deploys happen on a nightly cadence through the [`bqetl_artifact_deployment` Airflow DAG](https://workflow.telemetry.mozilla.org/dags/bqetl_artifact_deployment/grid)
+1. UDF deploys are triggered on merges to `main` through the [`bqetl_artifact_deployment` Airflow DAG](https://workflow.telemetry.mozilla.org/dags/bqetl_artifact_deployment/grid)
    * Clear the most recent DAG run once a new version of bigquery-etl has been deployed to apply changes earlier
 
 ## Adding a stored procedure

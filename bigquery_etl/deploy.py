@@ -145,7 +145,10 @@ def deploy_table(
     if update_metadata:
         attach_metadata(artifact_file, table)
 
-    if add_managed_label:
+    # The destination can be a view when it's a public table in mozilla-public-data and
+    # publish_public_data_views creates a view in shared-prod. Labeling that view as
+    # managed makes `bqetl view clean` delete it since there is no view.sql for it.
+    if add_managed_label and table.table_type != "VIEW":
         table.labels = {**table.labels, MANAGED_LABEL: ""}
 
     _create_or_update(client, table, skip_existing)

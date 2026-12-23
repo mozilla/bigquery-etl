@@ -23,6 +23,8 @@ This includes actions such as creation, update, and deletion of Bigeye metrics. 
 
 ## Anatomy of a bigConfig file
 
+Enabling `monitoring` in a table's `metadata.yaml` auto-deploys freshness and volume metrics, and `bqetl monitoring update` generates a default `bigconfig.yml`. A `bigconfig.yml` only needs to be checked in if you want to customise it.
+
 ```yaml
 type: BIGCONFIG_FILE # required field to let bigConfig know it's a bigConfig config file
 table_deployments:

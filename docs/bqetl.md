@@ -14,6 +14,13 @@ Follow the [Quick Start](https://github.com/mozilla/bigquery-etl#quick-start) to
 
 ## Commands
 
+The top-level `bqetl` command also accepts these global options for the target-based dev environment:
+
+- `--target`: target environment from `bqetl_targets.yaml`; overrides the `BQETL_TARGET` environment variable and `default_target`
+- `--no-target`: ignore the default target
+- `--no-impersonate`: use your own credentials instead of impersonating the target's service account
+- `--run-id`: rendered into target templates as `{{ run_id }}`; defaults to `$BQETL_RUN_ID`
+
 To list all available commands in the bqetl CLI:
 
 ```bash

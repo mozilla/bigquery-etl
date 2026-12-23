@@ -253,6 +253,8 @@ Without this flag, `--skip-existing` will skip schema updates for queries that a
   ```
 - Should use `SQL` over `js` for performance
 - UDFs are interpreted as [Jinja](https://jinja.palletsprojects.com/en/3.1.x/) templates, so it is possible to use Jinja statements and expressions
+- Public UDFs live in the `mozfun` project (`sql/mozfun/<namespace>/`), organised in namespaces such as
+  `stats`, `norm`, `hist` and `json`
 
 [expression subqueries]: https://cloud.google.com/bigquery/docs/reference/standard-sql/expression_subqueries
 

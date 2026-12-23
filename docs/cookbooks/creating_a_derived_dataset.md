@@ -260,7 +260,7 @@ For our example:
 
 If a target is configured (`--target`, `BQETL_TARGET` or `default_target` in `bqetl_targets.yaml`), the schema is deployed to the target project instead. Pass `--no-target` to deploy to production.
 
-Note that after your PR merges, table and schema deploys also happen automatically on a nightly cadence via the `bqetl_artifact_deployment` Airflow DAG; you can manually clear the latest DAG run if you want to deploy sooner.
+Note that after your PR merges, table and schema deploys also happen automatically via the `bqetl_artifact_deployment` Airflow DAG, which is triggered on merges to `main`.
 
 ## Backfilling a table
 

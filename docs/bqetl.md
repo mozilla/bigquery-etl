@@ -2,7 +2,7 @@
 
 The `bqetl` command-line tool aims to simplify working with the bigquery-etl repository by supporting common workflows, such as creating, validating and scheduling queries or adding new UDFs.
 
-Running some commands, for example to create or query tables, will [require Mozilla GCP access](https://docs.telemetry.mozilla.org/cookbooks/bigquery/access.html#bigquery-access-request). Coding agents are further restricted to allow-listed dev `--target` environments, impersonating the shared sandbox service account (`bq-dev-sandbox@moz-fx-data-proto.iam.gserviceaccount.com`, impersonable by members of the `dataplatform/developers` workgroup), as enforced via IAM; see [AGENTS.md](https://github.com/mozilla/bigquery-etl/blob/main/AGENTS.md) and the [development workflows cookbook](https://github.com/mozilla/bigquery-etl/blob/main/docs/cookbooks/development_workflows.md) for details on the target-based dev environment.
+Running some commands, for example to create or query tables, will [require Mozilla GCP access](https://docs.telemetry.mozilla.org/cookbooks/bigquery/access.html#bigquery-access-request). Coding agents are further restricted to allow-listed dev `--target` environments, impersonating the shared sandbox service account (`bq-dev-sandbox@moz-fx-data-proto.iam.gserviceaccount.com`, impersonable by members of the `dataplatform/developers` workgroup), as enforced via IAM (`--no-impersonate` is refused for coding agents on write, deploy and backfill commands); see [AGENTS.md](https://github.com/mozilla/bigquery-etl/blob/main/AGENTS.md) and the [development workflows cookbook](https://github.com/mozilla/bigquery-etl/blob/main/docs/cookbooks/development_workflows.md) for details on the target-based dev environment.
 
 ## Installation
 
@@ -12,7 +12,16 @@ Follow the [Quick Start](https://github.com/mozilla/bigquery-etl#quick-start) to
 
 `bqetl` can be configured via the `bqetl_project.yaml` file. See [Configuration](https://mozilla.github.io/bigquery-etl/reference/configuration/) to find available configuration options.
 
+Targets for dev environments are configured in `bqetl_targets.yaml`. `bqetl --target <target> target clean` removes target deployments; it requires `--target` and at least one of `--older-than`, `--branch`, `--run-id` or `--all`, supports `--dry-run` and `--yes`.
+
 ## Commands
+
+The top-level `bqetl` command also accepts these global options for the target-based dev environment:
+
+- `--target`: target environment from `bqetl_targets.yaml`; overrides the `BQETL_TARGET` environment variable and `default_target`
+- `--no-target`: ignore the default target
+- `--no-impersonate`: use your own credentials instead of impersonating the target's service account
+- `--run-id`: rendered into target templates as `{{ run_id }}`; defaults to `$BQETL_RUN_ID`
 
 To list all available commands in the bqetl CLI:
 
@@ -49,6 +58,8 @@ See help for any command:
 ```bash
 $ ./bqetl [command] --help
 ```
+
+The `check` command group has `render` and `run` subcommands for a table's `checks.sql`; `check run` supports `--marker` and `--dry_run`.
 
 <!--- Documentation for comments is generated via ./bqetl docs generate -->
 

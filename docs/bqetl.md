@@ -59,6 +59,8 @@ See help for any command:
 $ ./bqetl [command] --help
 ```
 
+The `check` command group has `render` and `run` subcommands for a table's `checks.sql`; `check run` supports `--marker` and `--dry_run`.
+
 <!--- Documentation for comments is generated via ./bqetl docs generate -->
 
 ## Autocomplete

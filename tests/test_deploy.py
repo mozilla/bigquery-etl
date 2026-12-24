@@ -3,6 +3,7 @@ from unittest.mock import patch
 
 import pytest
 import yaml
+from google.cloud import bigquery
 from google.cloud.exceptions import NotFound
 
 from bigquery_etl import deploy
@@ -175,6 +176,59 @@ class TestDeploy:
 
         client.update_table.assert_called_once()
         assert client.create_table.call_count == 0
+
+    @staticmethod
+    def _existing_table(table_type):
+        return bigquery.Table.from_api_repr(
+            {
+                "tableReference": {
+                    "projectId": "moz-fx-data-shared-prod",
+                    "datasetId": "test",
+                    "tableId": "test_query_v1",
+                },
+                "type": table_type,
+                "creationTime": "1",
+                "labels": {"owner1": "test"},
+            }
+        )
+
+    @patch("google.cloud.bigquery.Client")
+    @patch("bigquery_etl.dryrun.DryRun")
+    def test_deploy_existing_table_with_managed_label(
+        self, mock_dryrun, mock_client, query_path
+    ):
+        mock_dryrun().get_schema.return_value = {
+            "fields": [{"name": "f0_", "type": "INTEGER"}]
+        }
+        client = mock_client.return_value
+        client.get_table.return_value = self._existing_table("TABLE")
+
+        deploy.deploy_table(
+            artifact_file=query_path / "query.sql", add_managed_label=True
+        )
+
+        labels = client.update_table.call_args[0][0].labels
+        assert labels["managed"] == ""
+
+    @patch("google.cloud.bigquery.Client")
+    @patch("bigquery_etl.dryrun.DryRun")
+    def test_deploy_existing_view_skips_managed_label(
+        self, mock_dryrun, mock_client, query_path
+    ):
+        # e.g. a public_bigquery query whose shared-prod destination is a view
+        # created by publish_public_data_views
+        mock_dryrun().get_schema.return_value = {
+            "fields": [{"name": "f0_", "type": "INTEGER"}]
+        }
+        client = mock_client.return_value
+        client.get_table.return_value = self._existing_table("VIEW")
+
+        deploy.deploy_table(
+            artifact_file=query_path / "query.sql", add_managed_label=True
+        )
+
+        labels = client.update_table.call_args[0][0].labels
+        assert "managed" not in labels
 
     @patch("google.cloud.bigquery.Client")
     @patch("bigquery_etl.dryrun.DryRun")

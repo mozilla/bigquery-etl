@@ -6,24 +6,11 @@ WITH shopping_metrics AS (
     mozfun.stats.mode_last(
       ARRAY_AGG(metrics.uuid.legacy_telemetry_profile_group_id ORDER BY submission_timestamp)
     ) AS profile_group_id,
-    SUM(
-      CASE
-        WHEN metrics.counter.shopping_product_page_visits IS NOT NULL
-          THEN COALESCE(CAST(metrics.counter.shopping_product_page_visits AS INT64), 0)
-        ELSE 0
-      END
-    ) AS shopping_product_page_visits,
-    CASE
-      WHEN metrics.boolean.shopping_settings_has_onboarded = TRUE
-        AND metrics.boolean.shopping_settings_component_opted_out = FALSE
-        THEN 1
-      ELSE 0
-    END AS is_opt_in,
-    CASE
-      WHEN metrics.boolean.shopping_settings_component_opted_out = TRUE
-        THEN 1
-      ELSE 0
-    END AS is_opt_out,
+    -- The shopping metrics were removed in Firefox 147 and dropped from the metrics table in
+    -- DENG-11762. The columns are kept as NULL so the table schema does not change
+    CAST(NULL AS INT64) AS shopping_product_page_visits,
+    CAST(NULL AS INT64) AS is_opt_in,
+    CAST(NULL AS INT64) AS is_opt_out,
     normalized_channel,
     normalized_country_code,
     sample_id
@@ -35,8 +22,6 @@ WITH shopping_metrics AS (
     legacy_client_id,
     client_id,
     submission_date,
-    is_opt_in,
-    is_opt_out,
     normalized_channel,
     normalized_country_code,
     sample_id

@@ -21,10 +21,16 @@ fields:
     for analysis. It is a pipeline-generated artifact that should match between pings.
 - name: shopping_product_page_visits
   type: INTEGER
+  description: Sum of shopping.product_page_visits. NULL in newer partitions because
+    the metric was removed from Firefox.
 - name: is_opt_in
   type: INTEGER
+  description: 1 if the client had onboarded to the review checker and not opted out.
+    NULL in newer partitions because the source metrics were removed from Firefox.
 - name: is_opt_out
   type: INTEGER
+  description: 1 if the client opted out of the review checker. NULL in newer partitions
+    because the source metric was removed from Firefox..
 - name: sap
   type: INTEGER
 - name: ad_click

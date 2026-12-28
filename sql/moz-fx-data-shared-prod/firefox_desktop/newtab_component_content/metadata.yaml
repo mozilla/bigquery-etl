@@ -2,15 +2,27 @@ friendly_name: Newtab Component-level Content Table
 description: |-
   Contains information about newtab content interactions, both organic and sponsored.
   Each record represents a row of content (`row_number`) in a specific layout
-  (indicated by `num_tiles_per_row` and `layout_type`) for a day and country.
+  (indicated by `num_tiles_per_row` and `layout_type`) for a day, country and combination of
+  the visit-level settings `organic_content_enabled`, `sponsored_content_enabled` and
+  `is_default_ui`. To get one row for each day, country, layout and row, sum over the settings.
   Visit-level fields such as `newtab_visit_id` and position-level fields such as `position`,
   `format` and `is_sponsored` are not included.
+
+  Grain change: before December 2026 the view had one row for each day, country, layout and row.
+  The three settings columns were then added, which split those rows by setting and increased
+  the number of rows by about 60% (59% on 2026-11-20, 64% on 2026-12-15).
+
+  The settings come from `newtab_visits_daily_v2`, joined on `submission_date`, `client_id` and
+  `newtab_visit_id`. `is_default_ui` is true when any event in the visit was in the default UI.
+  `newtab_visits_daily_v2` partitions expire after 775 days while the component tables do not, so
+  the settings are NULL for dates whose visits have expired (before 2024-11-13 as of December 2026),
+  and that range grows over time.
 
   Note that num_tiles_per_row is an appoximation based on the layout and either the screen
   width (v1) or the maximum row number of the observed content squares (v2).
 
-  The rows come from two tables, and rows from both with the same day, country, layout and
-  `row_number` are summed:
+  The rows come from two tables, and rows from both with the same day, country, settings, layout
+  and `row_number` are summed:
   - `newtab_component_content_v1` is used for data for which
     inventory is not included in the telemetry.
     This corresponds to any of the following is true:
@@ -36,11 +48,15 @@ description: |-
   impressions in an ad eligible position. For rows from v1 it is calculated with the logic from
   `ads_derived.forecast_content_daily_inputs_v3`: each visit row with a content impression is one
   space of inventory (or the number of sponsored impressions when there is more than one). These are
-  summed across visits for the day, country, row and layout, and scaled by the share of inventory in
-  visits with sponsored impressions that was sponsored. The result is rounded once for each day,
-  country, row and layout. Unlike the forecast table, the view does not limit v1 to visits with the
-  default UI and with sponsored and organic content enabled, so v1 inventory is higher than the
-  forecast table, by about 6% for Canada on 2026-11-25.
+  summed across visits for the day, country, settings, row and layout, and scaled by the share of
+  inventory in visits with sponsored impressions that was sponsored. The scaling and rounding are
+  done once for each day, country, settings, layout and row. Because the scaling factor is now
+  computed separately for each combination of settings, v1 inventory summed over the settings
+  can differ from the inventory before the grain change. Unlike the forecast table, the view does
+  not limit v1 to visits with the default UI and with sponsored and organic content enabled; without
+  those filters v1 inventory is higher than the forecast table (by about 6% for Canada on
+  2026-11-25). Filter on `is_default_ui`, `organic_content_enabled` and `sponsored_content_enabled`
+  to get closer to it.
   In v1 each position is counted at most once per visit, so the count columns are sums of 0/1
   values per position. In v2 they are raw counts.
 

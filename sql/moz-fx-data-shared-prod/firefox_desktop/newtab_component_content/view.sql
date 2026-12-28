@@ -1,7 +1,8 @@
 CREATE OR REPLACE VIEW
   `moz-fx-data-shared-prod.firefox_desktop.newtab_component_content`
 AS
--- One row for each day, country, layout and row_number.
+-- One row for each day, country, layout, row_number and combination of the visit-level
+-- settings organic_content_enabled, sponsored_content_enabled and is_default_ui.
 -- Rows come from v1 or v2: v1 is used for dates before 2026-12-01, for cards that are not in a
 -- section and for Firefox versions below 157. v2 is used for all other rows.
 -- The v1 CTEs follow ads_derived.forecast_content_daily_inputs_v3. Where a CTE has a
@@ -17,12 +18,31 @@ WITH v1_raw_content_info AS (
     -- v1 is used unless the row is a section card on Firefox 157+ from the v2 cutover date
     AND (submission_date < '2026-12-01' OR section_position IS NULL OR app_version < 157)
 ),
+-- visit-level settings from newtab_visits_daily. They are LEFT JOINed so rows are kept
+-- when the visit is not found: newtab_visits_daily partitions expire after 775 days, while
+-- the component tables do not, so the settings are NULL for older dates
+visit_flags AS (
+  SELECT
+    submission_date,
+    client_id,
+    newtab_visit_id,
+    organic_content_enabled,
+    sponsored_content_enabled,
+    is_default_ui,
+  FROM
+    `moz-fx-data-shared-prod.firefox_desktop_derived.newtab_visits_daily_v2`
+  WHERE
+    submission_date >= '2024-01-01'
+),
 -- the purpose of the following CTEs is to apply the necessary UDFs to get rownumber
 -- forecast_content_daily_inputs_v3 takes layout_type and tiles_per_row from newtab_visits_daily
 -- (its visit_info CTE). Here they are calculated from the v1 data
 v1_content_and_visit_info AS (
   SELECT
     v1_raw_content_info.*,
+    visit_flags.organic_content_enabled,
+    visit_flags.sponsored_content_enabled,
+    visit_flags.is_default_ui,
     mozfun.newtab.determine_grid_layout_v1(
       section_position IS NOT NULL,
       app_version,
@@ -30,6 +50,9 @@ v1_content_and_visit_info AS (
     ) AS layout_type,
   FROM
     v1_raw_content_info
+  LEFT JOIN
+    visit_flags
+    USING (submission_date, client_id, newtab_visit_id)
 ),
 -- tile_size corresponds to tile_size in raw_content_telemetry in forecast_content_daily_inputs_v3
 v1_add_tiles_per_row AS (
@@ -74,9 +97,13 @@ v1_with_row_number AS (
             -- include layout_type in the partition because some visits
             -- have both grid and section layouts, presumably because they occured
             -- during the transition between the two
+            -- country and submission_date make the partition more robust, and let
+            -- date filters on the view reach the underlying table
             PARTITION BY
               newtab_visit_id,
-              layout_type
+              layout_type,
+              country,
+              submission_date
             ORDER BY
               position
             -- do not include row in sum, because the last element in the row will
@@ -99,6 +126,9 @@ v1_rows AS (
     submission_date,
     country,
     newtab_visit_id,
+    organic_content_enabled,
+    sponsored_content_enabled,
+    is_default_ui,
     layout_type,
     num_tiles_per_row,
     row_number,
@@ -118,6 +148,9 @@ v1_rows AS (
     submission_date,
     country,
     newtab_visit_id,
+    organic_content_enabled,
+    sponsored_content_enabled,
+    is_default_ui,
     layout_type,
     num_tiles_per_row,
     row_number
@@ -135,16 +168,24 @@ v1_visit_inventory AS (
       IF(sponsored_content_impressions > 1, sponsored_content_impressions, 1),
       0
     ) AS raw_inventory,
-    SUM(sponsored_content_impressions) OVER (PARTITION BY newtab_visit_id) > 0 AS any_sponsored,
+    SUM(sponsored_content_impressions) OVER (
+      PARTITION BY
+        newtab_visit_id,
+        country,
+        submission_date
+    ) > 0 AS any_sponsored,
   FROM
     v1_rows
 ),
--- aggregate across visits to the day + country + layout + row level
+-- aggregate across visits to the day + country + settings + layout + row level
 -- corresponds to telemetry_by_row_and_layout in forecast_content_daily_inputs_v3
 v1_by_row_and_layout AS (
   SELECT
     submission_date,
     country,
+    organic_content_enabled,
+    sponsored_content_enabled,
+    is_default_ui,
     layout_type,
     num_tiles_per_row,
     row_number,
@@ -163,6 +204,9 @@ v1_by_row_and_layout AS (
   GROUP BY
     submission_date,
     country,
+    organic_content_enabled,
+    sponsored_content_enabled,
+    is_default_ui,
     layout_type,
     num_tiles_per_row,
     row_number
@@ -175,7 +219,8 @@ v1_content AS (
     * EXCEPT (raw_inventory, inventory_when_sponsored),
     -- the factor is undefined, and inventory is 0, when there is no inventory in visits with
     -- sponsored impressions. CAST rounds to the nearest whole number
-    -- the rounding is done once for each day, country, layout and row, as in the ads_derived table
+    -- the rounding is done once for each day, country, settings, layout and row. The forecast
+    -- table rounds once for each day, country, layout and row
     COALESCE(
       CAST(
         SAFE_DIVIDE(
@@ -191,14 +236,20 @@ v1_content AS (
 -- v2 data: built from newtab_visits_daily, which has card_column and no row_number
 v2_with_layout AS (
   SELECT
-    *,
+    v2.*,
+    visit_flags.organic_content_enabled,
+    visit_flags.sponsored_content_enabled,
+    visit_flags.is_default_ui,
     mozfun.newtab.determine_grid_layout_v1(
       section_position IS NOT NULL,
       app_version,
       experiments
     ) AS layout_type,
   FROM
-    `moz-fx-data-shared-prod.firefox_desktop_derived.newtab_component_content_v2`
+    `moz-fx-data-shared-prod.firefox_desktop_derived.newtab_component_content_v2` AS v2
+  LEFT JOIN
+    visit_flags
+    USING (submission_date, client_id, newtab_visit_id)
   WHERE
     -- the inverse of the conditions that select v1 data
     submission_date >= '2026-12-01'
@@ -209,16 +260,25 @@ v2_with_tiles_per_row AS (
   SELECT
     *,
     -- the widest column used in the visit is the number of tiles in a row
-    MAX(card_column) OVER (PARTITION BY newtab_visit_id, layout_type) AS num_tiles_per_row,
+    MAX(card_column) OVER (
+      PARTITION BY
+        newtab_visit_id,
+        layout_type,
+        country,
+        submission_date
+    ) AS num_tiles_per_row,
   FROM
     v2_with_layout
 ),
 -- v2 uses the section number in place of row number
--- aggregate across visits to the day + country + layout + row level
+-- aggregate across visits to the day + country + settings + layout + row level
 v2_content AS (
   SELECT
     submission_date,
     country,
+    organic_content_enabled,
+    sponsored_content_enabled,
+    is_default_ui,
     layout_type,
     num_tiles_per_row,
     section_position AS row_number,
@@ -234,16 +294,22 @@ v2_content AS (
   GROUP BY
     submission_date,
     country,
+    organic_content_enabled,
+    sponsored_content_enabled,
+    is_default_ui,
     layout_type,
     num_tiles_per_row,
     section_position
 ),
--- v1 and v2 can both have rows for the same day, country, layout and row, so sum them to
+-- v1 and v2 can both have rows for the same day, country, settings, layout and row, so sum them to
 -- make sure there is one row for each combination of dimensions
 combined AS (
   SELECT
     submission_date,
     country,
+    organic_content_enabled,
+    sponsored_content_enabled,
+    is_default_ui,
     layout_type,
     num_tiles_per_row,
     row_number,
@@ -260,6 +326,9 @@ combined AS (
   SELECT
     submission_date,
     country,
+    organic_content_enabled,
+    sponsored_content_enabled,
+    is_default_ui,
     layout_type,
     num_tiles_per_row,
     row_number,
@@ -276,6 +345,9 @@ combined AS (
 SELECT
   submission_date,
   country,
+  organic_content_enabled,
+  sponsored_content_enabled,
+  is_default_ui,
   layout_type,
   num_tiles_per_row,
   row_number,
@@ -291,6 +363,9 @@ FROM
 GROUP BY
   submission_date,
   country,
+  organic_content_enabled,
+  sponsored_content_enabled,
+  is_default_ui,
   layout_type,
   num_tiles_per_row,
   row_number

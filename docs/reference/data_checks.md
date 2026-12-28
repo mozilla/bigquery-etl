@@ -79,7 +79,7 @@ ASSERT (
 
 ## Data Checks Available with Examples
 
-### accepted_values ([source](../../tests/accepted_values.jinja))
+### accepted_values ([source](../../tests/checks/accepted_values.jinja))
 
 Usage:
 ```

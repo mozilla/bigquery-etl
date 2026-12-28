@@ -1,25 +1,13 @@
-WITH counts AS (
+WITH pings AS (
   SELECT
     submission_date,
     application,
     channel,
     engine_name,
-    AVG(sync_time) AS avg_sync_time,
-    COUNT(*) AS count_total,
-    COUNTIF(
-      failure_reason_list IS NULL
-      AND (incoming_counts IS NOT NULL OR outgoing_counts IS NOT NULL)
-    ) AS count_success,
-    COUNTIF(failure_reason_list IS NOT NULL) AS count_errors,
-    SUM((SELECT value FROM UNNEST(incoming_counts) WHERE KEY = "applied")) AS applied_count,
-    SUM((SELECT value FROM UNNEST(incoming_counts) WHERE KEY = "reconciled")) AS reconciled_count,
-    SUM(
-      (SELECT value FROM UNNEST(incoming_counts) WHERE KEY = "failed_to_apply")
-    ) AS failed_to_apply_count,
-    SUM((SELECT value FROM UNNEST(outgoing_counts) WHERE KEY = "uploaded")) AS uploaded_count,
-    SUM(
-      (SELECT value FROM UNNEST(outgoing_counts) WHERE KEY = "failed_to_upload")
-    ) AS failed_to_upload_count
+    sync_time,
+    incoming_counts,
+    outgoing_counts,
+    failure_reason_list
   FROM
     (
       SELECT
@@ -502,11 +490,153 @@ WITH counts AS (
       FROM
         mozdata.org_mozilla_ios_firefox.tabs_sync
     )
-  GROUP BY
+  WHERE
+    submission_date = @submission_date
+),
+engine_stats AS (
+  SELECT
+    submission_date,
     application,
     channel,
     engine_name,
-    submission_date
+    AVG(sync_time) AS avg_sync_time,
+    COUNT(*) AS count_total,
+    COUNTIF(
+      failure_reason_list IS NULL
+      AND (incoming_counts IS NOT NULL OR outgoing_counts IS NOT NULL)
+    ) AS count_success,
+    COUNTIF(failure_reason_list IS NOT NULL) AS count_errors,
+    SUM((SELECT value FROM UNNEST(incoming_counts) WHERE KEY = "applied")) AS applied_count,
+    SUM((SELECT value FROM UNNEST(incoming_counts) WHERE KEY = "reconciled")) AS reconciled_count,
+    SUM(
+      (SELECT value FROM UNNEST(incoming_counts) WHERE KEY = "failed_to_apply")
+    ) AS failed_to_apply_count,
+    SUM((SELECT value FROM UNNEST(outgoing_counts) WHERE KEY = "uploaded")) AS uploaded_count,
+    SUM(
+      (SELECT value FROM UNNEST(outgoing_counts) WHERE KEY = "failed_to_upload")
+    ) AS failed_to_upload_count
+  FROM
+    pings
+  GROUP BY
+    submission_date,
+    application,
+    channel,
+    engine_name
+),
+failures AS (
+  SELECT
+    submission_date,
+    application,
+    channel,
+    engine_name,
+    CASE
+      WHEN failure_reason.value LIKE "Unexpected error: 1__"
+        THEN "HTTP 1XX"
+      WHEN failure_reason.value LIKE "Unexpected error: 2__"
+        THEN "HTTP 2XX"
+      WHEN failure_reason.value LIKE "Unexpected error: 3__"
+        THEN "HTTP 3XX"
+      WHEN failure_reason.value LIKE "Unexpected error: 4__"
+        THEN CONCAT("HTTP ", SUBSTR(failure_reason.value, 19)) -- "4XX" errors should be granular
+      WHEN failure_reason.value LIKE "Unexpected error: 5__"
+        THEN "HTTP 5XX"
+      WHEN STARTS_WITH(failure_reason.value, "[no-sentry] Backend error:")
+        THEN "Backend Error"
+      WHEN STARTS_WITH(failure_reason.value, "Backend error:")
+        THEN "Backend Error"
+      WHEN STARTS_WITH(failure_reason.value, "[no-sentry] Store error:")
+        THEN "Store Error"
+      WHEN STARTS_WITH(failure_reason.value, "Store error:")
+        THEN "Store Error"
+      WHEN STARTS_WITH(failure_reason.value, "[no-sentry] Network error:")
+        THEN "Network Error"
+      WHEN STARTS_WITH(failure_reason.value, "Network error:")
+        THEN "Network Error"
+      WHEN STARTS_WITH(failure_reason.value, "[no-sentry] Network timeout error")
+        THEN "Network Timeout Error"
+      WHEN STARTS_WITH(failure_reason.value, "Network timeout error")
+        THEN "Network Timeout Error"
+      WHEN STARTS_WITH(failure_reason.value, "[no-sentry] NSS error:")
+        THEN "NSS Error"
+      WHEN STARTS_WITH(failure_reason.value, "NSS error:")
+        THEN "NSS Error"
+      WHEN STARTS_WITH(failure_reason.value, "[no-sentry] Base64 decode error:")
+        THEN "Base64 decode error"
+      WHEN STARTS_WITH(failure_reason.value, "Base64 decode error:")
+        THEN "Base64 decode error"
+      WHEN STARTS_WITH(failure_reason.value, "[no-sentry] JSON error:")
+        THEN "JSON Error"
+      WHEN STARTS_WITH(failure_reason.value, "JSON error:")
+        THEN "JSON Error"
+      WHEN STARTS_WITH(failure_reason.value, "[no-sentry] Bad cleartext UTF8:")
+        THEN "Bad cleartext UTF8"
+      WHEN STARTS_WITH(failure_reason.value, "Bad cleartext UTF8:")
+        THEN "Bad cleartext UTF8"
+      WHEN failure_reason.value IS NOT NULL
+        AND failure_reason.value != ""
+        THEN failure_reason.value
+      ELSE failure_reason.key
+    END AS failure_code
+  FROM
+    pings
+  CROSS JOIN
+    UNNEST(failure_reason_list) AS failure_reason
+),
+counted_failure_codes AS (
+  SELECT
+    submission_date,
+    application,
+    channel,
+    engine_name,
+    STRUCT(COUNT(*) AS count, failure_code AS failure_code) AS failure_counts
+  FROM
+    failures
+  GROUP BY
+    submission_date,
+    application,
+    channel,
+    engine_name,
+    failure_code
+),
+aggregated_failures AS (
+  SELECT
+    submission_date,
+    application,
+    channel,
+    engine_name,
+    ARRAY_AGG(failure_counts) AS failure_counts,
+  FROM
+    counted_failure_codes
+  GROUP BY
+    submission_date,
+    application,
+    channel,
+    engine_name
+),
+engine_stats_with_failures AS (
+  SELECT
+    engine_stats.submission_date,
+    engine_stats.application,
+    engine_stats.channel,
+    engine_stats.engine_name,
+    engine_stats.avg_sync_time,
+    engine_stats.count_total,
+    engine_stats.count_success,
+    engine_stats.count_errors,
+    engine_stats.applied_count,
+    engine_stats.reconciled_count,
+    engine_stats.failed_to_apply_count,
+    engine_stats.uploaded_count,
+    engine_stats.failed_to_upload_count,
+    aggregated_failures.failure_counts
+  FROM
+    engine_stats
+  LEFT JOIN
+    aggregated_failures
+    ON engine_stats.submission_date = aggregated_failures.submission_date
+    AND engine_stats.application = aggregated_failures.application
+    AND engine_stats.channel = aggregated_failures.channel
+    AND engine_stats.engine_name = aggregated_failures.engine_name
 )
 SELECT
   submission_date,
@@ -532,16 +662,15 @@ SELECT
     ROWS BETWEEN
       6 PRECEDING
       AND CURRENT ROW
-  ) AS total_count_moving_avg
+  ) AS total_count_moving_avg,
+  failure_counts
 FROM
-  counts
+  engine_stats_with_failures
 WHERE
-  submission_date = @submission_date
     -- This filters out engines like addresses that have counts in the dozens
     -- with the exception of Firefox iOS Beta where
     -- that is the norm.  These engines are only enabled via some weird process and aren't worth monitoring.  It also filters
     -- out cosmic-ray bit-flipped engines like l%gins.
-  AND
   CASE
     WHEN channel = 'beta'
       AND application = 'firefox-ios'

@@ -15,3 +15,4 @@ workgroup_access:
   members:
   - workgroup:platform/access-events
   - workgroup:remote-settings/permissions-gha
+  - workgroup:bugzilla/gha-bugzilla

@@ -203,6 +203,8 @@ Without this flag, `--skip-existing` will skip schema updates for queries that a
   - stable table schemas (i.e. telemetry tables in `*_stable` datasets)
   - `schema.yaml` files for tables or views
   - arbitrary YAML files (e.g. [`bigquery_etl/schema/global.yaml`](https://github.com/mozilla/bigquery-etl/blob/main/bigquery_etl/schema/global.yaml), or a shared dataset-level YAML file under `sql/<project>/<dataset>/`)
+- Includes are written with tags such as `!include-field`, `!include-fields`, `!include-field-description`
+  and `!include`; `file:` paths are relative to the repo root (see [schema includes](./schema_includes.md))
 - The `mode` attributes for nullable fields can be omitted from `schema.yaml` files since fields are nullable by default.
 
 ## UDFs
@@ -224,7 +226,7 @@ Without this flag, `--skip-existing` will skip schema updates for queries that a
     all functions in `udf/*.sql` are part of the `udf` dataset
     - The final syntax for creating a function in a file will look like
       `CREATE OR REPLACE FUNCTION <dir_name>.<file_name>`
-  - We provide tooling in `scripts/publish_persistent_udfs` for
+  - We provide tooling in `bigquery_etl/routine/publish_routines.py` for
     publishing these UDFs to BigQuery
     - Changes made to UDFs need to be published manually in order for the
       dry run CI task to pass
@@ -252,7 +254,11 @@ Without this flag, `--skip-existing` will skip schema updates for queries that a
         mozfun.assert.equals(udf.distribution_model_ga_metrics(), 'helloworld');
   ```
 - Should use `SQL` over `js` for performance
+- Stored procedures are also supported; they are defined in a `stored_procedure.sql` file in a
+  `<project>/<dataset>/<name>/` directory, analogous to `udf.sql`
 - UDFs are interpreted as [Jinja](https://jinja.palletsprojects.com/en/3.1.x/) templates, so it is possible to use Jinja statements and expressions
+- Public UDFs live in the `mozfun` project (`sql/mozfun/<namespace>/`), organised in namespaces such as
+  `stats`, `norm`, `hist` and `json`
 
 [expression subqueries]: https://cloud.google.com/bigquery/docs/reference/standard-sql/expression_subqueries
 
@@ -261,6 +267,12 @@ Without this flag, `--skip-existing` will skip schema updates for queries that a
 - Should be documented and reviewed by a peer using a
   [new bug](https://bugzilla.mozilla.org/enter_bug.cgi) that describes
   the context that required the backfill and the command or script used.
+- Backfills are managed through a `backfill.yaml` file in the query directory
+  (add an entry by editing it or running `bqetl backfill create`) and a PR
+  - After the PR is merged, processing starts automatically and writes to a staging table
+  - After validating the staged data, open a second PR that sets the entry's status to `Complete`
+    to swap the staged data into production, or to `Cancelled` to abandon the backfill
+  - See the [backfilling a table cookbook](../cookbooks/backfilling_a_table.md) for details
 - Frequent backfills should be avoided
   - Backfills may increase storage costs for a table for 90 days by moving
     data from long-term storage to short-term storage and requiring a production snapshot.

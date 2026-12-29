@@ -60,9 +60,10 @@ if [ "$CMD" == "update" ]; then
     elif [[ $(venv/bin/python --version) =~ ^Python\ 3\.1[23] ]]; then
         echo
         echo "** $(venv/bin/python --version) is not supported in bigquery-etl, install Python 3.14 **"
-        echo "(you can use pyenv to install different version of Python)"
+        echo "(you can use pyenv to install different versions of Python)"
         echo "Remove the venv ('rm -rf venv/') and rerun './bqetl bootstrap' after upgrading."
         echo
+        exit 1
     fi
     install_deps
     echo "bqetl dependencies updated! It should now be ready for use."

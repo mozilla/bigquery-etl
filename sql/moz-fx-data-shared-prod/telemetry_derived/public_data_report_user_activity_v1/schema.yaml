@@ -68,7 +68,7 @@ fields:
 - name: mau_desktop
   type: INT64
   description: Desktop monthly active users for the week, counting Firefox Desktop clients active in the 28
-    days ending the week's Monday. 0 if a country has no Desktop clients.
+    days ending the week's Monday.
 - name: mau_mobile
   type: INT64
   description: Mobile monthly active users for the week, equal to mau minus mau_desktop. Covers Fenix, Firefox

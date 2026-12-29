@@ -16,7 +16,10 @@ WITH classified AS (
       last_active_age,
       profile_group_prior_profiles,
       automation_service,
-      build_published
+      build_published,
+      country,
+      distribution_id,
+      is_default_browser
     ) AS population,
   FROM
     `moz-fx-data-shared-prod.firefox_desktop_derived.baseline_active_users_aggregates_v3`

@@ -33,7 +33,7 @@ The `user_activity_glean` command in `firefox-public-data-report-etl` reads this
 
 ## Runs
 
-A view, so it has no schedule. The boundary is a date literal in `view.sql`: moving it later rolls back the switch, as far as the legacy table's last week.
+A view, so it has no schedule. The boundary is a date set in `view.sql`.
 
 ## History
 

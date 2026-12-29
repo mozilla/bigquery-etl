@@ -2,7 +2,7 @@
 CREATE OR REPLACE VIEW
   `moz-fx-data-shared-prod.telemetry.public_data_report_user_activity`
 AS
--- the first week read from the Glean table; changing it moves or rolls back the switch
+-- first_glean_week is the first week the view reads from the Glean table
 WITH boundary AS (
   SELECT
     DATE '2026-11-30' AS first_glean_week

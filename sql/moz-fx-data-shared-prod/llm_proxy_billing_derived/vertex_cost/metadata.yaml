@@ -1,0 +1,9 @@
+friendly_name: LLM Proxy Vertex AI and Mistral Model Garden costs
+description: |-
+  GCP charges before credits and signed credits grouped by invoice month (YYYYMM),
+  LLM Proxy project, billing service, cost category, and currency. Add
+  cost_before_credits and credits for the net cost in the reported currency.
+owners:
+- tchopra@mozilla.com
+labels:
+  owner1: tchopra

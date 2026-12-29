@@ -5,7 +5,7 @@ AS
 -- the first week read from the Glean table; changing it moves or rolls back the switch
 WITH boundary AS (
   SELECT
-    DATE '2026-11-30' AS first_glean_week
+    DATE '2027-02-01' AS first_glean_week
 )
 SELECT
   legacy.submission_date,

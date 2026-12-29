@@ -1,3 +1,4 @@
 [flake8]
 max-line-length = 160
-ignore = E203, W503
+# extend-ignore keeps pycodestyle's default ignores (E121, E126, E226, ...), which 3.12+ reports inside f-strings
+extend-ignore = E203, W503

@@ -93,7 +93,7 @@ class TestParseRoutine:
         )
         assert (
             type(raw_routines["udf.test_shift_28_bits_one_day"])
-            == parse_routine.RawRoutine
+            is parse_routine.RawRoutine
         )
 
     def test_parse_routine_dirs(self):
@@ -101,7 +101,7 @@ class TestParseRoutine:
         bitmask_lowest_28 = [
             u for u in parsed_routines if u.name == "udf.test_bitmask_lowest_28"
         ][0]
-        assert type(bitmask_lowest_28) == parse_routine.ParsedRoutine
+        assert type(bitmask_lowest_28) is parse_routine.ParsedRoutine
 
         shift_28_bits_one_day = [
             u for u in parsed_routines if u.name == "udf.test_shift_28_bits_one_day"

@@ -1,6 +1,7 @@
 """Threaded TopologialSorter."""
 
 import multiprocessing
+import sys
 from copy import deepcopy
 from graphlib import TopologicalSorter
 from typing import Dict, Set
@@ -18,8 +19,15 @@ class ParallelTopologicalSorter:
         """Initialize."""
         self.dependencies = deepcopy(dependencies)
         self.parallelism = parallelism
+        # Python 3.14 made forkserver the Linux default; workers rely on fork inheriting
+        # runtime state (e.g. impersonation), whatever entry point started bqetl.
+        self._ctx = (
+            multiprocessing.get_context("fork")
+            if sys.platform == "linux"
+            else multiprocessing.get_context()
+        )
 
-        manager = multiprocessing.Manager()
+        manager = self._ctx.Manager()
         self.visited = manager.dict({dep: False for dep, _ in dependencies.items()})
         self.with_follow_up = with_follow_up
 
@@ -36,17 +44,17 @@ class ParallelTopologicalSorter:
 
     def map(self, callback):
         """Sort and process dependencies."""
-        task_queue = multiprocessing.JoinableQueue()
-        finalized_tasks_queue = multiprocessing.JoinableQueue()
+        task_queue = self._ctx.JoinableQueue()
+        finalized_tasks_queue = self._ctx.JoinableQueue()
         processes = []
 
         if self.with_follow_up:
-            followup_queue = multiprocessing.Queue()
+            followup_queue = self._ctx.Queue()
         else:
             followup_queue = None
 
         for _ in range(self.parallelism):
-            process = multiprocessing.Process(
+            process = self._ctx.Process(
                 target=self._worker,
                 args=(
                     task_queue,

@@ -1,6 +1,6 @@
 # public_data_report_user_activity_glean_v1
 
-The weekly Glean user activity figures behind data.firefox.com's user activity pages, which the site uses from the week of 2027-02-01.
+The weekly Glean user activity figures for data.firefox.com's user activity pages, read through `telemetry.public_data_report_user_activity` for weeks from the view's boundary.
 
 ## Grain
 
@@ -37,7 +37,7 @@ One row per week and country name, plus a `Worldwide` row per week. `submission_
 
 ## Downstream
 
-`telemetry.public_data_report_user_activity` reads it for weeks from its boundary.
+`telemetry.public_data_report_user_activity` reads this table for weeks from the view's boundary.
 
 ## Runs
 
@@ -45,4 +45,4 @@ Weekly, every Monday at 01:00 UTC, in the `firefox_public_data_report` DAG in `t
 
 ## History
 
-To be backfilled from 2026-10-05.
+Weeks from 2026-11-30, the first week its scheduled task wrote.

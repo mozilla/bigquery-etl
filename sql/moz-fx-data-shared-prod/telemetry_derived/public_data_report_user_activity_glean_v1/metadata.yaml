@@ -1,7 +1,8 @@
 friendly_name: Public Data Report User Activity Glean
 description: |-
   Glean user activity figures for data.firefox.com, one row per week and country name, plus
-  Worldwide. telemetry.public_data_report_user_activity reads it for weeks from its boundary.
+  Worldwide. telemetry.public_data_report_user_activity reads this table for weeks from the
+  view's boundary.
 
   MAU is read on the week's Monday from glean_telemetry.active_users_aggregates: Desktop is
   Firefox Desktop and Firefox Desktop MozillaOnline, mobile is Fenix, Fenix MozillaOnline,
@@ -20,7 +21,8 @@ bigquery:
   time_partitioning:
     type: day
     field: submission_date
-    # the user activity export reads every week, with no date filter
+    # the user activity export reads every week from the view's boundary on, through
+    # telemetry.public_data_report_user_activity
     require_partition_filter: false
     expiration_days: null
 require_column_descriptions: true

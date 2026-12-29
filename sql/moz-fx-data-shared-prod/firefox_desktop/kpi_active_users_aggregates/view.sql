@@ -18,7 +18,6 @@ WITH classified AS (
       automation_service,
       build_published,
       country,
-      os_version,
       distribution_id,
       is_default_browser
     ) AS population,

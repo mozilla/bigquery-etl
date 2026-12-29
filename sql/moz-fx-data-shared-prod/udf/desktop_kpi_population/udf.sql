@@ -16,7 +16,6 @@ CREATE OR REPLACE FUNCTION udf.desktop_kpi_population(
   automation_service STRING,
   build_published STRING,
   country STRING,
-  os_version STRING,
   distribution_id STRING,
   is_default_browser BOOLEAN
 )
@@ -77,14 +76,14 @@ RETURNS STRUCT<
       THEN ('disposable_automation', 'exclude', 'R3', 2)
     -- R5: a short-lived Linux fleet that does not launch with -profile, so R2 misses it. First seen
     -- on 2026-03-24. The date keeps the rule from changing the KPI before the fleet existed.
+    -- Profiles in a group with 1 to 5 earlier profiles still count, as in R4.
     WHEN submission_date >= DATE '2026-03-24'
       AND os = 'Linux'
       AND country = 'US'
       AND distribution_id = 'canonical-002'
-      AND os_version = '6.8'
       AND launch_reason = 'other'
       AND last_active_age = '0'
-      AND profile_group_prior_profiles = '0'
+      AND profile_group_prior_profiles NOT IN ('1', '2-5')
       AND is_default_browser IS NOT TRUE
       THEN ('disposable_automation', 'exclude', 'R5', 2)
     -- R0: everything else. 'unclassified', not 'human': these rows matched no other rule, which
@@ -108,7 +107,6 @@ SELECT
       NULL,
       NULL,
       NULL,
-      NULL,
       NULL
     ).rule_id
   ),
@@ -124,7 +122,6 @@ SELECT
       NULL,
       NULL,
       NULL,
-      NULL,
       NULL
     ).rule_id
   ),
@@ -133,7 +130,6 @@ SELECT
     udf.desktop_kpi_population(
       '2025-01-01',
       'Linux',
-      NULL,
       NULL,
       NULL,
       NULL,
@@ -157,7 +153,6 @@ SELECT
       'yes',
       NULL,
       NULL,
-      NULL,
       NULL
     ).rule_id
   ),
@@ -172,7 +167,6 @@ SELECT
       '2-5',
       'none',
       'no',
-      NULL,
       NULL,
       NULL,
       NULL
@@ -191,7 +185,6 @@ SELECT
       'no',
       NULL,
       NULL,
-      NULL,
       NULL
     ).rule_id
   ),
@@ -205,7 +198,6 @@ SELECT
       '0',
       'none',
       'no',
-      NULL,
       NULL,
       NULL,
       NULL
@@ -224,7 +216,6 @@ SELECT
       'no',
       NULL,
       NULL,
-      NULL,
       NULL
     ).rule_id
   ),
@@ -239,7 +230,6 @@ SELECT
       '0',
       'none',
       'no',
-      NULL,
       NULL,
       NULL,
       NULL
@@ -257,7 +247,6 @@ SELECT
       'yes',
       NULL,
       NULL,
-      NULL,
       NULL
     ).rule_id
   ),
@@ -273,7 +262,6 @@ SELECT
       'none',
       'no',
       'US',
-      '6.8',
       'canonical-002',
       FALSE
     ).rule_id
@@ -289,7 +277,6 @@ SELECT
       'none',
       'no',
       'US',
-      '6.8',
       'canonical-002',
       FALSE
     ).treatment
@@ -305,7 +292,6 @@ SELECT
       'none',
       'no',
       'US',
-      '6.8',
       'canonical-002',
       FALSE
     ).rule_id
@@ -321,12 +307,72 @@ SELECT
       'none',
       'no',
       'US',
-      '6.8',
       'canonical-002',
       NULL
     ).rule_id
   ),
+  -- R5 matches when the profile group is large, unknown, or missing (late or incomplete data).
+  mozfun.assert.equals(
+    'R5',
+    udf.desktop_kpi_population(
+      '2026-11-30',
+      'Linux',
+      'other',
+      '0',
+      '6+',
+      'none',
+      'no',
+      'US',
+      'canonical-002',
+      FALSE
+    ).rule_id
+  ),
+  mozfun.assert.equals(
+    'R5',
+    udf.desktop_kpi_population(
+      '2026-11-30',
+      'Linux',
+      'other',
+      '0',
+      'unknown',
+      'none',
+      'no',
+      'US',
+      'canonical-002',
+      FALSE
+    ).rule_id
+  ),
+  mozfun.assert.equals(
+    'R5',
+    udf.desktop_kpi_population(
+      '2026-11-30',
+      'Linux',
+      'other',
+      '0',
+      'missing',
+      'none',
+      'no',
+      'US',
+      'canonical-002',
+      FALSE
+    ).rule_id
+  ),
   -- R5 does not match when any one condition differs.
+  mozfun.assert.equals(
+    'R0',
+    udf.desktop_kpi_population(
+      '2026-11-30',
+      'Linux',
+      'other',
+      '0',
+      '2-5',
+      'none',
+      'no',
+      'US',
+      'canonical-002',
+      FALSE
+    ).rule_id
+  ),
   mozfun.assert.equals(
     'R0',
     udf.desktop_kpi_population(
@@ -338,7 +384,6 @@ SELECT
       'none',
       'no',
       'US',
-      '6.8',
       'canonical-002',
       FALSE
     ).rule_id
@@ -354,7 +399,6 @@ SELECT
       'none',
       'no',
       'US',
-      '6.8',
       'canonical-002',
       FALSE
     ).rule_id
@@ -370,7 +414,6 @@ SELECT
       'none',
       'no',
       'US',
-      '6.8',
       'canonical-002',
       FALSE
     ).rule_id
@@ -386,7 +429,6 @@ SELECT
       'none',
       'no',
       'US',
-      '6.8',
       'canonical-002',
       FALSE
     ).rule_id
@@ -402,7 +444,6 @@ SELECT
       'none',
       'no',
       'US',
-      '6.8',
       'canonical-002',
       FALSE
     ).rule_id
@@ -418,7 +459,6 @@ SELECT
       'none',
       'no',
       'US',
-      '6.8',
       'canonical-002',
       FALSE
     ).rule_id
@@ -434,7 +474,6 @@ SELECT
       'none',
       'no',
       'CA',
-      '6.8',
       'canonical-002',
       FALSE
     ).rule_id
@@ -450,23 +489,6 @@ SELECT
       'none',
       'no',
       'US',
-      '7.0',
-      'canonical-002',
-      FALSE
-    ).rule_id
-  ),
-  mozfun.assert.equals(
-    'R0',
-    udf.desktop_kpi_population(
-      '2026-11-30',
-      'Linux',
-      'other',
-      '0',
-      '0',
-      'none',
-      'no',
-      'US',
-      '6.8',
       'canonical',
       FALSE
     ).rule_id
@@ -482,7 +504,6 @@ SELECT
       'none',
       'no',
       'US',
-      '6.8',
       NULL,
       FALSE
     ).rule_id
@@ -498,7 +519,6 @@ SELECT
       'none',
       'no',
       'US',
-      '6.8',
       'canonical-002',
       TRUE
     ).rule_id
@@ -516,7 +536,6 @@ SELECT
       'yes',
       NULL,
       NULL,
-      NULL,
       NULL
     ).population_class
   ),
@@ -530,7 +549,6 @@ SELECT
       '0',
       'none',
       'yes',
-      NULL,
       NULL,
       NULL,
       NULL

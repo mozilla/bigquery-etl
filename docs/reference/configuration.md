@@ -61,6 +61,8 @@ schema_config_dict = cfg.get("schema")
 
 The `ConfigLoader.get()` method allows multiple string parameters to reference a configuration value that is stored in a  nested structure. A `fallback` value can be optionally provided in case the configuration parameter is not set.
 
+More than one `bqetl_project.yaml` can be loaded: the repo-root file, plus the nearest `bqetl_project.yaml` found walking up from the current working directory when running outside the repo root (for example in `private-bigquery-etl`). Dictionaries are merged recursively, lists are extended without duplicates and scalar values from the later file override earlier ones.
+
 ## Adding configuration parameters
 
 New configuration parameters can simply be added to `bqetl_project.yaml`. `ConfigLoader.get()` allows for these new parameters simply to be referenced without needing to be changed or updated.

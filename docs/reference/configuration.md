@@ -39,7 +39,7 @@ routines:
   skip_publishing:
   - sql/moz-fx-data-shared-prod/udf/main_summary_scalars/udf.sql
 
-formatting:
+format:
   skip:
   - bigquery_etl/glam/templates/*.sql
   - sql/moz-fx-data-shared-prod/telemetry/fenix_events_v1/view.sql
@@ -54,7 +54,7 @@ formatting:
 ```python
 from bigquery_etl.config import ConfigLoader
 
-skipped_formatting = cfg.get("formatting", "skip", fallback=[])
+skipped_formatting = cfg.get("format", "skip", fallback=[])
 dry_run_function = cfg.get("dry_run", "function", fallback=None)
 schema_config_dict = cfg.get("schema")
 ```

@@ -9,7 +9,8 @@ The `events_daily` and `event_types` tables are generated per-dataset by the
 config for each dataset. Currently the `events_daily` and `event_types` tables are
 configured only for `mozilla_vpn_derived`, while the `events_daily` view covers
 `fenix` and `mozilla_vpn`. Generated `events_daily` tables are partitioned by
-`submission_date` and clustered by `sample_id`.
+`submission_date` and clustered by `sample_id`. They are configured to require a
+partition filter and to expire partitions after 775 days.
 
 The `events_daily` table is created as a result of two steps:
 1. Map each event to a single UTF8 char which will represent it

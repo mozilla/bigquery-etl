@@ -6,7 +6,9 @@ is compressed; however, these stored procedures should make the data accessible.
 
 The `events_daily` and `event_types` tables are generated per-dataset by the
 `sql_generators/events_daily` code generator, using a `templating.yaml`
-config for each dataset. Generated `events_daily` tables are partitioned by
+config for each dataset. Currently the `events_daily` and `event_types` tables are
+configured only for `mozilla_vpn_derived`, while the `events_daily` view covers
+`fenix` and `mozilla_vpn`. Generated `events_daily` tables are partitioned by
 `submission_date` and clustered by `sample_id`.
 
 The `events_daily` table is created as a result of two steps:

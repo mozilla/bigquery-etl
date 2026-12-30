@@ -18,6 +18,8 @@ We adapt the [tiering system](https://wiki.mozilla.org/Sheriffing/Job_Visibility
 - **impact/tier_2**: Important pipelines supporting established, actively used workflows that are not time-sensitive, such as external data feeds (app store reviews, Reddit, etc.), where a short delay is acceptable but an extended outage would affect planned work. A bug ticket must be created and the issue is expected to be resolved within 2–3 business days.
 - **impact/tier_3**: No impact on other processes and is not used to generate any metrics used by business users or to make any decisions. A bug ticket should be created and it’s up to the job owner to fix this issue in whatever time frame they deem to be reasonable.
 
+Tags are set per DAG in `dags.yaml`. `./bqetl dag create` takes a required, repeatable `--tag` option (e.g. `--tag=impact/tier_1`).
+
 ### triage/ tag
 
 This tag is meant to provide guidance to a triage engineer on how to respond to a specific DAG failure when the job owner does not want the standard process to be followed.

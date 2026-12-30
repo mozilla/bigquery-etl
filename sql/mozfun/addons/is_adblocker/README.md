@@ -1,4 +1,6 @@
 Determine if a given Addon ID is for an adblocker.
+Only a fixed list of five add-on IDs is recognized (uBlock Origin, AdBlock Plus,
+Adblock, Ghostery and AdBlock Ultimate); other adblockers are not detected.
 
 As an example, this query will give the number of users who
 have an adblocker installed.

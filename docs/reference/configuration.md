@@ -22,10 +22,6 @@ views:
   - activity_stream/tile_id_types/view.sql
   - pocket/pocket_reach_mau/view.sql
   # - ...
-  non_user_facing_suffixes:
-  - _derived
-  - _external
-  # - ...
 
 schema:
   skip_update:

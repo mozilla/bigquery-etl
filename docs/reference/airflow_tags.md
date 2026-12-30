@@ -20,6 +20,10 @@ We adapt the [tiering system](https://wiki.mozilla.org/Sheriffing/Job_Visibility
 
 Tags are set per DAG in `dags.yaml`. `./bqetl dag create` takes a required, repeatable `--tag` option (e.g. `--tag=impact/tier_1`).
 
+### repo/ tag
+
+Valid repo tags are `repo/bigquery-etl`, `repo/telemetry-airflow` and `repo/private-bigquery-etl`. In bigquery-etl, a `repo/<repo>` tag is added to a DAG automatically if it has none (the repo defaults to `bigquery-etl`).
+
 ### triage/ tag
 
 This tag is meant to provide guidance to a triage engineer on how to respond to a specific DAG failure when the job owner does not want the standard process to be followed.

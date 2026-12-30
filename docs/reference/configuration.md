@@ -57,6 +57,15 @@ format:
   - sql/moz-fx-data-shared-prod/telemetry/fenix_events_v1/view.sql
   - stored_procedures/safe_crc32_uuid.sql
   # - ...
+
+coding_agents:
+  # advisory guardrail for the --target that coding agents may use
+  dev_project_allowlist:
+  - moz-fx-data-proto
+
+monitoring:
+  # Bigeye settings: bigeye_conn_id, bigeye_workspaces, stable_tables_monitoring
+  default_bigeye_workspace: 463
 ```
 
 ## Accessing configurations

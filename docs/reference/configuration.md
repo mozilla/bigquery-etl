@@ -46,9 +46,10 @@ schema:
   - pioneer
   - rally
 
-routines:
-  skip_publishing:
-  - sql/moz-fx-data-shared-prod/udf/main_summary_scalars/udf.sql
+routine:
+  publish:
+    skip:
+    - sql/moz-fx-data-shared-prod/udf/main_summary_scalars/udf.sql
 
 format:
   skip:

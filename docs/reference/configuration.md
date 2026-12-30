@@ -13,15 +13,17 @@ dry_run:
   - sql/**/braze_external*/**/query.sql
   # - ...
 
-views:
-  skip_validation:
-  - sql/moz-fx-data-test-project/test/simple_view/view.sql
-  - sql/moz-fx-data-shared-prod/**/client_deduplication/view.sql
-  # - ...
-  skip_publishing:
-  - activity_stream/tile_id_types/view.sql
-  - pocket/pocket_reach_mau/view.sql
-  # - ...
+view:
+  validation:
+    skip:
+    - sql/moz-fx-data-test-project/test/simple_view/view.sql
+    - sql/moz-fx-data-shared-prod/**/client_deduplication/view.sql
+    # - ...
+  publish:
+    skip:
+    - activity_stream/tile_id_types/view.sql
+    - pocket/pocket_reach_mau/view.sql
+    # - ...
 
 schema:
   skip_update:

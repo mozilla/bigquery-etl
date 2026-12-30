@@ -5,6 +5,18 @@ The behaviour of `bqetl` can be configured via the `bqetl_project.yaml` file. Th
 The general structure of `bqetl_project.yaml` is as follows:
 
 ```yaml
+default:
+  project: moz-fx-data-shared-prod
+  sql_dir: sql/
+  test_project: moz-fx-data-integration-tests
+  non_user_facing_dataset_suffixes:
+  - _derived
+  - _external
+  # - ...
+  backfill_project: moz-fx-data-backfill
+  public_project: mozilla-public-data
+  # - ...
+
 dry_run:
   function: https://us-central1-moz-fx-data-shared-prod.cloudfunctions.net/dryrun
   test_project: moz-fx-data-integration-tests

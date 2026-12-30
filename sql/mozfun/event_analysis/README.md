@@ -17,7 +17,8 @@ The `events_daily` table is created as a result of two steps:
 2. Group each client-day and store a string that records, using the
     compressed format, that clients' event history for that day.
     The characters are ordered by the timestamp which they appeared
-    that day.
+    that day. Clients with 150,000 or more events on a day are filtered
+    out of the table.
 
 The best way to access this data is to create a view to do the heavy lifting.
 For example, to see which clients completed a certain action, you can create a view using these functions that

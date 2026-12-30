@@ -19,6 +19,8 @@ default:
 
 dry_run:
   function: https://us-central1-moz-fx-data-shared-prod.cloudfunctions.net/dryrun
+  # function_accounts: service accounts used for dry runs
+  cache_ttl_seconds: 900  # dry run results are cached for 15 minutes
   skip:
   - sql/moz-fx-data-shared-prod/account_ecosystem_derived/desktop_clients_daily_v1/query.sql
   - sql/**/braze_external*/**/query.sql

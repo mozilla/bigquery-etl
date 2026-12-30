@@ -32,4 +32,4 @@ This tag is meant to provide guidance to a triage engineer on how to respond to 
 
 - **triage/no_triage**: No triage should be performed on this job. Should only be used in a limited number of cases, like this is still WIP, where no production processes are affected. DAGs with this tag are also exempt from the requirement to include `telemetry-alerts@mozilla.com` in the DAG's email list.
 
-- **triage/confidential** - Failures should be recorded by the triage engineer as normal, and bug should be marked **Confidential**.
+- **triage/confidential** - Failures should be recorded by the triage engineer as normal, and bug should be marked **Confidential**. In bigquery-etl, this tag is added automatically to DAGs whose names start with `private_` if it is missing.

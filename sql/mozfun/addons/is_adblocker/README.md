@@ -4,6 +4,8 @@ Adblock, Ghostery and AdBlock Ultimate); other adblockers are not detected.
 
 As an example, this query will give the number of users who
 have an adblocker installed.
+The table requires a filter on `submission_date`, and its partitions expire
+after 775 days.
 ```
 SELECT
     submission_date,

@@ -162,8 +162,24 @@ class ExternalDataMetadata:
     """Metadata for specifying external data."""
 
     format: ExternalDataFormat
-    source_uris: List[str]
+    source_uris: List[str] = attr.ib()
     options: Optional[Dict[str, Any]] = attr.ib(None)
+
+    @source_uris.validator
+    def validate_source_uris(self, attribute, value):
+        """Check that Google Sheets URIs contain only the sheet ID and tab."""
+        if self.format != ExternalDataFormat.GOOGLE_SHEETS:
+            return
+        for uri in value:
+            if not re.fullmatch(
+                r"https://docs\.google\.com/spreadsheets/d/[A-Za-z0-9_-]+"
+                r"(/|/edit([?#]gid=[0-9]+)*)?",
+                uri,
+            ):
+                raise ValueError(
+                    f"Invalid external_data {attribute.name} {uri!r}: must be a "
+                    "'https://docs.google.com/spreadsheets/d/<id>' URL."
+                )
 
 
 @attr.s(auto_attribs=True)

@@ -53,17 +53,16 @@ def main():
         f"{args.project}.{args.destination_dataset}.{args.destination_table}"
     )
 
-    # remove old table in case of re-run
-    client = bigquery.Client(args.project)
-    client.delete_table(destination_table, not_found_ok=True)
-
+    write_disposition = "WRITE_TRUNCATE_DATA"
     for project in args.source_projects:
         client = bigquery.Client(project)
         query = create_query(project)
         job_config = bigquery.QueryJobConfig(
-            destination=destination_table, write_disposition="WRITE_APPEND"
+            destination=destination_table, write_disposition=write_disposition
         )
         client.query(query, job_config=job_config).result()
+        # subsequent projects append to the table
+        write_disposition = "WRITE_APPEND"
 
 
 if __name__ == "__main__":

@@ -4,6 +4,8 @@ import pytest
 
 from bigquery_etl.metadata.parse_metadata import (
     DatasetMetadata,
+    ExternalDataFormat,
+    ExternalDataMetadata,
     ExternalDataSubscriptionMetadata,
     ExternalSharingMetadata,
     Metadata,
@@ -186,6 +188,53 @@ class TestParseMetadata(object):
             description="Data shared with us by PMG.",
             labels={"domain": "marketing"},
         )
+
+    @pytest.mark.parametrize("suffix", ["", "/", "/edit", "/edit?gid=0#gid=0"])
+    def test_valid_external_data_sheet_uri(self, suffix):
+        uri = f"https://docs.google.com/spreadsheets/d/sheet-ID_123{suffix}"
+        metadata = ExternalDataMetadata(ExternalDataFormat.GOOGLE_SHEETS, [uri])
+
+        assert metadata.source_uris == [uri]
+
+    @pytest.mark.parametrize(
+        "uri",
+        [
+            "",
+            "sheet-ID_123",
+            "http://docs.google.com/spreadsheets/d/sheet-ID_123",
+            "https://docs.google.com/document/d/sheet-ID_123",
+            "https://docs.google.com/spreadsheets/d/",
+            "https://docs.google.com/spreadsheets/d/sheet-ID_123/edit extra",
+            "https://docs.google.com/spreadsheets/d/sheet-ID_123;extra",
+            "https://docs.google.com/spreadsheets/d/$(extra)",
+            "https://docs.google.com/spreadsheets/d/sheet-ID_123\n",
+        ],
+    )
+    def test_invalid_external_data_sheet_uri(self, uri):
+        with pytest.raises(ValueError, match="source_uris"):
+            ExternalDataMetadata(
+                ExternalDataFormat.GOOGLE_SHEETS,
+                ["https://docs.google.com/spreadsheets/d/sheet-ID_123", uri],
+            )
+
+    def test_external_data_csv_uri(self):
+        # the sheet URI check does not apply to other formats
+        metadata = ExternalDataMetadata(ExternalDataFormat.CSV, ["gs://x/*"])
+
+        assert metadata.source_uris == ["gs://x/*"]
+
+    def test_from_file_invalid_external_data_sheet_uri(self, tmp_path):
+        metadata_file = tmp_path / "metadata.yaml"
+        metadata_file.write_text(
+            "friendly_name: Test\n"
+            "external_data:\n"
+            "  format: google_sheets\n"
+            "  source_uris:\n"
+            "  - https://docs.google.com/spreadsheets/d/sheet-ID_123 extra\n"
+        )
+
+        with pytest.raises(ValueError, match="source_uris"):
+            Metadata.from_file(metadata_file)
 
     def test_invalid_label(self):
         with pytest.raises(ValueError):
